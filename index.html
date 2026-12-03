@@ -470,8 +470,8 @@ function brkText(f){const a=[];if(f.stk)a.push('쌓임이 '+(f.stk+1)+'배로 �
    재료: 2·3단계 깨달음+잔결(하) · 4·5단계 잔결(중) · 6단계 잔결(상)+그 인물 계열의 보구 조각 */
 const MG_MAX=6,MG_STEP=.06,MG_LINE={a:'기본 공격',s:'기술',u:'궁극기'};
 function mgCap(M){return Math.min(MG_MAX,M.brk+1)}
-/* 수련: 깨달음으로 한 사람의 공격·체력·방어를 올린다(줄마다 TR_MAX단계). n단계로 올리는 값 = 깨달음 n */
-const TR_MAX=10,TR_LINE={a:'공격',h:'체력',d:'방어'},TR_V={a:.03,h:.04,d:3},trCost=to=>to;
+/* 수련: 깨달음으로 한 사람의 공격·체력·방어·치명타 확률(단계마다 +2%)을 올린다(줄마다 TR_MAX단계). n단계로 올리는 값 = 깨달음 n */
+const TR_MAX=10,TR_LINE={a:'공격',h:'체력',d:'방어',c:'치명'},TR_V={a:.03,h:.04,d:3,c:.02},trCost=to=>to;
 /* 5돌파한 사람이 또 나오면: ★5 선택권 조각 1(SHARD_PICK개 = 선택권 1장) · ★4 초빙패 1. 깨달음은 늘 받는다 */
 const SHARD_PICK=3;
 function mgCost(M,to){return to===2?{m_lo:3}:to===3?{m_lo:6}:to===4?{m_mid:5}:to===5?{m_mid:9}:{m_hi:8,['f_'+M.c.elem]:6}}
@@ -869,7 +869,7 @@ function moveEnt(W,e,dx,dy,r){let ok=true;if(dx){if(!solid(W,e.x+dx,e.y,r))e.x+=
 /* ── 인물(가진 사람 W.own[id], 편성 W.team → W.party) ── */
 function calcStats(M){const k=1+.08*(M.lv-1),w=M.arm&&WEAPON[M.arm.k];M.fx=(w&&w.fx)||{};M.max=Math.round(M.c.hp*k*(1+BRK_HP[M.c.star]*M.brk)*(1+TR_V.h*M.tr.h));M.atk=M.c.atk*k*(1+TR_V.a*M.tr.a)+(w?armAtk(M.arm.k,M.arm.plus):0);M.def=M.c.def+2*(M.lv-1)+TR_V.d*M.tr.d;
   M.dmB=1+BRK_DM[M.c.star]*M.brk;M.pv=M.c.pas.v*(1+BRK_PV[M.brk]);M.bk=brkFx(M.c,M.brk)} // dmB 돌파 피해 배율 · pv 돌파로 커진 고유 능력 값
-function mkMember(id,sv){const c=CHARS[id],g=sv&&sv.mg||{},r=sv&&sv.tr||{},M={id,c,mg:{a:g.a||1,s:g.s||1,u:g.u||1},tr:{a:Math.min(TR_MAX,r.a|0),h:Math.min(TR_MAX,r.h|0),d:Math.min(TR_MAX,r.d|0)},arm:null,fx:{},lv:sv&&sv.lv||1,xp:sv&&sv.xp||0,brk:sv&&sv.brk||0,hp:0,max:0,atk:0,def:0,qi:40,skCd:0,dead:false,maki:0,stk:0,formT:0,mode:false,drain:0,bAtk:0,bAtkT:0,bHaste:0,bHasteT:0,bLs:0,bLsT:0,bCrit:0,bCritT:0,bDr:0,bDrT:0,jbT:0};calcStats(M);M.hp=M.max;return M}
+function mkMember(id,sv){const c=CHARS[id],g=sv&&sv.mg||{},r=sv&&sv.tr||{},M={id,c,mg:{a:g.a||1,s:g.s||1,u:g.u||1},tr:{a:Math.min(TR_MAX,r.a|0),h:Math.min(TR_MAX,r.h|0),d:Math.min(TR_MAX,r.d|0),c:Math.min(TR_MAX,r.c|0)},arm:null,fx:{},lv:sv&&sv.lv||1,xp:sv&&sv.xp||0,brk:sv&&sv.brk||0,hp:0,max:0,atk:0,def:0,qi:40,skCd:0,dead:false,maki:0,stk:0,formT:0,mode:false,drain:0,bAtk:0,bAtkT:0,bHaste:0,bHasteT:0,bLs:0,bLsT:0,bCrit:0,bCritT:0,bDr:0,bDrT:0,jbT:0};calcStats(M);M.hp=M.max;return M}
 function refit(M){const o=M.max;calcStats(M);if(!M.dead)M.hp=Math.max(1,Math.min(M.max,M.hp+Math.max(0,M.max-o)))}
 function gainXp(W,n,x,y){let up=0;for(const M of W.party){if(M.lv>=LV_MAX)continue;M.xp+=n;while(M.lv<LV_MAX&&M.xp>=xpNeed(M.lv)){M.xp-=xpNeed(M.lv);M.lv++;up++;const o=M.max;calcStats(M);if(!M.dead)M.hp=Math.min(M.max,M.hp+(M.max-o)+Math.round(M.max*.1))}if(M.lv>=LV_MAX)M.xp=0}
   W.ev.push({k:'text',x,y:y-10,s:'+'+n+' 경험',c:'#e8d48a',small:1});
@@ -982,7 +982,7 @@ function hurtFoe(W,f,mul,o){
   const k=C.dm*M.dmB*(1+(src==='atk'?M.fx.atkB||0:src==='sk'?M.fx.skB||0:src==='ult'?M.fx.ultB||0:0))*(M.bAtkT>0?1+M.bAtk:1)*(C.gauge?1+.03*Math.floor(M.maki):1)*pasMul(W,M,f,o,src)
     *(f.openT>0?1.4:1)*(M.mode&&C.mode?1+C.mode.dmg:1)*teamAura(W,f)*(1+MG_STEP*(M.mg[src==='atk'?'a':src==='ult'?'u':'s']-1))
     *(src==='ult'?ULT_MUL*(1+(B.ult||0)):src==='sk'?1+(B.sk||0):1+(B.atk||0))*(1+(B.all||0))*(1+(M.bond||0))*(B.exec&&f.hp<f.max*.3?1+B.exec:1)*(B.first&&f.hp>f.max*.7?1+B.first:1)*(f.lv>M.lv+LV_FREE?Math.max(.25,1-LV_DEAL*(f.lv-M.lv-LV_FREE)):1);
-  let crit=!!o.crit||W.rng()<.12+(M.fx.crit||0)+(P.k==='critUp'?M.pv:0)+(M.bCritT>0?M.bCrit:0)+(B.crit||0),def=f.e.def*(1-(f.ddnT>0?f.ddn:0)),tag=null;
+  let crit=!!o.crit||W.rng()<.12+(M.fx.crit||0)+(P.k==='critUp'?M.pv:0)+(M.bCritT>0?M.bCrit:0)+(B.crit||0)+TR_V.c*M.tr.c,def=f.e.def*(1-(f.ddnT>0?f.ddn:0)),tag=null;
   if(o.prc&&f.ddnT>0){crit=true;def=0;tag='파죽'}                                                    // 파죽: 방어 깎인 적 + 꿰뚫는 일격
   const cm=1.5+(M.fx.cd||0)+(P.k==='critDmg'?M.pv:0)+(B.cdm||0),em=elemMul(C.elem,f.e.elem);
   const dmg=Math.max(1,Math.round(M.atk*mul*k*100/(100+def)*em*(crit?cm:1)*(.95+W.rng()*.1)));
@@ -2167,8 +2167,8 @@ function bondBox(c){const L=bondsOfChar(c.id).filter(b=>b.k==='bond'),inT=W.team
   return `<div class="mg"><b>인연</b> <span class="sub">같은 팀에 있으면 두 사람 모두 피해가 오른다. 싸우다 보면 합격 게이지가 차고, 가득 차면 「합격!」 단추를 눌러 합동 필살기를 쓴다. 얼굴을 누르면 그 사람을 본다.</span>${L.map(b=>{const on=inT&&W.team.includes(b.o);return `<div class="bd${on?' on':''}">${chip(b.o)}<div><b>${on?'✓ ':''}「${b.n}」</b> <span class="sub">피해 +${pc(b.v)} · 합동기 「${b.j}」</span><br><span class="sub">${b.d}</span></div></div>`}).join('')}
     <div class="bd${inT&&mates.some(id=>W.team.includes(id))?' on':''}">${mates.map(chip).join('')}<div><b>「동문」</b> <span class="sub">피해 +${pc(SECT_DM)} · 합동기 「${SECT_JOINT[c.sk0]}」</span><br><span class="sub">같은 ${c.sect} 사람</span></div></div></div>`}
 /* 수련 칸: 깨달음으로 공격·체력·방어를 올린다 */
-function trBox(M){const ins=W.inv.insight||0;let h=`<div class="mg"><b>수련</b> <span class="sub">깨달음으로 이 사람의 능력치를 올린다 · 가진 깨달음 <b style="color:#f0c040">${ins}</b></span>`;
-  for(const k in TR_LINE){const n=M.tr[k],c=trCost(n+1),mx=n>=TR_MAX;h+=`<div class="arm"><div><b>${TR_LINE[k]} ${n}단계</b> <span class="sub">${k==='d'?'방어 +'+TR_V.d*n:TR_LINE[k]+' +'+pc(TR_V[k]*n)}</span></div><div>${mx?'<button disabled>끝</button>':`<button data-tr="${k}"${ins>=c?' class="pri"':' disabled'}>${n+1}단계로<small>깨달음 ${c}</small></button>`}</div></div>`}
+function trBox(M){const ins=W.inv.insight||0;let h=`<div class="mg"><b>수련</b> <span class="sub">깨달음으로 이 사람의 능력치를 올린다 (치명타 확률은 기본 12%) · 가진 깨달음 <b style="color:#f0c040">${ins}</b></span>`;
+  for(const k in TR_LINE){const n=M.tr[k],c=trCost(n+1),mx=n>=TR_MAX;h+=`<div class="arm"><div><b>${TR_LINE[k]} ${n}단계</b> <span class="sub">${k==='d'?'방어 +'+TR_V.d*n:k==='c'?'치명타 확률 +'+pc(TR_V.c*n):TR_LINE[k]+' +'+pc(TR_V[k]*n)}</span></div><div>${mx?'<button disabled>끝</button>':`<button data-tr="${k}"${ins>=c?' class="pri"':' disabled'}>${n+1}단계로<small>깨달음 ${c}</small></button>`}</div></div>`}
   return h+'</div>'}
 function mgBox(M){const cap=mgCap(M);let h=`<div class="mg"><b>무공 강화</b> <span class="sub">상한 ${cap}단계 (한계돌파 ${M.brk}단계${cap<MG_MAX?' · 돌파를 하면 한 단계씩 열린다':''})</span>`;
   for(const k in MG_LINE){const lv=M.mg[k],to=lv+1;h+=`<div class="arm"><div><b>${MG_LINE[k]}</b> ${lv}단계 <span class="sub">피해 +${Math.round((lv-1)*MG_STEP*100)}%</span></div><div class="ab2">`;
@@ -2318,7 +2318,7 @@ const TIPS=[
   ['high',W=>W.foes.some(f=>!f.dead&&f.aggro&&f.lv>W.party[W.act].lv+2),'적의 레벨이 훨씬 높다 — 내 공격은 덜 들어가고 더 아프게 맞는다'],
   ['tix',W=>W.tix>=10&&!W.map.room&&!fight(W),'초빙패가 10장 모였다 — 마을 객잔에서 동료를 초빙하자'],
   ['bond',W=>!W.map.room&&!W.canHap&&Object.keys(W.own).length>=4&&!fight(W),'인연이 있는 사람을 한 편성에 넣으면 피해가 오르고 합동 필살기를 쓴다 (편성 창 → 인연)'],
-  ['insight',W=>(W.inv.insight||0)>=1&&!fight(W),'깨달음을 얻었다 — 편성 창의 「수련」에서 공격·체력·방어를 올린다'],
+  ['insight',W=>(W.inv.insight||0)>=1&&!fight(W),'깨달음을 얻었다 — 편성 창 「정보」 탭의 「수련」에서 공격·체력·방어·치명을 올린다'],
   ['brk',W=>!fight(W)&&Object.keys(W.own).some(id=>W.own[id].brk>0),'같은 사람이 또 나오면 한계돌파! 편성 창에서 돌파 효과와 무공 강화를 볼 수 있다'],
   ['ach',W=>!fight(W)&&achReady(W)>0,'받을 수 있는 업적이 있다 — 위쪽 「기록」에서 초빙패를 받자'],
   ['map',W=>!W.map.room&&!fight(W)&&Object.keys(W.cleared).length>0,'「지도」에서 다른 지방과 무극천(끝없는 탑), 주간 토벌로 갈 수 있다']];
