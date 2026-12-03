@@ -122,7 +122,7 @@ button.pri{background:#7a3b2a;border-color:#c2643f}
     <p><b>초빙패</b>: 하루 첫 접속 10장, 던전을 처음 깨면 10장, 깰 때마다 3장, 들판 정예(하루 한 번) 1장. 쉰 번 뽑을 때마다 ★5를 골라 받는 <b>선택권</b>이 나온다.</p>
     <p><b>무공 강화</b>(편성 창): 기본 공격·기술·궁극기를 따로 올린다. 올릴 수 있는 상한은 <b>한계돌파 단계 + 1</b>이고, 던전의 비급 잔결과 깨달음으로 뚫는다.</p>
     <p class="sub">계열 상성: <span style="color:#f0c040">불가</span> → <span style="color:#d0506a">마도</span> → <span style="color:#6fc3e8">도가</span> → <span style="color:#9fe0a0">검문</span> → <span style="color:#c9a0f0">세외</span> → <span style="color:#f0c040">불가</span> (화살표 쪽에 강하다. 유리하면 피해 숫자가 주황색에 느낌표, 불리하면 회색)<br>컴퓨터: 방향키 · J 공격 · K 회피 · L 기술 · I 궁극기 · 1~3 교체</p>
-</details><h1 id="helpT" style="margin-top:10px">조준 방식</h1><div id="aimBox"><button data-k="auto">자동</button><button data-k="dir">방향 보정</button><button data-k="drag">끌어서 조준</button></div><p class="sub" id="aimD"></p><h1 style="margin-top:14px">궁극기 연출</h1><div id="aimBox2"><div id="ufxBox" class="row3"><button data-k="always">매번</button><button data-k="first">방마다 처음만</button><button data-k="off">끔</button></div></div><h1 style="margin-top:14px">인물</h1><div id="helpBox"></div><h1 style="margin-top:14px">연계</h1><p class="sub">서로 다른 사람의 상태가 한 적에게 겹치면 터진다. 교체하며 이어 가면 된다.</p><div id="comboBox"></div><button id="helpX" class="pri">닫기</button><div class="row3" id="testBox" style="display:none"><button id="tAll">전원 얻기 (시험용)</button><button id="tTix">초빙패 +10 (시험용)</button></div><h1 style="margin-top:14px">이펙트 방식</h1><div id="hdBox" class="row3"><button data-k="new">새 방식</button><button data-k="old">옛 방식</button></div><p class="sub">새 방식은 이펙트만 고해상도로 그린다(빛 번짐·입자). 느리거나 마음에 안 들면 옛 방식으로.</p><button id="hLogin">로그인</button><button id="wipe">기록 지우고 처음부터</button></div></div>
+</details><h1 style="margin-top:10px">자동 공격</h1><div id="autoBox" class="row3"><button data-k="on">켬</button><button data-k="off">끔</button></div><p class="sub">켜면 <b>멈춰 서 있을 때</b> 가까운 적을 저절로 평타로 친다. 움직이는 동안에는 치지 않는다. 회피·기술·궁극기·교체·합격은 직접 누른다. 공격 단추는 그대로 쓸 수 있다.</p><h1 id="helpT" style="margin-top:10px">조준 방식</h1><div id="aimBox"><button data-k="auto">자동</button><button data-k="dir">방향 보정</button><button data-k="drag">끌어서 조준</button></div><p class="sub" id="aimD"></p><h1 style="margin-top:14px">궁극기 연출</h1><div id="aimBox2"><div id="ufxBox" class="row3"><button data-k="always">매번</button><button data-k="first">방마다 처음만</button><button data-k="off">끔</button></div></div><h1 style="margin-top:14px">인물</h1><div id="helpBox"></div><h1 style="margin-top:14px">연계</h1><p class="sub">서로 다른 사람의 상태가 한 적에게 겹치면 터진다. 교체하며 이어 가면 된다.</p><div id="comboBox"></div><button id="helpX" class="pri">닫기</button><div class="row3" id="testBox" style="display:none"><button id="tAll">전원 얻기 (시험용)</button><button id="tTix">초빙패 +10 (시험용)</button></div><h1 style="margin-top:14px">이펙트 방식</h1><div id="hdBox" class="row3"><button data-k="new">새 방식</button><button data-k="old">옛 방식</button></div><p class="sub">새 방식은 이펙트만 고해상도로 그린다(빛 번짐·입자). 느리거나 마음에 안 들면 옛 방식으로.</p><button id="hLogin">로그인</button><button id="wipe">기록 지우고 처음부터</button></div></div>
   <div class="panel" id="pSmith"><div class="box"><h1>대장간</h1><div id="smithBox"></div><button id="smithX" class="pri">닫기</button></div></div>
   <div class="panel" id="pTeam"><div class="box"><h1>편성</h1><div id="teamBox"></div><button id="teamX" class="pri">닫기</button></div></div>
   <div class="panel" id="pGacha"><div class="box"><h1>초빙</h1><div id="gachaBox"></div><button id="gachaX">닫기</button></div></div>
@@ -1108,6 +1108,8 @@ function trySwap(W,i){const p=W.pl,M=W.party[i],out=W.party[W.act];if(!M||M.dead
 /* 조준 — W.aimMode 세 가지 (셋 다 남기고 개인 설정으로 고른다):
    auto 가장 가까운 적 · dir 조이스틱을 민 쪽(±53도쯤)의 적 먼저, 없으면 민 방향 그대로, 서 있으면 가까운 적
    drag 공격 단추를 끌면 그 방향(p.aiming), 끌지 않으면 auto와 같다 */
+/* 자동 공격(개인 설정): 멈춰 서 있고, 덤벼드는 적이 평타 사거리 안에 있으면 평타가 저절로 나간다. 움직이는 동안은 나가지 않는다 */
+function autoFoe(W,C){const p=W.pl,R=C.combo[0].rng+6;for(const f of W.foes){if(f.dead||f.st==='spawn'||!(f.aggro||W.map.room))continue;if(hyp(f.x-p.x,f.y-p.y)-f.e.r<=R)return f}return null}
 function face(W,range){const p=W.pl,mode=W.aimMode||'dir';
   if(mode==='drag'&&p.aiming){p.fx=p.aimx;p.fy=p.aimy;return null}
   const byDir=mode==='dir'&&p.mvg;let b=null,bs=1e9;
@@ -1186,7 +1188,7 @@ function stepPlayer(W,dt,I){
       W.ev.push({k:'ultfx',id:M.id,dur:C.ult.dur});runSkill(W,M,C.ult,'ult');return}}
     if(p.qSk>0){p.qSk=0;const emp=C.sk2&&C.stk&&M.stk>=C.stk.n;if(emp){M.stk=0;W.ev.push({k:'text',x:p.x,y:p.y-34,s:C.sk2.n,c:C.c,big:1});runSkill(W,M,C.sk2,'sk');return}if(M.skCd<=0){M.skCd=C.sk.cd*(M.bk.cd||1);runSkill(W,M,C.sk,'sk');return}}
     if(I.dodge&&dodge())return;
-    if(I.atkP||I.atk||p.buf){I.atkP=false;p.buf=0;const h=C.combo[p.combo%C.combo.length];face(W,C.aim);
+    if(I.atkP||I.atk||p.buf||(W.autoAtk&&!moving&&autoFoe(W,C))){I.atkP=false;p.buf=0;const h=C.combo[p.combo%C.combo.length];face(W,C.aim);
       p.st='atk';p.t=0;p.h=h;p.hitDone=false;return}
     if(moving){p.fx=mx;p.fy=my;moveEnt(W,p,mx*C.spd*amt*dt,my*C.spd*amt*dt,5);p.mv=true}else p.mv=false}
   else if(p.st==='atk'){const h=p.h;p.t+=dt*(M.bHasteT>0?1+M.bHaste:1);p.mv=false;
@@ -1976,6 +1978,7 @@ const $=id=>document.getElementById(id);
 const I={mx:0,my:0,atk:false,atkP:false,dodge:false,skill:false,ult:false,swap:-1,aiming:false,ax:0,ay:-1};
 const AIMS={auto:['자동','가장 가까운 적을 알아서 겨눈다.'],dir:['방향 보정','조이스틱을 민 쪽의 적을 겨눈다. 그쪽에 적이 없으면 민 방향으로 나간다. 가만히 서면 가까운 적.'],drag:['끌어서 조준','공격 단추를 누른 채 끌면 그 방향으로 쏜다. 끌지 않으면 자동.']};
 const UFX={always:'매번',first:'방마다 처음만',off:'끔'};
+function setAuto(k){W.autoAtk=k!=='off';try{localStorage.setItem('gf_auto',W.autoAtk?'on':'off')}catch(e){}for(const b of document.querySelectorAll('#autoBox button'))b.classList.toggle('pri',(b.dataset.k==='on')===W.autoAtk)}
 function setUfx(k){if(!UFX[k])k='always';W.ultFx=k;try{localStorage.setItem('gf_ultfx',k)}catch(e){}for(const b of document.querySelectorAll('#ufxBox button'))b.classList.toggle('pri',b.dataset.k===k)}
 function setAim(k){if(!AIMS[k])k='dir';W.aimMode=k;try{localStorage.setItem('gf_aim',k)}catch(e){}for(const b of document.querySelectorAll('#aimBox button'))b.classList.toggle('pri',b.dataset.k===k);$('aimD').textContent=AIMS[k][1]}
 let W=null,paused=true,lastT=0,toastT=0,fromTitle=false;
@@ -2154,7 +2157,7 @@ function bindInput(){
     e.addEventListener('pointerdown',ev=>{ev.preventDefault();id=ev.pointerId;try{e.setPointerCapture(id)}catch(_){}ox=ev.clientX;oy=ev.clientY;e.classList.add('on');I.atk=true;I.atkP=true;I.aiming=false});
     e.addEventListener('pointermove',ev=>{if(ev.pointerId!==id||W.aimMode!=='drag')return;const dx=ev.clientX-ox,dy=ev.clientY-oy,l=Math.hypot(dx,dy);if(l>12){I.aiming=true;I.ax=dx/l;I.ay=dy/l;const k=Math.min(l,30)/l;lab.style.transform=`translate(${dx*k}px,${dy*k}px)`}});
     const up=ev=>{if(ev.pointerId!==id)return;id=null;e.classList.remove('on');I.atk=false;I.aiming=false;lab.style.transform=''};e.addEventListener('pointerup',up);e.addEventListener('pointercancel',up)}
-  for(const b of document.querySelectorAll('#aimBox button'))b.addEventListener('click',()=>setAim(b.dataset.k));for(const b of document.querySelectorAll('#ufxBox button'))b.addEventListener('click',()=>setUfx(b.dataset.k));for(const b of document.querySelectorAll('#hdBox button'))b.addEventListener('click',()=>setHd(b.dataset.k));bindBtn('bDodge',()=>{I.dodge=true});bindBtn('bSk',()=>{I.skill=true});bindBtn('bUlt',()=>{I.ult=true});
+  for(const b of document.querySelectorAll('#aimBox button'))b.addEventListener('click',()=>setAim(b.dataset.k));for(const b of document.querySelectorAll('#ufxBox button'))b.addEventListener('click',()=>setUfx(b.dataset.k));for(const b of document.querySelectorAll('#hdBox button'))b.addEventListener('click',()=>setHd(b.dataset.k));for(const b of document.querySelectorAll('#autoBox button'))b.addEventListener('click',()=>setAuto(b.dataset.k));bindBtn('bDodge',()=>{I.dodge=true});bindBtn('bSk',()=>{I.skill=true});bindBtn('bUlt',()=>{I.ult=true});
   const z=$('joy'),jb=$('jb'),jk=$('jk');let id=null,ox=0,oy=0;
   z.addEventListener('pointerdown',ev=>{ev.preventDefault();if(id!==null)return;id=ev.pointerId;try{z.setPointerCapture(id)}catch(_){}const r=z.getBoundingClientRect();ox=ev.clientX;oy=ev.clientY;jb.style.left=(ox-r.left)+'px';jb.style.top=(oy-r.top)+'px';jb.classList.add('on');jk.style.transform=''});
   z.addEventListener('pointermove',ev=>{if(ev.pointerId!==id)return;let dx=ev.clientX-ox,dy=ev.clientY-oy;const l=Math.hypot(dx,dy),R=38;if(l>R){dx=dx/l*R;dy=dy/l*R}I.mx=dx/R;I.my=dy/R;jk.style.transform=`translate(${dx}px,${dy}px)`});
@@ -2185,7 +2188,7 @@ function bindInput(){
    document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false})}addEventListener('resize',resize)}
 async function boot(){
   cv=$('cv');cx=cv.getContext('2d');await loadImages();try{await Promise.all([document.fonts.load('10px G9'),document.fonts.load('10px G11')])}catch(e){}
-  resize();const sv0=loadSave();W=mkWorld((Date.now()%100000)+1,sv0);buildTitle(sv0);setInterval(saveNow,15000);weekTick(W,weekKey());setInterval(daily,60000);setTimeout(daily,1500);window.__W=W;window.__I=I;buildHud();bindInput();{let k='dir',u='always';try{k=localStorage.getItem('gf_aim')||'dir';u=localStorage.getItem('gf_ultfx')||'always'}catch(e){}setAim(k);setUfx(u);let hm='new';try{hm=localStorage.getItem('gf_hd')||'new'}catch(e){}setHd(hm)}takeEvents(W);
+  resize();const sv0=loadSave();W=mkWorld((Date.now()%100000)+1,sv0);buildTitle(sv0);setInterval(saveNow,15000);weekTick(W,weekKey());setInterval(daily,60000);setTimeout(daily,1500);window.__W=W;window.__I=I;buildHud();bindInput();{let k='dir',u='always';try{k=localStorage.getItem('gf_aim')||'dir';u=localStorage.getItem('gf_ultfx')||'always'}catch(e){}setAim(k);setUfx(u);let hm='new',au='on';try{hm=localStorage.getItem('gf_hd')||'new';au=localStorage.getItem('gf_auto')||'on'}catch(e){}setHd(hm);setAuto(navigator.webdriver&&!window.__autoOn?'off':au)}takeEvents(W);
   if(location.hash==='#dungeon'){startRun(W);show(null)}else if(location.hash==='#go')show(null);
   requestAnimationFrame(frame)}
 
