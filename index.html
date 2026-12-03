@@ -464,7 +464,11 @@ function brkText(f){const a=[];if(f.stk)a.push('쌓임이 '+(f.stk+1)+'배로 �
    재료: 2·3단계 깨달음+잔결(하) · 4·5단계 잔결(중) · 6단계 잔결(상)+그 인물 계열의 보구 조각 */
 const MG_MAX=6,MG_STEP=.06,MG_LINE={a:'기본 공격',s:'기술',u:'궁극기'};
 function mgCap(M){return Math.min(MG_MAX,M.brk+1)}
-function mgCost(M,to){return to===2?{insight:2,m_lo:3}:to===3?{insight:3,m_lo:6}:to===4?{m_mid:5}:to===5?{m_mid:9}:{m_hi:8,['f_'+M.c.elem]:6}}
+/* 수련: 깨달음으로 한 사람의 공격·체력·방어를 올린다(줄마다 TR_MAX단계). n단계로 올리는 값 = 깨달음 n */
+const TR_MAX=10,TR_LINE={a:'공격',h:'체력',d:'방어'},TR_V={a:.03,h:.04,d:3},trCost=to=>to;
+/* 5돌파한 사람이 또 나오면: ★5 선택권 조각 1(SHARD_PICK개 = 선택권 1장) · ★4 초빙패 1. 깨달음은 늘 받는다 */
+const SHARD_PICK=3;
+function mgCost(M,to){return to===2?{m_lo:3}:to===3?{m_lo:6}:to===4?{m_mid:5}:to===5?{m_mid:9}:{m_hi:8,['f_'+M.c.elem]:6}}
 const GACHA={rate:{5:.05,4:.17},pity:40,start:20,pick:50,daily:10,insight:{3:1,4:3,5:10}}; // pick: 이만큼 뽑을 때마다 ★5 선택권 한 장 · daily: 하루 첫 접속 초빙패
 
 /* ── 무기 ── 종류(wt)만 맞으면 누구나. tier 1 일반(제작) · 2 문파 보구(그 문파만, 조각 모아 제작 + 채주 상자에서 낮은 확률로 통째) · 3 강호 십대 신병(아직 없음)
@@ -816,7 +820,7 @@ const REGION={
 const REG_ORDER=Object.keys(REGION).sort((a,b)=>REGION[a].rec-REGION[b].rec);
 /* 재료를 얻는 곳(대장간에서 보여 준다) */
 function matSrc(k){const a=[];for(const r of REG_ORDER){const R=REGION[r];if(R.spec===k)a.push(R.n+' 들판(줍기)·'+R.dun.n);else if(R.mg===k)a.push(R.dun.n+'('+R.n+')');else if(k==='f_'+R.frag||(R.frag==='any'&&k.slice(0,2)==='f_'))a.push(R.dun.n+'('+R.n+')')}
-  return a.length?a.join(' · '):k==='insight'?'초빙에서 가진 사람이 또 나올 때(★3 1 · ★4 3 · ★5 10)':k==='steel'?'모든 던전':'모든 던전 · 들판의 적'}
+  return a.length?a.join(' · '):k==='insight'?'초빙에서 가진 사람이 또 나올 때(★3 1 · ★4 3 · ★5 10) · 주간 토벌 · 무극천 수문장 — 편성 창 「수련」에 쓴다':k==='steel'?'모든 던전':'모든 던전 · 들판의 적'}
 
 /* ── 무극천(끝없는 탑): 층마다 방 하나. 5층마다 우두머리. 적 레벨은 층을 따라 오른다 ── */
 const TOWER_ROOMS=Object.keys(ROOMS).filter(k=>!ROOMS[k].big).sort(),TOWER_BOSS=Object.keys(ROOMS).filter(k=>ROOMS[k].big&&k!=='B_week').sort();
@@ -840,9 +844,9 @@ function solid(W,x,y,r){const m=W.map,q=r*.7;
 function moveEnt(W,e,dx,dy,r){let ok=true;if(dx){if(!solid(W,e.x+dx,e.y,r))e.x+=dx;else ok=false}if(dy){if(!solid(W,e.x,e.y+dy,r))e.y+=dy;else ok=false}return ok}
 
 /* ── 인물(가진 사람 W.own[id], 편성 W.team → W.party) ── */
-function calcStats(M){const k=1+.08*(M.lv-1),w=M.arm&&WEAPON[M.arm.k];M.fx=(w&&w.fx)||{};M.max=Math.round(M.c.hp*k*(1+BRK_HP[M.c.star]*M.brk));M.atk=M.c.atk*k+(w?armAtk(M.arm.k,M.arm.plus):0);M.def=M.c.def+2*(M.lv-1);
+function calcStats(M){const k=1+.08*(M.lv-1),w=M.arm&&WEAPON[M.arm.k];M.fx=(w&&w.fx)||{};M.max=Math.round(M.c.hp*k*(1+BRK_HP[M.c.star]*M.brk)*(1+TR_V.h*M.tr.h));M.atk=M.c.atk*k*(1+TR_V.a*M.tr.a)+(w?armAtk(M.arm.k,M.arm.plus):0);M.def=M.c.def+2*(M.lv-1)+TR_V.d*M.tr.d;
   M.dmB=1+BRK_DM[M.c.star]*M.brk;M.pv=M.c.pas.v*(1+BRK_PV[M.brk]);M.bk=brkFx(M.c,M.brk)} // dmB 돌파 피해 배율 · pv 돌파로 커진 고유 능력 값
-function mkMember(id,sv){const c=CHARS[id],g=sv&&sv.mg||{},M={id,c,mg:{a:g.a||1,s:g.s||1,u:g.u||1},arm:null,fx:{},lv:sv&&sv.lv||1,xp:sv&&sv.xp||0,brk:sv&&sv.brk||0,hp:0,max:0,atk:0,def:0,qi:40,skCd:0,dead:false,maki:0,stk:0,formT:0,mode:false,drain:0,bAtk:0,bAtkT:0,bHaste:0,bHasteT:0,bLs:0,bLsT:0,bCrit:0,bCritT:0,bDr:0,bDrT:0,jbT:0};calcStats(M);M.hp=M.max;return M}
+function mkMember(id,sv){const c=CHARS[id],g=sv&&sv.mg||{},r=sv&&sv.tr||{},M={id,c,mg:{a:g.a||1,s:g.s||1,u:g.u||1},tr:{a:Math.min(TR_MAX,r.a|0),h:Math.min(TR_MAX,r.h|0),d:Math.min(TR_MAX,r.d|0)},arm:null,fx:{},lv:sv&&sv.lv||1,xp:sv&&sv.xp||0,brk:sv&&sv.brk||0,hp:0,max:0,atk:0,def:0,qi:40,skCd:0,dead:false,maki:0,stk:0,formT:0,mode:false,drain:0,bAtk:0,bAtkT:0,bHaste:0,bHasteT:0,bLs:0,bLsT:0,bCrit:0,bCritT:0,bDr:0,bDrT:0,jbT:0};calcStats(M);M.hp=M.max;return M}
 function refit(M){const o=M.max;calcStats(M);if(!M.dead)M.hp=Math.max(1,Math.min(M.max,M.hp+Math.max(0,M.max-o)))}
 function gainXp(W,n,x,y){let up=0;for(const M of W.party){if(M.lv>=LV_MAX)continue;M.xp+=n;while(M.lv<LV_MAX&&M.xp>=xpNeed(M.lv)){M.xp-=xpNeed(M.lv);M.lv++;up++;const o=M.max;calcStats(M);if(!M.dead)M.hp=Math.min(M.max,M.hp+(M.max-o)+Math.round(M.max*.1))}if(M.lv>=LV_MAX)M.xp=0}
   W.ev.push({k:'text',x,y:y-10,s:'+'+n+' 경험',c:'#e8d48a',small:1});
@@ -850,8 +854,10 @@ function gainXp(W,n,x,y){let up=0;for(const M of W.party){if(M.lv>=LV_MAX)contin
 function setTeam(W,ids){ids=ids.filter((id,i)=>W.own[id]&&ids.indexOf(id)===i).slice(0,3);if(!ids.length||W.map.room||W.over)return false;
   W.team=ids;W.party=ids.map(id=>W.own[id]);W.act=0;W.assist=[];W.fields=[];W.turrets=[];for(const id in W.own){const m=W.own[id];m.mode=false;m.formT=0;m.stk=0;m.maki=0}W.pl.st='idle';W.pl.shield=0;for(const M of W.party){M.dead=false;M.hp=Math.max(1,Math.min(M.max,M.hp))}W.hap=0;applyBonds(W);W.ev.push({k:'team'});W.ev.push({k:'save'});return true}
 /* 뽑기 */
-function ownChar(W,id){const o=W.own[id];if(!o){W.own[id]=mkMember(id);return'new'}W.inv.insight=(W.inv.insight||0)+GACHA.insight[o.c.star];if(o.brk<BRK_MAX){o.brk++;refit(o);return'brk'}return'insight'}   // 가진 사람이 또 나오면 늘 깨달음을 받고, 돌파가 덜 찼으면 한계돌파도 한다
+function ownChar(W,id){const o=W.own[id];if(!o){W.own[id]=mkMember(id);return'new'}W.inv.insight=(W.inv.insight||0)+GACHA.insight[o.c.star];if(o.brk<BRK_MAX){o.brk++;refit(o);return'brk'}
+  if(o.c.star===5){W.shard=(W.shard||0)+1;if(W.shard>=SHARD_PICK){W.shard-=SHARD_PICK;W.pick++}return'shard'}if(o.c.star===4){W.tix++;return'tix'}return'insight'}   // 가진 사람이 또 나오면 늘 깨달음을 받고, 돌파가 덜 찼으면 한계돌파도 한다
 /* 무공 강화 (상한은 한계돌파 단계 + 1) */
+function trUp(W,M,line){if(!M||!TR_LINE[line]||M.tr[line]>=TR_MAX)return false;const c=trCost(M.tr[line]+1);if((W.inv.insight||0)<c)return false;W.inv.insight-=c;M.tr[line]++;refit(M);W.ev.push({k:'save'});return true}
 function mgUp(W,M,line){if(!M||!MG_LINE[line])return false;const to=M.mg[line]+1;if(to>mgCap(M))return false;const c=mgCost(M,to);if(!canPay(W,c))return false;pay(W,c);M.mg[line]=to;W.ev.push({k:'save'});return true}
 function pull1(W,rnd){rnd=rnd||Math.random;W.pity++;let star=3;const r=rnd();if(W.pity>=GACHA.pity||r<GACHA.rate[5]){star=5;W.pity=0}else if(r<GACHA.rate[5]+GACHA.rate[4])star=4;
   const pool=CHAR_IDS.filter(id=>CHARS[id].star===star),id=pool[Math.floor(rnd()*pool.length)];return{id,star,res:ownChar(W,id)}}
@@ -880,7 +886,7 @@ function newStats(){return{time:0,taken:0,dealt:0,just:0,kills:0,falls:0}}
 function mkWorld(seed,sv){
   const W={seed:seed||1,rng:mkRng(seed||1),t:0,ev:[],own:{},team:[],party:[],act:0,swapCd:0,revive:1,stats:newStats(),run:null,clears:sv&&sv.clears||0,
     inv:Object.assign({ore:0,steel:0,insight:0},sv&&sv.inv),arms:{},loot:null,tix:sv&&sv.tix!=null?sv.tix:GACHA.start,pity:sv&&sv.pity||0,
-    reg:sv&&REGION[sv.reg]?sv.reg:'shaanxi',cleared:Object.assign({},sv&&sv.cleared),daily:Object.assign({d:'',el:{},hb:{}},sv&&sv.daily),pullN:sv&&sv.pullN||0,pick:sv&&sv.pick||0,
+    reg:sv&&REGION[sv.reg]?sv.reg:'shaanxi',cleared:Object.assign({},sv&&sv.cleared),daily:Object.assign({d:'',el:{},hb:{}},sv&&sv.daily),pullN:sv&&sv.pullN||0,pick:sv&&sv.pick||0,shard:sv&&sv.shard||0,
     hap:0,jw:null,jq:-1,met:Object.assign({},sv&&sv.met),tower:Object.assign({best:0},sv&&sv.tower),week:Object.assign({k:'',got:{}},sv&&sv.week),ach:Object.assign({},sv&&sv.ach),life:Object.assign({kill:0,just:0,joint:0,week:0},sv&&sv.life),
     stop:0,slow:0,freeze:0,over:false,done:false,result:false,
     pl:{qSk:0,qUlt:0,x:0,y:0,fx:0,fy:-1,st:'idle',t:0,combo:0,comboT:0,buf:0,inv:0,dodgeCd:0,vx:0,vy:0,shield:0,shieldT:0,just:false,hide:false,tl:null,ti:0,dur:0,parryT:0,dbT:0}};
@@ -1968,7 +1974,7 @@ function gachaCard(g,W_,H_,A,r){
   for(let i=0;i<r.star;i++){const st=.3+i*.09;if(t<st)break;const z=Math.max(1,1.8-(t-st)*6),x=cx+(i-(r.star-1)/2)*17;gtxt(g,'★',x,cy+86,col,Math.round(13*z))}
   if(t>.45)gtxt(g,c.n,cx,cy+108,'#fff',17);
   if(t>.6)gtxt(g,c.sect+' · '+ELEM[c.elem].n,cx,cy+123,ELEM[c.elem].c,10,'G9');
-  if(t>.75)gtxt(g,r.res==='new'?'새로 얻었다':r.res==='brk'?'한계돌파':'깨달음 +'+GACHA.insight[r.star],cx,cy+139,r.res==='new'?'#9fe89a':'#d8d2c0',10,'G9');
+  if(t>.75)gtxt(g,r.res==='new'?'새로 얻었다':r.res==='brk'?'한계돌파':r.res==='shard'?'선택권 조각 +1':r.res==='tix'?'초빙패 +1 · 깨달음 +'+GACHA.insight[r.star]:'깨달음 +'+GACHA.insight[r.star],cx,cy+139,r.res==='new'?'#9fe89a':'#d8d2c0',10,'G9');
   if(r.star===5&&t>.9){g.globalAlpha=Math.min(1,(t-.9)*3);gtxt(g,'「'+c.ult.n+'」',cx,il?cy+66-H_*.56-10:cy-74,'#ffe45a',13);g.globalAlpha=1}
   if(t<.25){g.fillStyle='rgba(255,255,255,'+(1-t/.25)*(r.star===5?1:.6)+')';g.fillRect(0,0,W_,H_)}
   if(t>1.1&&Math.floor(t*2)%2===0)gtxt(g,A.i<A.res.length-1?'눌러서 다음':'눌러서 닫기',cx,H_-26,'#9aa1a8',9,'G9')}
@@ -1987,8 +1993,8 @@ function buildTitle(sv){const all=CHAR_IDS.filter(id=>CHARS[id].star===5&&IMG['i
   if(IMG.bg_title)$('tBg').style.backgroundImage=`url(${IMG.bg_title})`;if(id)$('tCh').style.backgroundImage=`url(${IMG['il_'+id]})`;
   $('go').textContent=sv?'이어서 한다':'강호로 나선다';const lv=Math.max(...W.party.map(M=>M.lv));$('tInfo').textContent=sv?`${REGION[W.reg].n} ${REGION[W.reg].tn} · 가진 사람 ${Object.keys(W.own).length}명 · 최고 Lv.${lv}`:'처음이라면 「놀이 방법」부터'}
 const SAVE='gf_save_v2',SAVE_OLD='gf_save_v1';
-function saveObj(){const o={v:2,own:{},team:W.team,clears:W.clears,inv:W.inv,arms:{},equip:{},tix:W.tix,pity:W.pity,reg:W.reg,cleared:W.cleared,daily:W.daily,pullN:W.pullN,pick:W.pick,tower:W.tower,week:W.week,ach:W.ach,life:W.life,met:W.met};for(const k in W.arms)o.arms[k]=W.arms[k].plus;
-  for(const id in W.own){const M=W.own[id];o.own[id]={lv:M.lv,xp:M.xp,brk:M.brk,mg:M.mg};if(M.arm)o.equip[id]=M.arm.k}return o}
+function saveObj(){const o={v:2,own:{},team:W.team,clears:W.clears,inv:W.inv,arms:{},equip:{},tix:W.tix,pity:W.pity,reg:W.reg,cleared:W.cleared,daily:W.daily,pullN:W.pullN,pick:W.pick,shard:W.shard,tower:W.tower,week:W.week,ach:W.ach,life:W.life,met:W.met};for(const k in W.arms)o.arms[k]=W.arms[k].plus;
+  for(const id in W.own){const M=W.own[id];o.own[id]={lv:M.lv,xp:M.xp,brk:M.brk,mg:M.mg,tr:M.tr};if(M.arm)o.equip[id]=M.arm.k}return o}
 let noSave=false;   // 서버 기록을 받아 다시 여는 동안에는 기기 기록을 덮어쓰지 않는다
 function saveNow(){if(!W||noSave)return;try{localStorage.setItem(SAVE,JSON.stringify(saveObj()))}catch(e){}if(typeof cloudTouch==='function')cloudTouch()}
 function loadSave(){try{const o=JSON.parse(localStorage.getItem(SAVE));if(o&&o.v===2)return o}catch(e){}try{const o=JSON.parse(localStorage.getItem(SAVE_OLD));if(o&&o.v===1)return o}catch(e){}return null}
@@ -2042,7 +2048,11 @@ function bondBox(c){const L=bondsOfChar(c.id).filter(b=>b.k==='bond'),inT=W.team
   const chip=id=>{const o=CHARS[id];return `<button class="bch${W.own[id]?'':' no'}" data-go="${id}"><div class="sp" style="background-image:url(${IMG[o.art]})"></div><small style="color:${o.c}">${o.n}</small></button>`};
   return `<div class="mg"><b>인연</b> <span class="sub">같은 팀에 있으면 두 사람 모두 피해가 오른다. 싸우다 보면 합격 게이지가 차고, 가득 차면 「합격!」 단추를 눌러 합동 필살기를 쓴다. 얼굴을 누르면 그 사람을 본다.</span>${L.map(b=>{const on=inT&&W.team.includes(b.o);return `<div class="bd${on?' on':''}">${chip(b.o)}<div><b>${on?'✓ ':''}「${b.n}」</b> <span class="sub">피해 +${pc(b.v)} · 합동기 「${b.j}」</span><br><span class="sub">${b.d}</span></div></div>`}).join('')}
     <div class="bd${inT&&mates.some(id=>W.team.includes(id))?' on':''}">${mates.map(chip).join('')}<div><b>「동문」</b> <span class="sub">피해 +${pc(SECT_DM)} · 합동기 「${SECT_JOINT[c.sk0]}」</span><br><span class="sub">같은 ${c.sect} 사람</span></div></div></div>`}
-function mgBox(M){const cap=mgCap(M);let h=`<div class="mg"><b>무공 강화</b> <span class="sub">상한 ${cap}단계 (한계돌파 ${M.brk}단계${cap<MG_MAX?' · 돌파를 하면 한 단계씩 열린다':''}) · 깨달음 ${W.inv.insight||0}</span>`;
+/* 수련 칸: 깨달음으로 공격·체력·방어를 올린다 */
+function trBox(M){const ins=W.inv.insight||0;let h=`<div class="mg"><b>수련</b> <span class="sub">깨달음으로 이 사람의 능력치를 올린다 · 가진 깨달음 <b style="color:#f0c040">${ins}</b></span>`;
+  for(const k in TR_LINE){const n=M.tr[k],c=trCost(n+1),mx=n>=TR_MAX;h+=`<div class="arm"><div><b>${TR_LINE[k]} ${n}단계</b> <span class="sub">${k==='d'?'방어 +'+TR_V.d*n:TR_LINE[k]+' +'+pc(TR_V[k]*n)}</span></div><div>${mx?'<button disabled>끝</button>':`<button data-tr="${k}"${ins>=c?' class="pri"':' disabled'}>${n+1}단계로<small>깨달음 ${c}</small></button>`}</div></div>`}
+  return h+'</div>'}
+function mgBox(M){const cap=mgCap(M);let h=`<div class="mg"><b>무공 강화</b> <span class="sub">상한 ${cap}단계 (한계돌파 ${M.brk}단계${cap<MG_MAX?' · 돌파를 하면 한 단계씩 열린다':''})</span>`;
   for(const k in MG_LINE){const lv=M.mg[k],to=lv+1;h+=`<div class="arm"><div><b>${MG_LINE[k]}</b> ${lv}단계 <span class="sub">피해 +${Math.round((lv-1)*MG_STEP*100)}%</span></div><div class="ab2">`;
     if(lv>=MG_MAX)h+=`<button disabled>끝까지 올림</button>`;else if(to>cap)h+=`<button disabled>한계돌파 ${to-1}단계 필요</button>`;else{const c=mgCost(M,to);h+=`<button data-mg="${k}"${canPay(W,c)?' class="pri"':' disabled'}>${to}단계로<small>${costT(c)}</small></button>`}
     h+=`</div></div>`}
@@ -2053,13 +2063,14 @@ function buildTeam(){
   const sel=teamPick&&CHARS[teamPick]?teamPick:W.team[0],c=CHARS[sel],M=W.own[sel];teamPick=sel;
   let h=`<div class="slots">${[0,1,2].map(i=>{const m=W.party[i];return `<div class="slot${m&&m.id===sel?' sel':''}"${m?` data-go="${m.id}"`:''}>${m?`<div class="sp" style="background-image:url(${IMG[m.c.art]})"></div><small>${m.c.n}</small>`:'<small>빈 자리</small>'}</div>`}).join('')}</div>`;
   h+=`<p class="sub" style="margin:4px 0">지금 편성의 인연: ${W.bonds.length?W.bonds.map(b=>`<b style="color:#ffe45a">「${b.n}」</b> ${CHARS[b.a].n}·${CHARS[b.b].n}`).join(' / '):'없음 (인연이 있어야 합동 필살기를 쓸 수 있다)'}${W.team.length===3&&W.team.some(h=>W.team.every(o=>o===h||bondOf(h,o)))?'<br><b style="color:#ffe45a">세 사람 합격 「삼재합격」</b> — 한 사람이 나머지 둘과 모두 이어져 있어 셋이 함께 친다 (피해 1.5배)':''}</p>`;
-  h+=`<div class="hc det">${charCard(c,M)}${brkBox(c,M)}${bondBox(c)}${M?mgBox(M)+`<div class="row3">${[0,1,2].map(i=>`<button data-slot="${i}" class="${W.team[i]===sel?'pri':''}">${i+1}번 자리${W.team[i]===sel?' ✓':''}</button>`).join('')}</div>`:'<p class="sub">아직 없는 사람. 초빙으로 얻는다.</p>'}</div>`;
+  h+=`<div class="hc det">${charCard(c,M)}${brkBox(c,M)}${bondBox(c)}${M?trBox(M)+mgBox(M)+`<div class="row3">${[0,1,2].map(i=>`<button data-slot="${i}" class="${W.team[i]===sel?'pri':''}">${i+1}번 자리${W.team[i]===sel?' ✓':''}</button>`).join('')}</div>`:'<p class="sub">아직 없는 사람. 초빙으로 얻는다.</p>'}</div>`;
   for(const sk in SECT){const S=SECT[sk];h+=`<div class="sect"><span style="color:${ELEM[S.elem].c}">${S.n}</span>`;
     for(const id of CHAR_IDS){const k=CHARS[id];if(k.sk0!==sk)continue;const m=W.own[id];h+=`<button class="cc${m?'':' no'}${id===sel?' sel':''}${W.team.includes(id)?' in':''}" data-id="${id}"><div class="sp" style="background-image:url(${IMG[k.art]})"></div><small>${stars(k.star)}</small><small>${k.n}</small><small class="sub">${m?'Lv.'+m.lv+(m.brk?' +'+m.brk:''):'없음'}</small></button>`}
     h+=`</div>`}
   $('teamBox').innerHTML=h;
   for(const b of $('teamBox').querySelectorAll('.cc'))b.addEventListener('click',()=>{teamPick=b.dataset.id;buildTeam();$('pTeam').scrollTop=0});
   for(const b of $('teamBox').querySelectorAll('[data-go]'))b.addEventListener('click',()=>{teamPick=b.dataset.go;buildTeam();$('pTeam').scrollTop=0});
+  for(const b of $('teamBox').querySelectorAll('[data-tr]'))b.addEventListener('click',()=>{if(trUp(W,W.own[sel],b.dataset.tr)){takeEvents(W);buildTeam()}});
   for(const b of $('teamBox').querySelectorAll('[data-mg]'))b.addEventListener('click',()=>{if(mgUp(W,W.own[sel],b.dataset.mg)){takeEvents(W);buildTeam()}});
   for(const b of $('teamBox').querySelectorAll('[data-slot]'))b.addEventListener('click',()=>{const i=+b.dataset.slot,t=W.team.slice(),at=t.indexOf(sel);
     if(at===i){if(t.length>1)t.splice(i,1)}else{if(at>=0)t[at]=t[i];if(i<t.length)t[i]=sel;else t.push(sel)}
@@ -2107,9 +2118,9 @@ let dexPick=null;
 /* 초빙(뽑기) */
 function buildGacha(res){for(const n of [5,4,3])vidPre('gacha'+n+'.mp4');   // 등급 영상을 미리 받아 둔다
   let h=`<p class="mats">초빙패 <b>${W.tix}</b> · 깨달음 <b>${W.inv.insight||0}</b></p><p class="sub">★5 ${GACHA.rate[5]*100}% · ★4 ${GACHA.rate[4]*100}% · ★3 ${100-(GACHA.rate[5]+GACHA.rate[4])*100}%. ★5 보장까지 ${GACHA.pity-W.pity}번. 가진 사람이 또 나오면 한계돌파(다섯 단계)를 하고 깨달음도 받는다. 한계돌파를 해야 무공 강화의 상한이 열린다(편성 창). 초빙패: 하루 첫 접속 ${GACHA.daily}장 · 던전 처음 깨면 10장 · 깰 때마다 3장 · 들판 정예 1장.</p>
-  <p class="sub"><b style="color:#f0c040">선택권 ${W.pick}장</b> — ${GACHA.pick}번 뽑을 때마다 한 장. 다음 선택권까지 ${GACHA.pick-W.pullN%GACHA.pick}번.</p>${W.pick>0?`<div class="pk">${CHAR_IDS.filter(id=>CHARS[id].star===5).map(id=>`<button data-pick="${id}">${CHARS[id].n}<br><span class="sub">${CHARS[id].sect}${W.own[id]?' · 돌파 '+W.own[id].brk:''}</span></button>`).join('')}</div><p class="sub">선택권으로 받을 ★5를 누른다. 가진 사람이면 한계돌파가 한 단계 오른다.</p>`:''}
+  <p class="sub"><b style="color:#f0c040">선택권 ${W.pick}장</b> — ${GACHA.pick}번 뽑을 때마다 한 장. 다음 선택권까지 ${GACHA.pick-W.pullN%GACHA.pick}번.<br>선택권 조각 ${W.shard||0}/${SHARD_PICK} — 5돌파를 마친 ★5가 또 나오면 한 조각. ${SHARD_PICK}조각이면 선택권 한 장. (5돌파한 ★4가 또 나오면 초빙패 1)</p>${W.pick>0?`<div class="pk">${CHAR_IDS.filter(id=>CHARS[id].star===5).map(id=>`<button data-pick="${id}">${CHARS[id].n}<br><span class="sub">${CHARS[id].sect}${W.own[id]?' · 돌파 '+W.own[id].brk:''}</span></button>`).join('')}</div><p class="sub">선택권으로 받을 ★5를 누른다. 가진 사람이면 한계돌파가 한 단계 오른다.</p>`:''}
   <div class="row3"><button data-n="1" class="pri"${W.tix<1?' disabled':''}>한 번</button><button data-n="10" class="pri"${W.tix<10?' disabled':''}>열 번</button></div>`;
-  if(res)h+=`<div class="pulls">${res.map(r=>{const c=CHARS[r.id];return `<div class="pull s${r.star}"><div class="sp" style="background-image:url(${IMG[c.art]})"></div><div><b>${stars(r.star)} ${c.n}</b> <span class="sub">${c.sect}</span><br><span class="sub">${r.res==='new'?'<b style="color:#9fe89a">새로 얻음</b>':r.res==='brk'?'한계돌파 '+W.own[r.id].brk+'단계 · 깨달음 +'+GACHA.insight[r.star]:'깨달음 +'+GACHA.insight[r.star]}</span></div></div>`}).join('')}</div>`;
+  if(res)h+=`<div class="pulls">${res.map(r=>{const c=CHARS[r.id];return `<div class="pull s${r.star}"><div class="sp" style="background-image:url(${IMG[c.art]})"></div><div><b>${stars(r.star)} ${c.n}</b> <span class="sub">${c.sect}</span><br><span class="sub">${r.res==='new'?'<b style="color:#9fe89a">새로 얻었다</b>':r.res==='brk'?'한계돌파 +1 · 깨달음 +'+GACHA.insight[r.star]:r.res==='shard'?'<b style="color:#f0c040">선택권 조각 +1</b> · 깨달음 +'+GACHA.insight[r.star]:r.res==='tix'?'초빙패 +1 · 깨달음 +'+GACHA.insight[r.star]:'깨달음 +'+GACHA.insight[r.star]}</span></div></div>`}).join('')}</div>`;
   $('gachaBox').innerHTML=h;
   for(const b of $('gachaBox').querySelectorAll('[data-pick]'))b.addEventListener('click',()=>{const r=pickChar(W,b.dataset.pick);takeEvents(W);if(!r)return;buildGacha([r]);gachaShow([r],()=>{})});
   for(const b of $('gachaBox').querySelectorAll('[data-n]'))b.addEventListener('click',()=>{const r=pull(W,+b.dataset.n);takeEvents(W);if(!r)return;buildGacha(r);gachaShow(r,()=>{})})}
