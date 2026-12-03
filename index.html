@@ -2351,9 +2351,9 @@ function bindInput(){
   $('overGo').addEventListener('click',()=>{revive(W);show(null)});
   $('resGo').addEventListener('click',()=>{leaveRun(W);show(null)});$('resAgain').addEventListener('click',()=>{leaveRun(W,'again');show(null)});$('resStay').addEventListener('click',()=>show(null));
   document.addEventListener('contextmenu',e=>e.preventDefault());
-  // 아이폰: 두 번 톡 치거나 두 손가락으로 벌려도 화면이 확대되지 않게 한다(글 입력 칸은 빼고)
+  // 아이폰: 두 번 톡 치거나 두 손가락으로 벌려도 화면이 확대되지 않게 한다(글 입력 칸은 빼고). 확대만 막고 누름은 그대로 전한다 — 막기만 하면 빠르게 연달아 누르는 것이 먹히지 않는다
   for(const k of ['gesturestart','gesturechange','gestureend'])document.addEventListener(k,e=>e.preventDefault(),{passive:false});
-  {let lt=0;document.addEventListener('touchend',e=>{const n=Date.now(),t=e.target;if(n-lt<350&&!(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'))){e.preventDefault();if(t&&t.click&&t.closest&&t.closest('button,.cc,.slot,summary,[data-go]'))t.click()}lt=n},{passive:false});
+  {let lt=0;document.addEventListener('touchend',e=>{const n=Date.now(),t=e.target;if(n-lt<350&&!(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'))){e.preventDefault();if(t&&t.click)t.click()}lt=n},{passive:false});
    document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false})}addEventListener('resize',resize)}
 async function boot(){
   cv=$('cv');cx=cv.getContext('2d');await loadImages();try{await Promise.all([document.fonts.load('10px G9'),document.fonts.load('10px G11')])}catch(e){}
