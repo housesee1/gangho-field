@@ -124,7 +124,7 @@ button.pri{background:#7a3b2a;border-color:#c2643f}
     <p>오른쪽 위 <b>지도</b>로 지방 여섯 곳을 오간다. 지방마다 마을·들판·던전이 있고 권장 레벨이 다르다. 막지는 않지만, 적이 나보다 레벨이 3 넘게 높으면 내 공격은 덜 먹히고 더 아프게 맞는다.</p>
     <p>적을 쓰러뜨리면 <b>세 사람 모두 경험치</b>를 받는다. 적 체력 옆의 숫자가 적의 레벨. 레벨과 재료는 이 기기에 저장된다.</p>
     <p>던전에서 <b>철광석·정강·지방 특산·보구 조각</b>이 나오고, 들판에서 특산을 줍는다. 마을 <b>대장간</b>에서 무기를 만들고 강화한다. 계열 조각을 모으면 <b style="color:#f0c040">문파 보구</b>를 만든다.</p>
-    <p><b>초빙패</b>: 하루 첫 접속 20장, 하루 임무를 다 하면 35장, 던전을 깰 때마다 6장(상급 10장, 처음 깨면 더), 들판 정예(지방마다 하루 한 번) 2장. 무극천·주간 토벌·업적에서도 나온다. 쉰 번 뽑을 때마다 ★5를 골라 받는 <b>선택권</b>이 나온다.</p>
+    <p><b>초빙패</b>: 하루 첫 접속 20장, 하루 임무를 다 하면 35장, 던전을 깨면 6장(상급 10장) — 하루 첫 판에만. 처음 깨는 던전은 따로 더 준다. 들판 정예(지방마다 하루 한 번) 2장. 무극천·주간 토벌·업적에서도 나온다. 쉰 번 뽑을 때마다 ★5를 골라 받는 <b>선택권</b>이 나온다.</p>
     <p><b>무공 강화</b>(편성 창): 기본 공격·기술·궁극기를 따로 올린다. 올릴 수 있는 상한은 <b>한계돌파 단계 + 1</b>이고, 던전의 비급 잔결과 깨달음으로 뚫는다.</p>
     <p class="sub">계열 상성: <span style="color:#f0c040">불가</span> → <span style="color:#d0506a">마도</span> → <span style="color:#6fc3e8">도가</span> → <span style="color:#9fe0a0">검문</span> → <span style="color:#c9a0f0">세외</span> → <span style="color:#f0c040">불가</span> (화살표 쪽에 강하다. 유리하면 피해 숫자가 주황색에 느낌표, 불리하면 회색)<br>컴퓨터: 방향키 · J 공격 · K 회피 · L 기술 · I 궁극기 · 1~3 교체</p>
 </details><h1 style="margin-top:10px">소리</h1><div class="vol"><span>배경음악</span><input type="range" id="vol_b" min="0" max="100" step="5"><b id="volT_b"></b></div><div class="vol"><span>효과음</span><input type="range" id="vol_s" min="0" max="100" step="5"><b id="volT_s"></b></div><p class="sub">막대를 맨 왼쪽으로 밀면 꺼진다. 폰이 무음 모드면 소리가 안 날 수 있다.</p><h1 style="margin-top:10px">자동 공격</h1><div id="autoBox" class="row3"><button data-k="on">켬</button><button data-k="off">끔</button></div><p class="sub">켜면 <b>멈춰 서 있을 때</b> 가까운 적을 저절로 평타로 친다. 움직이는 동안에는 치지 않는다. 회피·기술·궁극기·교체·합격은 직접 누른다. 공격 단추는 그대로 쓸 수 있다.</p><h1 id="helpT" style="margin-top:10px">조준 방식</h1><div id="aimBox"><button data-k="auto">자동</button><button data-k="dir">방향 보정</button><button data-k="drag">끌어서 조준</button></div><p class="sub" id="aimD"></p><h1 style="margin-top:14px">궁극기 연출</h1><div id="aimBox2"><div id="ufxBox" class="row3"><button data-k="always">매번</button><button data-k="first">방마다 처음만</button><button data-k="off">끔</button></div></div><h1 style="margin-top:14px">인물</h1><div id="helpBox"></div><h1 style="margin-top:14px">연계</h1><p class="sub">서로 다른 사람의 상태가 한 적에게 겹치면 터진다. 교체하며 이어 가면 된다.</p><div id="comboBox"></div><button id="helpX" class="pri">닫기</button><div class="row3" id="testBox" style="display:none"><button id="tAll">전원 얻기 (시험용)</button><button id="tTix">초빙패 +10 (시험용)</button></div><h1 style="margin-top:14px">이펙트 방식</h1><div id="hdBox" class="row3"><button data-k="new">새 방식</button><button data-k="old">옛 방식</button></div><p class="sub">새 방식은 이펙트만 고해상도로 그린다(빛 번짐·입자). 느리거나 마음에 안 들면 옛 방식으로.</p><button id="hLogin">로그인</button><button id="wipe">기록 지우고 처음부터</button></div></div>
@@ -475,7 +475,7 @@ const TR_MAX=10,TR_LINE={a:'공격',h:'체력',d:'방어'},TR_V={a:.03,h:.04,d:3
 /* 5돌파한 사람이 또 나오면: ★5 선택권 조각 1(SHARD_PICK개 = 선택권 1장) · ★4 초빙패 1. 깨달음은 늘 받는다 */
 const SHARD_PICK=3;
 function mgCost(M,to){return to===2?{m_lo:3}:to===3?{m_lo:6}:to===4?{m_mid:5}:to===5?{m_mid:9}:{m_hi:8,['f_'+M.c.elem]:6}}
-const GACHA={rate:{5:.05,4:.17},pity:40,start:30,pick:50,daily:20,run:6,hard:10,elite:2,insight:{3:1,4:3,5:10}}; // pick: 이만큼 뽑을 때마다 ★5 선택권 한 장 · daily: 하루 첫 접속 초빙패
+const GACHA={rate:{5:.05,4:.17},pity:40,start:30,pick:50,daily:20,run:6,hard:10,runCap:1,elite:2,insight:{3:1,4:3,5:10}}; // pick: 이만큼 뽑을 때마다 ★5 선택권 한 장 · daily: 하루 첫 접속 초빙패
 
 /* ── 무기 ── 종류(wt)만 맞으면 누구나. tier 1 일반(제작) · 2 문파 보구(그 문파만, 조각 모아 제작 + 채주 상자에서 낮은 확률로 통째) · 3 강호 십대 신병(아직 없음)
    보구는 전부 같은 틀: 공격 +44 · 치명 확률 +10% · 치명 피해 +20% + 문파마다 한 줄(공격 관련). fx: crit·cd 치명 / atkB 기본 공격 · skB 기술 · ultB 궁극기 · dotB 독·출혈 피해 더하기 */
@@ -889,7 +889,9 @@ function pull(W,n,rnd){if(W.tix<n)return null;W.tix-=n;W.daily.q.pull+=n;const o
 /* 선택권으로 ★5 한 사람을 골라 받는다 (가진 사람이면 한계돌파) */
 function pickChar(W,id){if(W.pick<1||!CHARS[id]||CHARS[id].star!==5)return null;W.pick--;const res=ownChar(W,id);W.ev.push({k:'save'});return{id,star:5,res}}
 /* 날이 바뀌면: 초빙패를 주고, 들판 정예와 특산이 다시 난다. today = 'YYYY-MM-DD' (화면 쪽에서 넘긴다) */
-const newQ=()=>({kill:0,run:0,joint:0,tower:0,pull:0,got:{}});
+const newQ=()=>({kill:0,run:0,joint:0,tower:0,pull:0,rt:0,got:{}});
+/* 던전 상자의 초빙패는 하루 GACHA.runCap판(= 한 판)까지만 나온다(일반·상급 합쳐서, 사용자 결정 12/3). 처음 깰 때 주는 덤은 횟수와 상관없다 */
+function runTix(W,base){const q=W.daily.q;if((q.rt||0)>=GACHA.runCap)return 0;q.rt=(q.rt||0)+1;return base}
 function dayTick(W,today){if(!today||W.daily.d===today)return false;W.daily={d:today,el:{},hb:{},q:newQ()};W.tix+=GACHA.daily;W.ev.push({k:'save'});return true}
 function ownAll(W){for(const id of CHAR_IDS)if(!W.own[id])W.own[id]=mkMember(id);W.ev.push({k:'save'})}
 
@@ -1241,7 +1243,7 @@ function stepPlayer(W,dt,I){
 
 /* 채주 상자: 정강 3·철광석 4·보구 조각 1(4할은 2)·초빙패 2(처음 깰 때 5 더). 3%로 편성한 문파의 보구가 통째로 나온다(이미 다 가졌으면 조각 2) */
 function chestLoot(W){if(W.map.week!=null)return weekLoot(W);W.daily.q.run++;if(W.run&&W.run.hard)return hardLoot(W);const R=REGION[W.reg],first=!W.cleared[W.reg];W.cleared[W.reg]=(W.cleared[W.reg]||0)+1;W.first=first;
-  const el='f_'+(R.frag==='any'?Object.keys(ELEM)[Math.floor(W.rng()*5)]:R.frag),o={ore:4,steel:3,tix:GACHA.run+(first?10:0)};o[el]=2+(W.rng()<.4?1:0);o[R.spec]=2+(W.rng()<.5?1:0);o[R.mg]=2+(W.rng()<.5?1:0);W.drop=null;   // 처음 깨면 초빙패 10장 더
+  const el='f_'+(R.frag==='any'?Object.keys(ELEM)[Math.floor(W.rng()*5)]:R.frag),o={ore:4,steel:3,tix:runTix(W,GACHA.run)+(first?10:0)};o[el]=2+(W.rng()<.4?1:0);o[R.spec]=2+(W.rng()<.5?1:0);o[R.mg]=2+(W.rng()<.5?1:0);W.drop=null;   // 처음 깨면 초빙패 10장 더
   if(W.rng()<.03){const c=Object.keys(WEAPON).filter(k=>WEAPON[k].tier===2&&!W.arms[k]&&W.party.some(M=>M.c.sect===WEAPON[k].sect));if(c.length){const k=c[Math.floor(W.rng()*c.length)];W.arms[k]={k,plus:0};W.drop=k}else o[el]+=2}
   loot(W,o);W.ev.push({k:'save'})}
 function stepShots(W,dt){
@@ -1336,7 +1338,7 @@ const achReady=W=>ACH.filter(a=>!W.ach[a.id]&&achDone(W,a)).length;
 
 /* ── 상급 던전 보상: 초빙패 5(처음 깨면 15 더) · 비급 잔결(상) · 보구 조각 넉넉히 · 깨달음 · 8%로 보구 통째 ── */
 function hardLoot(W){const R=REGION[W.reg],first=!W.clearedH[W.reg];W.clearedH[W.reg]=(W.clearedH[W.reg]||0)+1;W.first=first;W.drop=null;
-  const el='f_'+(R.frag==='any'?Object.keys(ELEM)[Math.floor(W.rng()*5)]:R.frag),o={ore:6,steel:6,tix:GACHA.hard+(first?15:0),m_hi:2+(W.rng()<.5?1:0),insight:2};o[el]=4+(W.rng()<.5?1:0);o[R.spec]=3+(W.rng()<.5?1:0);
+  const el='f_'+(R.frag==='any'?Object.keys(ELEM)[Math.floor(W.rng()*5)]:R.frag),o={ore:6,steel:6,tix:runTix(W,GACHA.hard)+(first?15:0),m_hi:2+(W.rng()<.5?1:0),insight:2};o[el]=4+(W.rng()<.5?1:0);o[R.spec]=3+(W.rng()<.5?1:0);
   if(W.rng()<.08){const c=Object.keys(WEAPON).filter(k=>WEAPON[k].tier===2&&!W.arms[k]&&W.party.some(M=>M.c.sect===WEAPON[k].sect));if(c.length){const k=c[Math.floor(W.rng()*c.length)];W.arms[k]={k,plus:0};W.drop=k}else o[el]+=3}
   loot(W,o);W.ev.push({k:'save'})}
 /* ── 하루 임무: 날마다 새로. 하나하나 초빙패, 다 하면 덤 ── */
@@ -2125,7 +2127,7 @@ function onEvent(W,e){
   else if(e.k==='bossOut'){const T=BOSS_TALK[e.key];if(T)say(ENEMY[e.key],T.out,3)}
   else if(e.k==='over')setTimeout(()=>show('pOver'),700);
   else if(e.k==='result'){const s=W.stats,mm=Math.floor(s.time/60),ss=Math.floor(s.time%60);
-    $('resT').textContent=W.map.week!=null?'검귀 독고패를 쓰러뜨렸다'+(W.first?' — 이번 주 보상!':' (이번 주 보상은 이미 받음)'):REGION[W.reg].dun.n+(W.run&&W.run.hard?' 상급':'')+'을(를) 깼다'+(W.first?' — 처음!':'');$('resBox').innerHTML=`<div><span>걸린 시간</span><b>${mm}분 ${ss}초</b></div><div><span>입힌 피해</span><b>${s.dealt.toLocaleString()}</b></div><div><span>받은 피해</span><b>${s.taken.toLocaleString()}</b></div><div><span>간발 회피</span><b>${s.just}번</b></div><div><span>쓰러진 횟수</span><b>${s.falls}번</b></div><div><span>얻은 것</span><b>${Object.keys(W.loot||{}).map(k=>(MATS[k]||'초빙패')+' '+W.loot[k]).join(' · ')||'없음'}</b></div>`+(W.drop?`<div><span style="color:#f0c040">보구가 통째로 나왔다!</span><b style="color:#f0c040">${WEAPON[W.drop].n}</b></div>`:'');
+    $('resT').textContent=W.map.week!=null?'검귀 독고패를 쓰러뜨렸다'+(W.first?' — 이번 주 보상!':' (이번 주 보상은 이미 받음)'):REGION[W.reg].dun.n+(W.run&&W.run.hard?' 상급':'')+'을(를) 깼다'+(W.first?' — 처음!':'');$('resBox').innerHTML=`<div><span>걸린 시간</span><b>${mm}분 ${ss}초</b></div><div><span>입힌 피해</span><b>${s.dealt.toLocaleString()}</b></div><div><span>받은 피해</span><b>${s.taken.toLocaleString()}</b></div><div><span>간발 회피</span><b>${s.just}번</b></div><div><span>쓰러진 횟수</span><b>${s.falls}번</b></div><div><span>얻은 것</span><b>${Object.keys(W.loot||{}).map(k=>(MATS[k]||'초빙패')+' '+W.loot[k]).join(' · ')||'없음'}</b></div>`+(W.map.week==null?`<div><span>던전 초빙패</span><b>하루 첫 판에만 나온다${W.loot&&W.loot.tix?'':' — 오늘은 이미 받았다'}</b></div>`:'')+(W.drop?`<div><span style="color:#f0c040">보구가 통째로 나왔다!</span><b style="color:#f0c040">${WEAPON[W.drop].n}</b></div>`:'');
     setTimeout(()=>show('pRes'),500)}}
 /* 우두머리 대화. 처음 만나면 멈추고 주고받는다(누르면 넘어간다). 다시 만나면 한 줄만 잠깐 띄우고 싸움은 멈추지 않는다 */
 let talkQ=null,sayT=0;
