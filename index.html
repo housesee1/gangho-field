@@ -553,6 +553,11 @@ function tpText(f,k){k=k||1;const a=[];if(f.crit)a.push('치명타 확률 +'+pc(
 /* 풀돌(★5 한계돌파 5단계) 궁극기 마무리 일격 「극의」의 배율 */
 const GEUK_MUL=3;
 
+/* ── 보유 보상: 가지고만 있어도 받는다. 문파 세 사람을 다 모으면 그 문파 사람의 피해 +HOLD.sect · 가진 사람 수(own)마다 모두 체력 +HOLD.v · 풀돌한 사람 수(max)마다 모두 공격 +HOLD.v ── */
+const HOLD={sect:.05,v:.03,own:[10,20,30,45],max:[5,15,30]};
+function holdOf(W){const ids=Object.keys(W.own),sect={};for(const sk in SECT)if(ids.filter(id=>CHARS[id].sk0===sk).length>=3)sect[sk]=1;const n=ids.length,mx=ids.filter(id=>W.own[id].brk>=BRK_MAX).length;
+  return{sect,n,mx,hp:HOLD.own.filter(x=>n>=x).length*HOLD.v,atk:HOLD.max.filter(x=>mx>=x).length*HOLD.v}}
+
 /* 인물별 피해 배율 — tools_tune.js가 봇 시험으로 맞춰 쓴 값(손으로 고쳐도 된다). 별마다 혼자 산채를 깨는 시간이 비슷해지게 한다 */
 const TUNE={"maeseolhwa":0.69,"hua4":0.784,"hua3":0.669,"jong5":0.884,"jong4":0.882,"jong3":1.011,"wudang5":1.153,"wudang4":1.24,"wudang3":1.26,"shaolin5":0.935,"shaolin4":1.012,"shaolin3":0.935,"jeonghye":1.066,"emei4":1.086,"emei3":0.957,"kunlun5":0.664,"kunlun4":0.727,"kunlun3":0.704,"cheongseong5":0.5,"cheongseong4":0.662,"cheongseong3":0.572,"jeomchang5":0.822,"jeomchang4":0.85,"jeomchang3":0.848,"gongdong5":1.185,"gongdong4":1.163,"gongdong3":1.144,"heukryeon":0.821,"demon4":0.809,"demon3":0.738,"blood5":0.598,"blood4":0.773,"blood3":0.714,"sado5":1.069,"sado4":1.343,"sado3":1.172,"ice5":0.933,"ice4":0.88,"ice3":0.913,"beggar5":1.064,"beggar4":1.112,"beggar3":1.094,"tang5":0.718,"tang4":0.686,"tang3":0.638};
 for(const id in TUNE)if(CHARS[id])CHARS[id].dm=TUNE[id];
@@ -878,7 +883,7 @@ function solid(W,x,y,r){const m=W.map,q=r*.7;
 function moveEnt(W,e,dx,dy,r){let ok=true;if(dx){if(!solid(W,e.x+dx,e.y,r))e.x+=dx;else ok=false}if(dy){if(!solid(W,e.x,e.y+dy,r))e.y+=dy;else ok=false}return ok}
 
 /* ── 인물(가진 사람 W.own[id], 편성 W.team → W.party) ── */
-function calcStats(M){const k=1+.08*(M.lv-1),w=M.arm&&WEAPON[M.arm.k];M.fx=(w&&w.fx)||{};M.max=Math.round(M.c.hp*k*(1+BRK_HP[M.c.star]*M.brk)*(1+TR_V.h*M.tr.h)*(1+(M.tpHp||0)));M.atk=M.c.atk*k*(1+TR_V.a*M.tr.a)+(w?armAtk(M.arm.k,M.arm.plus):0);M.def=M.c.def+2*(M.lv-1)+TR_V.d*M.tr.d;
+function calcStats(M){const k=1+.08*(M.lv-1),w=M.arm&&WEAPON[M.arm.k];M.fx=(w&&w.fx)||{};M.max=Math.round(M.c.hp*k*(1+BRK_HP[M.c.star]*M.brk)*(1+TR_V.h*M.tr.h)*(1+(M.tpHp||0))*(1+(M.hdHp||0)));M.atk=M.c.atk*k*(1+TR_V.a*M.tr.a)*(1+(M.hdAtk||0))+(w?armAtk(M.arm.k,M.arm.plus):0);M.def=M.c.def+2*(M.lv-1)+TR_V.d*M.tr.d;
   M.dmB=1+BRK_DM[M.c.star]*M.brk;M.pv=M.c.pas.v*(1+BRK_PV[M.brk]);M.bk=brkFx(M.c,M.brk)} // dmB 돌파 피해 배율 · pv 돌파로 커진 고유 능력 값
 function mkMember(id,sv){const c=CHARS[id],g=sv&&sv.mg||{},r=sv&&sv.tr||{},M={id,c,mg:{a:g.a||1,s:g.s||1,u:g.u||1},tr:{a:Math.min(TR_MAX,r.a|0),h:Math.min(TR_MAX,r.h|0),d:Math.min(TR_MAX,r.d|0),c:Math.min(TR_MAX,r.c|0)},arm:null,fx:{},lv:sv&&sv.lv||1,xp:sv&&sv.xp||0,brk:sv&&sv.brk||0,hp:0,max:0,atk:0,def:0,qi:40,skCd:0,dead:false,maki:0,stk:0,formT:0,mode:false,drain:0,bAtk:0,bAtkT:0,bHaste:0,bHasteT:0,bLs:0,bLsT:0,bCrit:0,bCritT:0,bDr:0,bDrT:0,jbT:0};calcStats(M);M.hp=M.max;return M}
 function refit(M){const o=M.max;calcStats(M);if(!M.dead)M.hp=Math.max(1,Math.min(M.max,M.hp+Math.max(0,M.max-o)))}
@@ -888,7 +893,7 @@ function gainXp(W,n,x,y){let up=0;for(const M of W.party){if(M.lv>=LV_MAX)contin
 function setTeam(W,ids){ids=ids.filter((id,i)=>W.own[id]&&ids.indexOf(id)===i).slice(0,3);if(!ids.length||W.map.room||W.over)return false;
   W.team=ids;W.party=ids.map(id=>W.own[id]);W.act=0;W.assist=[];W.fields=[];W.turrets=[];for(const id in W.own){const m=W.own[id];m.mode=false;m.formT=0;m.stk=0;m.maki=0}W.pl.st='idle';W.pl.shield=0;for(const M of W.party){M.dead=false;M.hp=Math.max(1,Math.min(M.max,M.hp))}W.hap=0;applyBonds(W);W.ev.push({k:'team'});W.ev.push({k:'save'});return true}
 /* 뽑기 */
-function ownChar(W,id){const r=ownChar0(W,id);if(W.team&&W.team.includes(id)&&W.party&&W.party.length)applyBonds(W);return r}
+function ownChar(W,id){const r=ownChar0(W,id);if(W.party&&W.party.length)applyBonds(W);return r}
 function ownChar0(W,id){const o=W.own[id];if(!o){W.own[id]=mkMember(id);return'new'}W.inv.insight=(W.inv.insight||0)+GACHA.insight[o.c.star];if(o.brk<BRK_MAX){o.brk++;refit(o);return'brk'}
   if(o.c.star===5){W.shard=(W.shard||0)+1;if(W.shard>=SHARD_PICK){W.shard-=SHARD_PICK;W.pick++}return'shard'}if(o.c.star===4){W.tix++;return'tix'}return'insight'}   // 가진 사람이 또 나오면 늘 깨달음을 받고, 돌파가 덜 찼으면 한계돌파도 한다
 /* 무공 강화 (상한은 한계돌파 단계 + 1) */
@@ -905,7 +910,7 @@ const newQ=()=>({kill:0,run:0,joint:0,tower:0,pull:0,rt:0,got:{}});
 /* 던전 상자의 초빙패는 하루 GACHA.runCap판(= 한 판)까지만 나온다(일반·상급 합쳐서, 사용자 결정 12/3). 처음 깰 때 주는 덤은 횟수와 상관없다 */
 function runTix(W,base){const q=W.daily.q;if((q.rt||0)>=GACHA.runCap)return 0;q.rt=(q.rt||0)+1;return base}
 function dayTick(W,today){if(!today||W.daily.d===today)return false;W.daily={d:today,el:{},hb:{},q:newQ()};W.tix+=GACHA.daily;W.ev.push({k:'save'});return true}
-function ownAll(W){for(const id of CHAR_IDS)if(!W.own[id])W.own[id]=mkMember(id);W.ev.push({k:'save'})}
+function ownAll(W){for(const id of CHAR_IDS)if(!W.own[id])W.own[id]=mkMember(id);if(W.party&&W.party.length)applyBonds(W);W.ev.push({k:'save'})}
 
 /* ── 무기: W.arms[종류]={k,plus} (가진 것), M.arm (낀 것). 재료는 W.inv ── */
 function canPay(W,c){for(const k in c)if((W.inv[k]||0)<c[k])return false;return true}
@@ -993,7 +998,7 @@ function hurtFoe(W,f,mul,o){
   if(f.dead||f.st==='spawn')return 0;o=o||{};const M=W.party[o.mi==null?W.act:o.mi]||W.party[W.act],C=M.c,P=C.pas,src=o.src||'atk',sect=C.sk0,wasFrz=f.frzT>0,B=M.bk||{},TP=W.tp||{};
   const k=C.dm*M.dmB*(1+(src==='atk'?M.fx.atkB||0:src==='sk'?M.fx.skB||0:src==='ult'?M.fx.ultB||0:0))*(M.bAtkT>0?1+M.bAtk:1)*(C.gauge?1+.03*Math.floor(M.maki):1)*pasMul(W,M,f,o,src)
     *(f.openT>0?1.4:1)*(M.mode&&C.mode?1+C.mode.dmg:1)*teamAura(W,f)*(1+MG_STEP*(M.mg[src==='atk'?'a':src==='ult'?'u':'s']-1))
-    *(src==='ult'?ULT_MUL*(1+(B.ult||0)):src==='sk'?1+(B.sk||0):1+(B.atk||0))*(1+(B.all||0))*(1+(M.bond||0))*(1+(src==='ult'?TP.ult||0:src==='sk'?TP.sk||0:TP.atk||0))*(TP.first&&f.hp>f.max*.7?1+TP.first:1)*(TP.boss&&f.e.boss?1+TP.boss:1)*(TP.vsSlow&&(f.slowT>0||f.frzT>0)?1+TP.vsSlow:1)*(B.exec&&f.hp<f.max*.3?1+B.exec:1)*(B.first&&f.hp>f.max*.7?1+B.first:1)*(f.lv>M.lv+LV_FREE?Math.max(.25,1-LV_DEAL*(f.lv-M.lv-LV_FREE)):1);
+    *(src==='ult'?ULT_MUL*(1+(B.ult||0)):src==='sk'?1+(B.sk||0):1+(B.atk||0))*(1+(B.all||0))*(1+(M.bond||0))*(W.hold&&W.hold.sect[C.sk0]?1+HOLD.sect:1)*(1+(src==='ult'?TP.ult||0:src==='sk'?TP.sk||0:TP.atk||0))*(TP.first&&f.hp>f.max*.7?1+TP.first:1)*(TP.boss&&f.e.boss?1+TP.boss:1)*(TP.vsSlow&&(f.slowT>0||f.frzT>0)?1+TP.vsSlow:1)*(B.exec&&f.hp<f.max*.3?1+B.exec:1)*(B.first&&f.hp>f.max*.7?1+B.first:1)*(f.lv>M.lv+LV_FREE?Math.max(.25,1-LV_DEAL*(f.lv-M.lv-LV_FREE)):1);
   let crit=!!o.crit||W.rng()<.12+(M.fx.crit||0)+(P.k==='critUp'?M.pv:0)+(M.bCritT>0?M.bCrit:0)+(B.crit||0)+TR_V.c*M.tr.c+(TP.crit||0),def=f.e.def*(1-(f.ddnT>0?f.ddn:0)),tag=null;
   if(o.prc&&f.ddnT>0){crit=true;def=0;tag='파죽'}                                                    // 파죽: 방어 깎인 적 + 꿰뚫는 일격
   const cm=1.5+(M.fx.cd||0)+(P.k==='critDmg'?M.pv:0)+(B.cdm||0)+(TP.cdm||0),em=elemMul(C.elem,f.e.elem);
@@ -1305,6 +1310,7 @@ function step(W,dt,I){
 
 /* ── 인연 · 합격 게이지 · 합동 필살기 ── */
 function applyBonds(W){for(const id in W.own)W.own[id].bond=0;W.bonds=teamBonds(W.team);W.canHap=W.bonds.length>0;
+  {const H=W.hold=holdOf(W);for(const id in W.own){const M=W.own[id];if((M.hdHp||0)!==H.hp||(M.hdAtk||0)!==H.atk){M.hdHp=H.hp;M.hdAtk=H.atk;if(M.max)refit(M)}}}   // 보유 보상
   // 진영 능력을 모아 둔다(풀돌이면 두 배). 최대 체력은 능력치에 바로 반영한다
   const tp={};for(const id of W.team){const T=TEAM_PAS[id],M=W.own[id];if(!T||!M)continue;const k=M.brk>=BRK_MAX?2:1;for(const q in T[1])tp[q]=(tp[q]||0)+T[1][q]*k}W.tp=tp;for(const id in W.own){const M=W.own[id],h=W.team.includes(id)?(tp.hp||0):0;if((M.tpHp||0)!==h){M.tpHp=h;if(M.max)refit(M)}}for(const b of W.bonds){W.own[b.a].bond+=b.v;W.own[b.b].bond+=b.v}}
 function hapAdd(W,n){if(!W.canHap||W.jointing)return;const was=W.hap;W.hap=Math.min(100,W.hap+n);if(was<100&&W.hap>=100)W.ev.push({k:'text',x:W.pl.x,y:W.pl.y-46,s:'합격 준비 완료!',c:'#ffe45a',big:1})}
@@ -2280,6 +2286,8 @@ function buildBook(){
       for(const a of ACH.filter(x=>x.g===g).sort((x,y)=>(W.ach[x.id]?1:0)-(W.ach[y.id]?1:0))){const cur=Math.min(a.goal,a.cur(W)),got=W.ach[a.id],ok=!got&&cur>=a.goal;
         h+=`<div class="ach${got?' got':ok?' ok':''}"><div><b>${a.n}</b> <span class="sub">${a.d}</span><div class="bar"><i style="width:${cur/a.goal*100}%"></i></div><span class="sub">${cur.toLocaleString()} / ${a.goal.toLocaleString()}</span></div><button data-ach="${a.id}"${ok?' class="pri"':' disabled'}>${got?'받음':'초빙패 '+a.tix}</button></div>`}}}
   else{const n=Object.keys(W.own).length;h+=`<p class="mats">모은 동료 <b>${n}</b>/${CHAR_IDS.length} · ★5 <b>${CHAR_IDS.filter(id=>W.own[id]&&CHARS[id].star===5).length}</b>/15</p><p class="sub">인물을 누르면 그림과 인연을 본다.</p>`;
+    {const H=holdOf(W),on=(ok,t)=>`<div style="color:${ok?'#fff':'#6b7280'}">${ok?'<span style="color:#ffe45a">✓</span> ':''}${t}</div>`,ns=Object.keys(H.sect).length;
+     h+=`<div class="hc"><b>보유 보상</b> <span class="sub">가지고만 있어도 받는다 · 지금: 모두 체력 +${pc(H.hp)} · 모두 공격 +${pc(H.atk)} · 집결한 문파 ${ns}곳</span>${on(ns>0,`문파 세 사람을 다 모으면 그 문파 사람의 피해 +${pc(HOLD.sect)} <span class="sub">(${ns}/15곳${ns?': '+Object.keys(H.sect).map(k=>SECT[k].n).join('·'):''})</span>`)}${HOLD.own.map(x=>on(H.n>=x,`동료 ${x}명 — 모두 체력 +${pc(HOLD.v)} <span class="sub">(${Math.min(H.n,x)}/${x})</span>`)).join('')}${HOLD.max.map(x=>on(H.mx>=x,`풀돌 ${x}명 — 모두 공격 +${pc(HOLD.v)} <span class="sub">(${Math.min(H.mx,x)}/${x})</span>`)).join('')}</div>`}
     if(dexPick&&CHARS[dexPick]){const c=CHARS[dexPick];h+=`<div class="hc det">${W.own[dexPick]?charCard(c,W.own[dexPick])+tpBox(c,W.own[dexPick]):`<p><b style="color:${c.c}">${c.n}</b> <span class="sub">${c.sect} · ${stars(c.star)} — 아직 만나지 못했다</span></p>${bioBox(c)}`}${bondBox(c)}</div>`}
     for(const sk in SECT){const S=SECT[sk];h+=`<div class="sect"><span style="color:${ELEM[S.elem].c}">${S.n}</span>`;
       for(const id of CHAR_IDS){const k=CHARS[id];if(k.sk0!==sk)continue;const m=W.own[id];h+=`<button class="cc${m?'':' no'}${id===dexPick?' sel':''}" data-dex="${id}"><div class="sp" style="background-image:url(${IMG[k.art]});${m?'':'filter:brightness(0)'}"></div><small>${stars(k.star)}</small><small>${k.n}</small><small class="sub"${m&&m.brk>=BRK_MAX?' style="color:#ffe45a"':''}>${m?(m.brk>=BRK_MAX?'極 풀돌':m.brk?'돌파 '+m.brk:'만남'):'없음'}</small></button>`}
