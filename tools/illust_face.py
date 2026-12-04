@@ -5,7 +5,7 @@ import cv2,json,os,glob
 from PIL import Image
 import numpy as np
 D=os.path.dirname(os.path.abspath(__file__))+'/';IL=D+'../illust/'
-HAND={'blood5':[240,20,95,95],'shaolin5':[275,95,95,100],'beggar4':[325,45,90,90],'demon4':[284,70,80,80],'gongdong4':[279,50,90,90],'ice4':[298,60,85,85],
+HAND={'yusoyo':[330,35,95,95],'myoeum':[290,45,95,95],'hongra':[325,75,90,90],'churyeong':[285,75,95,95],'donga':[305,95,90,90],'blood5':[240,20,95,95],'shaolin5':[275,95,95,100],'beggar4':[325,45,90,90],'demon4':[284,70,80,80],'gongdong4':[279,50,90,90],'ice4':[298,60,85,85],
  'jeomchang4':[308,50,85,85],'jong4':[266,80,80,80],'tang3':[306,50,80,80],'wudang4':[234,88,85,85],'kunlun3':[297,48,75,75],'sado4':[265,55,110,110],
  'hua4':[300,47,80,80],'wudang3':[287,60,80,80],'shaolin4':[278,105,85,85],'kunlun4':[287,33,80,80],'cheongseong4':[287,40,80,80],'blood4':[298,38,85,85],'tang4':[285,45,85,85],
  'jugyeong':[300,28,90,90],'samuheun':[280,55,90,90],'cheonmyeonho':[268,44,90,90],'nosam':[235,108,90,90]}   # 신규: 복면·가면·기울어진 얼굴은 자동이 못 찾음

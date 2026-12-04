@@ -362,3 +362,6 @@
 - **아직 답 없는 것**(문서 끝): 같은 문파 ★5 셋 편성이 늘 삼재합격 + 인연 덤 최대가 되는 것을 그대로 둘지 · 보유 보상에 동료 60·75명 단계를 더할지 · 공개 전에 처음 여는 속도(22→약 27MB)를 손볼지.
 - 다음: 묶음이 오면 `video_fg` 투명 인물 + 3기 움직임 글 + 영상 페이지 → 그동안 기술·연출·도트·돌파·진영 능력·인연·이야기를 숨긴 채 제작(2기의 16_new5/31_new5/46_new5 방식, 새 장치 7개: 한 적 추적·기술 3연속·끝없는 평타·거리 비례·상태 개수·적 묶기·주사위) → 픽업 3기와 함께 공개.
 - (12/4 22:30) 사용자 폰(LTE, 사파리)에서 그림 한 장이 1분쯤 뒤 "Load failed"로 끊김 → `illust_tpl.html`의 gen()을 **조각 받기**(`stream:true`, `partial_images:2`, SSE `image_generation.partial_image`/`.completed` — OpenAI 문서로 확인)로 바꿈. 400으로 stream을 모른다고 하면 예전 방식으로 다시 보냄. 가짜 응답 시험만 함. Claude 앱 미리보기는 바깥 연결을 막아서 `illust_new3.html`을 사이트(main)에 올림: https://housesee1.github.io/gangho-field/illust_new3.html (공개 뒤 지워도 됨).
+- (12/4 22:50) 3기 그림 15장 받음(gangho-illust-new3.zip, 원본은 `/home/claude/in3/` — 세션이 바뀌면 없음). `illust/<id>.webp`·`video_fg/<id>.webp` 15명 들여옴, 얼굴 자리 자동 10 + 손으로 5(유소요·묘음·홍라·추령·동아, illust_face.py HAND). 컷인 잘림은 손으로 잡은 다섯과 단채운·비연만 눈으로 확인.
+- 영상: `tools/motions_new3.js` + `node tools/build_video_new3.js` → `video_new3.html`(16MB, 저장소 gf_video_new3, 묶음 gangho-video-new3.zip, 문파 배경 미리 넣음). 가짜 응답 시험만.
+- **주의**: 3기 일러스트 15장이 `illust/`에 들어가 지금 build 하면 field.html이 약 27MB다(인물은 아직 게임에 없음 — 그림만 들어감). 3기 공개 전에 다른 패치를 배포하면 용량만 늘어난다.
