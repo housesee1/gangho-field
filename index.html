@@ -1142,7 +1142,7 @@ function mkWorld(seed,sv){
   const W={seed:seed||1,rng:mkRng(seed||1),t:0,ev:[],own:{},team:[],party:[],act:0,swapCd:0,revive:1,stats:newStats(),run:null,clears:sv&&sv.clears||0,
     inv:Object.assign({ore:0,steel:0,insight:0},sv&&sv.inv),arms:{},loot:null,tix:sv&&sv.tix!=null?sv.tix:GACHA.start,pity:sv&&sv.pity||0,
     reg:sv&&REGION[sv.reg]?sv.reg:'shaanxi',cleared:Object.assign({},sv&&sv.cleared),daily:Object.assign({d:'',el:{},hb:{}},sv&&sv.daily),pullN:sv&&sv.pullN||0,pick:sv&&sv.pick||0,shard:sv&&sv.shard||0,
-    hap:0,jw:null,jq:-1,met:Object.assign({},sv&&sv.met),hints:Object.assign({},sv&&sv.hints),tower:Object.assign({best:0},sv&&sv.tower),tomb:Object.assign({},sv&&sv.tomb),realm:sv&&sv.realm|0,fin:sv&&sv.fin|0,sect:Object.assign({},sv&&sv.sect),trial:Object.assign({},sv&&sv.trial),fest:Object.assign({d0:0,day:0,c:{},got:{}},sv&&sv.fest),btalk:Object.assign({},sv&&sv.btalk),tr0:null,week:Object.assign({k:'',got:{}},sv&&sv.week),ach:Object.assign({},sv&&sv.ach),life:Object.assign({kill:0,just:0,joint:0,week:0},sv&&sv.life),
+    hap:0,jw:null,jq:-1,met:Object.assign({},sv&&sv.met),hints:Object.assign({},sv&&sv.hints),tower:Object.assign({best:0},sv&&sv.tower),tomb:Object.assign({},sv&&sv.tomb),realm:sv&&sv.realm|0,fin:sv&&sv.fin|0,raid:Object.assign({k:'',d:{},td:0,tn:0,got:{},gg:{},rg:0},sv&&sv.raid),sect:Object.assign({},sv&&sv.sect),trial:Object.assign({},sv&&sv.trial),fest:Object.assign({d0:0,day:0,c:{},got:{}},sv&&sv.fest),btalk:Object.assign({},sv&&sv.btalk),tr0:null,week:Object.assign({k:'',got:{}},sv&&sv.week),ach:Object.assign({},sv&&sv.ach),life:Object.assign({kill:0,just:0,joint:0,week:0},sv&&sv.life),
     stop:0,slow:0,freeze:0,over:false,done:false,result:false,
     pl:{qSk:0,qUlt:0,x:0,y:0,fx:0,fy:-1,st:'idle',t:0,combo:0,comboT:0,buf:0,inv:0,dodgeCd:0,vx:0,vy:0,shield:0,shieldT:0,just:false,hide:false,tl:null,ti:0,dur:0,parryT:0,dbT:0}};
   if(W.inv.shard){W.inv.f_dao=(W.inv.f_dao||0)+W.inv.shard;delete W.inv.shard}if(W.clears&&!sv.cleared)W.cleared.shaanxi=W.clears;if(!W.daily.el)W.daily.el={};if(!W.daily.hb)W.daily.hb={};W.daily.q=Object.assign(newQ(),W.daily.q);W.clearedH=Object.assign({},sv&&sv.clearedH);W.story=Object.assign({},sv&&sv.story);W.rankGot=sv&&sv.rankGot||'';if(!W.tower.wk)W.tower.wk={k:'',best:0};   // 옛 저장: 조각은 도가 조각으로, 깬 횟수는 섬서로
@@ -1170,6 +1170,7 @@ function startRun(W,hard){hard=!!hard&&!!W.cleared[W.reg];const R=REGION[W.reg],
 function nextRoom(W){const R=W.run;if(R.tower){R.floor++;for(const M of W.party)if(!M.dead)M.hp=Math.min(M.max,M.hp+M.max*.25);enterMap(W,towerMap(R.floor));return}R.i++;if(R.i<R.rooms.length)enterMap(W,roomMap(R.rooms[R.i],R.i,R.rooms.length,R.lv||REGION[W.reg].rec));else leaveRun(W)}
 /* 던전에서 나온다: 마을로(기본) · gate 던전 문 앞으로 · again 같은 던전을 한 번 더 */
 function leaveRun(W,how){const was=W.run;W.run=null;
+  if(was&&was.raid){if(!was.end){W.run=was;raidEnd(W);W.run=null}how=null}   // 합동 토벌: 도중에 나가도 그때까지의 피해는 기록, '한 번 더'는 없다
   if(was&&was.trial){if(how==='again'){W.run=was;was.i=0;W.tr0.won=0;W.stats=newStats();healAll(W);enterMap(W,roomMap(was.rooms[0],0,2,was.lv));return}const m=fieldMap(W.reg);enterMap(W,m);W.pl.fy=1;W.trialNew=endTrial(W);return}
   if(how==='again'){healAll(W);if(was&&was.sect){startSect(W,was.sect);return}if(was&&was.week!=null)startWeek(W,was.week);else if(was&&was.tomb!=null)startTomb(W,was.tomb,true);else startRun(W,was&&was.hard);return}const m=fieldMap(W.reg);enterMap(W,m,how==='gate'?m.gateAt:null);W.pl.fy=1}
 /* 지방 이동(중원 지도). 싸우는 중이거나 쓰러졌으면 못 간다. 던전 안에서 쓰면 던전을 포기하고 나간다 */
@@ -1540,6 +1541,7 @@ function step(W,dt,I){
   if(W.stop>0){W.stop-=dt;return}
   if(W.slow>0){W.slow-=dt;dt*=.35}
   W.t+=dt;if(W.run&&!W.done&&!W.over)W.stats.time+=dt;
+  raidStep(W,dt);
   if(W.run&&W.run.tower&&W.locked&&!W.over&&W.map.tower){const L=towerLimit(W.map.tower);if(L){W.twT=(W.twT||0)+dt;if(W.twT>=L){W.over=true;W.pl.st='idle';W.timeUp=1;W.ev.push({k:'over'})}}}
   for(const l of W.later)l.t-=dt;const due=W.later.filter(l=>l.t<=0);W.later=W.later.filter(l=>l.t>0);for(const l of due)l.f();
   const map=W.map;stepPlayer(W,dt,I);if(W.map!==map)return;
@@ -1595,7 +1597,7 @@ function tombNext(W){let n=0;while(n<TOMB.length&&W.tomb[TOMB[n][1]])n++;return 
 function startTomb(W,i,force){if(!TOMB[i]||(!force&&(!tombOpen(W)||i>tombNext(W))))return false;W.run={tomb:i};W.stats=newStats();W.loot={};W.drop=null;healAll(W);enterMap(W,tombMap(i));return true}
 function tombLoot(W){const T=TOMB[W.map.tomb],first=!W.tomb[T[1]];W.first=first;W.drop=null;
   if(first){W.tomb[T[1]]=1;if(!W.arms[T[1]])W.arms[T[1]]={k:T[1],plus:0};W.drop=T[1];loot(W,{tix:10,insight:5})}else loot(W,{m_hi:3,steel:6,insight:1,tix:runTix(W,GACHA.hard)});W.ev.push({k:'save'})}
-function weekTick(W,k){if(!k||W.week.k===k)return false;W.week={k,got:{}};return true}
+function weekTick(W,k){if(!k||W.week.k===k){if(k)raidTick(W);return false}W.week={k,got:{}};raidTick(W);return true}
 function startWeek(W,t){if(!WEEK_TIER[t])return false;W.run={week:t};W.stats=newStats();W.loot={};W.drop=null;healAll(W);enterMap(W,weekMap(t));return true}
 function weekLoot(W){const t=W.map.week,T=WEEK_TIER[t],first=!W.week.got[t];W.first=first;W.drop=null;W.life.week++;
   if(first){W.week.got[t]=1;loot(W,Object.assign({tix:T.tix,insight:T.ins},T.mat))}else loot(W,{ore:4,steel:3});W.ev.push({k:'save'})}
@@ -1748,6 +1750,33 @@ const realmLv=W=>W.realm|0;                                                     
 const realmName=l=>l>0?REALM[l-1][0]:'';
 function realmReady(W){const l=realmLv(W);return l<REALM.length&&realmNeed(W,l).every(x=>x[1]>=x[2])}
 function realmUp(W){if(!realmReady(W))return 0;const t=REALM[W.realm|0][2];W.realm=(W.realm|0)+1;W.tix+=t;W.ev.push({k:'save'});return t}
+
+/* ── 합동 토벌: 친구들과 한 주 동안 같은 우두머리를 때려 입힌 피해로 겨루고, 피해를 모두 더해 목표를 넘긴다 (12/4) ──
+   한 판 RAID_SEC초, 우두머리는 쓰러지지 않는다(체력 RAID_HP). 하루 RAID_TRY번, 그날 최고점만 쳐서 이레를 더한 것이 주간 점수.
+   우두머리는 주마다 돌아가며 나오고 레벨은 편성 최고 레벨에 맞춘다(레벨 차 감소 없음). 기존 「주간 토벌 · 검귀」와는 별개다.
+   순위·합계는 화면 쪽이 서버(rank/<uid> 의 rd·rdk)에서 읽어 넘겨준다 */
+const RAID_SEC=120,RAID_TRY=3,RAID_HP=1e12,RAID_BOSS=[['b_guangxi','B_guangxi'],['g3','G_3'],['b_yunnan','B_yunnan'],['g6','G_6'],['b_sichuan','B_sichuan'],['g10','G_10'],['g2','G_2'],['g8','G_8']];
+const RAID_ME=[[2e5,5],[1e6,5],[3e6,10],[8e6,10],[2e7,15]];   // 자동 조작 측정(한 판): Lv.20 맨몸 17~34만 · Lv.40 맨몸 30~58만 · 다 키움 680~910만. 수치는 추정            // 내 주간 점수 → 초빙패
+const RAID_ALL=[[5e6,10],[2e7,15],[5e7,20]];                               // 모두의 합계 → 참가자 전원 초빙패
+const RAID_RANK=[30,20,10];                                                           // 주말에 1~3등
+const raidFmt=n=>n>=1e8?(n/1e8).toFixed(2)+'억':n>=1e4?(n/1e4).toFixed(n<1e6?1:0)+'만':String(Math.round(n));
+const raidIdx=k=>{const t=Date.parse(k+'T00:00:00Z');return isNaN(t)?0:Math.round(t/6048e5)};
+const raidBoss=k=>RAID_BOSS[raidIdx(k)%RAID_BOSS.length];
+function raidTick(W){if(!W.week.k||W.raid.k===W.week.k)return;W.raid={k:W.week.k,d:{},td:0,tn:0,got:{},gg:{},rg:0}}
+const raidScore=W=>W.raid.k===W.week.k?Object.values(W.raid.d).reduce((a,b)=>a+b,0):0;
+const raidLeft=(W,day)=>RAID_TRY-(W.raid.k===W.week.k&&W.raid.td===day?W.raid.tn:0);
+const raidOpen=W=>Object.keys(W.cleared||{}).length>0;
+function startRaid(W,day){if(W.run||W.map.room||W.tr0||!W.week.k||!raidOpen(W))return false;raidTick(W);if(raidLeft(W,day)<=0)return false;const R=W.raid,B=raidBoss(W.week.k);
+  if(R.td!==day){R.td=day;R.tn=0}R.tn++;W.run={raid:1,day,t:0,sc:0};W.stats=newStats();W.loot={};W.drop=null;healAll(W);
+  const m=roomMap(B[1],0,1,Math.max(1,...W.party.map(M=>M.lv)));m.raid=1;m.name='합동 토벌 · '+ENEMY[B[0]].n;enterMap(W,m);W.ev.push({k:'save'});return true}
+function raidStep(W,dt){const R=W.run;if(!R||!R.raid||R.end)return;const f=W.foes.find(x=>x.e.boss&&!x.dead);
+  if(f){if(!f.rd){f.rd=1;f.max=f.hp=RAID_HP}R.sc=Math.max(R.sc,RAID_HP-f.hp)}
+  if(W.over)return raidEnd(W);if(W.locked&&f){R.t+=dt;if(R.t>=RAID_SEC){raidEnd(W);W.foes=[];W.shots=[];W.zones=[];W.later=[];W.locked=false;W.done=true;W.result=true;W.ev.push({k:'result'})}}}
+function raidEnd(W){const R=W.run,D=W.raid,sc=Math.round(R.sc);R.end=1;W.raidLast=sc;W.raidNew=sc>(D.d[R.day]||0);if(W.raidNew)D.d[R.day]=sc;W.ev.push({k:'save'})}
+const raidMeReady=W=>RAID_ME.filter((t,i)=>!W.raid.got[i]&&raidScore(W)>=t[0]).length;
+function claimRaidMe(W){let n=0;RAID_ME.forEach((t,i)=>{if(!W.raid.got[i]&&raidScore(W)>=t[0]){W.raid.got[i]=1;n+=t[1]}});if(n){W.tix+=n;W.ev.push({k:'save'})}return n}
+function claimRaidAll(W,total){let n=0;if(raidScore(W)<=0)return 0;RAID_ALL.forEach((t,i)=>{if(!W.raid.gg[i]&&total>=t[0]){W.raid.gg[i]=1;n+=t[1]}});if(n){W.tix+=n;W.ev.push({k:'save'})}return n}
+function claimRaidRank(W,rank){if(W.raid.rg||raidScore(W)<=0||!(rank>=1&&rank<=RAID_RANK.length))return 0;W.raid.rg=1;const n=RAID_RANK[rank-1];W.tix+=n;W.ev.push({k:'save'});return n}
 
 /* 인연 이야기: 인연인 두 사람을 다 가지면 편성 창의 인연 칸에서 볼 수 있는 짧은 대화. 처음 볼 때 초빙패 BT_TIX장.
    지금은 신규 ★5가 낀 32편(Claude 초안 — 설정 문서의 사연 한 줄을 풀어 씀). 줄 앞의 0·1 = 열쇠의 앞사람·뒷사람. 기존 35편은 아직 없음 */
@@ -2650,7 +2679,7 @@ function buildTitle(sv){const all=CHAR_IDS.filter(id=>CHARS[id].star===5&&IMG['i
   if(IMG.bg_title)$('tBg').style.backgroundImage=`url(${IMG.bg_title})`;if(id)$('tCh').style.backgroundImage=`url(${IMG['il_'+id]})`;
   $('go').textContent=sv?'이어서 한다':'강호로 나선다';const lv=Math.max(...W.party.map(M=>M.lv));$('tInfo').textContent=sv?`${REGION[W.reg].n} ${REGION[W.reg].tn} · 가진 사람 ${Object.keys(W.own).length}명 · 최고 Lv.${lv}`:'처음이라면 「놀이 방법」부터'}
 const SAVE='gf_save_v2',SAVE_OLD='gf_save_v1';
-function saveObj(){const o={v:2,own:{},team:W.team,clears:W.clears,inv:W.inv,arms:{},equip:{},tix:W.tix,pity:W.pity,reg:W.reg,cleared:W.cleared,daily:W.daily,pullN:W.pullN,pick:W.pick,shard:W.shard,tower:W.tower,tomb:W.tomb,realm:W.realm,fin:W.fin,sect:W.sect,trial:W.trial,fest:W.fest,btalk:W.btalk,week:W.week,ach:W.ach,life:W.life,met:W.met,hints:W.hints,comp1:1,clearedH:W.clearedH,story:W.story,rankGot:W.rankGot};for(const k in W.arms)o.arms[k]=W.arms[k].plus;
+function saveObj(){const o={v:2,own:{},team:W.team,clears:W.clears,inv:W.inv,arms:{},equip:{},tix:W.tix,pity:W.pity,reg:W.reg,cleared:W.cleared,daily:W.daily,pullN:W.pullN,pick:W.pick,shard:W.shard,tower:W.tower,tomb:W.tomb,realm:W.realm,raid:W.raid,fin:W.fin,sect:W.sect,trial:W.trial,fest:W.fest,btalk:W.btalk,week:W.week,ach:W.ach,life:W.life,met:W.met,hints:W.hints,comp1:1,clearedH:W.clearedH,story:W.story,rankGot:W.rankGot};for(const k in W.arms)o.arms[k]=W.arms[k].plus;
   for(const id in W.own){const M=W.own[id];o.own[id]={lv:M.lv,xp:M.xp,brk:M.brk,mg:M.mg,tr:M.tr};if(M.arm)o.equip[id]=M.arm.k}return o}
 let noSave=false;   // 서버 기록을 받아 다시 여는 동안에는 기기 기록을 덮어쓰지 않는다
 function saveNow(){if(!W||noSave||W.tr0)return;try{localStorage.setItem(SAVE,JSON.stringify(saveObj()))}catch(e){}if(typeof cloudTouch==='function')cloudTouch()}
@@ -2670,9 +2699,9 @@ function onEvent(W,e){
   else if(e.k==='open')toast(W.map.boss?'우두머리를 쓰러뜨렸다!':'문이 열렸다 — 위로',2);
   else if(e.k==='bossIn')bossTalk(e.key,e.n);
   else if(e.k==='bossOut'){const T=BOSS_TALK[e.key];if(T)say(ENEMY[e.key],T.out,3)}
-  else if(e.k==='over'){$('overH').textContent=W.timeUp?'제한 시간이 다 됐다':'모두 쓰러졌다';setTimeout(()=>show('pOver'),700)}
+  else if(e.k==='over'){$('overH').textContent=W.run&&W.run.raid?'모두 쓰러졌다 — 입힌 피해 '+raidFmt(W.raidLast||0)+'은(는) 기록됐다':W.timeUp?'제한 시간이 다 됐다':'모두 쓰러졌다';setTimeout(()=>show('pOver'),700)}
   else if(e.k==='result'){const s=W.stats,mm=Math.floor(s.time/60),ss=Math.floor(s.time%60);
-    $('resSub').style.display=W.map.tomb!=null||W.map.week!=null||(W.run&&(W.run.sect||W.run.trial))?'none':'';$('resT').textContent=W.run&&W.run.trial?CHARS[W.run.trial].n+' 시험장을 깼다'+(W.first?' — 나가면 초빙패 +'+TRIAL_TIX:''):W.run&&W.run.sect?SECT[W.run.sect].n+' 시련을 깼다'+(W.first?' — 처음!':'')+(W.sealGot?' · '+SECT[W.run.sect].n+' 인장 +'+W.sealGot:' (오늘 인장은 더 없다)'):W.map.tomb!=null?ENEMY[TOMB[W.map.tomb][0]].n+'의 망령을 잠재웠다'+(W.first?' — 신병을 얻었다!':''):W.map.week!=null?'검귀 독고패를 쓰러뜨렸다'+(W.first?' — 이번 주 보상!':' (이번 주 보상은 이미 받음)'):REGION[W.reg].dun.n+(W.run&&W.run.hard?' 상급':'')+'을(를) 깼다'+(W.first?' — 처음!':'');$('resBox').innerHTML=`<div><span>걸린 시간</span><b>${mm}분 ${ss}초</b></div><div><span>입힌 피해</span><b>${s.dealt.toLocaleString()}</b></div><div><span>받은 피해</span><b>${s.taken.toLocaleString()}</b></div><div><span>간발 회피</span><b>${s.just}번</b></div><div><span>쓰러진 횟수</span><b>${s.falls}번</b></div><div><span>얻은 것</span><b>${Object.keys(W.loot||{}).map(k=>(MATS[k]||'초빙패')+' '+W.loot[k]).join(' · ')||'없음'}</b></div>`+(W.map.week==null&&W.map.tomb==null&&!(W.run&&(W.run.sect||W.run.trial))?`<div><span>던전 초빙패</span><b>하루 첫 판에만 나온다${W.loot&&W.loot.tix?'':' — 오늘은 이미 받았다'}</b></div>`:'')+(W.drop?(WEAPON[W.drop].tier===3?`<div><span style="color:#aef0ff">강호 십대 신병</span><b style="color:#aef0ff">${WEAPON[W.drop].n}</b></div><div><span>${WTYPE[WEAPON[W.drop].wt]} · 대장간에서 낀다</span><b style="font-weight:400;font-size:12px">${WEAPON[W.drop].sb}</b></div>`:`<div><span style="color:#f0c040">보구가 통째로 나왔다!</span><b style="color:#f0c040">${WEAPON[W.drop].n}</b></div>`):'');
+    $('resSub').style.display=W.map.tomb!=null||W.map.week!=null||(W.run&&(W.run.sect||W.run.trial))?'none':'';$('resAgain').style.display=$('resStay').style.display=W.run&&W.run.raid?'none':'';if(W.run&&W.run.raid)$('resSub').style.display='none';$('resT').textContent=W.run&&W.run.raid?'합동 토벌 — 입힌 피해 '+raidFmt(W.raidLast)+(W.raidNew?' · 오늘 최고!':' (오늘 최고 '+raidFmt(W.raid.d[W.run.day]||0)+')'):W.run&&W.run.trial?CHARS[W.run.trial].n+' 시험장을 깼다'+(W.first?' — 나가면 초빙패 +'+TRIAL_TIX:''):W.run&&W.run.sect?SECT[W.run.sect].n+' 시련을 깼다'+(W.first?' — 처음!':'')+(W.sealGot?' · '+SECT[W.run.sect].n+' 인장 +'+W.sealGot:' (오늘 인장은 더 없다)'):W.map.tomb!=null?ENEMY[TOMB[W.map.tomb][0]].n+'의 망령을 잠재웠다'+(W.first?' — 신병을 얻었다!':''):W.map.week!=null?'검귀 독고패를 쓰러뜨렸다'+(W.first?' — 이번 주 보상!':' (이번 주 보상은 이미 받음)'):REGION[W.reg].dun.n+(W.run&&W.run.hard?' 상급':'')+'을(를) 깼다'+(W.first?' — 처음!':'');$('resBox').innerHTML=`<div><span>걸린 시간</span><b>${mm}분 ${ss}초</b></div><div><span>입힌 피해</span><b>${s.dealt.toLocaleString()}</b></div><div><span>받은 피해</span><b>${s.taken.toLocaleString()}</b></div><div><span>간발 회피</span><b>${s.just}번</b></div><div><span>쓰러진 횟수</span><b>${s.falls}번</b></div><div><span>얻은 것</span><b>${Object.keys(W.loot||{}).map(k=>(MATS[k]||'초빙패')+' '+W.loot[k]).join(' · ')||'없음'}</b></div>`+(W.map.week==null&&W.map.tomb==null&&!(W.run&&(W.run.sect||W.run.trial))?`<div><span>던전 초빙패</span><b>하루 첫 판에만 나온다${W.loot&&W.loot.tix?'':' — 오늘은 이미 받았다'}</b></div>`:'')+(W.drop?(WEAPON[W.drop].tier===3?`<div><span style="color:#aef0ff">강호 십대 신병</span><b style="color:#aef0ff">${WEAPON[W.drop].n}</b></div><div><span>${WTYPE[WEAPON[W.drop].wt]} · 대장간에서 낀다</span><b style="font-weight:400;font-size:12px">${WEAPON[W.drop].sb}</b></div>`:`<div><span style="color:#f0c040">보구가 통째로 나왔다!</span><b style="color:#f0c040">${WEAPON[W.drop].n}</b></div>`):'');
     setTimeout(()=>show('pRes'),500)}}
 /* 우두머리 대화. 처음 만나면 멈추고 주고받는다(누르면 넘어간다). 다시 만나면 한 줄만 잠깐 띄우고 싸움은 멈추지 않는다 */
 let talkQ=null,sayT=0;
@@ -2773,6 +2802,8 @@ function buildMap(){
   h+=`<p class="sub">위험도는 지금 편성의 평균 레벨과 던전 권장 레벨을 견준 것. 싸우는 중에는 이동할 수 없다.</p>`;
   {const st=towerStart(W),nx=W.tower.best+1;h+=`<div class="rg"><b>무극천</b> <span class="sub">끝없는 탑 · 가장 높이 오른 층 ${W.tower.best}</span><br><span class="sub">층마다 방 하나, 5층마다 수문장. 처음 넘는 층마다 초빙패 +2(수문장 +8). 층 사이에 체력이 조금 찬다. 쓰러지면 5층 단위 자리에서 다시.<br><b style="color:#ff9a5a">${TOWER_HARD+1}층부터</b> 적 체력이 층마다 더 붙고 제한 시간이 있다(보통 층 ${towerLimit(TOWER_HARD+1)}초 · 수문장 ${towerLimit(TOWER_HARD+5)}초).</span>
     <div class="row3"><button class="pri" data-tw="${st}"${inDun?' disabled':''}>${st}층부터 <small>적 Lv.${towerLv(st)}</small></button>${st>6?`<select id="twSel"${inDun?' disabled':''}>${Array.from({length:(st-1)/5},(_,i)=>st-5*(i+1)).map(f=>`<option value="${f}">${f}층부터</option>`).join('')}</select><button id="twSelGo"${inDun?' disabled':''}>가기</button>`:st>1?`<button data-tw="1"${inDun?' disabled':''}>1층부터</button>`:''}</div></div>`;
+   if(raidOpen(W)){raidTick(W);const B=ENEMY[raidBoss(W.week.k)[0]],lf=raidLeft(W,dayNum()),td=W.raid.d[dayNum()]||0;
+    h+=`<div class="rg"><b style="color:#ff9a5a">합동 토벌 · ${B.n}</b> <span class="sub">${RAID_SEC/60}분 동안 입힌 피해로 친구들과 겨룬다. 하루 ${RAID_TRY}번, 그날 최고점만 더한다 · 우두머리는 쓰러지지 않고 매주 바뀐다 · 순위와 보상은 기록 창 「순위」에서</span><div class="row"><button class="${lf>0?'pri':''}" id="raidGo"${inDun||lf<=0?' disabled':''}>도전 (오늘 ${lf}번 남음)<br><small>이번 주 ${raidFmt(raidScore(W))} · 오늘 최고 ${raidFmt(td)}</small></button></div></div>`}
    h+=`<div class="rg"><b>주간 토벌 · 검귀 독고패</b> <span class="sub">단계마다 일주일에 한 번 큰 보상 (월요일에 다시)</span><div class="row3">${WEEK_TIER.map((T,t)=>`<button class="${W.week.got[t]?'':'pri'}" data-wk="${t}"${inDun?' disabled':''}>${T.n} Lv.${T.lv}<br><small>${W.week.got[t]?'이번 주 받음':'초빙패 '+T.tix+' · 깨달음 '+T.ins}</small></button>`).join('')}</div></div>`}
   {const nH=REG_ORDER.filter(r=>W.clearedH[r]).length,op=tombOpen(W),nx=tombNext(W);   // 신병총(숨겨진 곳): 상급을 한 곳이라도 깨면 귀띔이 보이고, 전부 깨면 열린다
    if(op)h+=`<div class="rg"><b style="color:#aef0ff">신병총</b> <span class="sub">강호 십대 신병의 옛 주인들이 잠든 곳. 앞의 망령을 이겨야 다음이 열린다 · 얻은 신병 ${Object.keys(W.tomb).length}/10</span><div class="tomb">${TOMB.map((T,i)=>`<button class="${i===nx?'pri':''}" data-tb="${i}"${inDun||i>nx?' disabled':''}>${i>nx?'???':ENEMY[T[0]].n}<br><small>Lv.${T[2]} · ${W.tomb[T[1]]?'얻음':i>nx?'잠겨 있다':WTYPE[WEAPON[T[1]].wt]+' 「'+WEAPON[T[1]].n+'」'}</small></button>`).join('')}</div></div>`;
@@ -2787,6 +2818,7 @@ function buildMap(){
   for(const b of $('mapBox').querySelectorAll('[data-st]'))b.addEventListener('click',()=>{mapSect=b.dataset.st;const y=$('mapBox').parentElement.scrollTop;buildMap();$('mapBox').parentElement.scrollTop=y});
   if($('stGo'))$('stGo').addEventListener('click',()=>{if(!canTravel(W)||W.map.room)return toast('싸우는 중에는 갈 수 없다');daily();if(startSect(W,mapSect)){takeEvents(W);show(null)}});
   if($('stUp'))$('stUp').addEventListener('click',()=>{if(sectUp(W,mapSect)){takeEvents(W);toast(SECT[mapSect].n+' 숙련 '+smLv(W,mapSect)+'단계',3);const y=$('mapBox').parentElement.scrollTop;buildMap();$('mapBox').parentElement.scrollTop=y}});
+  if($('raidGo'))$('raidGo').addEventListener('click',()=>{if(!canTravel(W)||W.map.room)return toast('싸우는 중에는 갈 수 없다');weekTick(W,weekKey());if(startRaid(W,dayNum())){takeEvents(W);show(null)}else toast('오늘은 더 도전할 수 없다')});
   if($('twSelGo'))$('twSelGo').addEventListener('click',()=>{if(!canTravel(W)||W.map.room)return toast('싸우는 중에는 갈 수 없다');startTower(W,+$('twSel').value);takeEvents(W);show(null)});
   for(const b of $('mapBox').querySelectorAll('[data-tw]'))b.addEventListener('click',()=>{if(!canTravel(W)||W.map.room)return toast('싸우는 중에는 갈 수 없다');startTower(W,+b.dataset.tw);takeEvents(W);show(null)});
   for(const b of $('mapBox').querySelectorAll('[data-tb]'))b.addEventListener('click',()=>{if(!canTravel(W)||W.map.room)return toast('싸우는 중에는 갈 수 없다');if(startTomb(W,+b.dataset.tb)){takeEvents(W);show(null)}});
@@ -2808,6 +2840,13 @@ function buildBook(){
     for(const q of QUEST){const cur=Math.min(q[2],W.daily.q[q[0]]||0),got=G[q[0]],ok=!got&&cur>=q[2];h+=`<div class="ach${got?' got':ok?' ok':''}"><div><b>${q[1]}</b><div class="bar"><i style="width:${cur/q[2]*100}%"></i></div><span class="sub">${cur} / ${q[2]}</span></div><button data-q="${q[0]}"${ok?' class="pri"':' disabled'}>${got?'받음':'초빙패 '+q[3]}</button></div>`}
     h+=`<div class="ach${G.all?' got':allOk?' ok':''}"><div><b>오늘의 임무를 모두 마치기</b><div class="bar"><i style="width:${QUEST.filter(q=>G[q[0]]).length/QUEST.length*100}%"></i></div></div><button data-q="all"${!G.all&&allOk?' class="pri"':' disabled'}>${G.all?'받음':'초빙패 '+QUEST_ALL}</button></div>`}
   else if(bookTab==='rank'){const wk=W.week.k,mine=W.tower.wk.k===wk?W.tower.wk.best:0,a=typeof cloudAuth==='function'?cloudAuth():null;
+    {raidTick(W);const sc=raidScore(W),B=ENEMY[raidBoss(wk)[0]],RL=rankData?rankData.filter(r=>r.rdk===wk&&r.rd>0).sort((x,y)=>y.rd-x.rd||x.t-y.t):null,tot=RL?Math.max(sc,RL.reduce((n,r)=>n+(a&&r.uid===a.uid?sc:r.rd),0)+(RL.some(r=>a&&r.uid===a.uid)?0:sc)):sc,rme=RL&&a?RL.findIndex(r=>r.uid===a.uid)+1:0,mr=raidMeReady(W),ar=sc>0&&RL?RAID_ALL.filter((t,i)=>!W.raid.gg[i]&&tot>=t[0]).length:0;
+     h+=`<p class="mats">합동 토벌 · ${B.n} <span class="sub">이번 주 내 점수</span> <b>${raidFmt(sc)}</b></p><p class="sub">하루 최고점 이레치를 더한 것이 주간 점수다. 지도 창에서 도전한다.</p>
+      <div class="ach${mr?' ok':''}"><div><b>내 점수 보상</b><br><span class="sub">${RAID_ME.map((t,i)=>`<span style="color:${W.raid.got[i]?'#777':sc>=t[0]?'#9fdc8a':''}">${raidFmt(t[0])} → ${t[1]}</span>`).join(' · ')}</span></div><button id="raidMe"${mr?' class="pri"':' disabled'}>${mr?'받기':'초빙패'}</button></div>
+      <div class="ach${ar?' ok':''}"><div><b>모두의 합계 ${RL?raidFmt(tot):'?'}</b> <span class="sub">${RL?RL.length+'명 참가':'로그인해야 보인다'}</span><br><span class="sub">${RAID_ALL.map((t,i)=>`<span style="color:${W.raid.gg[i]?'#777':tot>=t[0]&&RL?'#9fdc8a':''}">${raidFmt(t[0])} → ${t[1]}</span>`).join(' · ')} (한 번이라도 도전한 사람 모두)</span></div><button id="raidAll"${ar?' class="pri"':' disabled'}>${ar?'받기':'초빙패'}</button></div>`;
+     if(RL){h+=RL.length?RL.slice(0,30).map((r,i)=>`<div class="ach${r.uid===a.uid?' ok':''}"><div><b>${i+1}등 · ${r.id}</b>${r.rm?` <b style="color:${REALM_COL[r.rm-1]}">${realmName(r.rm)}</b>`:''} <span class="sub">${raidFmt(r.uid===a.uid?sc:r.rd)}</span></div></div>`).join(''):'<p class="sub">이번 주에는 아직 아무도 도전하지 않았다.</p>';
+      h+=`<button id="raidRank"${rme&&rme<=RAID_RANK.length&&!W.raid.rg&&isWeekend()?' class="pri"':' disabled'}>${W.raid.rg?'이번 주 토벌 순위 보상은 받았다':!rme?'토벌 순위 보상: 주말에 1~3등 (초빙패 '+RAID_RANK.join('·')+')':rme>RAID_RANK.length?`지금 ${rme}등 — 순위 보상은 3등까지`:!isWeekend()?`주말에 받는다 (지금 ${rme}등 → 초빙패 ${RAID_RANK[rme-1]})`:`토벌 ${rme}등 보상 받기 — 초빙패 ${RAID_RANK[rme-1]}`}</button>`}
+     h+=`<h1 style="margin-top:12px">무극천</h1>`}
     h+=`<p class="mats">무극천 순위 · 이번 주 내 기록 <b>${mine}</b>층 <span class="sub">(지금까지 가장 높이 ${W.tower.best}층)</span></p><p class="sub">이번 주(월~일)에 넘은 가장 높은 층으로 겨룬다. <b>토·일요일</b>에 그때 순위대로 초빙패를 받는다: 1등 30 · 2등 20 · 3등 15 · 10등까지 10 · 그 밖에 5. 한 주에 한 번.</p>`;
     if(!a)h+=`<p><b style="color:#ff8a7a">로그인해야 순위표에 오른다.</b> <span class="sub">첫 화면이나 ? 창의 「로그인」에서.</span></p>`;
     else if(rankErr&&rankErr!=='login')h+=`<p><b style="color:#ff8a7a">순위표를 읽지 못했다</b> <span class="sub">${rankErr}</span></p><button id="rankRe">다시 읽기</button>`;
@@ -2833,6 +2872,10 @@ function buildBook(){
   for(const b of $('bookBox').querySelectorAll('[data-tab]'))b.addEventListener('click',()=>{bookTab=b.dataset.tab;if(bookTab==='rank'){rankData=null;loadRank()}buildBook()});
   for(const b of $('bookBox').querySelectorAll('[data-q]'))b.addEventListener('click',()=>{if(claimQuest(W,b.dataset.q)){takeEvents(W);buildBook()}});
   if($('realmUp'))$('realmUp').addEventListener('click',()=>{const t=realmUp(W);if(t){takeEvents(W);toast(realmName(realmLv(W))+'의 경지에 올랐다 · 초빙패 +'+t+' · 최종 피해 +'+Math.round(REALM_DMG*realmLv(W)*100)+'%',4);buildBook()}});
+  {const RS=()=>{const a=cloudAuth(),wk=W.week.k,sc=raidScore(W),RL=(rankData||[]).filter(r=>r.rdk===wk&&r.rd>0).sort((x,y)=>y.rd-x.rd||x.t-y.t);return{RL,me:a?RL.findIndex(r=>r.uid===a.uid)+1:0,tot:RL.reduce((n,r)=>n+(a&&r.uid===a.uid?sc:r.rd),0)+(RL.some(r=>a&&r.uid===a.uid)?0:sc)}};
+   if($('raidMe'))$('raidMe').addEventListener('click',()=>{const n=claimRaidMe(W);if(n){takeEvents(W);toast('토벌 점수 보상 · 초빙패 +'+n,3);buildBook()}});
+   if($('raidAll'))$('raidAll').addEventListener('click',()=>{if(!rankData)return;const n=claimRaidAll(W,RS().tot);if(n){takeEvents(W);toast('합계 목표 달성 · 초빙패 +'+n,3);buildBook()}});
+   if($('raidRank'))$('raidRank').addEventListener('click',()=>{if(!rankData||!isWeekend())return;const r=RS().me,n=claimRaidRank(W,r);if(n){takeEvents(W);toast('토벌 '+r+'등 보상 · 초빙패 +'+n,3);buildBook()}})}
   if($('rankRe'))$('rankRe').addEventListener('click',()=>{rankData=null;rankErr='';loadRank();buildBook()});
   if($('rankGet'))$('rankGet').addEventListener('click',()=>{const a=cloudAuth(),L=(rankData||[]).filter(r=>r.wk===W.week.k&&r.wbest>0).sort((x,y)=>y.wbest-x.wbest||x.t-y.t),me=L.findIndex(r=>r.uid===a.uid)+1;if(!me||!isWeekend())return;const n=claimRank(W,me);if(n){takeEvents(W);toast(me+'등 보상 · 초빙패 +'+n,3);buildBook()}});
   for(const b of $('bookBox').querySelectorAll('[data-ach]'))b.addEventListener('click',()=>{if(claimAch(W,b.dataset.ach)){takeEvents(W);buildBook()}});
@@ -2915,6 +2958,7 @@ function hud(){storyTick();tips();
   $('bDodge').classList.toggle('cd',W.pl.dodgeCd>0);
   $('party').classList.toggle('cd',W.swapCd>0);
   $('rest').style.display=$('team').style.display=canRest(W)&&!paused?'block':'none';$('smith').style.display=canSmith(W)&&!paused?'block':'none';$('inn').style.display=canInn(W)&&!paused?'block':'none';
+  if(W.run&&W.run.raid){const el=$('twT'),r=Math.max(0,Math.ceil(RAID_SEC-W.run.t));el.style.display='block';el.innerHTML='남은 시간 '+Math.floor(r/60)+':'+String(r%60).padStart(2,'0')+'<br>피해 '+raidFmt(W.run.sc);el.className=r<=20?'low':''}else
   {const L=W.run&&W.run.tower&&W.map.tower&&W.locked?towerLimit(W.map.tower):0,el=$('twT');if(L){const r=Math.max(0,Math.ceil(L-(W.twT||0)));el.style.display='block';el.textContent='남은 시간 '+Math.floor(r/60)+':'+String(r%60).padStart(2,'0');el.className=r<=20?'low':''}else el.style.display='none'}
   const b=W.foes.find(f=>f.e.boss&&!f.dead);$('boss').style.display=b?'block':'none';if(b){$('bossN').textContent=b.e.n+' · '+ELEM[b.e.elem].n;$('bossF').style.width=Math.max(0,b.hp/b.max*100)+'%'}
   $('shield').style.display=W.pl.shield>0?'block':'none';
@@ -3007,11 +3051,11 @@ async function cloudPut(str,info){const a=cloudAuth(),tok=await cloudToken(),t=D
   await fbFetch(FBDOC+a.uid,{method:'PATCH',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({fields:{data:{stringValue:str},t:{integerValue:String(t)},n:{integerValue:String(info.n)},lv:{integerValue:String(info.lv)},id:{stringValue:a.id}}})});
   const b=cloudAuth();if(b){b.sync=t;cloudSet(b)}return t}
 const FBRANK=FBDOC.replace('/field/','/rank/');let rankSent='';
-/* 순위표: rank/<uid> 문서에 아이디·역대 최고 층·이번 주 최고 층을 적는다(본인만 쓴다, 로그인한 사람은 모두 읽는다) */
-async function rankPut(){const a=cloudAuth();if(!a||!W)return;const wk=W.tower.wk.k===W.week.k?W.tower.wk.best:0,sig=[W.tower.best,W.week.k,wk,W.realm|0].join();if(sig===rankSent||(!W.tower.best&&!wk))return;const tok=await cloudToken();
-  await fbFetch(FBRANK+a.uid,{method:'PATCH',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({fields:{id:{stringValue:a.id},best:{integerValue:String(W.tower.best)},wk:{stringValue:W.week.k},wbest:{integerValue:String(wk)},rm:{integerValue:String(W.realm|0)},t:{integerValue:String(Date.now())}}})});rankSent=sig}
+/* 순위표: rank/<uid> 문서에 아이디·역대 최고 층·이번 주 최고 층·경지(rm)·합동 토벌 주간 점수(rd, 주 rdk)를 적는다(본인만 쓴다, 로그인한 사람은 모두 읽는다) */
+async function rankPut(){const a=cloudAuth();if(!a||!W)return;const wk=W.tower.wk.k===W.week.k?W.tower.wk.best:0,rd=raidScore(W),sig=[W.tower.best,W.week.k,wk,W.realm|0,rd].join();if(sig===rankSent||(!W.tower.best&&!wk&&!rd))return;const tok=await cloudToken();
+  await fbFetch(FBRANK+a.uid,{method:'PATCH',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({fields:{id:{stringValue:a.id},best:{integerValue:String(W.tower.best)},wk:{stringValue:W.week.k},wbest:{integerValue:String(wk)},rm:{integerValue:String(W.realm|0)},rd:{integerValue:String(rd)},rdk:{stringValue:W.week.k},t:{integerValue:String(Date.now())}}})});rankSent=sig}
 async function rankList(){const tok=await cloudToken(),j=await fbFetch(FBRANK.slice(0,-1)+'?pageSize=300',{headers:{Authorization:'Bearer '+tok}});
-  return(j.documents||[]).map(d=>{const f=d.fields||{};return{uid:d.name.split('/').pop(),id:f.id&&f.id.stringValue||'?',best:+(f.best&&f.best.integerValue)||0,wk:f.wk&&f.wk.stringValue||'',wbest:+(f.wbest&&f.wbest.integerValue)||0,rm:Math.min(8,+(f.rm&&f.rm.integerValue)||0),t:+(f.t&&f.t.integerValue)||0}})}
+  return(j.documents||[]).map(d=>{const f=d.fields||{};return{uid:d.name.split('/').pop(),id:f.id&&f.id.stringValue||'?',best:+(f.best&&f.best.integerValue)||0,wk:f.wk&&f.wk.stringValue||'',wbest:+(f.wbest&&f.wbest.integerValue)||0,rm:Math.min(8,+(f.rm&&f.rm.integerValue)||0),rd:+(f.rd&&f.rd.integerValue)||0,rdk:f.rdk&&f.rdk.stringValue||'',t:+(f.t&&f.t.integerValue)||0}})}
 const svInfo=o=>{const ids=Object.keys(o&&o.own||{});return{n:ids.length,lv:Math.max(1,...ids.map(id=>o.own[id].lv||1))}};
 const clWhen=t=>{if(!t)return'';const d=new Date(t),p=n=>String(n).padStart(2,'0');return`${d.getMonth()+1}월 ${d.getDate()}일 ${p(d.getHours())}:${p(d.getMinutes())}`};
 /* 서버에 올리기. 실패해도 기기 기록은 그대로다 */
