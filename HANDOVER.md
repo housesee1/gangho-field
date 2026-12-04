@@ -366,3 +366,4 @@
 - 영상: `tools/motions_new3.js` + `node tools/build_video_new3.js` → `video_new3.html`(16MB, 저장소 gf_video_new3, 묶음 gangho-video-new3.zip, 문파 배경 미리 넣음). 가짜 응답 시험만.
 - **주의**: 3기 일러스트 15장이 `illust/`에 들어가 지금 build 하면 field.html이 약 27MB다(인물은 아직 게임에 없음 — 그림만 들어감). 3기 공개 전에 다른 패치를 배포하면 용량만 늘어난다.
 - (12/5 04:05) 영상: 묵란만 fal.ai가 시작 그림을 거절(422 content checker — 옆트임 다리 때문으로 보임). `new5c.js`의 묵란 생김새에서 옆트임을 빼고 "발목까지 오는 긴 치마"로 고쳐 `illust_new3.html`을 다시 올림 → 사용자가 묵란만 다시 뽑아 올리면 `illust/mukran.webp`·`video_fg/mukran.webp`·얼굴 자리를 다시 만들고 `video_new3.html`을 다시 조립해 올린다.
+- (12/5 04:10) 새 묵란 그림(긴 치마) 받아 `illust/mukran.webp`·`video_fg/mukran.webp`·얼굴 자리 다시 만듦, `video_new3.html` 다시 조립해 올림. 영상 14개 받음(gangho-video-new3.zip, 1080×1920 5초 약 8MB씩, 묵란만 없음) — 처음·중간·끝 장면을 눈으로 확인(비연은 돌진 중 화면에서 잠깐 사라짐 = 의도). 원본은 `/home/claude/vin3/`(세션이 바뀌면 없음 — **아직 저장소에 안 올림**, 사용자 zip이 원본).
