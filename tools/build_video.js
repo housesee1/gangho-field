@@ -1,0 +1,6 @@
+// video.html 만들기: ★5 인물 15명의 재료 그림(video_src/*.jpg)과 움직임 글(motions.js)을 video_tpl.html 에 넣는다
+const fs=require('fs'),P=__dirname+'/../';const {A}=require(P+'bot.js'),M=require('./motions.js');
+const list=[['gacha3','등급 영상 ★3 이하'],['gacha4','등급 영상 ★4'],['gacha5','등급 영상 ★5']].map(([id,n])=>({id,file:id+'.mp4',n,sect:'등급 영상 (시작 그림 한 장을 셋이 같이 쓴다)',kind:'i2v',gate:true,p:M._grade[id]}));
+for(const id of A.CHAR_IDS){const c=A.CHARS[id];if(c.star!==5)continue;if(!M[id])throw new Error('움직임 글 없음: '+id);const f=P+'video_fg/'+id+'.webp',sk=Object.keys(A.SECT).find(k=>A.SECT[k].n===c.sect);if(!fs.existsSync(f))throw new Error('재료 그림 없음: '+id);if(!M._bg[sk])throw new Error('배경 글 없음: '+c.sect);
+  list.push({id,file:'char_'+id+'.mp4',n:c.n,sect:c.sect,kind:'i2v',p:M[id],col:c.c,bgp:M._bg[sk],fg:'data:image/webp;base64,'+fs.readFileSync(f).toString('base64')})}
+fs.writeFileSync(P+'video.html',fs.readFileSync(__dirname+'/video_tpl.html','utf8').replace('/*ITEMS*/',()=>JSON.stringify(list)).replace('/*COMMON*/',()=>JSON.stringify(M._common)).replace('/*GCOMMON*/',()=>JSON.stringify(M._gcommon)).replace('/*GATE*/',()=>JSON.stringify(M._gate)).replace('/*BGCOMMON*/',()=>JSON.stringify(M._bgcommon)));console.log('video.html ·',list.length,'개 ·',Math.round(fs.statSync(P+'video.html').size/1024),'KB');

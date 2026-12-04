@@ -1,0 +1,118 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>강호열전 · 일러스트 한꺼번에 만들기</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#12141a;color:#e8e2d0;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:15px;line-height:1.5}
+main{max-width:720px;margin:0 auto;padding:14px}h1{font-size:20px;color:#f0c040;margin:4px 0}h2{font-size:16px;margin:18px 0 6px;color:#f0c040}
+.sub{color:#9aa1a8;font-size:13px}.card{background:#1a1e26;border:1px solid #333b47;border-radius:8px;padding:12px;margin:10px 0}
+label{display:block;font-size:13px;color:#c8ccd4;margin-top:8px}input[type=text],input[type=password],select,textarea{width:100%;background:#0e1014;color:#e8e2d0;border:1px solid #454d58;border-radius:6px;padding:9px;font:inherit}
+textarea{min-height:70px;font-size:12px}button{font:inherit;color:#e8e2d0;background:#2a3038;border:1px solid #454d58;border-radius:6px;padding:10px 12px;cursor:pointer}
+button.pri{background:#7a3b2a;border-color:#c2643f}button:disabled{opacity:.4}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1;min-width:120px}
+#bar{position:sticky;top:0;z-index:5;background:#12141a;padding:8px 0;border-bottom:1px solid #333b47}#prog{height:8px;background:#0e1014;border-radius:4px;overflow:hidden;margin-top:6px}#prog i{display:block;height:100%;width:0;background:#f0c040}
+.ch{display:grid;grid-template-columns:28px 92px 1fr;gap:8px;align-items:start;border-top:1px solid #2c333c;padding:8px 0}.ch:first-child{border-top:0}
+.th{width:92px;height:138px;background:#0e1014 repeating-conic-gradient(#1c2028 0 25%,#0e1014 0 50%) 0 0/16px 16px;border:1px solid #333b47;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:11px;color:#6a727c;text-align:center}
+.th img{width:100%;height:100%;object-fit:contain}.nm b{font-size:15px}.st{font-size:12px;margin-top:2px}.st.ok{color:#9fe89a}.st.err{color:#ff7a6a}.st.run{color:#f0c040}
+.s5{color:#f0c040}.s4{color:#b08ae0}.s3{color:#6fc3e8}details summary{cursor:pointer;font-size:12px;color:#9aa1a8;margin-top:4px}.mini{padding:5px 8px;font-size:12px;flex:none;min-width:0}
+#cover{position:fixed;inset:0;background:#000;z-index:99;display:none;align-items:flex-end;justify-content:space-between;padding:10px;color:#2e2e2e;font-size:12px}#cover.on{display:flex}
+.sect{font-size:13px;color:#f0c040;margin:12px 0 0;border-bottom:1px solid #333b47}input[type=checkbox]{width:22px;height:22px}
+</style></head><body><main>
+<h1>일러스트 한꺼번에 만들기</h1>
+<p class="sub">강호열전(가칭) 인물 그림을 OpenAI 그림 API로 한 번에 만든다. 키를 넣고 → 한 장 시험 → 전부 만들기 → 묶음 저장 → 그 파일을 Claude 대화에 올린다. 만드는 동안 이 화면이 켜져 있어야 한다(다른 앱으로 넘어가면 멈출 수 있다). 남이 보는 것이 신경 쓰이면 「화면 가리기」를 누르고 휴대폰을 엎어 두면 된다 — 화면이 까맣게 되고 구석에 몇 장 됐는지만 흐리게 보인다. 만든 그림은 한 장 될 때마다 이 기기에 저장되므로, 도중에 끊겨도 다시 열어 「아직 없는 것만」을 누르고 이어서 만들면 된다.</p>
+
+<div class="card">
+  <label>OpenAI API 키 <span class="sub">(sk-로 시작. 이 기기에서 OpenAI로만 보낸다)</span></label>
+  <input type="password" id="key" placeholder="sk-..." autocomplete="off">
+  <label class="row" style="margin-top:6px"><span style="flex:none;min-width:0"><input type="checkbox" id="remember"></span><span class="sub">이 기기에 키 기억하기 (내 휴대폰일 때만)</span></label>
+  <div class="row">
+    <div><label>모델</label><select id="model"></select><input type="text" id="modelX" placeholder="모델 이름 직접 쓰기" style="margin-top:4px;display:none"></div>
+    <div><label>품질</label><select id="quality"><option value="high">높음</option><option value="medium">보통</option><option value="low">낮음(시험용, 쌈)</option></select></div>
+  </div>
+  <div class="row">
+    <div><label>배경</label><select id="bg"><option value="transparent">투명 (게임에 넣기 좋음)</option><option value="opaque">배경 있음</option></select></div>
+    <div><label>크기</label><select id="size"><option value="1024x1536">세로 1024×1536</option><option value="1024x1024">정사각 1024×1024</option></select></div>
+  </div>
+  <label>화풍</label><select id="style"></select>
+  <textarea id="styleT"></textarea>
+  <p class="sub">화풍 글은 모든 인물에 똑같이 붙는다. 고쳐 써도 된다. 한 장 시험해 보고 마음에 들 때까지 고친 뒤 전부 만드는 것이 돈을 아낀다.</p>
+</div>
+
+<div id="bar">
+  <div class="row"><button id="one">한 장만 시험</button><button id="all" class="pri">고른 것 전부 만들기</button><button id="stop" disabled>멈춤</button><button id="zip">묶음 저장</button><button id="dim">화면 가리기</button></div>
+  <div id="prog"><i></i></div><div class="sub" id="msg">고른 사람 0명</div>
+</div>
+
+<div class="row" style="margin-top:8px"><button class="mini" data-pick="5">★5만 고르기</button><button class="mini" data-pick="4">★4 더하기</button><button class="mini" data-pick="3">★3 더하기</button><button class="mini" data-pick="todo">아직 없는 것만</button><button class="mini" data-pick="none">모두 풀기</button></div>
+<div id="list"></div>
+<h2>도움말</h2>
+<p class="sub">· 「401」 「Incorrect API key」: 키가 틀렸거나 결제 수단이 등록되지 않음.<br>· 「429」: 너무 빨리 요청함 — 잠시 뒤 저절로 다시 시도한다.<br>· 「model … does not exist」: 모델 이름이 바뀜 — 모델을 다른 것으로 고르거나 직접 쓴다.<br>· 「organization must be verified」: OpenAI 계정에서 조직 인증을 해야 그림 모델을 쓸 수 있다.<br>· 그 밖의 오류는 화면의 글을 그대로 Claude에게 알려 준다.</p>
+<p class="sub"><button class="mini" id="wipe">이 기기에 저장된 그림 모두 지우기</button></p>
+</main>
+<div id="cover"><div id="cv1">0 / 0</div><div id="cv2">두 번 누르면 돌아간다</div></div>
+<script>
+const CH=/*CHARS*/;
+const MODELS=['gpt-image-2.6-sunburst','gpt-image-2.6-flare','gpt-image-2.5-sunburst','gpt-image-2.5-flare','gpt-image-2','gpt-image-1'];
+const STYLES={'화려한 모바일 게임 일러스트':'High-quality anime-style character illustration for a wuxia gacha game, polished mobile game splash art, vivid colors, dramatic rim lighting, glowing martial arts energy effects, crisp clean line art, detailed fabric and hair, dynamic confident pose.',
+ '수묵이 섞인 동양풍':'High-quality anime-style character illustration for a wuxia game with East Asian ink wash painting influence, elegant restrained palette, soft brush textures and ink splashes as accents, refined line art, calm powerful pose, classical atmosphere.'};
+const COMMON='Full body from head to feet, single character, centered, vertical composition with a little empty space around the figure. The character is an adult. Tasteful, fully clothed traditional Chinese martial arts costume. No text, no letters, no watermark, no frame, no extra people.';
+const $=id=>document.getElementById(id),st={};let running=false,stopFlag=false,db=null;
+// 이 기기에 저장 (IndexedDB)
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('gf_illust',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+const dbPut=(k,v)=>new Promise((res,rej)=>{const t=db.transaction('img','readwrite');t.objectStore('img').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)});
+const dbAll=()=>new Promise((res,rej)=>{const o={},t=db.transaction('img').objectStore('img').openCursor();t.onsuccess=()=>{const c=t.result;if(c){o[c.key]=c.value;c.continue()}else res(o)};t.onerror=()=>rej(t.error)});
+const dbClear=()=>new Promise(res=>{const t=db.transaction('img','readwrite');t.objectStore('img').clear();t.oncomplete=res});
+function prompt(c){return $('styleT').value.trim()+'\n\nCharacter: '+$('p_'+c.id).value.trim()+'\n\n'+COMMON+($('bg').value==='transparent'?' Transparent background, nothing behind the character except their own energy effects.':' Simple atmospheric background that does not distract from the character.')}
+function setSt(id,cls,txt){const e=$('s_'+id);e.className='st '+cls;e.textContent=txt}
+function show(id,blob){const t=$('t_'+id);t.innerHTML='';const im=new Image();im.src=URL.createObjectURL(blob);t.appendChild(im);st[id]=blob;$('d_'+id).style.display='';$('d_'+id).onclick=()=>save(blob,id+'.png')}
+function save(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+function picked(){return CH.filter(c=>$('c_'+c.id).checked)}
+function count(){const p=picked(),done=p.filter(c=>st[c.id]).length;$('msg').textContent=`고른 사람 ${p.length}명 · 그중 만든 것 ${done}장 · 저장된 그림 모두 ${Object.keys(st).length}장`;return p}
+async function gen(c){
+  const key=$('key').value.trim();if(!key)throw new Error('API 키를 넣어 주세요');
+  const model=$('model').value==='_x'?$('modelX').value.trim():$('model').value,body={model,prompt:prompt(c),n:1,size:$('size').value,quality:$('quality').value,background:$('bg').value};
+  if($('bg').value==='transparent')body.output_format='png';
+  for(let tryN=0;;tryN++){
+    let r;try{r=await fetch('https://api.openai.com/v1/images/generations',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify(body)})}
+    catch(e){throw new Error('연결 실패: '+e.message+' (인터넷 연결이나 브라우저의 차단을 확인)')}
+    if(r.status===429&&tryN<4&&!stopFlag){setSt(c.id,'run','잠시 기다리는 중… ('+(tryN+1)+')');await new Promise(z=>setTimeout(z,(tryN+1)*8000));continue}
+    let j=null;try{j=await r.json()}catch(e){}
+    if(!r.ok)throw new Error(r.status+' '+((j&&j.error&&j.error.message)||r.statusText||'오류'));
+    const d=j&&j.data&&j.data[0];if(!d)throw new Error('응답에 그림이 없음');
+    if(d.b64_json){const bin=atob(d.b64_json),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:'image/png'})}
+    if(d.url){const q=await fetch(d.url);return await q.blob()}
+    throw new Error('응답 형식을 모름')}}
+async function make(c){setSt(c.id,'run','만드는 중…');try{const b=await gen(c);await dbPut(c.id,b);show(c.id,b);setSt(c.id,'ok','다 됨');return true}catch(e){setSt(c.id,'err',e.message);return false}}
+async function runAll(list){
+  if(running||!list.length)return;running=true;stopFlag=false;let lock=null;try{lock=await navigator.wakeLock.request('screen')}catch(e){}   // 만드는 동안 화면이 꺼지지 않게
+  $('all').disabled=$('one').disabled=true;$('stop').disabled=false;let done=0,bad=0,i=0;const N=list.length;
+  const upd=()=>{$('cv1').textContent=(done+bad)+' / '+N+(bad?' !':'');$('prog').firstChild.style.width=(done+bad)/N*100+'%';$('msg').textContent=`${N}장 중 ${done}장 됨`+(bad?` · 실패 ${bad}`:'')+(stopFlag?' · 멈추는 중':'')};upd();
+  const worker=async()=>{while(i<N&&!stopFlag){const c=list[i++];(await make(c))?done++:bad++;upd();if(bad>=3&&done===0){stopFlag=true}}};
+  await Promise.all([worker(),worker()]);
+  running=false;try{lock&&lock.release()}catch(e){}$('cv1').textContent='끝 '+done+' / '+N+(bad?' !':'');$('all').disabled=$('one').disabled=false;$('stop').disabled=true;$('msg').textContent=`끝 — ${done}장 됨`+(bad?`, ${bad}장 실패(빨간 글을 확인하고 「다시」)`:'')+(done===0&&bad>=3?' · 처음부터 계속 실패해서 멈췄다':'')}
+// 묶음(zip) 만들기 — 압축 없이 담는다
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return b=>{let c=~0;for(let i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return(~c)>>>0}})();
+async function zipAll(){const ids=Object.keys(st);if(!ids.length){alert('아직 만든 그림이 없다');return}const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  for(const id of ids){const data=new Uint8Array(await st[id].arrayBuffer()),name=enc.encode(id+'.png'),crc=CRC(data),h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(8,0,true);h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,name.length,true);
+    parts.push(new Uint8Array(h.buffer),name,data);const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,name.length,true);c.setUint32(42,off,true);
+    cen.push(new Uint8Array(c.buffer),name);off+=30+name.length+data.length}
+  const cs=cen.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,ids.length,true);e.setUint16(10,ids.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  save(new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'application/zip'}),'gangho-illust.zip');$('msg').textContent=`그림 ${ids.length}장을 gangho-illust.zip으로 저장했다 — 이 파일을 Claude 대화에 올리면 된다`}
+async function boot(){
+  $('model').innerHTML=MODELS.map(m=>`<option>${m}</option>`).join('')+'<option value="_x">직접 쓰기…</option>';$('model').onchange=()=>{$('modelX').style.display=$('model').value==='_x'?'':'none'};
+  $('style').innerHTML=Object.keys(STYLES).map(k=>`<option>${k}</option>`).join('');$('style').onchange=()=>{$('styleT').value=STYLES[$('style').value]};$('styleT').value=STYLES[$('style').value];
+  try{const k=localStorage.getItem('gf_key');if(k){$('key').value=k;$('remember').checked=true}}catch(e){}
+  const keep=()=>{try{if($('remember').checked)localStorage.setItem('gf_key',$('key').value.trim());else localStorage.removeItem('gf_key')}catch(e){}};$('key').oninput=keep;$('remember').onchange=keep;
+  let h='',sect='';for(const c of CH){if(c.sect!==sect){sect=c.sect;h+=`<div class="sect">${sect}</div>`}
+    h+=`<div class="ch"><input type="checkbox" id="c_${c.id}"${c.star===5?' checked':''}><div class="th" id="t_${c.id}">아직 없음</div><div class="nm"><b>${c.n}</b> <span class="s${c.star}">${'★'.repeat(c.star)}</span> <span class="sub">${c.sex}</span><div class="st" id="s_${c.id}"></div>
+      <div class="row" style="margin-top:4px"><button class="mini" id="r_${c.id}">다시</button><button class="mini" id="d_${c.id}" style="display:none">저장</button></div>
+      <details><summary>생김새 글 보기·고치기</summary><textarea id="p_${c.id}">${c.look}</textarea></details></div></div>`}
+  $('list').innerHTML=h;
+  for(const c of CH){$('c_'+c.id).onchange=count;$('r_'+c.id).onclick=()=>{if(!running)make(c).then(count)}}
+  for(const b of document.querySelectorAll('[data-pick]'))b.onclick=()=>{const k=b.dataset.pick;for(const c of CH){const e=$('c_'+c.id);if(k==='none')e.checked=false;else if(k==='todo')e.checked=!st[c.id];else if(k==='5')e.checked=c.star===5;else if(String(c.star)===k)e.checked=true}count()};
+  $('one').onclick=()=>{const p=picked();if(!p.length){alert('먼저 사람을 고른다');return}const c=p.find(x=>!st[x.id])||p[0];make(c).then(count)};
+  $('all').onclick=()=>{const p=picked().filter(c=>!st[c.id]);if(!p.length){alert('고른 사람은 이미 다 만들었다. 다시 만들려면 사람 옆의 「다시」를 누른다');return}if(confirm(p.length+'장을 만든다. 장수만큼 요금이 나간다. 시작할까?'))runAll(p).then(count)};
+  $('dim').onclick=()=>$('cover').classList.add('on');{let t=0;$('cover').onclick=()=>{const n=Date.now();if(n-t<450)$('cover').classList.remove('on');t=n}}
+  $('stop').onclick=()=>{stopFlag=true};$('zip').onclick=zipAll;$('wipe').onclick=async()=>{if(confirm('이 기기에 저장된 그림을 모두 지울까?')){await dbClear();location.reload()}};
+  try{db=await idb();const all=await dbAll();for(const id in all)if($('t_'+id)){show(id,all[id]);setSt(id,'ok','저장돼 있음')}}catch(e){$('msg').textContent='이 기기에 저장할 수 없다(사생활 보호 모드?) — 만든 뒤 바로 묶음 저장을 눌러야 한다';db={transaction(){throw 0}};}
+  count()}
+boot();
+</script></body></html>

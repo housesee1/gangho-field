@@ -1,0 +1,53 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>인게임 도트 시험</title><style>
+*{box-sizing:border-box}body{margin:0;background:#12141a;color:#e8e2d0;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:15px;line-height:1.5}main{max-width:720px;margin:0 auto;padding:14px}h1{font-size:20px;color:#f0c040;margin:4px 0}
+.sub{color:#9aa1a8;font-size:13px}.card{background:#1a1e26;border:1px solid #333b47;border-radius:8px;padding:12px;margin:10px 0}label{display:block;font-size:13px;color:#c8ccd4;margin-top:8px}
+input[type=text],input[type=password],select,textarea{width:100%;background:#0e1014;color:#e8e2d0;border:1px solid #454d58;border-radius:6px;padding:9px;font:inherit}textarea{min-height:150px;font-size:12px}
+button{font:inherit;color:#e8e2d0;background:#2a3038;border:1px solid #454d58;border-radius:6px;padding:10px 12px;cursor:pointer;margin-top:8px}button.pri{background:#7a3b2a;border-color:#c2643f}button:disabled{opacity:.4}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:120px}.refs{display:flex;gap:8px}.refs img{height:150px;background:#0e1014 repeating-conic-gradient(#1c2028 0 25%,#0e1014 0 50%) 0 0/16px 16px;border:1px solid #333b47;border-radius:6px}
+#out{display:grid;grid-template-columns:1fr 1fr;gap:8px}#out div{background:#0e1014 repeating-conic-gradient(#1c2028 0 25%,#0e1014 0 50%) 0 0/16px 16px;border:1px solid #333b47;border-radius:6px;padding:4px;text-align:center}#out img{width:100%}#msg.err{color:#ff7a6a}#msg.ok{color:#9fe89a}
+input[type=checkbox]{width:22px;height:22px}</style></head><body><main>
+<h1>인게임 도트 시험 — 진무결 한 명</h1>
+<p class="sub">게임 속 작은 인물 그림(도트)을 OpenAI 그림 API로 새로 그려 보는 시험이다. 일러스트와 지금 게임 도트를 본보기로 같이 보낸다. 키를 넣고 → 만들기 → 나온 그림 가운데 마음에 드는 것을 「저장」해서 Claude 대화에 올린다. 한 번에 3장을 만든다(3장 값이 든다).</p>
+<div class="card"><label>OpenAI API 키 <span class="sub">(sk-로 시작. 이 기기에서 OpenAI로만 보낸다)</span></label><input type="password" id="key" placeholder="sk-..." autocomplete="off">
+<label class="row" style="margin-top:6px"><span style="flex:none;min-width:0"><input type="checkbox" id="remember"></span><span class="sub">이 기기에 키 기억하기 (내 휴대폰일 때만)</span></label>
+<div class="row"><div><label>모델</label><select id="model"></select><input type="text" id="modelX" placeholder="모델 이름 직접 쓰기" style="margin-top:4px;display:none"></div><div><label>품질</label><select id="quality"><option value="high">높음</option><option value="medium">보통</option><option value="low">낮음(쌈)</option></select></div><div><label>장수</label><select id="n"><option>3</option><option>1</option><option>2</option><option>4</option></select></div></div></div>
+<div class="card"><b>본보기로 같이 보내는 그림</b><div class="refs"><img id="r1"><img id="r2"></div><p class="sub">왼쪽: 진무결 일러스트(생김새) · 오른쪽: 지금 게임 도트 한 장(배치·크기·그림체)</p>
+<label>주문 글 <span class="sub">(고쳐도 된다)</span></label><textarea id="pr"></textarea></div>
+<div class="row"><button id="go" class="pri">만들기 (본보기 그림 보고)</button><button id="go2">글로만 만들기 (위가 안 될 때)</button></div><p id="msg" class="sub"></p><div id="out"></div>
+<script>
+const $=id=>document.getElementById(id),IL='data:image/png;base64,__IL__',RF='data:image/png;base64,__RF__';
+const MODELS=['gpt-image-2.6-sunburst','gpt-image-2.6-flare','gpt-image-2.5-sunburst','gpt-image-2.5-flare','gpt-image-2','gpt-image-1'];
+const WHO='a wuxia swordsman with long loose black hair with white streaks, light stubble, and a dark crimson coat over pale inner robes';
+const PR=`Create a pixel-art character sprite sheet for a top-down 2D action RPG.
+
+Image 1 is the character to draw: ${WHO}. Keep his hair, face, coat colours and overall look.
+Image 2 is an existing sprite sheet from the same game. Follow it EXACTLY for layout, grid, character size, proportions (chibi, about 2.5 heads tall), camera angle, pose in each cell, outline thickness and pixel-art style.
+
+Layout: a grid of 3 columns and 4 rows, 12 cells of equal size, filling the whole canvas.
+Row 1: facing the viewer (front view). Row 2: facing left (side view). Row 3: facing right (side view). Row 4: facing away (back view).
+In each row: column 1 standing still, column 2 walking with one foot forward, column 3 walking with the other foot forward.
+
+Rules: the same character in every cell, identical size, centred in the cell, feet on the same baseline in every cell. Full body visible, nothing cut off. Hands empty, no drawn weapon, no effects. Crisp hard-edged pixel art with a dark outline, limited palette, no anti-aliasing blur, no gradients. Transparent background. No ground shadow, no text, no numbers, no grid lines, no borders.`;
+$('pr').value=PR;$('r1').src=IL;$('r2').src=RF;for(const m of MODELS){const o=document.createElement('option');o.textContent=m;$('model').appendChild(o)}{const o=document.createElement('option');o.value='_x';o.textContent='직접 쓰기…';$('model').appendChild(o)}
+$('model').onchange=()=>{$('modelX').style.display=$('model').value==='_x'?'':'none';try{localStorage.setItem('gf_model',$('model').value)}catch(e){}};
+try{const k=localStorage.getItem('gf_key');if(k){$('key').value=k;$('remember').checked=true}const m=localStorage.getItem('gf_model');if(m&&MODELS.includes(m))$('model').value=m}catch(e){}
+const keep=()=>{try{if($('remember').checked)localStorage.setItem('gf_key',$('key').value.trim());else localStorage.removeItem('gf_key')}catch(e){}};$('key').oninput=keep;$('remember').onchange=keep;
+function blobOf(u){const s=u.split(','),bin=atob(s[1]),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:'image/png'})}
+let nOut=0;
+function msg(t,c){$('msg').textContent=t;$('msg').className=c||'sub'}
+function save(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+function add(blob){const i=++nOut,d=document.createElement('div'),im=new Image(),b=document.createElement('button');im.src=URL.createObjectURL(blob);b.textContent=i+'번 저장';b.onclick=()=>save(blob,'sprite_jinmugyeol_'+i+'.png');d.appendChild(im);d.appendChild(b);$('out').prepend(d)}
+function textOnly(p){return p.split('\n').map(l=>l.startsWith('Image 1 is')?'The character: '+WHO+'.':l.startsWith('Image 2 is')?'Style: classic 16-bit JRPG overworld sprite, chibi, about 2.5 heads tall, seen from a slightly raised front angle.':l).join('\n')}
+async function run(useRef){const key=$('key').value.trim();if(!key)return msg('API 키를 넣어 주세요','err');const model=$('model').value==='_x'?$('modelX').value.trim():$('model').value,n=+$('n').value;
+  $('go').disabled=$('go2').disabled=true;msg('만드는 중… 1~3분 걸린다. 이 화면을 켜 둔다.');let lock=null;try{lock=await navigator.wakeLock.request('screen')}catch(e){}
+  try{let r;
+    if(useRef){const f=new FormData();f.append('model',model);f.append('prompt',$('pr').value);f.append('n',String(n));f.append('size','1024x1536');f.append('quality',$('quality').value);f.append('background','transparent');f.append('image[]',blobOf(IL),'character.png');f.append('image[]',blobOf(RF),'sheet.png');
+      r=await fetch('https://api.openai.com/v1/images/edits',{method:'POST',headers:{Authorization:'Bearer '+key},body:f})}
+    else r=await fetch('https://api.openai.com/v1/images/generations',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},body:JSON.stringify({model,prompt:textOnly($('pr').value),n,size:'1024x1536',quality:$('quality').value,background:'transparent',output_format:'png'})});
+    let j=null;try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(r.status+' '+((j&&j.error&&j.error.message)||r.statusText||'오류'));
+    let c=0;for(const d of(j&&j.data)||[]){if(d.b64_json){add(blobOf(','+d.b64_json));c++}else if(d.url){add(await(await fetch(d.url)).blob());c++}}
+    if(!c)throw new Error('응답에 그림이 없음');msg(c+'장 됨 — 마음에 드는 것을 「저장」해서 Claude 대화에 올린다. 다 별로면 한 번 더 누른다.','ok')}
+  catch(e){msg('실패: '+e.message+(useRef?' — 「글로만 만들기」를 눌러 보거나 모델을 바꿔 본다':''),'err')}
+  finally{$('go').disabled=$('go2').disabled=false;try{lock&&lock.release()}catch(e){}}}
+$('go').onclick=()=>run(true);$('go2').onclick=()=>run(false);
+</script></main></body></html>

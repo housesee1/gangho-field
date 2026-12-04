@@ -1,0 +1,164 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>강호열전 · 영상 한꺼번에 만들기</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#12141a;color:#e8e2d0;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:15px;line-height:1.5}
+main{max-width:720px;margin:0 auto;padding:14px}h1{font-size:20px;color:#f0c040;margin:4px 0}h2{font-size:16px;margin:18px 0 6px;color:#f0c040}
+.sub{color:#9aa1a8;font-size:13px}.card{background:#1a1e26;border:1px solid #333b47;border-radius:8px;padding:12px;margin:10px 0}
+label{display:block;font-size:13px;color:#c8ccd4;margin-top:8px}input[type=text],input[type=password],select,textarea{width:100%;background:#0e1014;color:#e8e2d0;border:1px solid #454d58;border-radius:6px;padding:9px;font:inherit}
+textarea{min-height:70px;font-size:12px}button{font:inherit;color:#e8e2d0;background:#2a3038;border:1px solid #454d58;border-radius:6px;padding:10px 12px;cursor:pointer}
+button.pri{background:#7a3b2a;border-color:#c2643f}button:disabled{opacity:.4}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1;min-width:120px}
+#bar{position:sticky;top:0;z-index:5;background:#12141a;padding:8px 0;border-bottom:1px solid #333b47}#prog{height:8px;background:#0e1014;border-radius:4px;overflow:hidden;margin-top:6px}#prog i{display:block;height:100%;width:0;background:#f0c040}
+.ch{display:grid;grid-template-columns:28px 92px 1fr;gap:8px;align-items:start;border-top:1px solid #2c333c;padding:8px 0}.ch:first-child{border-top:0}
+.th{width:92px;height:138px;background:#0e1014 repeating-conic-gradient(#1c2028 0 25%,#0e1014 0 50%) 0 0/16px 16px;border:1px solid #333b47;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:11px;color:#6a727c;text-align:center}
+.th img,.th video{width:100%;height:100%;object-fit:contain}.nm b{font-size:15px}.st{font-size:12px;margin-top:2px}.st.ok{color:#9fe89a}.st.err{color:#ff7a6a}.st.run{color:#f0c040}
+.s5{color:#f0c040}.s4{color:#b08ae0}.s3{color:#6fc3e8}details summary{cursor:pointer;font-size:12px;color:#9aa1a8;margin-top:4px}.mini{padding:5px 8px;font-size:12px;flex:none;min-width:0}
+#cover{position:fixed;inset:0;background:#000;z-index:99;display:none;align-items:flex-end;justify-content:space-between;padding:10px;color:#2e2e2e;font-size:12px}#cover.on{display:flex}
+.sect{font-size:13px;color:#f0c040;margin:12px 0 0;border-bottom:1px solid #333b47}input[type=checkbox]{width:22px;height:22px}
+</style></head><body><main>
+<h1>영상 한꺼번에 만들기</h1>
+<p class="sub">★5 인물 15명의 등장 영상과 등급 영상 3개를 fal.ai의 Kling 영상 모델로 만든다. 키를 넣고 → <b>한 개만 시험</b> → 마음에 들면 전부 만들기 → 묶음 저장 → 그 파일을 Claude 대화에 올린다. 영상 하나에 1~3분쯤 걸리고, <b>만들 때마다 요금이 나간다</b>(다시 뽑아도 나간다). 요청은 fal.ai 쪽에서 돌아가므로 이 화면을 닫았다 다시 열어도 「이어받기」로 받아 올 수 있다.</p>
+<div class="card">
+  <label>fal.ai API 키 <span class="sub">(fal.ai → Dashboard → Keys 에서 만든다. 이 기기에서 fal.ai로만 보낸다)</span></label>
+  <input type="password" id="key" placeholder="xxxxxxxx-....:xxxxxxxx" autocomplete="off">
+  <label class="row" style="margin-top:6px"><span style="flex:none;min-width:0"><input type="checkbox" id="remember"></span><span class="sub">이 기기에 키 기억하기 (내 휴대폰일 때만)</span></label>
+  <div class="row">
+    <div><label>모델</label><select id="model"></select></div>
+    <div><label>길이</label><select id="dur"><option value="5">5초</option><option value="10">10초 (값 2배)</option></select></div>
+  </div>
+  <p class="sub" id="cost"></p>
+  <label>모든 인물 영상에 똑같이 붙는 글</label><textarea id="common"></textarea>
+  <details><summary>모델 주소 직접 고치기 (모델 이름이 바뀌어 「not found」가 날 때만)</summary>
+    <label>그림→영상 주소</label><input type="text" id="epI"><label>그림을 넣는 칸 이름</label><input type="text" id="imgF"></details>
+</div>
+<div class="card">
+  <b>그림 만들기 (OpenAI)</b> <span class="sub">— 인물 뒤에 깔 배경과 등급 영상 시작 그림을 만든다. 일러스트 만들 때 쓴 키를 넣는다.</span>
+  <label>OpenAI API 키</label><input type="password" id="okey" placeholder="sk-..." autocomplete="off">
+  <div class="row"><div><label>모델</label><select id="omodel"></select></div><div><label>배경 품질</label><select id="oq"><option value="low">낮음 (쌈 · 권장)</option><option value="medium">보통</option><option value="high">높음</option></select></div></div>
+  <label>모든 배경에 똑같이 붙는 글</label><textarea id="bgcommon" style="min-height:46px"></textarea>
+  <div class="row" style="margin-top:8px"><button id="bgAll">고른 인물의 배경 전부 만들기</button><button id="bgStop" disabled>배경 멈춤</button></div><div class="st" id="bgS"></div>
+  <p class="sub">배경은 인물 그림 뒤에 깔린다(인물 그림은 그대로). 배경이 없는 인물은 문파 색 빛무리만 깔고 영상을 만든다. 배경은 영상이 움직이면서 가려지므로 낮은 품질로도 충분하다.</p>
+</div>
+<div class="card">
+  <b>등급 영상 시작 그림</b> <span class="sub">— 닫힌 산문 그림 한 장. 등급 영상 3개가 모두 이 그림에서 출발해 문이 열리며 빛이 쏟아진다.</span>
+  <div class="ch" style="grid-template-columns:92px 1fr;border:0"><div class="th" id="gateT">아직 없음</div><div>
+    <div class="row" style="margin-top:6px"><button id="gateMake">그림 만들기</button><button id="gatePick">내 파일에서 고르기</button></div><input type="file" id="gateFile" accept="image/*" style="display:none">
+    <div class="st" id="gateS"></div><details><summary>그림 글 보기·고치기 (영어)</summary><textarea id="gateP"></textarea></details></div></div>
+  <label>등급 영상 3개에 똑같이 붙는 글</label><textarea id="gcommon" style="min-height:46px"></textarea>
+</div>
+<div id="bar">
+  <div class="row"><button id="one">한 개만 시험</button><button id="all" class="pri">고른 것 전부 만들기</button><button id="stop" disabled>멈춤</button><button id="zip">묶음 저장</button><button id="dim">화면 가리기</button></div>
+  <div id="prog"><i></i></div><div class="sub" id="msg"></div>
+</div>
+<div class="row" style="margin-top:8px"><button class="mini" data-pick="char">인물만 고르기</button><button class="mini" data-pick="grade">등급 영상만</button><button class="mini" data-pick="todo">아직 없는 것만</button><button class="mini" data-pick="none">모두 풀기</button><button class="mini" id="resume">이어받기</button></div>
+<div id="list"></div>
+<h2>도움말</h2>
+<p class="sub">· 「401」: 키가 틀림.<br>· 「403」 「Exhausted balance」 「locked」: 충전한 돈이 없거나 다 씀 — fal.ai → Billing 에서 충전.<br>· 「404」 「not found」: 모델 주소가 바뀜 — 다른 모델을 고르거나 위의 「모델 주소 직접 고치기」.<br>· 「422」: 보낸 내용의 칸 이름이 모델과 안 맞음 — 화면의 글을 그대로 Claude에게 알려 준다.<br>· 예전 글로 이미 만들어 둔 영상은 옆의 「다시 만들기」로 새로 만든다(움직임 글은 이 페이지를 새로 받으면 새 글로 바뀌어 있다).<br>· 「content policy」 류: 글이나 그림이 걸러짐 — 움직임 글을 순하게 고쳐 다시.<br>· 영상은 됐는데 「받아 오지 못함」: 옆의 「영상 주소 열기」로 열어 직접 저장한 뒤, 파일 이름을 표시된 이름으로 바꾼다.</p>
+<p class="sub"><button class="mini" id="wipe">이 기기에 저장된 영상 모두 지우기</button></p>
+</main>
+<div id="cover"><div id="cv1">0 / 0</div><div id="cv2">두 번 누르면 돌아간다</div></div>
+<script>
+const IT=/*ITEMS*/,COMMON=/*COMMON*/,GCOMMON=/*GCOMMON*/,GATE=/*GATE*/,BGCOMMON=/*BGCOMMON*/;let gate=null,bgRun=false,bgStop=false;const bg={},comp={};
+const OMODELS=['gpt-image-2.6-sunburst','gpt-image-2.6-flare','gpt-image-2.5-sunburst','gpt-image-2','gpt-image-1'];
+// 모델: [이름, 그림→영상 주소, 글→영상 주소, 그림 칸 이름, 초당 값(달러), 더 보낼 것]
+const MODELS=[['Kling 2.5 Turbo Pro (쌈 · 초당 약 $0.07)','fal-ai/kling-video/v2.5-turbo/pro/image-to-video','fal-ai/kling-video/v2.5-turbo/pro/text-to-video','image_url',.07,{}],
+ ['Kling 3.0 Pro (좋음 · 초당 약 $0.112)','fal-ai/kling-video/v3/pro/image-to-video','fal-ai/kling-video/v3/pro/text-to-video','start_image_url',.112,{generate_audio:false}]];
+const NEG='blur, distort, low quality, extra fingers, deformed hands, morphing face, text, watermark';
+const $=id=>document.getElementById(id),st={},url={};let running=false,stopFlag=false,db=null,pend={};
+try{pend=JSON.parse(localStorage.getItem('gf_vpend')||'{}')}catch(e){}
+const savePend=()=>{try{localStorage.setItem('gf_vpend',JSON.stringify(pend))}catch(e){}};
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('gf_video',1);r.onupgradeneeded=()=>r.result.createObjectStore('vid');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+const dbPut=(k,v)=>new Promise((res,rej)=>{const t=db.transaction('vid','readwrite');t.objectStore('vid').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)});
+const dbAll=()=>new Promise((res,rej)=>{const o={},t=db.transaction('vid').objectStore('vid').openCursor();t.onsuccess=()=>{const c=t.result;if(c){o[c.key]=c.value;c.continue()}else res(o)};t.onerror=()=>rej(t.error)});
+const dbClear=()=>new Promise(res=>{const t=db.transaction('vid','readwrite');t.objectStore('vid').clear();t.oncomplete=res});
+const sleep=ms=>new Promise(z=>setTimeout(z,ms));
+function setSt(id,cls,txt){const e=$('s_'+id);e.className='st '+cls;e.textContent=txt}
+function show(id,blob){const t=$('t_'+id);t.innerHTML='';const v=document.createElement('video');v.src=URL.createObjectURL(blob);v.muted=true;v.loop=true;v.playsInline=true;v.controls=true;t.appendChild(v);st[id]=blob;$('d_'+id).style.display='';$('d_'+id).onclick=()=>save(blob,IT.find(x=>x.id===id).file)}
+function save(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+function picked(){return IT.filter(c=>$('c_'+c.id).checked)}
+function price(){return MODELS[$('model').value][4]*(+$('dur').value)}
+function count(){const p=picked(),todo=p.filter(c=>!st[c.id]).length;$('msg').textContent=`고른 것 ${p.length}개 · 아직 없는 것 ${todo}개 (만들면 약 $${(todo*price()).toFixed(2)}) · 저장된 영상 ${Object.keys(st).length}개`+(Object.keys(pend).length?` · 받을 것이 남음 ${Object.keys(pend).length}개 → 「이어받기」`:'');
+  $('cost').textContent=`지금 고른 모델·길이로 영상 한 개에 약 $${price().toFixed(2)}. 값은 fal.ai 공지 기준 어림이고 바뀔 수 있다 — 실제 나간 돈은 fal.ai → Billing 에서 본다.`;return p}
+function errText(r,j){let m=j&&(j.detail||j.error||j.message);if(Array.isArray(m))m=m.map(x=>(x.loc?x.loc.join('.')+': ':'')+(x.msg||JSON.stringify(x))).join(' / ');else if(m&&typeof m==='object')m=JSON.stringify(m);return r.status+' '+(m||r.statusText||'오류')}
+async function api(u,opt){const key=$('key').value.trim();if(!key)throw new Error('API 키를 넣어 주세요');let r;
+  try{r=await fetch(u,Object.assign({},opt,{headers:Object.assign({'Authorization':'Key '+key},opt&&opt.body?{'Content-Type':'application/json'}:{})}))}catch(e){throw new Error('연결 실패: '+e.message+' (인터넷 연결이나 브라우저의 차단을 확인)')}
+  let j=null;try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(errText(r,j));return j}
+function setGate(u,keep){gate=u;$('gateT').innerHTML='';const im=new Image();im.src=u;$('gateT').appendChild(im);for(const c of IT)if(c.gate&&!st[c.id]){const t=$('t_'+c.id);t.innerHTML='';const i2=new Image();i2.src=u;t.appendChild(i2)}if(keep)dbPut('_gate',u).catch(()=>{})}
+function shrink(blob){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1024/im.width),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',.9))};im.onerror=()=>rej(new Error('그림을 읽지 못함'));im.src=URL.createObjectURL(blob)})}
+async function oimg(prompt,quality){const key=$('okey').value.trim();if(!key)throw new Error('OpenAI 키를 넣어 주세요');
+  for(let n=0;;n++){let r;try{r=await fetch('https://api.openai.com/v1/images/generations',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model:$('omodel').value,prompt,n:1,size:'1024x1536',quality})})}catch(e){throw new Error('연결 실패: '+e.message)}
+    if(r.status===429&&n<4){await sleep((n+1)*8000);continue}
+    let j=null;try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(r.status+' '+((j&&j.error&&j.error.message)||r.statusText||'오류'));const d=j&&j.data&&j.data[0];if(!d)throw new Error('응답에 그림이 없음');
+    if(d.b64_json){const bin=atob(d.b64_json),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:'image/png'})}return await (await fetch(d.url)).blob()}}
+const loadIm=u=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error('그림을 읽지 못함'));im.src=u});
+/* 영상에 넣을 그림 = 배경(없으면 문파 색 빛무리) + 인물. 768×1365 */
+async function compose(c){if(comp[c.id])return comp[c.id];const W=768,H=1365,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.fillStyle='#0a0b12';g.fillRect(0,0,W,H);
+  if(bg[c.id]){const b=await loadIm(bg[c.id]),k=Math.max(W/b.width,H/b.height);g.drawImage(b,(W-b.width*k)/2,(H-b.height*k)/2,b.width*k,b.height*k);
+    const v=g.createRadialGradient(W/2,H*.5,H*.2,W/2,H*.5,H*.75);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.35)');g.fillStyle=v;g.fillRect(0,0,W,H)}
+  else{const v=g.createRadialGradient(W/2,H*.45,0,W/2,H*.45,H*.55);v.addColorStop(0,c.col+'aa');v.addColorStop(1,c.col+'00');g.fillStyle=v;g.fillRect(0,0,W,H)}
+  g.drawImage(await loadIm(c.fg),0,0,W,H);return comp[c.id]=cv.toDataURL('image/jpeg',.9)}
+async function thumb(c){if(st[c.id])return;try{const u=await compose(c),t=$('t_'+c.id);if(st[c.id])return;t.innerHTML='';const im=new Image();im.src=u;t.appendChild(im)}catch(e){}}
+async function bgMake(c){const S=$('bs_'+c.id);S.className='st run';S.textContent='배경 만드는 중…';try{const u=await shrink(await oimg($('bgcommon').value.trim()+' Scene: '+$('bp_'+c.id).value.trim(),$('oq').value));bg[c.id]=u;delete comp[c.id];try{await dbPut('bg_'+c.id,u)}catch(e){}S.className='st ok';S.textContent='배경 있음';await thumb(c);return true}catch(e){S.className='st err';S.textContent='배경: '+e.message;return false}}
+async function bgAll(){if(bgRun)return;const list=picked().filter(c=>c.fg&&!bg[c.id]);if(!list.length){alert('고른 인물은 배경이 이미 다 있다. 다시 만들려면 인물 옆의 「배경 만들기」');return}if(!confirm('배경 '+list.length+'장을 만든다. 장수만큼 OpenAI 요금이 나간다. 시작할까?'))return;
+  bgRun=true;bgStop=false;$('bgAll').disabled=true;$('bgStop').disabled=false;let i=0,ok=0,bad=0;const up=()=>{$('bgS').className='st run';$('bgS').textContent=`배경 ${list.length}장 중 ${ok}장 됨`+(bad?` · 실패 ${bad}`:'')};up();
+  const w=async()=>{while(i<list.length&&!bgStop){const c=list[i++];(await bgMake(c))?ok++:bad++;up();if(bad>=2&&ok===0)bgStop=true}};await Promise.all([w(),w()]);
+  bgRun=false;$('bgAll').disabled=false;$('bgStop').disabled=true;$('bgS').className='st '+(bad?'err':'ok');$('bgS').textContent=`배경 끝 — ${ok}장 됨`+(bad?`, ${bad}장 실패(인물 옆 빨간 글 확인)`:'')}
+async function gateMake(){const key=$('okey').value.trim(),S=$('gateS');if(!key){S.className='st err';S.textContent='OpenAI 키를 넣거나 「내 파일에서 고르기」를 쓴다';return}
+  if(gate&&!confirm('시작 그림을 새로 만든다(그림 한 장 값이 나간다). 할까?'))return;S.className='st run';S.textContent='그림 만드는 중… (1분쯤)';$('gateMake').disabled=true;
+  try{const b=await oimg($('gateP').value.trim(),'high');
+    setGate(await shrink(b),true);S.className='st ok';S.textContent='다 됨 — 마음에 안 들면 글을 고쳐 다시 만든다'}catch(e){S.className='st err';S.textContent=e.message}$('gateMake').disabled=false}
+async function submit(c){if(c.gate&&!gate)throw new Error('먼저 위에서 「등급 영상 시작 그림」을 만들거나 고른다');
+  const body=Object.assign({prompt:$('p_'+c.id).value.trim()+' '+$(c.gate?'gcommon':'common').value.trim(),duration:$('dur').value,negative_prompt:NEG},MODELS[$('model').value][5]);
+  body[$('imgF').value.trim()]=c.gate?gate:await compose(c);
+  const j=await api('https://queue.fal.run/'+$('epI').value.trim(),{method:'POST',body:JSON.stringify(body)});
+  if(!j||!j.status_url||!j.response_url)throw new Error('접수 응답을 모름: '+JSON.stringify(j).slice(0,200));pend[c.id]={s:j.status_url,r:j.response_url,t:Date.now()};savePend();return pend[c.id]}
+async function collect(c,q){ // 접수된 요청이 끝나기를 기다렸다가 영상을 받아 온다
+  for(let n=0;;n++){if(Date.now()-q.t>30*60000)throw new Error('30분이 지나도 안 끝남 — fal.ai 쪽 문제일 수 있다');
+    let j;try{j=await api(q.s)}catch(e){if(n<200&&/연결 실패|50\d|429/.test(e.message)){await sleep(6000);continue}throw e}
+    if(j.status==='COMPLETED')break;setSt(c.id,'run',(j.status==='IN_QUEUE'?'차례 기다리는 중'+(j.queue_position!=null?' ('+j.queue_position+'번째)':''):'만드는 중')+'… '+Math.round((Date.now()-q.t)/1000)+'초');await sleep(5000)}
+  let j;try{j=await api(q.r)}catch(e){delete pend[c.id];savePend();throw e}
+  const v=j&&(j.video||(j.videos&&j.videos[0]));if(!v||!v.url){delete pend[c.id];savePend();throw new Error('응답에 영상이 없음: '+JSON.stringify(j).slice(0,200))}
+  url[c.id]=v.url;const a=$('u_'+c.id);a.href=v.url;a.style.display='';
+  let b;try{const r=await fetch(v.url);if(!r.ok)throw new Error(r.status);b=await r.blob()}catch(e){throw new Error('영상은 만들어졌는데 받아 오지 못함('+e.message+') — 「영상 주소 열기」로 직접 저장. 다시 받으려면 「이어받기」')}
+  b=new Blob([b],{type:'video/mp4'});try{await dbPut(c.id,b)}catch(e){}delete pend[c.id];savePend();show(c.id,b)}
+async function make(c,q){setSt(c.id,'run',q?'이어받는 중…':'보내는 중…');try{if(!q)q=await submit(c);await collect(c,q);setSt(c.id,'ok','다 됨 → '+c.file);return true}catch(e){setSt(c.id,'err',e.message);return false}}
+async function runAll(list,res){
+  if(running||!list.length)return;running=true;stopFlag=false;let lock=null;try{lock=await navigator.wakeLock.request('screen')}catch(e){}
+  $('all').disabled=$('one').disabled=$('resume').disabled=true;$('stop').disabled=false;let done=0,bad=0,i=0;const N=list.length;
+  const upd=()=>{$('cv1').textContent=(done+bad)+' / '+N+(bad?' !':'');$('prog').firstChild.style.width=(done+bad)/N*100+'%';$('msg').textContent=`${N}개 중 ${done}개 됨`+(bad?` · 실패 ${bad}`:'')+(stopFlag?' · 멈추는 중(이미 보낸 것은 끝까지 받는다)':'')};upd();
+  const worker=async()=>{while(i<N&&!stopFlag){const c=list[i++];(await make(c,res?pend[c.id]:null))?done++:bad++;upd();if(bad>=2&&done===0)stopFlag=true}};
+  await Promise.all([worker(),worker()]);
+  running=false;try{lock&&lock.release()}catch(e){}$('cv1').textContent='끝 '+done+' / '+N+(bad?' !':'');$('all').disabled=$('one').disabled=$('resume').disabled=false;$('stop').disabled=true;count();
+  $('msg').textContent=`끝 — ${done}개 됨`+(bad?`, ${bad}개 실패(빨간 글 확인)`:'')+(done===0&&bad>=2?' · 처음부터 계속 실패해서 멈췄다(돈이 더 나가지 않게)':'')}
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return b=>{let c=~0;for(let i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return(~c)>>>0}})();
+async function zipAll(){const ids=Object.keys(st),bids=Object.keys(bg);if(!ids.length&&!bids.length){alert('아직 만든 것이 없다');return}const enc=new TextEncoder(),parts=[],cen=[];let off=0;const files=ids.map(id=>[IT.find(x=>x.id===id).file,st[id]]);
+  for(const id of bids)files.push(['bg_'+id+'.jpg',await (await fetch(bg[id])).blob()]);if(gate)files.push(['gate.jpg',await (await fetch(gate)).blob()]);   // 배경·시작 그림도 같이 담는다(나중에 다시 쓰려고)
+  for(const [fname,blob] of files){const data=new Uint8Array(await blob.arrayBuffer()),name=enc.encode(fname),crc=CRC(data),h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(8,0,true);h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,name.length,true);
+    parts.push(new Uint8Array(h.buffer),name,data);const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,name.length,true);c.setUint32(42,off,true);
+    cen.push(new Uint8Array(c.buffer),name);off+=30+name.length+data.length}
+  const cs=cen.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  save(new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'application/zip'}),'gangho-video.zip');$('msg').textContent=`영상 ${ids.length}개(+배경 ${bids.length}장)를 gangho-video.zip으로 저장했다 — 이 파일을 Claude 대화에 올리면 된다(너무 크면 나눠서)`}
+async function boot(){
+  $('model').innerHTML=MODELS.map((m,i)=>`<option value="${i}">${m[0]}</option>`).join('');const setM=()=>{const m=MODELS[$('model').value];$('epI').value=m[1];$('imgF').value=m[3];count()};$('model').value='1';$('model').onchange=setM;$('dur').onchange=count;$('common').value=COMMON;$('gcommon').value=GCOMMON;$('bgcommon').value=BGCOMMON;$('bgAll').onclick=bgAll;$('bgStop').onclick=()=>{bgStop=true};$('gateP').value=GATE;$('omodel').innerHTML=OMODELS.map(m=>`<option>${m}</option>`).join('');
+  $('gateMake').onclick=gateMake;$('gatePick').onclick=()=>$('gateFile').click();$('gateFile').onchange=async()=>{const f=$('gateFile').files[0];if(!f)return;try{setGate(await shrink(f),true);$('gateS').className='st ok';$('gateS').textContent='고른 그림을 쓴다'}catch(e){$('gateS').className='st err';$('gateS').textContent=e.message}};
+  try{const k=localStorage.getItem('gf_key');if(k)$('okey').value=k}catch(e){}
+  try{const k=localStorage.getItem('gf_falkey');if(k){$('key').value=k;$('remember').checked=true}}catch(e){}
+  const keep=()=>{try{if($('remember').checked)localStorage.setItem('gf_falkey',$('key').value.trim());else localStorage.removeItem('gf_falkey')}catch(e){}};$('key').oninput=keep;$('remember').onchange=keep;
+  let h='',sect='';for(const c of IT){if(c.sect!==sect){sect=c.sect;h+=`<div class="sect">${sect}</div>`}
+    h+=`<div class="ch"><input type="checkbox" id="c_${c.id}"${c.gate?'':' checked'}><div class="th" id="t_${c.id}">${c.fg?'':'시작 그림<br>(위에서 만듦)'}</div><div class="nm"><b>${c.n}</b> <span class="sub">${c.file}</span><div class="st" id="s_${c.id}"></div>
+      <div class="row" style="margin-top:4px"><button class="mini" id="r_${c.id}">다시 만들기</button><button class="mini" id="d_${c.id}" style="display:none">저장</button><a class="sub" id="u_${c.id}" target="_blank" rel="noopener" style="display:none;flex:none;min-width:0">영상 주소 열기</a></div>
+      ${c.fg?`<div class="row" style="margin-top:4px"><button class="mini" id="b_${c.id}">배경 만들기</button><span class="st" id="bs_${c.id}" style="flex:3">배경 없음(빛무리)</span></div><details><summary>배경 글 보기·고치기 (영어)</summary><textarea id="bp_${c.id}"></textarea></details>`:''}<details><summary>${c.gate?'장면':'움직임'} 글 보기·고치기 (영어)</summary><textarea id="p_${c.id}"></textarea></details></div></div>`}
+  $('list').innerHTML=h;for(const c of IT){$('p_'+c.id).value=c.p;if(c.fg){$('bp_'+c.id).value=c.bgp;$('b_'+c.id).onclick=()=>{if(bgRun)return;if(bg[c.id]&&!confirm(c.n+' 배경을 새로 만든다(그림 한 장 값). 할까?'))return;bgMake(c)}}$('c_'+c.id).onchange=count;$('r_'+c.id).onclick=()=>{if(running)return;if(st[c.id]&&!confirm(c.n+' 영상을 새로 만든다. 요금이 또 나간다(약 $'+price().toFixed(2)+'). 할까?'))return;runAll([c])}}
+  for(const b of document.querySelectorAll('[data-pick]'))b.onclick=()=>{const k=b.dataset.pick;for(const c of IT){const e=$('c_'+c.id);e.checked=k==='none'?false:k==='todo'?!st[c.id]:k==='char'?!c.gate:!!c.gate}count()};
+  $('one').onclick=()=>{const p=picked().filter(c=>!st[c.id]&&!pend[c.id]);if(!p.length){alert('고른 것 가운데 아직 없는 것이 없다');return}if(confirm(p[0].n+' 한 개를 만든다. 약 $'+price().toFixed(2)+'. 시작할까?'))runAll([p[0]])};
+  $('all').onclick=()=>{const p=picked().filter(c=>!st[c.id]&&!pend[c.id]);if(!p.length){alert('고른 것은 이미 다 만들었다. 다시 만들려면 옆의 「다시 만들기」');return}if(confirm(p.length+'개를 만든다. 약 $'+(p.length*price()).toFixed(2)+'이 나간다. 시작할까?'))runAll(p)};
+  $('resume').onclick=()=>{const p=IT.filter(c=>pend[c.id]);if(!p.length){alert('받을 것이 남아 있지 않다');return}runAll(p,true)};
+  $('dim').onclick=()=>$('cover').classList.add('on');{let t=0;$('cover').onclick=()=>{const n=Date.now();if(n-t<450)$('cover').classList.remove('on');t=n}}
+  $('stop').onclick=()=>{stopFlag=true};$('zip').onclick=zipAll;$('wipe').onclick=async()=>{if(confirm('이 기기에 저장된 영상을 모두 지울까?')){await dbClear();pend={};savePend();location.reload()}};
+  try{db=await idb();const all=await dbAll();if(all._gate)setGate(all._gate);for(const id in all)if(id.startsWith('bg_')&&$('bs_'+id.slice(3))){bg[id.slice(3)]=all[id];$('bs_'+id.slice(3)).className='st ok';$('bs_'+id.slice(3)).textContent='배경 있음'}
+    for(const id in all)if($('t_'+id)){show(id,all[id]);setSt(id,'ok','저장돼 있음')}}catch(e){db={transaction(){throw 0}}}
+  for(const c of IT)if(c.fg)thumb(c);
+  for(const id in pend)if($('s_'+id)&&!st[id])setSt(id,'run','보낸 요청이 남아 있음 → 「이어받기」');
+  setM()}
+boot();
+</script></body></html>

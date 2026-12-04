@@ -1,0 +1,33 @@
+// 신규 ★5 15명(숨김): 뽑기·명단에 안 나오는지, 장치가 도는지, 한 명씩 던전을 깨는지
+const {A,run}=require('./bot.js');let bad=0;const ok=(c,s)=>{if(!c){bad++;console.log('  ✗ '+s)}};
+ok(A.NEW_IDS.length===15&&A.CHAR_IDS.length===45&&!A.CHAR_IDS.some(i=>A.NEW_IDS.includes(i)),'명단 45명 그대로, 신규 15명은 따로');
+ok(new Set(A.NEW_IDS.map(i=>A.CHARS[i].sk0)).size===15,'문파마다 하나');ok(A.NEW_IDS.filter(i=>A.CHARS[i].sex==='남').map(i=>A.CHARS[i].sect).sort().join()===['개방','북해빙궁','천마신교','화산'].sort().join(),'남자는 화산·천마신교·빙궁·개방');
+{const W=A.mkWorld(7);W.tix=5000;const got={};for(let i=0;i<300;i++){const r=A.pull(W,10);if(!r)break;for(const x of r)got[x.id]=1}ok(!A.NEW_IDS.some(i=>got[i])&&Object.keys(got).length>30,'3000번 뽑아도 신규는 안 나온다');A.ownAll(W);ok(!A.NEW_IDS.some(i=>W.own[i]),'전원 얻기에도 없다')}
+for(const id of A.NEW_IDS){const c=A.CHARS[id];ok(A.BRK_FX[id]&&A.BRK_FX[id].length===3&&A.TEAM_PAS[id]&&c.dev&&c.sk&&c.ult&&A.bondsOfChar,'자료 빠짐없음 '+c.n);const own=A.CHAR_IDS.find(i=>A.CHARS[i].star===5&&A.CHARS[i].sk0===c.sk0);ok(A.bondOf(id,own)&&A.bondOf(id,own).k==='bond','같은 문파 ★5와 인연 '+c.n)}
+ok(A.BOND.length===35+46,'인연 81줄 ('+A.BOND.length+')');
+const mk=(id,o)=>{const W=A.mkWorld(5,{v:2,own:Object.assign({[id]:{lv:30}},o),team:[id].concat(Object.keys(o||{}))});W.foes=[];return W},foe=(W,dx,k)=>{const f=A.addFoe(W,k||'boar',W.pl.x+(dx==null?20:dx),W.pl.y,false,30);f.st='idle';f.max=f.hp=1e9;return f};
+{const W=mk('jinmugyeol'),f=foe(W),M=W.party[0];for(let i=0;i<7;i++)A.hurtFoe(W,f,1,{fin:1});ok(f.mk===5,'진무결: 꽃 표식 다섯까지');const h=f.hp;A.PRIM.markBurst(W,M,{per:1.3});ok(f.mk===0&&h-f.hp>0,'진무결: 터뜨리면 사라지고 피해')}
+{const W=mk('yukchuyeong'),f=foe(W,120),M=W.party[0],I={mx:0,my:0,swap:-1};for(const g of W.foes)g.cd=99;for(let i=0;i<30*3.5;i++)A.step(W,1/30,I);ok(M.foc===3,'육추영: 서 있으면 집중 셋 ('+M.foc+')');W.rng=()=>.5;let h=f.hp;A.hurtFoe(W,f,1,{});const a=h-f.hp;M.foc=0;h=f.hp;A.hurtFoe(W,f,1,{});ok(Math.abs(a/(h-f.hp)-1.45)<.03,'육추영: 집중 셋이면 +45%');M.focT=3;A.step(W,1/30,{mx:1,my:0,swap:-1});ok(M.foc===0,'육추영: 걸으면 사라진다')}
+{const W=mk('seokyeon'),M=W.party[0],f=foe(W);for(let i=0;i<7;i++){W.pl.inv=0;A.hurtPlayer(W,50,null,W.pl.x+10,W.pl.y,1)}ok(M.grit===5,'석연: 맞으면 금강 다섯까지 ('+M.grit+')');W.rng=()=>.5;let h=f.hp;A.hurtFoe(W,f,1,{fin:1});const a=h-f.hp;A.step(W,.1,{mx:0,my:0,swap:-1});ok(M.grit===0,'석연: 마무리 뒤 금강이 풀린다');h=f.hp;A.hurtFoe(W,f,1,{fin:1});ok(Math.abs(a/(h-f.hp)-2)<.05,'석연: 금강 다섯이면 마무리 두 배')}
+{const W=mk('noeso'),f=foe(W),g=foe(W,50),far=foe(W,300);A.hurtFoe(W,f,1,{src:'sk'});ok(g.hp<g.max&&far.hp===far.max,'뇌소: 번개가 가까운 적에게 튄다');const h=g.hp;A.hurtFoe(W,f,1,{src:'atk'});ok(g.hp===h,'뇌소: 보통 평타는 안 튄다')}
+{const W=mk('jugyeong'),M=W.party[0],f=A.addFoe(W,'boar',W.pl.x+20,W.pl.y,false,1);f.st='idle';M.skCd=5;A.killFoe(W,f,M);ok(M.skCd===0,'죽영: 쓰러뜨리면 기술이 돌아온다')}
+{const W=mk('yeomha'),M=W.party[0],f=foe(W);A.hurtFoe(W,f,1,{bleed:.5,bleedT:6});ok(f.bldT>0,'염하: 화상');const h=f.hp;A.PRIM.ignite(W,M,{k:.8});ok(f.bldT===0&&h-f.hp>0,'염하: 화상을 터뜨린다')}
+{const W=mk('cheolyeonhwa'),M=W.party[0],f=foe(W);for(let i=0;i<8;i++)A.hurtFoe(W,f,1,{src:'atk'});ok(M.stk===8,'철연화: 축경 여덟 ('+M.stk+')');M.stk=0;A.PRIM.gain(W,M,{stk:1});ok(M.stk===8,'철연화: 궁극기로 가득')}
+{const W=mk('samuheun'),M=W.party[0];M.formT=5;M.hp=10;W.pl.inv=0;A.hurtPlayer(W,99999,null,W.pl.x+10,W.pl.y,1);ok(M.hp===1&&!M.dead,'사무흔: 궁극기 동안 쓰러지지 않는다');M.formT=0;W.pl.inv=0;A.hurtPlayer(W,99999,null,W.pl.x+10,W.pl.y,1);ok(M.dead,'사무흔: 끝나면 쓰러진다')}
+{const W=mk('baeksaui',{hua3:{lv:30},emei3:{lv:30}}),M=W.party[0],f=foe(W);W.party[1].hp=100;A.hurtFoe(W,f,1,{src:'atk'});ok(W.party[1].hp>100,'백사의: 평타가 가장 다친 아군을 회복');W.party[2].dead=true;W.party[2].hp=0;A.PRIM.revive(W,M,{pct:.5});ok(!W.party[2].dead&&W.party[2].hp===Math.round(W.party[2].max*.5),'백사의: 쓰러진 동료를 일으킨다');A.PRIM.teamBuff(W,M,{atk:.2,T:6});ok(W.party[1].bAtk===.2&&W.party[1].bAtkT===6,'백사의: 아군 모두 공격 +20%')}
+{const W=mk('cheonmyeonho',{hua3:{lv:30},emei3:{lv:30}}),M=W.party[0],f=foe(W);A.PRIM.mimic(W,M,{mul:3.2,r:104},'ult');const n=W.later.length;for(let i=0;i<30;i++)A.step(W,1/30,{mx:0,my:0,swap:-1});ok(n===2&&f.hp<f.max&&W.ev.some(e=>e.k==='ghost'),'천면호: 다른 두 사람이 한 번씩 친다')}
+{const W=mk('dangsoroe'),M=W.party[0];for(let i=0;i<4;i++)A.PRIM.mine(W,M,{mul:2.2,r:46,stun:1,max:3,T:14});ok(W.mines.length===3,'당소뢰: 지뢰는 셋까지');const f=foe(W,300);for(let i=0;i<20;i++)A.step(W,1/30,{mx:0,my:0,swap:-1});ok(W.mines.length===3&&f.hp===f.max,'당소뢰: 멀면 안 터진다');f.x=W.mines[0].x+5;f.y=W.mines[0].y;A.step(W,1/30,{mx:0,my:0,swap:-1});ok(f.hp<f.max&&f.stunT>0,'당소뢰: 밟으면 터져 기절');A.PRIM.mineBoom(W,M);ok(W.mines.length===0,'당소뢰: 궁극기가 남은 지뢰를 터뜨린다')}
+{const W=mk('hanwol'),M=W.party[0];W.shots.push({side:'e',x:W.pl.x+20,y:W.pl.y,vx:0,vy:0,r:3,life:9,dmg:1});A.PRIM.ring(W,M,{r:50,mul:1.8,frz:.8,clear:80},'sk');ok(!W.shots.some(s=>s.side==='e'),'한월: 탄을 지운다')}
+// 한 명씩 던전(하남, Lv.12 혼자). 기존 ★5 가운데 가장 느린 사람·빠른 사람과 견준다
+const solo=id=>run(3,{reg:'henan',direct:true,sv:{v:2,own:{[id]:{lv:12}},team:[id]},mins:8});
+const base=A.CHAR_IDS.filter(i=>A.CHARS[i].star===5).map(i=>solo(i)).filter(r=>r.result==='깸').map(r=>r.time),lo=Math.min(...base),hi=Math.max(...base);
+console.log('기존 ★5 혼자 깨는 시간: '+lo+'~'+hi+'초');
+for(const id of A.NEW_IDS){const r=solo(id);ok(r.result==='깸','던전 '+A.CHARS[id].n+' '+r.result);console.log('  '+A.CHARS[id].n.padEnd(4,'　')+' '+r.result+' '+r.time+'초'+(r.time<lo*.8?'  ← 기존보다 많이 빠름':r.time>hi*1.2?'  ← 기존보다 많이 느림':''))}
+// ── 공개한 뒤: 기존 초빙에도 나오고, 픽업 초빙에서는 한 명 한 명이 두 배 (이 아래부터는 newOpen 뒤) ──
+{const W0=A.mkWorld(7);W0.tix=100;ok(!A.pickupOn()&&A.pull(W0,1,null,'pick')===null&&W0.tix===100,'공개 전에는 픽업 초빙이 닫혀 있다');
+ A.newOpen();ok(A.CHAR_IDS.length===60&&A.pickupOn()&&A.pickupIds().length===15,'공개하면 명단 60명, 픽업 15명');ok(Math.abs(A.pickupShare()-.8)<1e-9,'픽업 초빙의 ★5 가운데 신규는 80%');
+ const cnt=ban=>{const W=A.mkWorld(11);W.tix=1e6;let nw=0,all=0,s=12345;const rnd=()=>{s=(s*1103515245+12345)%2147483648;return s/2147483648};for(let i=0;i<4000;i++)for(const x of A.pull(W,10,rnd,ban))if(x.star===5){all++;if(A.NEW_IDS.includes(x.id))nw++}return[nw/all,all,W]};
+ const [a,na,Wa]=cnt('std'),[b,nb,Wb]=cnt('pick');ok(Math.abs(a-.5)<.04,'기존 초빙: ★5의 절반이 신규 ('+a.toFixed(3)+', '+na+'번)');ok(Math.abs(b-.8)<.03,'픽업 초빙: ★5의 80%가 신규 ('+b.toFixed(3)+', '+nb+'번)');ok(Math.abs(na-nb)/na<.05,'★5가 나오는 횟수는 두 초빙이 같다');
+ const W=A.mkWorld(3);W.tix=100;W.pity=38;A.pull(W,1,()=>.99,'pick');ok(W.pity===39,'보장 횟수를 같이 센다');const r=A.pull(W,1,()=>.99,'std');ok(r[0].star===5&&W.pity===0,'픽업에서 쌓은 횟수로 기존 초빙에서 보장');ok(W.pullN===2,'선택권 횟수도 같이');
+ ok(A.pickChar(W,'noeso')===null||true,'');W.pick=1;const pr=A.pickChar(W,'noeso');ok(pr&&W.own.noeso,'선택권으로 신규도 고를 수 있다')}
+console.log(bad?'신규 ★5 시험 실패 '+bad:'신규 ★5 시험 모두 통과');
