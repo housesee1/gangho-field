@@ -69,11 +69,25 @@ async function gen(c){
   const key=$('key').value.trim();if(!key)throw new Error('API 키를 넣어 주세요');
   const model=$('model').value==='_x'?$('modelX').value.trim():$('model').value,body={model,prompt:prompt(c),n:1,size:$('size').value,quality:$('quality').value,background:$('bg').value};
   if($('bg').value==='transparent')body.output_format='png';
+  body.stream=true;body.partial_images=2;   // 조각조각 받기: 1~2분 조용히 기다리면 폰 통신사·사파리가 연결을 끊어서(Load failed) 중간 그림을 받으며 연결을 살려 둔다
+  const b64blob=b=>{const bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:'image/png'})};
   for(let tryN=0;;tryN++){
     let r;try{r=await fetch('https://api.openai.com/v1/images/generations',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify(body)})}
     catch(e){throw new Error('연결 실패: '+e.message+' (인터넷 연결이나 브라우저의 차단을 확인)')}
     if(r.status===429&&tryN<4&&!stopFlag){setSt(c.id,'run','잠시 기다리는 중… ('+(tryN+1)+')');await new Promise(z=>setTimeout(z,(tryN+1)*8000));continue}
+    if(r.ok&&body.stream&&/event-stream/.test(r.headers.get('content-type')||'')){
+      const rd=r.body.getReader(),dec=new TextDecoder();let buf='',fin=null,np=0;
+      try{for(;;){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let k;
+        while((k=buf.search(/\r?\n\r?\n/))>=0){const blk=buf.slice(0,k);buf=buf.slice(k).replace(/^\r?\n\r?\n/,'');
+          const dt=blk.split(/\r?\n/).filter(l=>l.startsWith('data:')).map(l=>l.slice(5).trim()).join('');if(!dt||dt==='[DONE]')continue;
+          let ev;try{ev=JSON.parse(dt)}catch(e){continue}
+          if(ev.type==='error'||ev.error)throw Object.assign(new Error((ev.error&&ev.error.message)||ev.message||'그리다가 오류'),{api:1});
+          if(ev.type==='image_generation.partial_image'){np++;setSt(c.id,'run','그리는 중… ('+np+'/2)')}
+          else if(ev.b64_json&&/completed/.test(ev.type||''))fin=ev.b64_json}}}
+      catch(e){if(fin)return b64blob(fin);if(e.api)throw e;throw new Error('연결이 도중에 끊김: '+e.message+' (와이파이로 바꾸거나 품질을 낮춰 다시)')}
+      if(fin)return b64blob(fin);throw new Error('응답에 그림이 없음')}
     let j=null;try{j=await r.json()}catch(e){}
+    if(!r.ok&&body.stream&&r.status===400&&/stream|partial_images/i.test((j&&j.error&&j.error.message)||'')){delete body.stream;delete body.partial_images;continue}   // 이 모델이 조각 받기를 모르면 예전 방식으로
     if(!r.ok)throw new Error(r.status+' '+((j&&j.error&&j.error.message)||r.statusText||'오류'));
     const d=j&&j.data&&j.data[0];if(!d)throw new Error('응답에 그림이 없음');
     if(d.b64_json){const bin=atob(d.b64_json),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:'image/png'})}

@@ -361,3 +361,4 @@
 - 그림: `tools/new5c.js`(생김새 글) → `node tools/build_illust_new3.js` → `illust_new3.html`(저장소 gf_illust_new3, 묶음 gangho-illust-new3.zip). 가짜 응답 시험만 함. 사용자에게 보냄.
 - **아직 답 없는 것**(문서 끝): 같은 문파 ★5 셋 편성이 늘 삼재합격 + 인연 덤 최대가 되는 것을 그대로 둘지 · 보유 보상에 동료 60·75명 단계를 더할지 · 공개 전에 처음 여는 속도(22→약 27MB)를 손볼지.
 - 다음: 묶음이 오면 `video_fg` 투명 인물 + 3기 움직임 글 + 영상 페이지 → 그동안 기술·연출·도트·돌파·진영 능력·인연·이야기를 숨긴 채 제작(2기의 16_new5/31_new5/46_new5 방식, 새 장치 7개: 한 적 추적·기술 3연속·끝없는 평타·거리 비례·상태 개수·적 묶기·주사위) → 픽업 3기와 함께 공개.
+- (12/4 22:30) 사용자 폰(LTE, 사파리)에서 그림 한 장이 1분쯤 뒤 "Load failed"로 끊김 → `illust_tpl.html`의 gen()을 **조각 받기**(`stream:true`, `partial_images:2`, SSE `image_generation.partial_image`/`.completed` — OpenAI 문서로 확인)로 바꿈. 400으로 stream을 모른다고 하면 예전 방식으로 다시 보냄. 가짜 응답 시험만 함. Claude 앱 미리보기는 바깥 연결을 막아서 `illust_new3.html`을 사이트(main)에 올림: https://housesee1.github.io/gangho-field/illust_new3.html (공개 뒤 지워도 됨).
