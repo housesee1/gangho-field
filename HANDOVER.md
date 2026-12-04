@@ -4,7 +4,8 @@
 
 ## 0. 지금 상태 (2026-12-04 19:30) — 새 대화는 여기부터 읽는다
 
-- **사이트**: https://housesee1.github.io/gangho-field/ (저장소 `housesee1/gangho-field`, main). 마지막 배포 `9a5c1dd`(신규 ★5 인연 14쌍). 묶음 안의 소스는 이 배포와 같다.
+- **(12/5 05:25 갱신) 3기 15명 공개·배포함 — main `fa855a8`. 자세한 것은 맨 아래 「3기」 절들.** 명단 75명(★5 45), 픽업 = 3기, 인연 148줄, 이야기 113편, 파일 28.5MB.
+- **사이트**: https://housesee1.github.io/gangho-field/ (저장소 `housesee1/gangho-field`, main). 마지막 배포 `fa855a8`(3기 공개). 묶음 안의 소스는 이 배포와 같다.
 - **배포 방법**: `python3 build.py` → `field.html` 을 저장소의 `index.html` 로 복사 + `pwa/*` 도 같이 복사 → 커밋(작성자 housesee1, `user.email=housesee1@users.noreply.github.com`) → `git -c push.negotiate=true push origin main`. 뽑기 영상 `char_<id>.mp4` 들은 저장소에만 있다(묶음에는 없음) — 저장소를 새로 받으면 그대로 있다.
 - **패치할 때마다**: `src/56_news.js` 의 `NEWS` 맨 위에 소식 한 묶음 추가(v 겹치지 않게). `HANDOVER.md` 맨 아래에 한 일 기록.
 - **시험**: node `t_bot t_chars t_arm t_combo t_regions t_modes t_new5 t_event t_bimu`(.js) · playwright `t_shot t_team t_world t_gacha t_smith t_cloud t_video t_illust t_realm t_tower t_raid t_news t_bimu t_bimu2`(.py). `t_team`·`t_world`·`t_gacha`·`t_smith`·`t_bimu2` 는 느리다(따로, 넉넉한 시간으로). build.py 는 문법만 본다 → node 시험을 꼭 돌릴 것.
@@ -394,3 +395,5 @@
 - t_cloud.py·t_raid.py는 옛 경로 `/home/claude/gf/gangho-field/`를 쓴다(이번엔 심볼릭 링크로 돌림).
 - **배포 안 됨**: main에 index.html을 올리려다 승인 장치에 막힘 → 사용자에게 "배포해" 확인을 받은 뒤 `field.html → index.html` + `pwa/*` 복사해 올릴 것. 사이트의 마지막 게임 배포는 여전히 `9a5c1dd`(그 뒤 main에는 illust_new3.html·video_new3.html·3기 영상 15개만 더해짐, main `9f90c5b`).
 - 공개 뒤 할 것: 친구 반응 보고 `tools_tune.js`(공개 명단 기준) · t_team.py 고치기 · 3기 도트 새로 그리기(지금은 덧찍기) · 인연 이야기 67편 사용자 검토 · illust_new3.html·video_new3.html은 사이트에서 지워도 됨.
+
+- (12/5 05:25) 사용자 "공개해" → **배포함: main `fa855a8`**(index.html = 공개 판 field.html, pwa 그대로). 사이트가 실제로 뜨는지·폰에서의 속도·등장 영상 재생은 여기서 확인 못 함.
