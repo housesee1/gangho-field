@@ -37,4 +37,14 @@ const solo=id=>run(3,{reg:'henan',direct:true,sv:{v:2,own:{[id]:{lv:12}},team:[i
 const base=A.CHAR_IDS.filter(i=>A.CHARS[i].star===5).map(i=>solo(i)).filter(r=>r.result==='깸').map(r=>r.time),lo=Math.min(...base),hi=Math.max(...base);
 console.log('기존 ★5 혼자 깨는 시간: '+lo+'~'+hi+'초');
 for(const id of N){const r=solo(id);ok(r.result==='깸','던전 '+A.CHARS[id].n+' '+r.result);console.log('  '+A.CHARS[id].n.padEnd(4,'　')+' '+r.result+' '+r.time+'초'+(r.time<lo*.8?'  ← 기존보다 많이 빠름':r.time>hi*1.2?'  ← 기존보다 많이 느림':''))}}
+// ── 공개한 뒤(new3Open): 명단·인연·이야기·픽업 ──
+{const n0=A.BOND.length,t0=Object.keys(A.BTALK).length,c0=A.CHAR_IDS.length;ok(N.every(i=>!A.BOND.some(e=>e[0]===i||e[1]===i)),'공개 전에는 3기 인연이 없다');
+ A.newOpen();A.new3Open();A.new3Open();ok(A.CHAR_IDS.length===c0+30,'공개하면 명단 75명('+A.CHAR_IDS.length+')');ok(A.BOND.length===n0+67,'인연 +67줄 ('+(A.BOND.length-n0)+')');ok(new Set(A.BOND.map(e=>[e[0],e[1]].sort().join())).size===A.BOND.length,'인연 겹침 없음');ok(Object.keys(A.BTALK).length===t0+67,'이야기 +67편');
+ for(const k of Object.keys(A.BTALK)){const [a,b]=k.split('|'),L=A.BTALK[k];ok(A.bondOf(a,b)&&A.CHARS[a]&&A.CHARS[b]&&L.length>=3&&L.every(x=>x[0]==='0'||x[0]==='1')&&L.some(x=>x[0]==='0')&&L.some(x=>x[0]==='1'),'이야기 꼴 '+k)}
+ const five=A.CHAR_IDS.filter(i=>A.CHARS[i].star===5);
+ for(const id of N){const B=A.bondsOfChar(id),c=A.CHARS[id],same=five.filter(i=>i!==id&&A.CHARS[i].sk0===c.sk0);ok(B.filter(b=>b.k==='bond').length>=4,'인연 넷 이상 '+c.n+' '+B.length);ok(same.length===2&&same.every(i=>A.bondOf(id,i).k==='bond'),'같은 문파 선배 둘과 인연 '+c.n);ok(B.some(b=>A.CHARS[b.o].sk0!==c.sk0&&!N.includes(b.o)),'다른 문파 기존 인물과 인연 '+c.n);ok(B.some(b=>N.includes(b.o)),'3기끼리 인연 '+c.n)}
+ for(const id of A.NEW_IDS)ok(A.bondsOfChar(id).some(b=>!A.NEW_IDS.includes(b.o)&&!N.includes(b.o)&&A.CHARS[b.o].sk0!==A.CHARS[id].sk0),'2기–1기 다른 문파 인연 '+A.CHARS[id].n);
+ ok(A.pickupIds().length===15&&A.pickupIds().every(i=>N.includes(i)),'픽업은 3기 15명');
+ const W=A.mkWorld(11);W.tix=1e6;let nw=0,all=0,s=777;const rnd=()=>{s=(s*1103515245+12345)%2147483648;return s/2147483648};for(let i=0;i<4000;i++)for(const x of A.pull(W,10,rnd,'pick'))if(x.star===5){all++;if(N.includes(x.id))nw++}ok(Math.abs(nw/all-.8)<.03,'픽업 초빙: ★5의 80%가 3기 ('+(nw/all).toFixed(3)+')');
+ const W2=A.mkWorld(3,{v:2,own:{seodohwa:{lv:30},maeseolhwa:{lv:30},jinmugyeol:{lv:30}},team:['seodohwa','maeseolhwa','jinmugyeol']});ok(W2.bonds.length===3&&A.canJoint,'같은 문파 셋 = 인연 셋');W2.hap=100;const j=A.canJoint(W2);ok(j&&j.tri,'같은 문파 셋이면 삼재합격')}
 console.log(bad?'3기 시험 실패 '+bad:'3기 시험 모두 통과');

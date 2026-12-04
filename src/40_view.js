@@ -385,6 +385,7 @@ function drawWorld(W,dt){
   const L=[];
   for(const o of m.objs){if(o.x<ox-90||o.x>ox+VW+90||o.y<oy-10||o.y>oy+VH+130)continue;L.push({y:o.y,o})}
   for(const m of (W.mines||[])){const x=Math.round(m.x-ox),y=Math.round(m.y-oy);disc(x,y,4,'#2a2420');cx.fillStyle=tick*4%1<.5?'#ff6a4a':'#ffd24a';cx.fillRect(x-1,y-1,2,2)}   // 당소뢰의 지뢰
+  if(typeof n3Draw==='function')n3Draw(W,ox,oy);   // 3기 장치 상태(46_new5c.js)
   for(const f of W.foes)L.push({y:f.y,f});for(const t of W.turrets)L.push({y:t.y,t});L.push({y:p.y,p});L.sort((a,b)=>a.y-b.y);
   for(const it of L){
     if(it.t){const t=it.t,x=Math.round(t.x-ox),y=Math.round(t.y-oy),C=W.party[t.mi]?W.party[t.mi].c.c:'#8fe36a';shadow(x,y,5);cx.fillStyle='#2a2420';cx.fillRect(x-5,y-9,10,9);cx.fillStyle='#5a4a38';cx.fillRect(x-4,y-8,8,7);cx.fillStyle=C;cx.fillRect(x-2,y-12,4,4);cx.fillStyle='#fff';cx.fillRect(x-1,y-11,2,2);cx.fillStyle='#1a1420';cx.fillRect(x-6,y+2,12,2);cx.fillStyle=C;cx.fillRect(x-6,y+2,Math.max(0,12*t.T/t.o.T),2)}

@@ -85,7 +85,8 @@ for(const r of NEW5C){const[sk,star,n,sex,pas,skl,ult,o]=r,S=SECT[sk],b=BASE[S.s
     combo:COMBO[S.st],atkN:S.n+' '+WTYPE_N(S.wt),sk:skl,ult,pas,dm:1,gauge:sk==='demon'?'마기':null,nw:1,gen3:1,hidden:1},o);
   NEW3_IDS.push(id)}
 const NEW3_LIVE=false;   // ← 3기 공개 스위치: true로 바꾸면 3기 15명이 초빙·선택권·도감·편성에 나오고 픽업 초빙이 3기로 바뀐다
-function new3Open(){for(const id of NEW3_IDS)if(!CHAR_IDS.includes(id)){CHAR_IDS.push(id);CHARS[id].hidden=0}}
+let n3BondsReady=false;   // 33_bondtalk3.js가 읽힌 뒤 true
+function new3Open(){for(const id of NEW3_IDS)if(!CHAR_IDS.includes(id)){CHAR_IDS.push(id);CHARS[id].hidden=0}if(n3BondsReady)new3Bonds()}   // 인연 67줄·이야기 67편도 이때 들어간다
 Object.assign(BRK_FX,{seodohwa:[{sk:.3},{crit:.12},{ult:.5,refund:30}],wicheongrang:[{atk:.2},{cdm:.5},{ult:.6}],yusoyo:[{dr:.12},{sk:.4},{ult:.5,ultShield:.25}],
   bangsohong:[{sk:.3},{atk:.25},{ult:.6,fury:[.3,6]}],myoeum:[{dur:.5},{ultHeal:.15},{ult:.5,refund:40}],biyeon:[{cd:.7},{sk:.4},{ult:.6}],
   sodam:[{atk:.25},{crit:.12},{ult:.5,refund:30}],danchaeun:[{sk:.3},{cdm:.5},{ult:.6}],gwakdan:[{dr:.12},{all:.15},{ult:.6}],
