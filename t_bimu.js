@@ -3,7 +3,7 @@ const {A}=require('./bot.js');A.newOpen();let bad=0;const ok=(c,s)=>{if(!c){bad+
 const ids=A.CHAR_IDS,mk=(n,lv)=>{const own={};ids.slice(0,n).forEach(id=>own[id]={lv:lv||30});return A.mkWorld(3,{v:2,own,team:[ids[0]]})};
 // 능력치 찍기 · 전투력
 {const W=mk(8),s=A.bimuSnap(W,ids[0]);ok(s&&s.atk>0&&s.max>0&&s.cp>=.12&&s.cm>=1.5&&s.dm>=1,'능력치를 찍는다');ok(A.bimuSnap(W,'nope')===null&&A.bimuSnap(W,ids[20])===null,'없는 사람은 못 찍는다');
- const p0=A.bimuPower(s);W.own[ids[0]].lv=40;A.calcStats(W.own[ids[0]]);ok(A.bimuPower(A.bimuSnap(W,ids[0]))>p0,'키우면 전투력이 오른다');ok(Object.keys(A.BIMU_K).length===ids.length&&ids.every(id=>A.BIMU_K[id][1]>0&&A.BIMU_K[id][2]>0),'모든 인물의 배율 표가 있다')}
+ const p0=A.bimuPower(s);W.own[ids[0]].lv=40;A.calcStats(W.own[ids[0]]);ok(A.bimuPower(A.bimuSnap(W,ids[0]))>p0,'키우면 전투력이 오른다');ok(Object.keys(A.BIMU_K).length>=ids.length&&ids.every(id=>A.BIMU_K[id][1]>0&&A.BIMU_K[id][2]>0),'모든 인물의 배율 표가 있다')}
 // 한 경기: 같은 씨앗 = 같은 결과, 끝이 난다, 집계가 맞는다
 {const W=mk(60,40),S=id=>A.bimuSnap(W,id);const a=A.bimuSim(S(ids[0]),S(ids[3]),77),b=A.bimuSim(S(ids[0]),S(ids[3]),77);ok(JSON.stringify(a)===JSON.stringify(b),'같은 씨앗이면 기록까지 똑같다(관전=건너뛰기)');
  ok(a.log[a.log.length-1][2]==='end'&&(a.f[0].hp===0)!==(a.f[1].hp===0)||a.dec==='time','한쪽이 쓰러지거나 시간 판정');

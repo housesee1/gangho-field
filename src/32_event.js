@@ -53,7 +53,7 @@ function sectLoot(W){const sk=W.run.sect,S=SECT[sk],s=smOf(W,sk),first=!s.first,
   else if(!D[sk]&&Object.keys(D).length<SEAL_DAY){D[sk]=1;s.seal+=2;W.sealGot=2;loot(W,{insight:3})}else{W.sealGot=0;loot(W,{ore:4,steel:2})}W.ev.push({k:'save'})}
 /* ── 인물 시험장: 신규 인물을 Lv.30으로 빌려 혼자 방 하나 + 작은 우두머리. 처음 깨면 초빙패. 시험장 안에서는 경험치·재료·저장 없음 ── */
 const TRIAL_LV=30,TRIAL_TIX=3;
-function startTrial(W,id){if(!eventOn()||!NEW_IDS.includes(id)||W.run||W.map.room||W.tr0)return false;W.tr0={team:W.team.slice(),real:W.own[id]||null,id,won:0};W.own[id]=mkMember(id,{lv:TRIAL_LV});setTeam(W,[id]);
+function startTrial(W,id){if(!eventOn()||!(NEW_IDS.includes(id)||(typeof NEW3_IDS!=='undefined'&&NEW3_IDS.includes(id)))||W.run||W.map.room||W.tr0)return false;W.tr0={team:W.team.slice(),real:W.own[id]||null,id,won:0};W.own[id]=mkMember(id,{lv:TRIAL_LV});setTeam(W,[id]);
   W.run={rooms:[TOWER_ROOMS[0],'B_henan'],i:0,trial:id,lv:TRIAL_LV-4};W.stats=newStats();W.loot={};W.drop=null;healAll(W);enterMap(W,roomMap(W.run.rooms[0],0,2,W.run.lv));return true}
 function endTrial(W){const t=W.tr0;if(!t)return 0;W.tr0=null;if(t.real)W.own[t.id]=t.real;else delete W.own[t.id];setTeam(W,t.team.filter(i=>W.own[i]));let n=0;
   if(t.won&&!W.trial[t.id]){W.trial[t.id]=1;W.tix+=TRIAL_TIX;n=TRIAL_TIX;festAdd(W,'trial')}W.ev.push({k:'save'});return n}

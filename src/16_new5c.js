@@ -11,7 +11,7 @@ const NEW5C=[
     dev:'아슬아슬하게 피하면(간발) 꽃잎 검기로 저절로 반격하고 도화가 쌓인다(셋까지). 기술이 도화를 다 써서 하나마다 40% 더 세다'}],
  ['jong',5,'위청랑','여',P('일관','finisher',.25,'마무리 일격 피해 +25%'),
    SK('삼환투월',6,'앞으로 세 번 찌른다',.5,[[.12,'beam',{len:112,w:9,mul:1.0,stag:1}],[.25,'beam',{len:112,w:9,mul:1.0}],[.38,'beam',{len:120,w:10,mul:1.5,stag:1}]]),
-   UL('천하삼십육검','한 명에게 서른여섯 번 찌른다',1.5,[[.15,'single',{n:18,gap:.065,mul:.62,rng:180}],[1.38,'beam',{len:170,w:12,mul:3.0,crit:1}]]),
+   UL('천하삼십육검','한 명에게 서른여섯 번 찌른다',1.5,[[.15,'single',{n:18,gap:.065,mul:.4,rng:180}],[1.38,'beam',{len:170,w:12,mul:3.0,crit:1}]]),
    {id:'wicheongrang',hp:1100,atk:118,def:36,n3:'trace',stk:{n:10,name:'추적',on:'none'},
     dev:'같은 적을 계속 치면 추적이 쌓인다(열까지, 하나마다 피해 +4%). 다른 적을 치면 절반으로 줄어든다. 우두머리 전문'}],
  ['wudang',5,'유소요','여',P('면장','dr',.12,'받는 피해 -12%'),
@@ -37,7 +37,7 @@ const NEW5C=[
  ['cheongseong',5,'소담','여',P('손맛','atkUp',.15,'기본 공격 피해 +15%'),
    SK('난도',6,'짧고 넓게 다섯 번 난도질한다. 손놀림이 풀리지 않게 이어 준다',.5,[[0,'flowKeep',{}],...cuts(.08,5,.08,58,.62)]),
    UL('만천세우','가랑비 같은 검기로 열두 번 벤다',1.5,[...cuts(.12,12,.1,104,.62),[1.36,'ring',{r:108,mul:2.4,clear:120,fill:1}]]),
-   {id:'sodam',hp:1050,atk:116,def:32,n3:'flow',stk:{n:12,name:'손놀림',on:'none'},combo:[H(.07,.2,.7,230,78,8),H(.07,.2,.7,230,78,8,{fan:[-.2,.2]}),H(.07,.2,.7,230,78,8),H(.07,.21,.75,230,78,8,{fan:[-.2,.2]})],
+   {id:'sodam',dm:.88,hp:1050,atk:116,def:32,n3:'flow',stk:{n:12,name:'손놀림',on:'none'},combo:[H(.07,.2,.7,230,78,8),H(.07,.2,.7,230,78,8,{fan:[-.2,.2]}),H(.07,.2,.7,230,78,8),H(.07,.21,.75,230,78,8,{fan:[-.2,.2]})],
     dev:'기본 공격에 마무리가 없이 끝없이 이어지고, 칠수록 빨라진다(열두 번까지, 하나마다 +5%). 맞거나 3초 쉬면 처음으로 돌아간다'}],
  ['jeomchang',5,'단채운','여',P('귀골','critDmg',.3,'치명 피해 +30%'),
    SK('관일',6,'길게 꿰뚫는다. 꿰뚫은 적 하나마다 10% 더 세다',.4,[[.16,'lance',{len:190,w:9,mul:2.4,stag:1}]]),
@@ -52,7 +52,7 @@ const NEW5C=[
  ['demon',5,'묵란','여',P('시립','lifesteal',.05,'준 피해의 5%만큼 회복'),
    SK('묵영',6,'그림자를 하나 부르고 주위를 벤다(둘까지, 12초)',.3,[[.08,'shade',{T:12,max:2}],[.14,'ring',{r:46,mul:1.6,stag:1}]]),
    UL('묵란개화','넓게 베고, 그림자를 거둬 터뜨린다',1.0,[[.3,'ring',{r:108,mul:3.6,kb:20,clear:130,fill:1}],[.5,'shadeBoom',{mul:2.6,r:64}]]),
-   {id:'mukran',hp:1150,atk:112,def:38,n3:'shade',
+   {id:'mukran',dm:.92,hp:1150,atk:112,def:38,n3:'shade',
     dev:'기술로 그림자를 부른다(둘까지). 그림자는 싸우는 사람의 기본 공격을 따라 치고(묵란 공격력의 40%), 교체해도 남는다. 궁극기가 그림자를 터뜨린다'}],
  ['blood',5,'홍라','여',P('혈무','vsBleed',.25,'출혈 중인 적에게 피해 +25%'),
    SK('홍릉',7,'가까운 적 다섯까지 비단으로 묶는다(8초). 묶인 적 하나가 맞으면 나머지도 35%를 같이 맞는다',.36,[[.14,'silk',{r:100,n:5,T:8,mul:1.2,bleed:.3}]]),
@@ -84,7 +84,7 @@ for(const r of NEW5C){const[sk,star,n,sex,pas,skl,ult,o]=r,S=SECT[sk],b=BASE[S.s
   CHARS[id]=Object.assign({id,n,sex,sk0:sk,sect:S.n,elem:S.elem,wt:S.wt,star,art:'ch_n_'+id,c:S.c,hp:b[0],atk:b[1],def:b[2],spd:b[3],aim:b[4],
     combo:COMBO[S.st],atkN:S.n+' '+WTYPE_N(S.wt),sk:skl,ult,pas,dm:1,gauge:sk==='demon'?'마기':null,nw:1,gen3:1,hidden:1},o);
   NEW3_IDS.push(id)}
-const NEW3_LIVE=false;   // ← 3기 공개 스위치: true로 바꾸면 3기 15명이 초빙·선택권·도감·편성에 나오고 픽업 초빙이 3기로 바뀐다
+const NEW3_LIVE=true;   // ← 3기 공개 스위치: true로 바꾸면 3기 15명이 초빙·선택권·도감·편성에 나오고 픽업 초빙이 3기로 바뀐다
 let n3BondsReady=false;   // 33_bondtalk3.js가 읽힌 뒤 true
 function new3Open(){for(const id of NEW3_IDS)if(!CHAR_IDS.includes(id)){CHAR_IDS.push(id);CHARS[id].hidden=0}if(n3BondsReady)new3Bonds()}   // 인연 67줄·이야기 67편도 이때 들어간다
 Object.assign(BRK_FX,{seodohwa:[{sk:.3},{crit:.12},{ult:.5,refund:30}],wicheongrang:[{atk:.2},{cdm:.5},{ult:.6}],yusoyo:[{dr:.12},{sk:.4},{ult:.5,ultShield:.25}],

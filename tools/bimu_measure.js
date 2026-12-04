@@ -1,7 +1,7 @@
 // 비무대회용 인물별 기술·궁극기 총 배율 재기 → src/34_bimu_data.js
 // 실제 전투 계산(30_world)을 돌려, 움직이지 않는 허수아비(방어 0·속성 없음)에게 기술 한 번·궁극기 한 번이 공격력의 몇 배를 넣는지 잰다(치명타 없이).
 // 인물의 기술 자료가 바뀌면 다시 돌린다: node tools/bimu_measure.js
-const fs=require('fs'),{A}=require('../bot.js');A.newOpen();
+const fs=require('fs'),{A}=require('../bot.js');A.newOpen();A.new3Open();
 const out={};
 function measure(id,what){const W=A.mkWorld(7,{v:2,own:{[id]:{lv:40}},team:[id]}),M=W.party[0],p=W.pl;W.rng=()=>.99;
   const k=Object.keys(A.ENEMY).find(k=>!A.ENEMY[k].boss);A.addFoe(W,k,p.x,p.y-34,false,1);const f=W.foes[W.foes.length-1];f.e=Object.assign({},f.e,{def:0,elem:null,pats:[],spd:0,armor:0,guard:null,clone:null,rage:null});f.max=f.hp=1e12;f.lv=1;f.st='idle';f.aggro=true;
