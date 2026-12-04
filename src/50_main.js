@@ -48,7 +48,8 @@ function talkStart(lines){talkQ=lines.slice();paused=true;sayT=0;$('talkH').text
 function storyTick(){if(!W||paused||talkQ||W.map.room||W.over||W.t<1.5||(navigator.webdriver&&!window.__talkOn))return;const r=W.reg,S=STORY[r];if(!S||fight(W))return;
   if(!W.story[r+'_in']){W.story[r+'_in']=1;if(W.cleared[r])return;saveNow();talkStart(S.in.map(l=>[l[0],'#ffe9a0',l[1],l[2],false]))}
   else if(W.cleared[r]&&!W.story[r+'_out']){W.story[r+'_out']=1;saveNow();talkStart(S.out.map(l=>[l[0],'#ffe9a0',l[1],l[2],false]))}}
-function talkNext(){if(!talkQ)return;const l=talkQ.shift();if(!l){talkQ=null;$('talk').className='';paused=false;return}talkLine(0,l[0],l[1],l[2],l[3],l[4])}
+let talkBack=null;   // 인연 이야기를 창에서 열었으면, 끝난 뒤 그 창의 보던 자리로 돌아간다
+function talkNext(){if(!talkQ)return;const l=talkQ.shift();if(!l){talkQ=null;$('talk').className='';paused=false;if(talkBack){const b=talkBack;talkBack=null;if(b.id==='pTeam')buildTeam();show(b.id);const e=$(b.id);if(e)e.scrollTop=b.top}return}talkLine(0,l[0],l[1],l[2],l[3],l[4])}
 function show(id){for(const p of document.querySelectorAll('.panel'))p.classList.toggle('on',p.id===id);paused=!!id;if(id&&tipCur){tipCur=null;$('tip').classList.remove('on')}}
 function buildHud(){
   $('party').innerHTML=W.party.map((M,i)=>`<div class="pc" data-i="${i}"><div class="sp" style="background-image:url(${IMG[M.c.art]})"></div><em style="color:${ELEM[M.c.elem].c}">${ELEM[M.c.elem].n}</em><div class="hp"><i></i></div><div class="qi"><i style="background:${M.c.c}"></i></div><b></b></div>`).join('')+(W.canHap?'<div id="hap"><i></i><span>합격</span></div>':'');
@@ -354,7 +355,7 @@ function bindInput(){
   {const b=$('wipe');let arm=0;b.addEventListener('click',()=>{if(!arm){arm=1;b.textContent='정말 지운다 — 한 번 더 누르기';setTimeout(()=>{arm=0;b.textContent='기록 지우고 처음부터'},3000);return}try{localStorage.removeItem(SAVE);localStorage.removeItem(SAVE_OLD);localStorage.removeItem('gf_auth')}catch(e){}W=null;location.reload()})}$('helpX').addEventListener('click',()=>{if(fromTitle){fromTitle=false;show('pIntro')}else show(null)});
   $('go').addEventListener('click',()=>{fromTitle=false;show(null)});$('how').addEventListener('click',()=>{fromTitle=true;buildHelp();$('guide').open=true;show('pHelp');$('pHelp').scrollTop=0});
   $('overGo').addEventListener('click',()=>{revive(W);show(null)});
-  document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-bt]');if(!t||!W||W.map.room)return;const ab=t.dataset.bt.split('|'),r=btalkSeen(W,ab[0],ab[1]);if(!r)return;takeEvents(W);show(null);if(r.first)toast('인연 이야기 · 초빙패 +'+BT_TIX,3);
+  document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-bt]');if(!t||!W||W.map.room)return;const ab=t.dataset.bt.split('|'),r=btalkSeen(W,ab[0],ab[1]);if(!r)return;takeEvents(W);{const on=document.querySelector('.panel.on');talkBack=on?{id:on.id,top:on.scrollTop}:null}show(null);if(r.first)toast('인연 이야기 · 초빙패 +'+BT_TIX,3);
     talkStart(r.lines.map(l=>{const c=CHARS[r.ids[+l[0]]];return[c.n,c.c,c.art,l.slice(1),l[0]==='1']}))});
   $('resGo').addEventListener('click',()=>{leaveRun(W);show(null)});$('resAgain').addEventListener('click',()=>{leaveRun(W,'again');show(null)});$('resStay').addEventListener('click',()=>show(null));
   document.addEventListener('contextmenu',e=>e.preventDefault());
