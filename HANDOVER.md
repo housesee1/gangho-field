@@ -365,3 +365,4 @@
 - (12/4 22:50) 3기 그림 15장 받음(gangho-illust-new3.zip, 원본은 `/home/claude/in3/` — 세션이 바뀌면 없음). `illust/<id>.webp`·`video_fg/<id>.webp` 15명 들여옴, 얼굴 자리 자동 10 + 손으로 5(유소요·묘음·홍라·추령·동아, illust_face.py HAND). 컷인 잘림은 손으로 잡은 다섯과 단채운·비연만 눈으로 확인.
 - 영상: `tools/motions_new3.js` + `node tools/build_video_new3.js` → `video_new3.html`(16MB, 저장소 gf_video_new3, 묶음 gangho-video-new3.zip, 문파 배경 미리 넣음). 가짜 응답 시험만.
 - **주의**: 3기 일러스트 15장이 `illust/`에 들어가 지금 build 하면 field.html이 약 27MB다(인물은 아직 게임에 없음 — 그림만 들어감). 3기 공개 전에 다른 패치를 배포하면 용량만 늘어난다.
+- (12/5 04:05) 영상: 묵란만 fal.ai가 시작 그림을 거절(422 content checker — 옆트임 다리 때문으로 보임). `new5c.js`의 묵란 생김새에서 옆트임을 빼고 "발목까지 오는 긴 치마"로 고쳐 `illust_new3.html`을 다시 올림 → 사용자가 묵란만 다시 뽑아 올리면 `illust/mukran.webp`·`video_fg/mukran.webp`·얼굴 자리를 다시 만들고 `video_new3.html`을 다시 조립해 올린다.
