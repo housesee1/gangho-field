@@ -1689,7 +1689,7 @@ function smLv(W,sk){const s=W.sect&&W.sect[sk];return s?s.lv|0:0}
 function smT(W,sk){return W.party.some(m=>!m.dead&&m.c.sk0===sk)?smLv(W,sk):0}                 // 편성에 그 문파 사람이 있을 때의 단계(팀에 걸리는 효과용)
 function sectUp(W,sk){const s=smOf(W,sk);if(!eventOn()||!SECT[sk]||s.lv>=SM_MAX||s.seal<SM_COST)return false;s.seal-=SM_COST;s.lv++;W.ev.push({k:'save'});return true}
 /* 피해에 곱하는 값(hurtFoe) · 맞힌 뒤의 효과(hurtFoe 끝) */
-function smMul(W,M,f,o,src){const sk=M.c.sk0,S=smLv(W,sk),p=W.pl;let k=(1+SM_DMG[S])*(W.run&&W.run.sect?1+.25*W.run.sn:1);
+function smMul(W,M,f,o,src){const sk=M.c.sk0,S=smLv(W,sk),p=W.pl;let k=(1+SM_DMG[S])*(1+REALM_DMG*(W.realm|0))*(W.run&&W.run.sect?1+.25*W.run.sn:1);
   if(S>=1){if(sk==='sado'&&(p.x-f.x)*f.dx+(p.y-f.y)*f.dy<-.2*hyp(p.x-f.x,p.y-f.y))k*=1+SMV.sado[S];
     if(sk==='cheongseong'&&src==='atk'&&!o.echo){if(f.chId===M.id)f.chN=Math.min(SMV.cheongseong[S],(f.chN||0)+1);else{f.chId=M.id;f.chN=0}k*=1+.02*f.chN}
     if(sk==='demon')k*=(1+SMV.demon[S]*Math.floor(M.maki))/(1+.03*Math.floor(M.maki))}
@@ -1731,9 +1731,10 @@ function festCur(W,i){const q=FEST[i];return q[0]==='all'?[0,1,2,3,4,5].filter(j
 function festReady(W){return eventOn()&&FEST.some((q,i)=>!W.fest.got[i]&&i+1<=(W.fest.day||0)&&festCur(W,i)>=q[1])}
 function claimFest(W,i){const q=FEST[i];if(!q||!eventOn()||W.fest.got[i]||i+1>(W.fest.day||0)||festCur(W,i)<q[1])return false;W.fest.got[i]=1;if(q[3].tix)W.tix+=q[3].tix;if(q[3].pick)W.pick+=q[3].pick;W.ev.push({k:'save'});return true}
 
-/* ── 경지: 여러 갈래(무극천·던전·신병·문파 숙련)를 하나로 묶는 큰 목표. 조건을 모두 채우면 올리고 초빙패를 받는다(능력치는 주지 않는다 — 사용자 결정 12/4) ──
+/* ── 경지: 여러 갈래(무극천·던전·신병·문파 숙련)를 하나로 묶는 큰 목표. 조건을 모두 채우면 올리고 초빙패와 최종 피해를 받는다 ──
    층수 기준: 보통 친구들에게 50층이 "정말 잘 간 것"이라 화경 50 · 현경 55 · 생사경 60 */
 const REALM=[['삼류',5,10],['이류',10,15],['일류',20,20],['절정',30,30],['초절정',40,40],['화경',50,60],['현경',55,80],['생사경',60,120]];
+const REALM_DMG=.05;   // 경지 하나마다 편성 전원 최종 피해 +5%(현경 +35%, 생사경 +40%) — 올리는 재미를 위해(사용자 결정 12/4. 처음에는 능력치 없이 초빙패만이었다)
 const REALM_COL=['#b8b8b8','#b8d8a0','#8ac8f0','#c0a0f0','#f0c040','#ff9a5a','#ff6a8a','#aef0ff'];
 const FINAL_LIVE=false;                                                               // 최종 보스(회주)가 나오면 true 로. 그 전에는 생사경에 오를 수 없다
 function realmNeed(W,i){const n=REG_ORDER.length,c=Object.keys(W.cleared||{}).length,hd=Object.keys(W.clearedH||{}).length,sb=Object.keys(W.tomb||{}).length,sm=l=>Object.keys(W.sect||{}).some(k=>smLv(W,k)>=l)?1:0,
@@ -2800,7 +2801,7 @@ async function loadRank(){if(rankBusy)return;if(!cloudAuth()){rankErr='login';ra
 function buildBook(){
   const qn=questReady(W),an=achReady(W);
   let h=`<div class="row3"><button data-tab="quest" class="${bookTab==='quest'?'pri':''}">임무${qn?' '+qn:''}</button><button data-tab="ach" class="${bookTab==='ach'?'pri':''}">업적${an?' '+an:''}</button><button data-tab="dex" class="${bookTab==='dex'?'pri':''}">도감</button><button data-tab="realm" class="${bookTab==='realm'?'pri':''}">경지${realmReady(W)?' !':''}</button><button data-tab="rank" class="${bookTab==='rank'?'pri':''}">순위</button></div>`;
-  if(bookTab==='realm'){const l=realmLv(W);h+=`<p class="mats">지금 경지 <b style="color:${l?REALM_COL[l-1]:'#999'}">${l?realmName(l):'없음'}</b></p><p class="sub">무극천·던전·신병·문파 숙련을 고루 닦아야 오른다. 오를 때마다 초빙패를 받고, 순위표의 이름 옆에 경지가 보인다.</p>`;
+  if(bookTab==='realm'){const l=realmLv(W);h+=`<p class="mats">지금 경지 <b style="color:${l?REALM_COL[l-1]:'#999'}">${l?realmName(l):'없음'}</b>${l?` · 최종 피해 <b style="color:#9fdc8a">+${Math.round(REALM_DMG*l*100)}%</b>`:''}</p><p class="sub">무극천·던전·신병·문파 숙련을 고루 닦아야 오른다. 오를 때마다 초빙패를 받고 <b>모든 인물의 최종 피해가 ${Math.round(REALM_DMG*100)}%씩</b> 오른다. 순위표의 이름 옆에 경지가 보인다.</p>`;
     REALM.forEach((r,i)=>{const got=i<l,cur=i===l,nd=realmNeed(W,i),ok=cur&&realmReady(W);h+=`<div class="ach${got?' got':ok?' ok':''}"><div><b style="color:${REALM_COL[i]}">${r[0]}</b>${nd.map(x=>`<br><span class="sub"${!got&&x[1]>=x[2]?' style="color:#9fdc8a"':''}>${got||x[1]>=x[2]?'✓':'·'} ${x[0]}${got||x[2]===1?'':' — '+x[1]+' / '+x[2]}</span>`).join('')}</div><button${ok?' class="pri" id="realmUp"':' disabled'}>${got?'오름':'초빙패 '+r[2]}</button></div>`})}
   if(bookTab==='quest'&&eventOn()){h+=`<div class="rg"><b style="color:#aef0ff">공개 기념 7일 임무</b> <span class="sub">${W.fest.day||1}일째 · 하루에 하나씩 열린다. 놓친 날 것도 나중에 할 수 있다.</span>${FEST.map((q,i)=>{const open=i+1<=(W.fest.day||0),cur=festCur(W,i),got=W.fest.got[i];return `<div class="arm"><div><b>${i+1}일 · ${q[2]}</b> <span class="sub">${open?cur+'/'+q[1]:(i+1)+'일째에 열린다'} · ${q[3].tix?'초빙패 '+q[3].tix:'선택권 '+q[3].pick+'장'}</span></div><div class="ab2"><button data-fest="${i}"${got||!open||cur<q[1]?' disabled':''} class="${!got&&open&&cur>=q[1]?'pri':''}">${got?'받음':'받는다'}</button></div></div>`}).join('')}</div>`}
   if(bookTab==='quest'){const G=W.daily.q.got,allOk=QUEST.every(q=>G[q[0]]);h+=`<p class="mats">오늘의 임무 · 초빙패 <b>${W.tix}</b></p><p class="sub">날마다 새로 나온다. 다 하면 덤으로 초빙패 ${QUEST_ALL}장.</p>`;
@@ -2831,7 +2832,7 @@ function buildBook(){
   for(const b of $('bookBox').querySelectorAll('[data-fest]'))b.addEventListener('click',()=>{if(claimFest(W,+b.dataset.fest)){takeEvents(W);toast('임무 보상을 받았다',2);buildBook()}});
   for(const b of $('bookBox').querySelectorAll('[data-tab]'))b.addEventListener('click',()=>{bookTab=b.dataset.tab;if(bookTab==='rank'){rankData=null;loadRank()}buildBook()});
   for(const b of $('bookBox').querySelectorAll('[data-q]'))b.addEventListener('click',()=>{if(claimQuest(W,b.dataset.q)){takeEvents(W);buildBook()}});
-  if($('realmUp'))$('realmUp').addEventListener('click',()=>{const t=realmUp(W);if(t){takeEvents(W);toast(realmName(realmLv(W))+'의 경지에 올랐다 · 초빙패 +'+t,4);buildBook()}});
+  if($('realmUp'))$('realmUp').addEventListener('click',()=>{const t=realmUp(W);if(t){takeEvents(W);toast(realmName(realmLv(W))+'의 경지에 올랐다 · 초빙패 +'+t+' · 최종 피해 +'+Math.round(REALM_DMG*realmLv(W)*100)+'%',4);buildBook()}});
   if($('rankRe'))$('rankRe').addEventListener('click',()=>{rankData=null;rankErr='';loadRank();buildBook()});
   if($('rankGet'))$('rankGet').addEventListener('click',()=>{const a=cloudAuth(),L=(rankData||[]).filter(r=>r.wk===W.week.k&&r.wbest>0).sort((x,y)=>y.wbest-x.wbest||x.t-y.t),me=L.findIndex(r=>r.uid===a.uid)+1;if(!me||!isWeekend())return;const n=claimRank(W,me);if(n){takeEvents(W);toast(me+'등 보상 · 초빙패 +'+n,3);buildBook()}});
   for(const b of $('bookBox').querySelectorAll('[data-ach]'))b.addEventListener('click',()=>{if(claimAch(W,b.dataset.ach)){takeEvents(W);buildBook()}});
