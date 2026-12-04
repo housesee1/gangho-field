@@ -5,7 +5,7 @@
 ## 0. 지금 상태 (2026-12-04 19:30) — 새 대화는 여기부터 읽는다
 
 - **(12/5 05:25 갱신) 3기 15명 공개·배포함 — main `fa855a8`. 자세한 것은 맨 아래 「3기」 절들.** 명단 75명(★5 45), 픽업 = 3기, 인연 148줄, 이야기 113편, 파일 28.5MB.
-- **사이트**: https://housesee1.github.io/gangho-field/ (저장소 `housesee1/gangho-field`, main). 마지막 배포 `fa855a8`(3기 공개). 묶음 안의 소스는 이 배포와 같다.
+- **사이트**: https://housesee1.github.io/gangho-field/ (저장소 `housesee1/gangho-field`, main). 마지막 배포 `5a94111`(인연 이야기 돌아오기 — 3기 공개는 `fa855a8`). 묶음 안의 소스는 이 배포와 같다.
 - **배포 방법**: `python3 build.py` → `field.html` 을 저장소의 `index.html` 로 복사 + `pwa/*` 도 같이 복사 → 커밋(작성자 housesee1, `user.email=housesee1@users.noreply.github.com`) → `git -c push.negotiate=true push origin main`. 뽑기 영상 `char_<id>.mp4` 들은 저장소에만 있다(묶음에는 없음) — 저장소를 새로 받으면 그대로 있다.
 - **패치할 때마다**: `src/56_news.js` 의 `NEWS` 맨 위에 소식 한 묶음 추가(v 겹치지 않게). `HANDOVER.md` 맨 아래에 한 일 기록.
 - **시험**: node `t_bot t_chars t_arm t_combo t_regions t_modes t_new5 t_event t_bimu`(.js) · playwright `t_shot t_team t_world t_gacha t_smith t_cloud t_video t_illust t_realm t_tower t_raid t_news t_bimu t_bimu2`(.py). `t_team`·`t_world`·`t_gacha`·`t_smith`·`t_bimu2` 는 느리다(따로, 넉넉한 시간으로). build.py 는 문법만 본다 → node 시험을 꼭 돌릴 것.
@@ -400,3 +400,4 @@
 - (12/5 05:35) 공개 뒤 사용자: 비연 등장 영상이 이상함 → 확인하니 1.3~3.8초 동안 인물이 화면에서 사라져 배경만 보임(움직임 글의 "vanishes in a streak" 탓). `motions_new3.js`의 비연 글을 "화면 한가운데에 계속 보이게, 잔상이 좌우로"로 고쳐 `video_new3.html` 다시 조립. 사용자가 비연만 다시 뽑아 올리면 main의 `char_biyeon.mp4`를 바꾼다.
 - (12/5 06:05) 사용자: 뽑을 때 영상이 안 뜬다(비연) → 조금 뒤 "괜찮네"(처음 받는 데 오래 걸린 것으로 보임 — 3기·2기 영상은 원본 7~9MB, 기다리는 한도 6초, 기다리는 검은 화면을 누르면 건너뜀). **고치지 않음.** 제안해 둔 것: 게임용으로 720×1280 약 2MB로 줄이기 + 한도 10초 + "불러오는 중" 표시.
 - (12/5 06:10) 사용자: 인연 이야기를 하나 보고 나면 편성 창이 닫혀 다시 들어가야 해서 불편 → `50_main.js`: `talkBack`(이야기를 연 창과 스크롤 자리)을 기억했다가 `talkNext`가 끝날 때 그 창으로 돌아옴(편성 창이면 다시 그려 "초빙패 +2" 글도 갱신). 새 소식 `2026-12-05b`. 시험 `t_btalk.py`. **아직 배포 안 함(사용자 확인 대기).**
+- (12/5 06:08) 사용자 "올려" → 배포함: main `5a94111`(인연 이야기 돌아오기).
