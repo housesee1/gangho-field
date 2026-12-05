@@ -10,10 +10,10 @@ Object.assign(PRIM,{
   single(W,M,o,src){const p=W.pl,mi=W.act;let t=face(W,o.rng)||nearestFoe(W,p.x,p.y,o.rng);                                                    // 위청랑: 한 명에게 여러 번
     for(let i=0;i<o.n;i++)W.later.push({t:i*o.gap,f:()=>{if(W.over||W.party[W.act]!==M)return;if(!t||t.dead)t=nearestFoe(W,W.pl.x,W.pl.y,o.rng);if(!t)return;
       W.ev.push({k:'cut',x:t.x,y:t.y-6,a:W.rng()*6.28,c:M.c.c});W.ev.push({k:'cut',x:t.x,y:t.y-6,a:W.rng()*6.28,c:'#fff'});hurtFoe(W,t,o.mul,{mi,src})}})},
-  kick(W,M){M.kn=M.kc||0;if(M.kn<2){M.kc=M.kn+1;M.kcT=2.5;M.skCd=.12}else{M.kc=0;M.kcT=0}},                                                       // 방소홍: 세 번까지 연달아
+  kick(W,M){M.kn=M.kc||0;if(M.kn<2){M.kc=M.kn+1;M.kcT=2.5;M.skCd=.12}else{M.kc=0;M.kcT=0;M.kfT=5}},                                                       // 방소홍: 세 번까지 연달아
   kickHit(W,M,o,src){const k=M.kn||0;PRIM.dashHit(W,M,{w:o.w,mul:o.mul[k],stag:1,heavy:1,stun:k===2?o.stun:0,kb:k===2?24:8},src);W.ev.push({k:'text',x:W.pl.x,y:W.pl.y-34,s:(k+1)+'격',c:M.c.c,big:k===2?1:0})},
   hymn(W,M,o){W.hymnT=o.T;n3Text(W,'범음 '+o.T+'초',M.c.c,1)},                                                                                    // 묘음
-  windHit(W,M,o,src){const full=M.stk>=M.c.stk.n;if(full){M.stk=0;n3Text(W,'질풍!',M.c.c,1)}PRIM.dashHit(W,M,Object.assign({},o,{mul:o.mul*(full?2:1),w:o.w*(full?1.7:1)}),src)},   // 비연
+  windHit(W,M,o,src){const full=M.stk>=M.c.stk.n;if(full){M.stk=0;n3Text(W,'질풍!',M.c.c,1)}PRIM.dashHit(W,M,Object.assign({},o,{mul:o.mul*(full?2.5:1),w:o.w*(full?1.7:1)}),src)},   // 비연
   flowKeep(W,M){M.flT=3;if(M.stk>0)M.bHasteT=Math.max(M.bHasteT,3)},                                                                               // 소담
   lance(W,M,o,src){const p=W.pl,A=Math.atan2(p.fy,p.fx)+(o.ang||0),x2=p.x+Math.cos(A)*o.len,y2=p.y-5+Math.sin(A)*o.len;let n=0;                    // 단채운: 꿰뚫은 수만큼
     for(const f of W.foes)if(!f.dead&&f.st!=='spawn'&&n3SegD(f.x,f.y-5,p.x,p.y-5,x2,y2)<=o.w/2+f.e.r)n++;
@@ -25,27 +25,31 @@ Object.assign(PRIM,{
     for(const f of fs){f.lnkT=o.T;W.ev.push({k:'line',x:p.x,y:p.y-5,x2:f.x,y2:f.y-5,c:M.c.c,w:3});hurtFoe(W,f,o.mul,{src,bleed:o.bleed,lnk:1,qi:1})}if(fs.length)n3Text(W,fs.length+'명을 묶었다',M.c.c)},
   silkPull(W,M,o,src){for(const f of W.foes){if(f.dead||!(f.lnkT>0))continue;W.ev.push({k:'ring',x:f.x,y:f.y-4,r:20,c:M.c.c,t:.3,fill:1});hurtFoe(W,f,o.mul,{src,bleed:o.bleed,bleedT:6,lnk:1,stag:1})}},
   dice(W,M){const d=1+Math.floor(W.rng()*6);M.dice=d;n3Text(W,'주사위 '+d,d===6?'#ffe45a':M.c.c,d===6);                                              // 전은자
-    if(d===6){M.skCd=0;M.qi=Math.min(100,M.qi+15)}else if(d===1)PRIM.cost(W,M,{hp:.05})},
-  diceShots(W,M,o,src){PRIM.shots(W,M,Object.assign({},o,{mul:o.mul*(1+.18*(M.dice||1))}),src)},
+    if(d===6){M.skCd=0;M.qi=Math.min(100,M.qi+15);PRIM.barrage(W,M,{n:6,gap:.07,r:30,mul:.6,rad:80})}else if(d===1)PRIM.cost(W,M,{hp:.05})},   // 6 = 대박: 엽전 비가 쏟아진다
+  diceShots(W,M,o,src){PRIM.shots(W,M,Object.assign({},o,{mul:o.mul*(1+.25*(M.dice||1))}),src)},
   dice3(W,M){const a=[0,0,0].map(()=>1+Math.floor(W.rng()*6));M.dice3=a[0]+a[1]+a[2];n3Text(W,a.join(' · ')+' = '+M.dice3,M.dice3>=14?'#ffe45a':M.c.c,1)},
   diceRing(W,M,o,src){PRIM.ring(W,M,Object.assign({},o,{mul:o.mul*(M.dice3||10)}),src)},
   chillUp(W,M,o){M.chT=o.T},                                                                                                                      // 동아
-  herdCount(W,M,o){const p=W.pl;M.stk=Math.min(M.c.stk.n,foesIn(W,p.x,p.y,o.r).length)},                                                           // 추령
+  herdCount(W,M,o){const p=W.pl;let n=0;for(const f of foesIn(W,p.x,p.y,o.r))n+=f.e.boss||f.elite?6:1;M.stk=Math.min(M.c.stk.n,n)},   // 큰 놈은 혼자서 여섯으로 친다                                                           // 추령
   herdRing(W,M,o,src){const n=M.stk||0;M.stk=0;PRIM.ring(W,M,Object.assign({},o,{mul:o.mul*(1+o.per*n)}),src);if(n>=2)n3Text(W,n+'마리 한 방',M.c.c,n>=4)},
   reel(W,M,o,src){const p=W.pl,N=W.ndl||[];                                                                                                       // 당수아: 침 거두기
     if(!N.length){PRIM.shots(W,M,{n:5,fan:.16,spd:270,rng:130,r:4,mul:.7,fx:'needle',psn:.3},src);return}
     W.ndl=[];const cnt=new Map();for(const d of N){W.ev.push({k:'line',x:d.x,y:d.y-5,x2:p.x,y2:p.y-5,c:M.c.c,w:2});
-      for(const f of W.foes){if(f.dead||f.st==='spawn'||n3SegD(f.x,f.y,d.x,d.y,p.x,p.y)>o.w/2+f.e.r)continue;const c=cnt.get(f)||0;if(c>=4)continue;cnt.set(f,c+1);hurtFoe(W,f,o.mul,{src,psn:o.psn,lnk:0})}}
+      for(const f of W.foes){if(f.dead||f.st==='spawn'||n3SegD(f.x,f.y,d.x,d.y,p.x,p.y)>o.w/2+f.e.r)continue;const c=cnt.get(f)||0;if(c>=(f.e.boss||f.elite?8:4))continue;cnt.set(f,c+1);hurtFoe(W,f,o.mul,{src,psn:o.psn,lnk:0})}}
     n3Text(W,'침 '+N.length+'개 수거',M.c.c,N.length>=6)},
   needleRain(W,M,o){const p=W.pl;for(let i=0;i<o.n;i++)W.later.push({t:i*.1,f:()=>{if(W.over)return;const fs=foesIn(W,p.x,p.y,o.rad),t=fs.length?fs[Math.floor(W.rng()*fs.length)]:null;
       n3Needle(W,t?t.x+(W.rng()-.5)*20:p.x+(W.rng()-.5)*o.rad*1.6,t?t.y+(W.rng()-.5)*20:p.y+(W.rng()-.5)*o.rad*1.2)}})}});
 /* 피해 배율 (hurtFoe의 wm에 곱해진다) */
 function n3Mul(W,M,f,o,src){let k=1;const p=W.pl;
   switch(M.c.n3){
-    case'trace':if(M.trF===f)k*=1+.04*(M.stk||0);break;
-    case'shell':if(p.shield>0)k*=1.25;break;
+    case'trace':if(M.trF===f)k*=1+.06*(M.stk||0);break;
+    case'shell':if(p.shield>0)k*=1.4;break;
+    case'kick':if(M.kfT>0)k*=1.3;break;                                   // 방소홍: 세 번째 발차기 뒤 5초
+    case'chill':k*=1+.03*(f.frost||0);break;                              // 동아: 한기 속에 오래 있은 적(서리 열까지)
+    case'herd':if(f.e.boss||f.elite)k*=1.25;break;                        // 추령: 큰 놈은 혼자서도 한 무리
     case'far':k*=1+.5*Math.max(0,Math.min(1,(hyp(f.x-p.x,f.y-p.y)-40)/110));break;
-    case'forge':{const n=(f.stunT>0)+(f.frzT>0)+(f.slowT>0&&!(f.frzT>0))+(f.bldT>0)+(f.psnT>0)+(f.ddnT>0)+(f.lightT>0)+(f.unbT>0)+(f.sealT>0)+(f.plum>0)+(f.markT>0||f.mk>0)+(f.lnkT>0);k*=1+.12*Math.min(5,n)}}
+    case'forge':{const n=(f.stunT>0)+(f.frzT>0)+(f.slowT>0&&!(f.frzT>0))+(f.bldT>0)+(f.psnT>0)+(f.ddnT>0)+(f.lightT>0)+(f.unbT>0)+(f.openT>0)+(f.sealT>0)+(f.plum>0)+(f.markT>0||f.mk>0)+(f.lnkT>0);k*=1+.15*Math.min(5,n)}}
+  if(f.lnkT>0&&W.lnkN===1)k*=1.25;                                          // 홍라: 혼자 묶인 적은 비단이 조여 누구에게든 25% 더 맞는다
   if(f.lightT>0)for(const m of W.party)if(m.c.n3==='hymn'&&!m.dead)k*=1+m.pv;
   return k}
 /* 타격 뒤 */
@@ -53,35 +57,59 @@ function n3Hit(W,M,f,o,src,dmg,mul){
   if(W.hymnT>0&&!f.dead)f.lightT=Math.max(f.lightT||0,5);
   if(o.echo||o.wp)return;const mi=o.mi==null?W.act:o.mi,C=M.c;
   if(src==='atk'&&W.shd&&W.shd.length)W.shd.forEach((s,i)=>{const A=W.party[s.mi];if(!A||A.dead)return;const fx=f.x,fy=f.y;
-    W.later.push({t:.07*(i+1),f:()=>{const g=f.dead?nearestFoe(W,fx,fy,50):f;if(!g||W.over)return;W.ev.push({k:'cut',x:g.x,y:g.y-6,a:W.rng()*6.28,c:A.c.c});hurtFoe(W,g,mul*.4,{mi:s.mi,src:'atk',echo:1})}})});
+    W.later.push({t:.07*(i+1),f:()=>{const g=f.dead?nearestFoe(W,fx,fy,50):f;if(!g||W.over)return;W.ev.push({k:'cut',x:g.x,y:g.y-6,a:W.rng()*6.28,c:A.c.c});hurtFoe(W,g,mul*.6,{mi:s.mi,src:'atk',echo:1})}})});
   if(f.lnkT>0&&!o.lnk)for(const g of W.foes){if(g===f||g.dead||!(g.lnkT>0))continue;W.ev.push({k:'line',x:f.x,y:f.y-6,x2:g.x,y2:g.y-6,c:'#e04050',w:2});hurtFoe(W,g,mul*.35,{mi,src,echo:1,lnk:1})}
+  const p=W.pl,once=k=>{if(M[k]===W.t)return false;M[k]=W.t;return true};
+  if(W.hymnT>0&&src==='atk'&&W.hyL!==W.t){W.hyL=W.t;const hi=W.party.findIndex(m=>m.c.n3==='hymn'&&!m.dead);                       // 묘음: 범음 동안 누가 기본 공격을 하든 금빛 음파가 한 번 더 친다
+    if(hi>=0){W.ev.push({k:'ring',x:f.x,y:f.y-4,r:18,c:'#ffe08a',t:.25});hurtFoe(W,f,.5,{mi:hi,src:'sk',echo:1})}}
+  if(src==='atk')switch(C.n3){
+    case'trace':if(M.stk>=C.stk.n&&M.trF&&!M.trF.dead&&once('txL')){const t=M.trF;W.ev.push({k:'line',x:p.x,y:p.y-8,x2:t.x,y2:t.y-6,c:'#bcd4ff',w:2});W.ev.push({k:'cut',x:t.x,y:t.y-6,a:W.rng()*6.28,c:'#ffffff'});hurtFoe(W,t,mul*.5,{mi,src:'atk',echo:1})}break;   // 위청랑: 추적이 가득하면 기본 공격마다 별빛 한 줄이 쫓던 적에게 꽂힌다
+    case'shell':if(p.shield>0&&once('shL')){W.ev.push({k:'ring',x:p.x,y:p.y,r:36,c:'#e8f4ff',t:.22});for(const g of foesIn(W,p.x,p.y,36))hurtFoe(W,g,.45,{mi,src:'atk',echo:1})}break;                                   // 유소요: 강기가 있으면 기본 공격마다 강기가 출렁여 주위를 친다
+    case'kick':if(M.kfT>0&&once('kkL')){const fx=f.x,fy=f.y;W.later.push({t:.09,f:()=>{const g=f.dead?nearestFoe(W,fx,fy,40):f;if(!g||W.over)return;W.ev.push({k:'cut',x:g.x,y:g.y-6,a:W.rng()*6.28,c:'#ffcf60'});hurtFoe(W,g,mul*.5,{mi,src:'atk',echo:1})}})}break;   // 방소홍: 세 번째 발차기 뒤 5초 — 기본 공격마다 잔상 발차기가 한 번 더
+    case'wind':if(M.stk>=C.stk.n&&once('wbL')){const A=Math.atan2(p.fy,p.fx),x2=p.x+Math.cos(A)*130,y2=p.y-5+Math.sin(A)*130;W.ev.push({k:'line',x:p.x,y:p.y-6,x2,y2,c:'#c8f0ff',w:3});                                 // 비연: 질풍이 가득하면 기본 공격마다 바람칼이 길게 꿰뚫는다
+      for(const g of W.foes)if(!g.dead&&g.st!=='spawn'&&n3SegD(g.x,g.y-5,p.x,p.y-5,x2,y2)<=8+g.e.r)hurtFoe(W,g,mul*.5,{mi,src:'atk',echo:1})}break;
+    case'flow':if(M.stk>=C.stk.n&&once('fwL'))for(const t of [.05,.1]){const fx=f.x,fy=f.y;W.later.push({t,f:()=>{const g=f.dead?nearestFoe(W,fx,fy,40):f;if(!g||W.over)return;W.ev.push({k:'cut',x:g.x+(W.rng()-.5)*10,y:g.y-6,a:W.rng()*6.28,c:'#d8ffe0'});hurtFoe(W,g,mul*.25,{mi,src:'atk',echo:1})}})}break}   // 소담: 손놀림이 가득하면 기본 공격마다 가랑비 검기 두 줄이 더
+  if(src==='sk'&&C.n3==='forge'&&!f.dead&&M.fgL!==W.t+'|'+f.id){M.fgL=W.t+'|'+f.id;f.fg=(f.fg||0)+1;                                    // 곽단: 기술을 같은 적에게 세 번 맞히면 「파쇄」
+    if(f.fg>=3){f.fg=0;W.later.push({t:.12,f:()=>{if(f.dead||W.over)return;f.openT=Math.max(f.openT||0,5);W.ev.push({k:'ring',x:f.x,y:f.y-4,r:34,c:'#ffb04a',t:.35,fill:1});W.ev.push({k:'shake',v:6});W.ev.push({k:'text',x:f.x,y:f.y-34,s:'파쇄!',c:'#ffb04a',big:1});hurtFoe(W,f,4.0,{mi,src:'sk',echo:1,heavy:1})}})}
+    else W.ev.push({k:'text',x:f.x,y:f.y-30,s:'담금질 '+f.fg,c:'#ffb04a'})}
   switch(C.n3){
     case'trace':if(M.trF===f&&!f.dead){M.stk=Math.min(C.stk.n,(M.stk||0)+1);M.trT=W.t}else if(!M.trF||M.trF.dead||W.t-(M.trT||0)>1){M.trF=f;M.trT=W.t;M.stk=Math.floor((M.stk||0)/2)}break;
     case'flow':if(src==='atk'&&M.flL!==W.t){M.flL=W.t;M.stk=Math.min(C.stk.n,(M.stk||0)+1);M.flT=3;M.bHaste=Math.max(M.bHasteT>0?M.bHaste:0,.05*M.stk);M.bHasteT=Math.max(M.bHasteT,3)}break;
+    case'wind':if(src==='atk'&&M.wnL!==W.t){M.wnL=W.t;M.wd=(M.wd||0)+14}break;     // 비연: 때려도 질풍이 찬다(다섯 번에 하나)
     case'needle':if(src==='atk'&&M.ndL!==W.t){M.ndL=W.t;n3Needle(W,f.x,f.y)}break}}
 function n3Kill(W,f,M){if(f.frzT>0){const ci=W.party.findIndex(m=>m.c.n3==='chill'&&!m.dead);if(ci>=0){const x=f.x,y=f.y;                             // 동아: 언 적이 쓰러지면 얼음 조각
     W.later.push({t:.08,f:()=>{if(W.over)return;W.ev.push({k:'ring',x,y,r:50,c:'#a0d8ff',t:.3,fill:1});for(const g of foesIn(W,x,y,50))hurtFoe(W,g,1.3,{mi:ci,src:'sk',echo:1,frz:.5})}})}}}
 function n3Just(W,M){if(M.c.n3!=='peach')return;M.stk=Math.min(M.c.stk.n,(M.stk||0)+1);                                                          // 서도화: 간발 → 반격 + 도화
-  W.later.push({t:.06,f:()=>{if(W.over||W.party[W.act]!==M)return;W.ev.push({k:'petal',x:W.pl.x,y:W.pl.y,r:58});PRIM.ring(W,M,{r:58,mul:1.5,cut:1,quiet:1,stag:1},'sk')}})}
+  W.later.push({t:.06,f:()=>{if(W.over||W.party[W.act]!==M)return;W.ev.push({k:'petal',x:W.pl.x,y:W.pl.y,r:58});PRIM.ring(W,M,{r:58,mul:2.2,cut:1,quiet:1,stag:1},'sk')}})}
 function n3Guard(W,M){if(M.c.n3==='peach'&&M.ajT>0&&W.pl.inv<=0&&!(W.pl.parryT>0)){W.pl.inv=.5;justOk(W,M,'도화!');return true}return false}
 function n3Hurt(W,M,dmg,brk){if(brk)W.n3brk=1;if(dmg>0&&M.c.n3==='flow'&&M.stk>0){M.stk=0;M.bHasteT=0}}
 function n3Step(W,dt){
-  if(W.n3map!==W.map||W.n3team!==W.team){W.n3map=W.map;W.n3team=W.team;W.shd=[];W.ndl=[];W.hymnT=0;W.n3shOn=false;W.n3shMi=-1;W.n3px=null;for(const m of W.party){m.trF=null;m.kc=0;m.kcT=0;m.ajT=0;m.chT=0}}
+  if(W.n3map!==W.map||W.n3team!==W.team){W.n3map=W.map;W.n3team=W.team;W.shd=[];W.ndl=[];W.dog=null;W.hymnT=0;W.n3shOn=false;W.n3shMi=-1;W.n3px=null;for(const m of W.party){m.trF=null;m.kc=0;m.kcT=0;m.ajT=0;m.chT=0}}
   if(W.over)return;const p=W.pl,M=W.party[W.act],C=M.c;
   if(W.hymnT>0)W.hymnT-=dt;
-  for(const m of W.party){if(m.ajT>0)m.ajT-=dt;if(m.chT>0)m.chT-=dt;
+  for(const m of W.party){if(m.ajT>0)m.ajT-=dt;if(m.chT>0)m.chT-=dt;if(m.kfT>0)m.kfT-=dt;
     if(m.kcT>0){m.kcT-=dt;if(m.kcT<=0&&m.kc){m.kc=0;m.skCd=Math.max(m.skCd,m.c.sk.cd*((m.bk&&m.bk.cd)||1))}}
     if(m.c.n3==='flow'&&m.stk>0){m.flT=(m.flT||0)-dt;if(m.flT<=0)m.stk=0}
     if(m.c.n3==='needle')m.stk=W.ndl.length}
   if(W.shd.length){for(const s of W.shd)s.T-=dt;W.shd=W.shd.filter(s=>s.T>0)}
   if(W.ndl.length){for(const d of W.ndl)d.T-=dt;W.ndl=W.ndl.filter(d=>d.T>0)}
-  for(const f of W.foes)if(f.lnkT>0)f.lnkT-=dt;
+  W.lnkN=0;for(const f of W.foes){if(f.lnkT>0){f.lnkT-=dt;if(!f.dead&&f.lnkT>0)W.lnkN++}if(f.frost>0){f.frostT-=dt;if(f.frostT<=0)f.frost=0}}
   if(C.n3==='wind'&&W.n3px!=null){const d=hyp(p.x-W.n3px,p.y-W.n3py);if(d<40){M.wd=(M.wd||0)+d;while(M.wd>=70){M.wd-=70;if(M.stk<C.stk.n){M.stk++;if(M.stk===C.stk.n)n3Text(W,'질풍 가득',C.c)}}}}
   W.n3px=p.x;W.n3py=p.y;
-  if(C.n3==='chill'&&(W.map.room||W.foes.some(f=>!f.dead&&f.aggro))){W.chTick=(W.chTick||0)+dt;if(W.chTick>=.5){W.chTick-=.5;const r=48*(M.chT>0?2:1);for(const f of foesIn(W,p.x,p.y,r))hurtFoe(W,f,.22,{mi:W.act,src:'sk',echo:1,slow:.3,slowT:1.2})}}
+  if(C.n3==='chill'&&(W.map.room||W.foes.some(f=>!f.dead&&f.aggro))){W.chTick=(W.chTick||0)+dt;if(W.chTick>=.5){W.chTick-=.5;const r=48*(M.chT>0?2:1);for(const f of foesIn(W,p.x,p.y,r)){f.frost=Math.min(10,(f.frost||0)+1);f.frostT=3;if(f.frost>=10){f.frost=0;W.ev.push({k:'text',x:f.x,y:f.y-32,s:'빙결!',c:'#a0d8ff',big:1});W.ev.push({k:'ring',x:f.x,y:f.y-4,r:26,c:'#d8f0ff',t:.3,fill:1});hurtFoe(W,f,2.4,{mi:W.act,src:'sk',echo:1,frz:1.6})}else hurtFoe(W,f,.3,{mi:W.act,src:'sk',echo:1,slow:.3,slowT:1.2})}}}
+  if(C.n3==='peach'&&M.ajT>0&&p.st==='dodge'&&W.n3st!=='dodge'){M.stk=Math.min(C.stk.n,(M.stk||0)+1);W.ev.push({k:'petal',x:p.x,y:p.y,r:60});W.ev.push({k:'ring',x:p.x,y:p.y,r:60,c:C.c,t:.25});      // 서도화: 도화난무 뒤 5초 — 구를 때마다 꽃잎이 터지고 도화가 쌓인다
+    for(const f of foesIn(W,p.x,p.y,60))hurtFoe(W,f,1.8,{mi:W.act,src:'sk',echo:1,stag:1})}
+  W.n3st=p.st;
+  if(C.n3==='far'){M.fanCd=(M.fanCd||0)-dt;if(M.fanCd<=0&&(p.st==='idle'||p.st==='move'||p.st==='atk')&&!p.hide){const nf=foesIn(W,p.x,p.y,26).filter(f=>f.st!=='spawn')[0];                                // 단채운: 적이 코앞까지 오면 부채로 쳐 내고 물러선다(6초마다)
+      if(nf){M.fanCd=6;const d=hyp(p.x-nf.x,p.y-nf.y)||1,ax=(p.x-nf.x)/d,ay=(p.y-nf.y)/d;W.ev.push({k:'ring',x:p.x,y:p.y,r:46,c:C.c,t:.25});W.ev.push({k:'text',x:p.x,y:p.y-34,s:'물러서!',c:C.c});
+        for(const f of foesIn(W,p.x,p.y,46)){const e=hyp(f.x-p.x,f.y-p.y)||1;hurtFoe(W,f,1.4,{mi:W.act,src:'sk',echo:1,stag:1,kb:40,dx:(f.x-p.x)/e,dy:(f.y-p.y)/e})}
+        p.inv=Math.max(p.inv,.25);for(let i=0;i<4;i++)moveEnt(W,p,ax*10,ay*10,5);W.ev.push({k:'dust',x:p.x,y:p.y})}}}
+  {const hi=W.party.findIndex(m=>m.c.n3==='herd'&&!m.dead);                                                                            // 추령: 누렁이가 따라다니며 2.2초마다 가까운 적을 문다(추령이 대기 중이어도)
+    if(hi<0)W.dog=null;else{const D=W.dog||(W.dog={x:p.x-14,y:p.y+4,cd:1.5,b:0});D.cd-=dt;if(D.b>0)D.b-=dt;else{D.x+=(p.x-14*(p.fx>=0?1:-1)-D.x)*Math.min(1,dt*6);D.y+=(p.y+5-D.y)*Math.min(1,dt*6)}
+      if(D.cd<=0){const t=(W.map.room||W.foes.some(f=>!f.dead&&f.aggro))?nearestFoe(W,p.x,p.y,84):null;if(t&&t.st!=='spawn'){D.cd=2.2;D.x=t.x-8;D.y=t.y+2;D.b=.35;W.ev.push({k:'text',x:t.x,y:t.y-30,s:'멍!',c:'#e8c890'});W.ev.push({k:'cut',x:t.x,y:t.y-4,a:W.rng()*6.28,c:'#e8c890'});hurtFoe(W,t,.9,{mi:hi,src:'sk',echo:1})}else D.cd=.3}}}
   const sh=p.shield>0;if(sh&&C.n3==='shell')W.n3shMi=W.act;
   if(W.n3shOn&&!sh&&W.n3shMi>=0){const A=W.party[W.n3shMi];if(A&&!A.dead&&A.c.n3==='shell'){W.ev.push({k:'ring',x:p.x,y:p.y,r:72,c:A.c.c,t:.4,fill:1});W.ev.push({k:'shake',v:5});W.ev.push({k:'text',x:p.x,y:p.y-36,s:W.n3brk?'강기 파열!':'강기 방출',c:A.c.c,big:1});
-      for(const f of foesIn(W,p.x,p.y,72)){const d=hyp(f.x-p.x,f.y-p.y)||1;hurtFoe(W,f,3.0,{mi:W.n3shMi,src:'sk',echo:1,heavy:1,stag:1,kb:20,dx:(f.x-p.x)/d,dy:(f.y-p.y)/d})}
+      for(const f of foesIn(W,p.x,p.y,72)){const d=hyp(f.x-p.x,f.y-p.y)||1;hurtFoe(W,f,4.5,{mi:W.n3shMi,src:'sk',echo:1,heavy:1,stag:1,kb:20,dx:(f.x-p.x)/d,dy:(f.y-p.y)/d})}
       if(W.n3brk)A.skCd*=.5}W.n3shMi=-1}
   W.n3shOn=sh;W.n3brk=0}
 if(typeof BIO!=='undefined')Object.assign(BIO,{

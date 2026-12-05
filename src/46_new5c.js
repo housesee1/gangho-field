@@ -85,6 +85,12 @@ Object.assign(SKFX,{
  dangsua:nSk('spot','#8fe36a','#ffffff',14)});
 /* 장치 상태 그리기: 침·비단 줄·한기 고리·범음·그림자 (40_view.js의 세로 순서 그리기 앞에서 불린다) */
 function n3Draw(W,ox,oy){const p=W.pl,M=W.party[W.act],x=Math.round(p.x-ox),y=Math.round(p.y-oy);if(!M)return;
+  if(W.dog){const dx=Math.round(W.dog.x-ox),dy=Math.round(W.dog.y-oy),hop=W.dog.b>0?-2:Math.round(Math.sin(tick*10)*.6);cx.fillStyle='rgba(0,0,0,.25)';cx.fillRect(dx-3,dy+1,7,1);                         // 추령의 누렁이
+    cx.fillStyle='#c89858';cx.fillRect(dx-3,dy-4+hop,6,3);cx.fillRect(dx+2,dy-6+hop,3,3);cx.fillStyle='#8a6034';cx.fillRect(dx+3,dy-7+hop,1,1);cx.fillRect(dx-4,dy-5+hop-(Math.sin(tick*14)>0?1:0),1,2);cx.fillRect(dx-2,dy-1+hop,1,2);cx.fillRect(dx+1,dy-1+hop,1,2);cx.fillStyle='#201810';cx.fillRect(dx+4,dy-5+hop,1,1)}
+  for(const f of W.foes){if(f.dead)continue;const fx=Math.round(f.x-ox),fy=Math.round(f.y-oy);                                                                                              // 곽단의 담금질 · 위청랑이 쫓는 적 · 동아의 서리
+    if(f.fg>0)for(let i=0;i<f.fg;i++){cx.fillStyle='#ffb04a';cx.fillRect(fx-4+i*4,fy-f.e.r*2-12,3,3)}
+    if(M.c.n3==='trace'&&M.trF===f&&M.stk>0){cx.strokeStyle=rgba('#bcd4ff',.5+.3*Math.sin(tick*8));cx.lineWidth=1;cx.beginPath();cx.ellipse(fx,fy+1,f.e.r+4,(f.e.r+4)*.5,0,0,6.2832);cx.stroke();if(M.stk>=M.c.stk.n)uRays(fx,fy-f.e.r*2-12,4,1,5,'#ffffff',.9,tick*2,1.5)}
+    if(f.frost>0){cx.fillStyle=rgba('#d8f0ff',.8);cx.fillRect(fx-10,fy-f.e.r*2-9,Math.round(20*f.frost/10),2)}}
   if(W.ndl&&W.ndl.length)for(const d of W.ndl){const nx=Math.round(d.x-ox),ny=Math.round(d.y-oy);cx.strokeStyle='rgba(184,255,160,.22)';cx.lineWidth=1;cx.beginPath();cx.moveTo(nx,ny-4);cx.lineTo(x,y-8);cx.stroke();cx.fillStyle='#e8ffe0';cx.fillRect(nx,ny-6,1,6);cx.fillStyle='#8fe36a';cx.fillRect(nx-1,ny-7,3,1)}
   let prev=null;for(const f of W.foes){if(f.dead||!(f.lnkT>0))continue;const fx=Math.round(f.x-ox),fy=Math.round(f.y-oy)-6;cx.strokeStyle=rgba('#ff5a6a',.5+.2*Math.sin(tick*8));cx.lineWidth=1.5;cx.beginPath();cx.ellipse(fx,fy+8,f.e.r+3,(f.e.r+3)*.5,0,0,6.2832);cx.stroke();if(prev){cx.beginPath();cx.moveTo(prev[0],prev[1]);cx.quadraticCurveTo((prev[0]+fx)/2,(prev[1]+fy)/2-8,fx,fy);cx.stroke()}prev=[fx,fy]}
   if(M.c.n3==='chill'&&(W.map.room||W.foes.some(f=>!f.dead&&f.aggro))){const r=48*(M.chT>0?2:1);cx.strokeStyle=rgba('#d8f0ff',.3+.12*Math.sin(tick*4));cx.lineWidth=1.5;cx.beginPath();cx.ellipse(x,y+1,r,r*.6,0,0,6.2832);cx.stroke();cx.fillStyle=rgba('#d8f0ff',.06);cx.fill()}
