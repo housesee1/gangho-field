@@ -44,6 +44,25 @@ const dmgOf=(W,f,mul,o)=>{W.rng=()=>.5;const h=f.hp;A.hurtFoe(W,f,mul||1,o||{});
 {const W=mk('danchaeun'),M=W.party[0],f=foe(W,60);tick(W,.5);const x0=W.pl.x;f.x=W.pl.x+14;f.y=W.pl.y;const h=f.hp;tick(W,.2);ok(f.hp<h&&M.fanCd>5&&Math.abs(W.pl.x-x0)>5,'단채운: 코앞의 적을 쳐 내고 물러선다 ('+(W.pl.x-x0).toFixed(0)+')');f.x=W.pl.x+14;const h2=f.hp;tick(W,.5);ok(f.hp===h2,'단채운: 6초에 한 번')}
 {const W=mk('hua3',{churyeong:{lv:30}}),f=foe(W,40);f.aggro=true;const h=f.hp;tick(W,2.5);ok(W.dog&&f.hp<h,'추령: 대기 중이어도 누렁이가 문다');W.party[1].dead=true;tick(W,.1);ok(!W.dog,'추령: 쓰러지면 누렁이도 없다')}
 {const W=mk('seodohwa'),M=W.party[0],f=foe(W,30);M.ajT=5;const I=I0();I.dodge=true;I.mx=-1;const h=f.hp;tick(W,.1,I);ok(M.stk===1&&f.hp<h,'서도화: 궁극기 뒤에는 구를 때마다 꽃잎이 터지고 도화가 쌓인다')}
+// ── 3기 진영 능력(12/5): 능력치 덤이 아니라 사건에 반응. 풀돌이면 두 배 ──
+{const T=(id,brk)=>{const W=A.mkWorld(5,{v:2,own:{hua3:{lv:30},[id]:{lv:30,brk:brk||0},emei3:{lv:30}},team:['hua3',id,'emei3']});W.foes=[];A.step(W,1/30,I0());return W};
+ for(const id of N){const t=A.TEAM_PAS[id][1],k=Object.keys(t);ok(k.length===1&&k[0][0]==='z'&&A.tpText(t,1)&&A.tpText(t,2)&&A.tpText(t,1)!==A.tpText(t,2),'진영 능력 글 '+A.CHARS[id].n)}
+ ok(new Set(N.map(i=>Object.keys(A.TEAM_PAS[i][1])[0])).size===15,'열다섯 가지가 다 다르다');
+ {const W=T('seodohwa'),q=W.party.map(m=>m.qi);A.justOk(W,W.party[0]);ok(W.party[1].qi===q[1]+6&&W.party[2].qi===q[2]+6&&W.party[0].qi>=q[0]+6,'호들갑: 간발이면 모두 기 +6 ('+W.party.map(m=>m.qi)+')');const W2=T('seodohwa',5),q2=W2.party[2].qi;A.justOk(W2,W2.party[0]);ok(W2.party[2].qi===q2+12,'호들갑: 풀돌이면 +12 ('+W2.party[2].qi+')')}
+ {const W=T('wicheongrang'),f=foe(W);const a=dmgOf(W,f,1,{src:'sk'});for(let i=0;i<60;i++){W.t+=.1;A.hurtFoe(W,f,.01,{src:'sk'})}const b=dmgOf(W,f,1,{src:'sk'});ok(Math.abs(b/a-1.1)<.02,'규율: 5초 넘게 때린 적에게 +10% ('+(b/a).toFixed(2)+')');W.t+=3;A.hurtFoe(W,f,.01,{src:'sk'});const c=dmgOf(W,f,1,{src:'sk'});ok(Math.abs(c/a-1)<.02,'규율: 2초 넘게 쉬면 처음부터')}
+ {const W=T('yusoyo');const I=I0();I.swap=2;tick(W,.1,I);ok(W.act===2&&W.pl.shield===Math.round(W.party[2].max*.06),'낮잠: 교체해 들어오면 호신강기 6%')}
+ {const W=T('bangsohong'),f=foe(W);const a=dmgOf(W,f,1,{src:'sk'});W.party[2].hp=W.party[2].max*.4;const b=dmgOf(W,f,1,{src:'sk'});ok(Math.abs(b/a-1.12)<.02,'의협: 다친 동료가 있으면 +12%')}
+ {const W=T('myoeum');W.party.forEach(m=>m.hp=Math.round(m.max*.5));const h=W.party.map(m=>m.hp);const I=I0();W.party[0].qi=100;I.ult=true;tick(W,.2,I);ok(W.party.every((m,i)=>m.hp>=h[i]+Math.round(m.max*.04)-1),'독경: 누가 궁극기를 쓰든 모두 4% 회복')}
+ {const W=T('biyeon');const I=I0();I.swap=2;tick(W,.1,I);ok(W.party[2].bHasteT>3&&Math.abs(W.party[2].bHaste-.15)<1e-9,'빠른 편지: 교체해 들어오면 공격 속도 +15%')}
+ {const W=T('sodam');W.party.forEach(m=>m.hp=Math.round(m.max*.5));const h=W.party.map(m=>m.hp);A.startRun(W);tick(W,.1);ok(W.map.room&&W.party.every((m,i)=>m.hp>h[i]),'든든한 밥: 새 방에 들어서면 회복')}
+ {const W=T('danchaeun'),f=foe(W),k=foe(W,30);const a=dmgOf(W,f,1,{src:'sk'});k.hp=1;A.hurtFoe(W,k,5,{src:'sk'});const b=dmgOf(W,f,1,{src:'sk'});ok(k.dead&&Math.abs(b/a-1.08)<.02,'값진 것: 쓰러뜨린 뒤 4초 +8%');tick(W,4.2);const c=dmgOf(W,f,1,{src:'sk'});ok(Math.abs(c/a-1)<.02,'값진 것: 4초 뒤 끝')}
+ {const W=T('gwakdan'),f=foe(W),M=W.party[0];const a=dmgOf(W,f,1,{src:'sk'});M.arm={k:'iron_sword',plus:5};const b=dmgOf(W,f,1,{src:'sk'});ok(b/a>1.04,'손본 무기: 강화 단계마다 +1% (든 사람만)')}
+ {const W=T('mukran'),f=foe(W);f.aggro=true;tick(W,.1);const q=W.party.map(m=>m.qi);f.hp=1;A.hurtFoe(W,f,5,{src:'sk'});tick(W,.2);ok(W.party.every((m,i)=>m.qi>=q[i]+15),'찻물: 눈앞의 적을 다 쓰러뜨리면 모두 기 +15')}
+ {const W=T('hongra');W.canHap=true;W.hap=10;W.zHap=10;tick(W,.1);A.hapAdd(W,20);tick(W,.1);ok(Math.abs(W.hap-33)<.01,'무대: 합격 게이지 15% 더 ('+W.hap+')')}
+ {const W=T('jeoneunja');let hit=0;for(let i=0;i<400;i++){const k=foe(W,30);const q=W.party[0].qi=0;A.killFoe(W,k,W.party[0]);if(W.party[0].qi>=20)hit++}ok(hit>20&&hit<70,'판돈: 열 번에 한 번 대박 ('+hit+'/400)')}
+ {const W=T('donga'),k=foe(W,30);W.party.forEach(m=>m.hp=Math.round(m.max*.5));const h=W.party[0].hp;k.slowT=2;A.killFoe(W,k,W.party[0]);ok(W.party[0].hp>h,'옷깃: 느려진 적을 쓰러뜨리면 회복');const k2=foe(W,30),h2=W.party[0].hp;A.killFoe(W,k2,W.party[0]);ok(W.party[0].hp===h2,'옷깃: 멀쩡한 적은 아니다')}
+ {const W=T('churyeong'),f=foe(W,40);f.aggro=true;const a=dmgOf(W,f,1,{src:'sk',mi:0});tick(W,2.6);ok(f.biteT>0,'타령: 누렁이가 물면 표시');const b=dmgOf(W,f,1,{src:'sk',mi:0});ok(Math.abs(b/a-1.08)<.03,'타령: 물린 적은 +8% ('+(b/a).toFixed(2)+')')}
+ {const W=T('dangsua'),M=W.party[0];W.pl.inv=0;M.hp=5;A.hurtPlayer(W,99999,null,W.pl.x+10,W.pl.y,1);ok(!M.dead&&M.hp===1,'기운 옷: 쓰러질 공격을 한 번 버틴다');W.pl.inv=0;A.hurtPlayer(W,99999,null,W.pl.x+10,W.pl.y,1);ok(M.dead,'기운 옷: 방마다 한 번뿐');const W2=T('dangsua',5),M2=W2.party[0];W2.pl.inv=0;M2.hp=5;A.hurtPlayer(W2,99999,null,W2.pl.x+10,W2.pl.y,1);ok(M2.hp===Math.round(M2.max*.2),'기운 옷: 풀돌이면 20%로')}}
 if(process.argv[2]!=='quick'){
 const solo=id=>run(3,{reg:'henan',direct:true,sv:{v:2,own:{[id]:{lv:12}},team:[id]},mins:8});
 const base=A.CHAR_IDS.filter(i=>A.CHARS[i].star===5).map(i=>solo(i)).filter(r=>r.result==='깸').map(r=>r.time),lo=Math.min(...base),hi=Math.max(...base);

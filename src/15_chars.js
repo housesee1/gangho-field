@@ -322,7 +322,7 @@ function bondsOfChar(id){const o=[];for(const x of CHAR_IDS){const b=bondOf(id,x
 const TEAM_PAS={maeseolhwa:['매향',{crit:.05}],jong5:['유성',{cdm:.15}],wudang5:['태극호신',{dr:.08}],shaolin5:['금강',{hp:.08}],jeonghye:['자비',{regen:.015}],kunlun5:['순풍',{cd:.08}],
   cheongseong5:['청풍',{atk:.1}],jeomchang5:['사일',{first:.08}],gongdong5:['파산',{boss:.08}],heukryeon:['마위',{ult:.1}],blood5:['혈맹',{ls:.015}],sado5:['암거래',{killQi:3}],
   ice5:['한기',{vsSlow:.1}],beggar5:['소문',{qi:.1}],tang5:['독문',{sk:.1}]};
-function tpText(f,k){k=k||1;const a=[];if(f.crit)a.push('치명타 확률 +'+pc(f.crit*k));if(f.cdm)a.push('치명타 피해 +'+pc(f.cdm*k));if(f.dr)a.push('받는 피해 -'+pc(f.dr*k));if(f.hp)a.push('최대 체력 +'+pc(f.hp*k));if(f.regen)a.push('5초마다 체력 '+(f.regen*k*100).toFixed(1).replace('.0','')+'% 회복');
+function tpText(f,k){k=k||1;const a=[];if(typeof N3TP!=='undefined')for(const q in f)if(N3TP[q])a.push(N3TP[q](f[q]*k));if(f.crit)a.push('치명타 확률 +'+pc(f.crit*k));if(f.cdm)a.push('치명타 피해 +'+pc(f.cdm*k));if(f.dr)a.push('받는 피해 -'+pc(f.dr*k));if(f.hp)a.push('최대 체력 +'+pc(f.hp*k));if(f.regen)a.push('5초마다 체력 '+(f.regen*k*100).toFixed(1).replace('.0','')+'% 회복');
   if(f.cd)a.push('기술 재사용 시간 -'+pc(f.cd*k));if(f.atk)a.push('기본 공격 피해 +'+pc(f.atk*k));if(f.sk)a.push('기술 피해 +'+pc(f.sk*k));if(f.ult)a.push('궁극기 피해 +'+pc(f.ult*k));if(f.first)a.push('체력 70% 위인 적에게 피해 +'+pc(f.first*k));
   if(f.boss)a.push('우두머리에게 피해 +'+pc(f.boss*k));if(f.ls)a.push('입힌 피해의 '+(f.ls*k*100).toFixed(1).replace('.0','')+'%만큼 체력 회복');if(f.killQi)a.push('적을 쓰러뜨리면 모두의 기 +'+f.killQi*k);if(f.vsSlow)a.push('느려지거나 언 적에게 피해 +'+pc(f.vsSlow*k));if(f.qi)a.push('기가 '+pc(f.qi*k)+' 더 빨리 모인다');return a.join(' · ')}
 /* 풀돌(★5 한계돌파 5단계) 궁극기 마무리 일격 「극의」의 배율 */
