@@ -94,22 +94,22 @@ Object.assign(BRK_FX,{seodohwa:[{sk:.3},{crit:.12},{ult:.5,refund:30}],wicheongr
   donga:[{dur:.5},{frz:.5,sk:.3},{ult:.6}],churyeong:[{cd:.7},{sk:.5},{ult:.6}],dangsua:[{cd:.7},{sk:.5},{ult:.6}]});
 /* 3기의 진영 능력은 능력치 덤이 아니라 저마다 다른 '사건'에 반응한다(12/5, 사용자: 진영 능력이 식상하다). 값 1 = 기본, 풀돌이면 2. 계산은 31_new5c.js(W.tp.z*) */
 const N3TP={
-  zJust:v=>'누가 아슬아슬하게 피하든(간발) 팀 모두의 기 +'+6*v,
+  zJust:v=>'누가 아슬아슬하게 피하든(간발) 3초 동안 팀 모두의 피해 +'+15*v+'%',
   zFocus:v=>'한 적을 5초 넘게 때리고 있으면 그 적에게 주는 모든 피해 +'+10*v+'%',
-  zNap:v=>'교체해 들어온 사람에게 호신강기(최대 체력의 '+6*v+'%)',
+  zNap:v=>'호신강기를 두르고 있는 동안에는 누구든 피해 +'+10*v+'%',
   zHero:v=>'체력이 절반 아래인 동료가 있으면 팀 모두의 피해 +'+12*v+'%',
-  zChant:v=>'누가 궁극기를 쓰든 팀 모두 체력 '+4*v+'% 회복',
+  zChant:v=>'누가 궁극기를 쓰든 6초 동안 팀 모두의 피해 +'+10*v+'%',
   zMail:v=>'교체해 들어온 사람은 4초 동안 공격 속도 +'+15*v+'%',
-  zMeal:v=>'새 방에 들어설 때마다 팀 모두 체력 '+5*v+'% 회복',
+  zMeal:v=>'새 방에 들어서고 10초 동안 팀 모두의 피해 +'+12*v+'% (밥심)',
   zPaid:v=>'적을 쓰러뜨리면 4초 동안 팀 모두의 피해 +'+8*v+'%',
   zSmith:v=>'든 무기의 강화 단계 하나마다 그 사람의 피해 +'+v+'%',
-  zTea:v=>'눈앞의 적을 다 쓰러뜨릴 때마다 팀 모두의 기 +'+15*v,
+  zTea:v=>'체력이 가득한 적에게 넣는 첫 일격의 피해 +'+50*v+'%',
   zStage:v=>'합격 게이지가 '+15*v+'% 더 빨리 찬다',
-  zBet:v=>'적을 쓰러뜨릴 때 '+10*v+'% 확률로 대박 — 팀 모두의 기 +20',
-  zCollar:v=>'느려지거나 언 적을 쓰러뜨리면 팀 모두 체력 '+2*v+'% 회복',
+  zBet:v=>'누가 때리든 '+5*v+'% 확률로 대박 — 그 타격이 두 배',
+  zCollar:v=>'누가 얼리든 적이 얼 때마다 얼음 가시가 솟아 친다(동아 공격력의 '+150*v+'%)',
   zBite:v=>'누렁이가 문 적은 4초 동안 모든 피해를 '+8*v+'% 더 받는다',
-  zSew:v=>v>=2?'쓰러질 공격을 방마다 한 번 버티고 체력 20%로 일어선다':'쓰러질 공격을 방마다 한 번 체력 1로 버틴다'};
-Object.assign(TEAM_PAS,{seodohwa:['호들갑',{zJust:1}],wicheongrang:['규율',{zFocus:1}],yusoyo:['낮잠',{zNap:1}],bangsohong:['의협',{zHero:1}],myoeum:['독경',{zChant:1}],biyeon:['빠른 편지',{zMail:1}],
-  sodam:['든든한 밥',{zMeal:1}],danchaeun:['값진 것',{zPaid:1}],gwakdan:['손본 무기',{zSmith:1}],mukran:['찻물',{zTea:1}],hongra:['무대',{zStage:1}],jeoneunja:['판돈',{zBet:1}],
-  donga:['옷깃',{zCollar:1}],churyeong:['타령',{zBite:1}],dangsua:['기운 옷',{zSew:1}]});
+  zSew:v=>'누가 때리든 같은 적을 열 번 때릴 때마다 실이 당겨져 한 번 더 친다(당수아 공격력의 '+120*v+'%)'};
+Object.assign(TEAM_PAS,{seodohwa:['호들갑',{zJust:1}],wicheongrang:['규율',{zFocus:1}],yusoyo:['이불 강기',{zNap:1}],bangsohong:['의협',{zHero:1}],myoeum:['독경',{zChant:1}],biyeon:['빠른 편지',{zMail:1}],
+  sodam:['밥심',{zMeal:1}],danchaeun:['값진 것',{zPaid:1}],gwakdan:['손본 무기',{zSmith:1}],mukran:['식기 전에',{zTea:1}],hongra:['무대',{zStage:1}],jeoneunja:['판돈',{zBet:1}],
+  donga:['옷깃',{zCollar:1}],churyeong:['타령',{zBite:1}],dangsua:['실밥',{zSew:1}]});
 if(NEW3_LIVE)new3Open();
