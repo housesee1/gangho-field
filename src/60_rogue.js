@@ -149,7 +149,7 @@ function rgMeta(W,sv){W.rgm=Object.assign({best:0,runs:0,wins:0,ins:0,seen:{},fi
 /* 뽑을 수 있는 인물은 ★5뿐(12/8 사용자: ★3·★4는 던전 안 사람으로 쓴다). 처음에는 1기 셋을 준다 */
 const RG_START=['maeseolhwa','jeonghye','heukryeon'],RG_NPC=CHAR_IDS.filter(id=>CHARS[id].star<5);
 const rgPlayable=id=>!!CHARS[id]&&CHARS[id].star===5;
-function rgFix(W){for(const id in W.own)if(!rgPlayable(id))delete W.own[id];if(!Object.keys(W.own).length)for(const id of RG_START)W.own[id]=mkMember(id);W.team=Object.keys(W.own).slice(0,1);W.party=W.team.map(id=>W.own[id]);applyBonds(W)}
+function rgFix(W){for(const id in W.own)if(!rgPlayable(id))delete W.own[id];if(!Object.keys(W.own).length)for(const id of RG_START)W.own[id]=mkMember(id);W.team=(W.rgm.lead&&W.own[W.rgm.lead]?[W.rgm.lead]:Object.keys(W.own).slice(0,1));W.party=W.team.map(id=>W.own[id]);applyBonds(W)}
 /* 해금: 흔한 것(tier 1)은 처음부터 던전에 나온다. 귀한 것·절세는 초빙으로 열어야 나온다. 한 번 열린 것은 다시 안 나온다 */
 const rgOpen=(W,id)=>rgItem(id).tier===1||!!rgItem(id).open||!!W.rgm.unl[id];
 const rgLocked=W=>RG_ALL().filter(id=>!rgOpen(W,id));
@@ -230,6 +230,19 @@ function rgMember(W,id,lv){const R=W.run,own=R.own0[id],M=mkMember(id,{lv:lv||1,
 function rgTeam(W){const R=W.run;W.team=R.ids.slice();W.party=R.ids.map(id=>W.own[id]);applyBonds(W);if(W.act>=W.party.length||W.party[W.act].dead)W.act=Math.max(0,W.party.findIndex(m=>!m.dead));W.ev.push({k:'team'})}
 const rgCost=(W,A)=>Math.max(1,Math.round(A.cost*(W.run.mod.costK||1)*(A.el===W.party[W.act].c.elem?.7:1)));
 
+/* ── 마을(12/8 사용자: "시작을 마을에서 시작해서 거기서 던전 들어가는 식으로") : 걸어 다니는 작은 마을. 객잔(인물·초빙)·수련장(단련)·서고(도감)·던전 문 ── */
+function rgTown(seed){seed=seed|0;const S=15,H=20,m=mkMap('rgtown','객잔 마을',S,H,'.');m.edge=6;m.reg='shaanxi';m.town=1;
+  for(let y=0;y<H;y++)for(let x=0;x<S;x++){if(x<1||y<2||x>=S-1||y>=H-1)m.set(x,y,'#');else if(hash(x,y,3)<.14)m.set(x,y,',')}
+  m.rect(6,2,3,2,'s');m.path([[7,17],[7,4]],1);m.path([[3,10],[11,10]],1);m.rect(5,8,5,5,'s');
+  m.obj('gate',7,3,{gate:1});m.obj('ban_demon',5,4);m.obj('ban_demon',9,4);m.obj('lantern',6,5);m.obj('lantern',8,5);
+  m.obj('house4r',3,8);m.obj('house3t',11,8);m.obj('stall',3,14);m.obj('well',11,14);m.obj('lantern',5,13);m.obj('lantern',9,13);m.obj('stele',11,16);
+  for(const q of [[2,4,'pine'],[12,4,'pine'],[2,17,'oak'],[12,17,'plum'],[4,17,'bamboo'],[13,11,'maple'],[1,12,'oak']])m.obj(q[2],q[0],q[1]);
+  m.spots=[];const sp=(k,tx,ty,npc,name)=>{if(npc){m.obj('npc',tx,ty,{npc,name});const o=m.objs[m.objs.length-1];m.spots.push({k,x:o.x,y:o.y,o})}else m.spots.push({k,x:tx*TS+8,y:ty*TS+12})};
+  sp('inn',4,10,'ch_teller','객잔');sp('train',10,10,'ch_smith','대장간');sp('dex',11,17);sp('gate',7,4);
+  // 마을 사람: ★3·★4였던 이들 가운데 셋이 그때그때 나와 있다. 말을 걸면 한마디 한다
+  {const at=[[5,15],[9,16],[12,12]],used=[];for(let i=0;i<3;i++){let id;for(let k=0;k<9;k++){id=RG_NPC[Math.floor(hash(seed+i*7,k,11)*RG_NPC.length)%RG_NPC.length];if(!used.includes(id))break}used.push(id);const C=CHARS[id];sp('folk',at[i][0],at[i][1],C.art,C.n);m.spots[m.spots.length-1].id=id}}
+  m.start=[7*TS+8,15*TS+8];m.cx=7*TS+8;m.cy=10*TS+8;return m.done()}
+function rgLead(W,id){if(W.run||!W.own[id]||!rgPlayable(id))return false;W.team=[id];W.party=[W.own[id]];W.act=0;applyBonds(W);healAll(W);W.ev.push({k:'team'});W.ev.push({k:'save'});return true}
 /* ── 한 판 시작과 끝 ── */
 function rgStart(W,id,seed){if(W.run||!W.own[id])return false;seed=seed||Math.floor(W.rng()*1e9)+1;const U=W.rgm.up;
   const R={rogue:1,floor:1,seed,rng:mkRng(seed),gold:20+15*(U.gold||0),nq:null,nqMax:0,arts:[],sel:0,pas:[],boons:[],gg:null,sim:null,fin:null,fg:0,dgCh:1,dgChT:0,mod:{},tags:{},syn:[],combos:[],csyn:[],rooms:null,cur:0,cleared:0,kills:0,bossK:0,reroll:U.reroll||0,up:Object.assign({},U),
@@ -246,7 +259,7 @@ function rgEnd(W,win){const R=W.run;if(!R||!R.rogue)return null;const G=W.rgm,o=
   o.tix=tix;o.ins=Math.floor(R.kills/4)+R.cleared*2+R.bossK*10;
   W.own=R.own0;W.team=R.team0;W.run=null;W.party=W.team.map(id=>W.own[id]).filter(Boolean);if(!W.party.length){W.team=Object.keys(W.own).slice(0,1);W.party=W.team.map(id=>W.own[id])}W.act=0;for(const id in W.own){W.own[id].dead=false}
   W.over=false;W.hap=0;W.revive=1;applyBonds(W);healAll(W);
-  W.tix+=o.tix;G.ins+=o.ins;G.runs++;if(win)G.wins++;G.best=Math.max(G.best,o.floor+(win?1:0));W.rgLast=o;enterMap(W,fieldMap(W.reg));W.ev=W.ev.filter(e=>e.k!=='map');W.ev.push({k:'rgEnd'});W.ev.push({k:'save'});return o}
+  W.tix+=o.tix;G.ins+=o.ins;G.runs++;if(win)G.wins++;G.best=Math.max(G.best,o.floor+(win?1:0));W.rgLast=o;if(W.own[o.id]){W.team=[o.id];W.party=[W.own[o.id]];applyBonds(W);healAll(W)}enterMap(W,rgTown(G.runs));W.ev=W.ev.filter(e=>e.k!=='map');W.ev.push({k:'rgEnd'});W.ev.push({k:'save'});return o}
 function rgUpBuy(W,k){const G=W.rgm,U=RG_UP[k],l=G.up[k]||0;if(!U||l>=U.max||G.ins<rgUpCost(k,l))return false;G.ins-=rgUpCost(k,l);G.up[k]=l+1;W.ev.push({k:'save'});return true}
 
 /* ── 던전 안 사람들(★3·★4였던 30명): 상점 주인·쉼터의 길손·층 들머리의 길손. 문파마다 인사말과 쉼터에서 내미는 제안이 다르다 (12/8 사용자: "대화나 이벤트를 넣어 주자") ── */
@@ -307,7 +320,7 @@ function rgGoods(W){const R=W.run,a=rgRoll(W,3+(R.up.shop||0),{art:.35,gg:.1,sim
 const rgPrice=(W,g)=>Math.max(1,Math.round(g.price*(1-(W.run.mod.disc||0))*(rgKin(W.run,W.run.rooms[W.run.cur].npc)?.85:1)));   // 상점 주인과 동문이면 15% 싸다
 function rgBuy(W,i){const R=W.run,rm=R.rooms[R.cur],g=rm.goods&&rm.goods[i];if(!g||g.sold)return false;const c=rgPrice(W,g);if(R.gold<c)return false;R.gold-=c;g.sold=1;
   if(g.t==='item')rgGain(W,g.id);else if(g.t==='hp'){for(const M of W.party)healM(W,M,M.max*.4,true);W.ev.push({k:'text',x:W.pl.x,y:W.pl.y-30,s:'회복',c:'#9fe89a'})}else R.nq=R.nqMax;return true}
-function rgSpot(W){const m=W.map,p=W.pl;if(!m.spots||W.locked||W.over||W.run.pick)return null;for(const s of m.spots)if(hyp(p.x-s.x,p.y-s.y)<30)return s;return null}
+function rgSpot(W){const m=W.map,p=W.pl;if(!m.spots||W.locked||W.over||(W.run?W.run.pick:!m.town))return null;for(const s of m.spots)if(hyp(p.x-s.x,p.y-s.y)<30)return s;return null}
 function rgAllies(W){const R=W.run,rm=R.rooms[R.cur];if(rm.allies)return rm.allies;const c=Object.keys(R.own0).filter(id=>!R.ids.includes(id)&&rgPlayable(id));for(let i=c.length-1;i>0;i--){const j=Math.floor(R.rng()*(i+1));[c[i],c[j]]=[c[j],c[i]]}
   // 인연이 있는 사람이 있으면 하나는 꼭 낀다
   const b=c.find(id=>R.ids.some(o=>bondOf(o,id)));const a=c.slice(0,2);if(b&&!a.includes(b))a[0]=b;return rm.allies=R.ids.length<RG_PARTY?a:[]}

@@ -14,12 +14,16 @@ with sync_playwright() as p:
     pg.evaluate("localStorage.setItem('gf_save_v2','{\"keep\":1}')")
     pg.screenshot(path=out+'1_title.png');pg.click('#go');pg.wait_for_timeout(900)
     if pg.evaluate("!!document.getElementById('pNews')&&document.getElementById('pNews').classList.contains('on')"):pg.screenshot(path=out+'2_news.png');pg.click('#newsX');pg.wait_for_timeout(200)
-    pg.screenshot(path=out+'2_hub.png')
+    pg.screenshot(path=out+'2_town.png');ok(pg.evaluate("!!__W.map.town&&!document.querySelector('.panel.on')"),'마을에서 시작한다')
+    def spot(k):
+        pg.evaluate("(k=>{const s=__W.map.spots.find(q=>q.k===k);__W.pl.x=s.x-10;__W.pl.y=s.y+12})('%s')"%k);pg.wait_for_timeout(300);pg.click('#rgUse');pg.wait_for_timeout(400)
+    spot('folk');ok(pg.evaluate("document.getElementById('pRgNpc').classList.contains('on')"),'마을 사람에게 말을 건다');pg.screenshot(path=out+'2_folk.png');pg.click('#rgXF');pg.wait_for_timeout(200)
+    spot('train');ok(pg.evaluate("document.getElementById('pRgHub').classList.contains('on')"),'대장간 — 단련 창');pg.evaluate("show(null)");spot('inn');pg.screenshot(path=out+'2_hub.png')
     ok(pg.evaluate("document.getElementById('pRgHub').classList.contains('on')"),'객잔 창이 뜬다')
     for t in ['pull','up','dex','go']:
         pg.click(f'#pRgHubB [data-t="{t}"]');pg.wait_for_timeout(150);pg.screenshot(path=out+f'3_{t}.png')
     pg.click('#pRgHubB [data-c="jeonghye"]');pg.wait_for_timeout(150)
-    pg.click('#rgGo');pg.wait_for_timeout(900);pg.screenshot(path=out+'4_start.png')
+    pg.click('#rgGo');pg.wait_for_timeout(400);ok(pg.evaluate("__W.team[0]")=='jeonghye' and pg.evaluate("!__W.run"),'객잔에서 인물을 정한다');spot('gate');pg.wait_for_timeout(600);pg.screenshot(path=out+'4_start.png')
     ok(pg.evaluate("!!(__W.run&&__W.run.rogue)&&__W.party.length===1&&__W.party[0].id==='jeonghye'&&__W.party[0].lv===1"),'한 명, 레벨 1로 시작')
     ok(pg.evaluate("__W.run.rooms.length")==11,'방 10개 + 숨은 방')
     pg.evaluate("(()=>{const s=__W.map.spots.find(q=>q.k==='npc');__W.pl.x=s.x-14;__W.pl.y=s.y+10})()");pg.wait_for_timeout(300);pg.click('#rgUse');pg.wait_for_timeout(300);pg.screenshot(path=out+'4_npc.png')
@@ -77,7 +81,7 @@ with sync_playwright() as p:
     tix=pg.evaluate("__W.tix");pg.evaluate("for(const M of __W.party){M.hp=1}hurtPlayer(__W,99999,null,0,0,1);__W.pl.inv=0;for(const M of __W.party)if(!M.dead){M.hp=1}hurtPlayer(__W,99999,null,0,0,1)");pg.wait_for_timeout(2200);pg.screenshot(path=out+'14_end.png')
     ok(pg.evaluate("document.getElementById('pRgEnd').classList.contains('on')"),'쓰러지면 결과 창')
     ok(pg.evaluate("__W.tix")>tix and pg.evaluate("__W.run")is None,'초빙패를 받고 판이 끝난다')
-    pg.click('#rgHome');pg.wait_for_timeout(300);ok(pg.evaluate("document.getElementById('pRgHub').classList.contains('on')"),'객잔으로 돌아온다');pg.screenshot(path=out+'15_hub2.png')
+    pg.click('#rgHome');pg.wait_for_timeout(300);ok(pg.evaluate("!!__W.map.town&&!document.querySelector('.panel.on')"),'마을로 돌아온다');spot('inn');pg.screenshot(path=out+'15_hub2.png')
     # 초빙 한 번
     pg.evaluate("__W.tix=20");pg.click('#pRgHubB [data-t="pull"]');pg.wait_for_timeout(150);n0=pg.evaluate("Object.keys(__W.own).length+Object.values(__W.own).reduce((a,m)=>a+m.brk,0)+Object.keys(__W.rgm.unl).length")
     pg.click('#pRgHubB [data-n="1"]');pg.wait_for_timeout(600)
@@ -88,7 +92,7 @@ with sync_playwright() as p:
     ok(pg.evaluate("Object.keys(__W.own).length+Object.values(__W.own).reduce((a,m)=>a+m.brk,0)+Object.keys(__W.rgm.unl).length")>n0 and pg.evaluate("__W.tix")==19,'초빙이 된다(인물이나 해금 하나)')
     sv=json.loads(pg.evaluate("localStorage.getItem('gf_rogue_v1')"));ok(sv.get('rv')==1 and sv['rgm']['runs']==1,'시험판 기록이 따로 저장된다')
     pass
-    pg.reload();pg.wait_for_timeout(1500);pg.click('#go');pg.wait_for_timeout(700);ok(pg.evaluate("__W.rgm.runs")==1 and pg.evaluate("__W.tix")==19,'다시 열어도 남는다')
+    pg.reload();pg.wait_for_timeout(1500);pg.click('#go');pg.wait_for_timeout(700);ok(pg.evaluate("__W.team[0]")=='jeonghye','정한 인물을 기억한다');ok(pg.evaluate("__W.rgm.runs")==1 and pg.evaluate("__W.tix")==19,'다시 열어도 남는다')
     ok(pg.evaluate("localStorage.getItem('gf_save_v2')") is None,'옛 기기 기록은 지워진다')
     ok(not pg.evaluate("!!document.getElementById('pNews')&&document.getElementById('pNews').classList.contains('on')"),'공지는 한 번만 뜬다')
     ok(pg.evaluate("Object.keys(__W.hints).length")>=10,'본 안내는 다시 안 뜨게 기억한다')

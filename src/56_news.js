@@ -43,7 +43,7 @@ const NEWS=[
   ['화면','지방마다 다른 빛과 날씨, 던전 안의 어둠과 등불, 새 창 모양. 느리면 도움말 창 「빛과 분위기」에서 끈다.'],
   ['그 밖에','신규 ★5 15명의 게임 속 모습을 일러스트에 맞게 손봤다. 홈 화면에 추가하면 앱처럼 전체 화면으로 열린다. 진동(안드로이드).']]}];
 function newsHtml(){return NEWS.filter(n=>!ROGUE||n.rg).map((n,i)=>`<h1${i?' style="margin-top:14px"':''}>${n.t}</h1>`+n.s.map(x=>`<div class="rg"><b style="color:#f3cf6a">${x[0]}</b><br><span class="sub">${x[1]}</span></div>`).join('')).join('')}
-function newsOpen(){let p=$('pNews');if(!p){p=document.createElement('div');p.className='panel';p.id='pNews';p.innerHTML='<div class="box"><div id="newsBox"></div><button class="pri" id="newsX">닫기</button></div>';$('pHelp').parentNode.appendChild(p);p.querySelector('#newsX').addEventListener('click',()=>{if(ROGUE&&W&&!W.run)rgHub();else show(null)})}
+function newsOpen(){let p=$('pNews');if(!p){p=document.createElement('div');p.className='panel';p.id='pNews';p.innerHTML='<div class="box"><div id="newsBox"></div><button class="pri" id="newsX">닫기</button></div>';$('pHelp').parentNode.appendChild(p);p.querySelector('#newsX').addEventListener('click',()=>show(null))}
   $('newsBox').innerHTML=newsHtml();show('pNews');p.scrollTop=0;try{localStorage.setItem('gf_news',NEWS[0].v)}catch(e){}}
 let newsOnce=false;
 function newsMaybe(){if(newsOnce)return false;newsOnce=true;let seen='';try{seen=localStorage.getItem('gf_news')||''}catch(e){}if(seen===NEWS[0].v||typeof W==='undefined'||!W)return false;

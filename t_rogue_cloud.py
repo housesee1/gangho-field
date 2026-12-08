@@ -39,14 +39,14 @@ with sync_playwright() as p:
     # 기존 게임의 서버 기록이 이미 있는 사람
     users['house@id.gangho-oejeon.firebaseapp.com']={'pw':'secret1','uid':'u0'};docs['u0']={'data':{'stringValue':'{"v":2,"old":1}'},'t':{'integerValue':'5'},'id':{'stringValue':'house'}}
     pg.click('#go');pg.wait_for_timeout(800);pg.click('#newsX');pg.wait_for_timeout(200);pg.evaluate("__W.tix=77;__W.rgm.runs=3;saveNow()")
-    pg.click('#rgLog');pg.wait_for_timeout(200);pg.fill('#clId','house');pg.fill('#clPw','secret1');pg.click('#clIn');pg.wait_for_timeout(1200)
+    pg.evaluate("rgHub()");pg.click('#rgLog');pg.wait_for_timeout(200);pg.fill('#clId','house');pg.fill('#clPw','secret1');pg.click('#clIn');pg.wait_for_timeout(1200)
     ok('rg' in docs['u0'] and json.loads(docs['u0']['rg']['stringValue'])['tix']==77,'로그인하면 시험판 기록이 서버의 rg 칸에 올라간다')
     ok('data' not in docs['u0'] and docs['u0'].get('id',{}).get('stringValue')=='house','옛 게임의 서버 기록(data 칸)은 지워지고 아이디는 남는다')
     ok(all(m=='DELETE' for m,u in calls if '/rank' in u),'순위표 칸에는 쓰지 않는다(옛 기록을 지워 보기만 한다)')
-    ok(pg.evaluate("document.getElementById('pRgHub').classList.contains('on')"),'로그인 뒤 객잔으로 돌아온다')
+    ok(pg.evaluate("!document.querySelector('.panel.on')&&!!__W.map.town"),'로그인 뒤 마을로 돌아온다')
     pg.evaluate("__W.tix=88;saveNow();cloudPush(true)");pg.wait_for_timeout(800);ok(json.loads(docs['u0']['rg']['stringValue'])['tix']==88,'저장하면 서버에도 올라간다')
     # 다른 기기: 빈 기록에서 로그인하면 서버 것을 받는다
-    pg2,errs2=page();pg2.click('#go');pg2.wait_for_timeout(800);pg2.click('#newsX');pg2.wait_for_timeout(200);pg2.click('#rgLog');pg2.wait_for_timeout(200);pg2.fill('#clId','house');pg2.fill('#clPw','secret1');pg2.click('#clIn');pg2.wait_for_timeout(2600)
+    pg2,errs2=page();pg2.click('#go');pg2.wait_for_timeout(800);pg2.click('#newsX');pg2.wait_for_timeout(200);pg2.evaluate("rgHub()");pg2.click('#rgLog');pg2.wait_for_timeout(200);pg2.fill('#clId','house');pg2.fill('#clPw','secret1');pg2.click('#clIn');pg2.wait_for_timeout(2600)
     ok(pg2.evaluate("__W.tix")==88 and pg2.evaluate("__W.rgm.runs")==3,'다른 기기에서 로그인하면 이어진다')
     ok(pg2.evaluate("localStorage.getItem('gf_save_v2')") is None and pg2.evaluate("!!localStorage.getItem('gf_auth')"),'옛 기기 기록은 없고 로그인은 남는다')
     ok(not errs and not errs2,'오류 없음 '+str((errs+errs2)[:2]));b.close()

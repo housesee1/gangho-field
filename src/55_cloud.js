@@ -47,7 +47,7 @@ function cloudTouch(){if(!cloudAuth()||clTimer||clHold)return;clTimer=setTimeout
 /* 서버 기록을 이 기기에 덮어쓰고 다시 연다 */
 function cloudLoad(rem){clHold=true;try{const o=JSON.parse(rem.data);if(ROGUE){if(!o||o.rv!==1)throw 0;localStorage.setItem(RG_SAVE,rem.data);const a=cloudAuth();if(a){a.rsync=rem.t;cloudSet(a)}noSave=true;location.reload();return true}if(!o||o.v!==2)throw 0;localStorage.setItem(SAVE,rem.data);const a=cloudAuth();if(a){a.sync=rem.t;cloudSet(a)}noSave=true;localStorage.setItem(SAVE,rem.data);location.reload();return true}catch(e){clHold=false;toast('서버의 기록을 읽지 못했다',3);return false}}
 function clBox(h){$('cloudBox').innerHTML=h;show('pCloud')}
-const clBack=()=>{if(clFromTitle)show('pIntro');else if(ROGUE&&W&&!W.run)rgHub();else show(null);cloudBtn()};let clFromTitle=true;
+const clBack=()=>{if(clFromTitle)show('pIntro');else show(null);cloudBtn()};let clFromTitle=true;
 /* 로그인 뒤: 서버 기록과 기기 기록을 맞춘다 */
 async function cloudSync(){let rem;try{rem=await cloudGet()}catch(e){toast(clMsg(e),4);clBack();return}const a=cloudAuth(),loc=saveObj(),li=svInfo(loc),fresh=li.n<=3&&li.lv<=1&&!loc.pullN&&!loc.clears&&!(loc.tower&&loc.tower.best)&&!(loc.rgm&&loc.rgm.runs);   // 막 시작한 빈 기록이면 묻지 않고 서버 것을 받는다
   if(!rem){await cloudPush(true);toast(`${a.id}(으)로 로그인했다 · 이 기기의 기록을 서버에 올렸다`,3);clBack();return}
