@@ -2,6 +2,12 @@
    NEWS 맨 위가 가장 새 소식이다. 패치할 때마다 맨 위에 한 묶음을 더한다(v 는 날짜+차수, 겹치지 않게).
    「이어서 한다」로 들어올 때 아직 못 본 소식이 있으면 한 번 띄운다. 처음 시작하는 사람에게는 띄우지 않는다. 도움말 창에서 다시 볼 수 있다. */
 const NEWS=[
+ {v:'2026-12-08a',t:'강호열전이 로그라이크로 바뀌었다',s:[
+  ['무엇이 바뀌었나','들판·줄거리·무극천·합동 토벌·비무대회가 사라지고, 판마다 처음부터 시작하는 던전 하나가 되었다. 이전 기록은 이어지지 않는다(모두 새로 시작). 아이디는 그대로 쓴다.'],
+  ['한 판','인물 한 명으로 3층 던전에 들어간다. 층마다 방 열 개가 판마다 다르게 이어진다. 싸움터를 깨면 레벨이 오르고 셋 중 하나를 고른다. 상점·보물 방·쉼터(동료 합류)·연무장이 있다. 10분 안팎.'],
+  ['줍는 것','쓰는 무공 둘(내공) · 경공 하나(회피가 바뀐다) · 심법 하나(내공이 차는 방식) · 필살기 하나(살기가 차면) · 비급 여럿. 같은 꼬리표를 모으면 시너지, 정해진 둘을 함께 지니면 특별 조합, 문파에 맞는 무공을 지니면 궁합.'],
+  ['초빙','인물은 ★5 마흔다섯 명뿐이다. 처음에 매설화·정혜·흑련을 준다. 초빙패는 던전에서 번다. 뽑으면 인물(8%)이나 새 무공·비급 해금이 나온다 — 열린 것은 다시 나오지 않는다. ★3·★4였던 사람들은 던전 안에서 만난다.'],
+  ['아직 없는 것','숨은 방과 숨은 층, 순위표, 판 이어 하기. 난이도는 해 보면서 맞춘다 — 너무 쉽거나 어려우면 알려 달라.']]},
  {v:'2026-12-05d',t:'3기 열다섯 명 — 특색 강화',s:[
   ['싸우는 모습이 달라졌다','서도화: 궁극기 뒤 5초 동안 구를 때마다 꽃잎이 터진다. 위청랑: 추적이 가득하면 기본 공격마다 별빛 한 줄이 더 꽂힌다. 유소요: 강기가 있으면 기본 공격이 주위까지 친다. 방소홍: 세 번째 발차기 뒤 잔상 발차기가 따라 나간다. 묘음: 범음 동안 누가 치든 금빛 음파가 더 친다. 비연: 질풍이 가득하면 바람칼이 길게 꿰뚫는다(때려도 질풍이 찬다). 소담: 손놀림이 가득하면 가랑비 검기 두 줄이 더 나간다.'],
   ['새 버릇들','단채운: 적이 코앞까지 오면 부채로 쳐 내고 물러선다. 곽단: 기술을 같은 적에게 세 번 맞히면 「파쇄」 — 크게 터지고 무방비가 된다. 전은자: 주사위 6이면 엽전 비가 쏟아진다. 동아: 한기 속의 적은 서리가 열 쌓이면 얼어붙는다. 추령: 누렁이가 늘 따라다니며 적을 문다(추령이 대기 중이어도). 홍라: 혼자 묶인 적은 누구에게든 25% 더 맞는다. 당수아: 우두머리에게는 침 여덟 개가 다 꽂힌다.'],
@@ -37,10 +43,10 @@ const NEWS=[
   ['화면','지방마다 다른 빛과 날씨, 던전 안의 어둠과 등불, 새 창 모양. 느리면 도움말 창 「빛과 분위기」에서 끈다.'],
   ['그 밖에','신규 ★5 15명의 게임 속 모습을 일러스트에 맞게 손봤다. 홈 화면에 추가하면 앱처럼 전체 화면으로 열린다. 진동(안드로이드).']]}];
 function newsHtml(){return NEWS.map((n,i)=>`<h1${i?' style="margin-top:14px"':''}>${n.t}</h1>`+n.s.map(x=>`<div class="rg"><b style="color:#f3cf6a">${x[0]}</b><br><span class="sub">${x[1]}</span></div>`).join('')).join('')}
-function newsOpen(){let p=$('pNews');if(!p){p=document.createElement('div');p.className='panel';p.id='pNews';p.innerHTML='<div class="box"><div id="newsBox"></div><button class="pri" id="newsX">닫기</button></div>';$('pHelp').parentNode.appendChild(p);p.querySelector('#newsX').addEventListener('click',()=>show(null))}
+function newsOpen(){let p=$('pNews');if(!p){p=document.createElement('div');p.className='panel';p.id='pNews';p.innerHTML='<div class="box"><div id="newsBox"></div><button class="pri" id="newsX">닫기</button></div>';$('pHelp').parentNode.appendChild(p);p.querySelector('#newsX').addEventListener('click',()=>{if(ROGUE&&W&&!W.run)rgHub();else show(null)})}
   $('newsBox').innerHTML=newsHtml();show('pNews');p.scrollTop=0;try{localStorage.setItem('gf_news',NEWS[0].v)}catch(e){}}
-function newsMaybe(){if(ROGUE)return false;let seen='';try{seen=localStorage.getItem('gf_news')||''}catch(e){}if(seen===NEWS[0].v||typeof W==='undefined'||!W)return false;
-  const old=W.clears||W.pullN||Object.keys(W.own).length>3||W.tower.best>0;if(!old){try{localStorage.setItem('gf_news',NEWS[0].v)}catch(e){}return false}newsOpen();return true}
+function newsMaybe(){let seen='';try{seen=localStorage.getItem('gf_news')||''}catch(e){}if(seen===NEWS[0].v||typeof W==='undefined'||!W)return false;
+  const old=ROGUE||W.clears||W.pullN||Object.keys(W.own).length>3||W.tower.best>0;if(!old){try{localStorage.setItem('gf_news',NEWS[0].v)}catch(e){}return false}newsOpen();return true}
 /* 진동: 치명타·피격·우두머리 격파·궁극기. 안드로이드 브라우저만 된다(아이폰은 브라우저가 막는다). 도움말 창에서 끈다(gf_vib) */
 let vibMode='on',vibLast=0;try{if(localStorage.getItem('gf_vib')==='off')vibMode='off'}catch(e){}
 function buzz(p,gap){if(vibMode!=='on'||!navigator.vibrate)return;const t=Date.now();if(t-vibLast<(gap||0))return;vibLast=t;try{navigator.vibrate(p)}catch(e){}}

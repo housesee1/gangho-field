@@ -17,6 +17,7 @@ function rgBoot(){rgMeta(W,rgSv&&rgSv.rgm);for(const t of TIPS)if(!['fight','dod
 #bRg{position:absolute;right:50px;top:calc(6px + env(safe-area-inset-top));height:36px;border-radius:18px;padding:0 12px;font-size:13px;display:none}
 #bArt{right:100px;bottom:156px;width:58px;height:58px;border-color:#6ab8ff;display:none}#bArt.no{opacity:.45}
 #bArtSel{right:164px;bottom:172px;width:38px;height:38px;font-size:11px;display:none}
+#bFin{right:170px;bottom:84px;width:46px;height:46px;font-size:12px;border-color:#ff9ad0;display:none}#bFinF{position:absolute;left:0;right:0;bottom:0;background:#ff9ad0;opacity:.45;pointer-events:none}#bFin span{position:relative}#bFin.rdy{box-shadow:0 0 12px #ff9ad0;animation:pul .7s infinite alternate}
 #rgUse{display:none}
 .rgo{display:block;width:100%;text-align:left;margin-top:8px;padding:10px;line-height:1.35}.rgo b{font-size:15px}.rgo small{display:block;color:#c8ccd4;font-size:12px;margin-top:2px}
 .rgt{display:inline-block;font:10px G9;padding:1px 5px;border-radius:8px;margin-left:4px;border:1px solid currentColor}
@@ -28,15 +29,25 @@ function rgBoot(){rgMeta(W,rgSv&&rgSv.rgm);for(const t of TIPS)if(!['fight','dod
   const br=rgEl('button','bRg','','보따리');pre(br);br.addEventListener('click',()=>{if(W.run&&W.run.rogue&&!W.over)rgInfo()});
   const ba=rgEl('button','bArt','ab','<span>무공</span><small id="bArtN"></small>');$('pad').appendChild(ba);bindBtn('bArt',()=>{I.art=true});
   const bs=rgEl('button','bArtSel','ab','<span>바꿈</span>');$('pad').appendChild(bs);bindBtn('bArtSel',()=>{I.artSel=true});
+  const bf=rgEl('button','bFin','ab','<i id="bFinF"></i><span>필살</span>');$('pad').appendChild(bf);bindBtn('bFin',()=>{I.fin=true});
   const bu=rgEl('button','rgUse','pri','');$('acts').appendChild(bu);bu.addEventListener('click',rgDo);
   for(const id of ['pRgHub','pRgPull','pRgPick','pRgShop','pRgRest','pRgEnd','pRgInfo'])app.appendChild(rgEl('div',id,'panel','<div class="box" id="'+id+'B"></div>'));
   for(const id of ['bMap','bBook','bTeam','xp'])if($(id))$(id).style.display='none';
-  $('go').textContent='객잔으로';$('tInfo').textContent='로그라이크 시험판 · 로그인하면 기록이 서버에도 남는다';{const s=document.querySelector('.tlogo span');if(s)s.textContent='江湖列傳 · 로그라이크 시험판'}
-  addEventListener('keydown',e=>{if(e.repeat||!W.run||!W.run.rogue)return;const k=e.key.length===1?e.key.toLowerCase():e.key;if(k==='f')I.art=true;else if(k==='g')I.artSel=true;else if(k==='c'||k==='Enter'){if(!paused)rgDo()}else if(k==='Tab'){e.preventDefault();if(!paused)rgInfo()}});
+  $('go').textContent='객잔으로';$('tInfo').textContent='로그인하면 기록이 서버에도 남는다';{const s=document.querySelector('.tlogo span');if(s)s.textContent='江湖列傳 · 가칭 · 로그라이크';const m=document.querySelector('.tlogo small');if(m)m.textContent='武俠 로그라이크 액션'}
+  addEventListener('keydown',e=>{if(e.repeat||!W.run||!W.run.rogue)return;const k=e.key.length===1?e.key.toLowerCase():e.key;if(k==='f')I.art=true;else if(k==='g')I.artSel=true;else if(k==='v')I.fin=true;else if(k==='c'||k==='Enter'){if(!paused)rgDo()}else if(k==='Tab'){e.preventDefault();if(!paused)rgInfo()}});
+  {const g=$('guide');if(g)g.innerHTML=`<summary>놀이 방법</summary>
+    <p><b>한 판</b>: 인물 한 명을 골라 던전에 들어간다. 3층이고, 층마다 방 열 개가 판마다 다르게 이어진다. 문으로 나가면 옆 방이다. 오른쪽 위 작은 지도에 가 본 방이 그려진다. 우두머리를 잡고 비석을 살피면 다음 층.</p>
+    <p><b>방</b>: 싸움터를 깨면 레벨이 오르고 셋 중 하나를 고른다. <span style="color:#8fd0ff">상점</span>(은자로 산다) · <span style="color:#f0c040">보물 방</span> · <span style="color:#9fe89a">쉼터</span>(쉬기·수련·동료 맞기 중 하나) · <span style="color:#ff8a4a">연무장</span>(문파 사범, 2층부터).</p>
+    <p><b>줍는 것</b>(그 판에서만): <span style="color:#6ab8ff">쓰는 무공</span> 둘(내공을 쓴다) · <span style="color:#8fe0d0">경공</span> 하나(회피가 바뀐다) · <span style="color:#f0d870">심법</span> 하나(내공이 차는 방식) · <span style="color:#ff9ad0">필살기</span> 하나(때리고 쓰러뜨려 살기가 차면 쓴다) · 비급 여럿.</p>
+    <p><b>시너지</b>: 같은 꼬리표가 2개·4개 모이면 효과가 열린다. 정해진 둘을 함께 지니면 <b style="color:#ff9ad0">특별 조합</b>, 그 문파 인물이 일행에 있으면 <b style="color:#ff9ad0">궁합</b>이 열린다. 목록은 객잔의 도감과 인물 창에 있다.</p>
+    <p><b>끝나면</b>: 간 만큼 초빙패와 심득을 받는다. 초빙으로 인물(귀함)을 얻거나 새 무공·비급을 연다. 심득으로는 단련(계속 남는 강화)을 한다. 쓰러져도 번 것은 받는다.</p>
+    <p class="sub">판 도중에 창을 닫으면 그 판은 사라진다. 기록은 판이 끝날 때 저장된다.</p>`}
   rgSave()}
 const rgOwn=()=>W.run&&W.run.rogue?W.run.own0:W.own;
 const rgTagsH=t=>t.map(g=>`<span class="rgt" style="color:${RG_TAG[g]}">${g}</span>`).join('');
-function rgItemH(id,R){const A=rgItem(id),art=rgIsArt(id);return `<b style="color:${RG_TIER[A.tier]}">${A.n}</b> <span class="sub">${RG_TN[A.tier]}${art?' · 쓰는 무공':''}</span>${rgTagsH(A.tags)}<small>${A.d}${art?` · 내공 ${R?rgCost(W,A):A.cost} · ${ELEM[A.el].n} 계열`:''}</small>`}
+const RG_KC={art:'#6ab8ff',gg:'#8fe0d0',sim:'#f0d870',fin:'#ff9ad0',pas:'#9aa1a8'};
+function rgItemH(id,R){const A=rgItem(id),k=rgKind(id),art=k==='art';return `<b style="color:${RG_TIER[A.tier]}">${A.n}</b> <span class="sub">${RG_TN[A.tier]} · <span style="color:${RG_KC[k]}">${RG_KN[k]}</span></span>${rgTagsH(A.tags)}<small>${A.d}${art?` · 내공 ${R?rgCost(W,A):A.cost} · ${ELEM[A.el].n} 계열`:k==='fin'?' · 살기가 차면 쓴다':''}</small>`}
+const rgSwapH=(id,R)=>{const k=rgKind(id),cur=k==='art'?(R.arts.length>=RG_SLOT?R.arts[R.sel]:null):k==='pas'?null:R[k];return cur?`<small style="color:#ff9a8a">${RG_KN[k]} 칸이 찼다 — 지금 든 「${rgItem(cur).n}」와(과) 바뀐다</small>`:''};
 /* ── 객잔 ── */
 function rgStatH(c){const S=RG_STAR[c.star]||1,rows=[['체력',c.hp*S/1650],['공격',c.atk*S/135],['방어',c.def/62],['내공',rgNq0(c)/135],['속도',(c.spd-52)/20]];
   return '<div class="rgs">'+rows.map(r=>`<span>${r[0]}</span><div class="bar"><i style="width:${Math.round(Math.min(1,Math.max(.05,r[1]))*100)}%"></i></div>`).join('')+'</div>'}
@@ -46,14 +57,15 @@ function rgHub(){const G=W.rgm,own=W.own,ids=CHAR_IDS.filter(id=>own[id]);if(!rg
   if(rgTab==='go'){const c=CHARS[rgSel],M=own[rgSel];
     h+=`<div class="rgc">${ids.map(id=>`<button data-c="${id}" class="${id===rgSel?'pri':''}"><div class="sp" style="background-image:url(${IMG[CHARS[id].art]})"></div><small style="color:${CHARS[id].c}">${CHARS[id].n}</small></button>`).join('')}</div>
     <div style="margin-top:10px">${ilBox(c)}<p style="margin:8px 0 0"><b style="color:${c.c};font-size:17px">${c.n}</b> <span class="sub">${c.sect} · <span style="color:${ELEM[c.elem].c}">${ELEM[c.elem].n}</span> · <span style="color:#f0c040">${stars(c.star)}</span>${M.brk?' · 돌파 '+M.brk:''}</span></p>
-    ${rgStatH(c)}<div class="rgl"><b>기술 · ${c.sk.n}</b><small>${c.sk.d}</small></div><div class="rgl"><b>궁극기 · ${c.ult.n}</b><small>${c.ult.d}</small></div><div class="rgl"><b>고유 · ${c.pas.n}</b><small>${c.pas.d}</small></div></div>
+    ${rgStatH(c)}<div class="rgl"><b>기술 · ${c.sk.n}</b><small>${c.sk.d}</small></div><div class="rgl"><b>궁극기 · ${c.ult.n}</b><small>${c.ult.d}</small></div><div class="rgl"><b>고유 · ${c.pas.n}</b><small>${c.pas.d}</small></div>${RG_CSYN.filter(e=>rgCsynOn(c,e)).map(e=>`<div class="rgl"><b style="color:#ff9ad0">궁합 「${e[2]}」</b> <span class="sub">${rgItem(e[1]).n}을(를) 지니면</span><small>${e[3]}</small></div>`).join('')}</div>
     <button class="pri" id="rgGo" style="font-size:17px;padding:12px">${c.n}(으)로 던전에 들어간다</button>
-    <p class="sub">한 명으로 시작한다. 레벨과 주운 무공·비급은 그 판에서만 통한다. 3층 우두머리를 잡으면 끝. 쉼터에서 가진 인물 가운데 동료를 만날 수 있다.</p>`}
+    <p class="sub">한 명으로 시작한다. 레벨과 주운 무공·경공·심법·필살기·비급은 그 판에서만 통한다. 3층 우두머리를 잡으면 끝. 쉼터에서 가진 인물 가운데 동료를 만날 수 있다.</p>`}
   else if(rgTab==='pull'){const L=rgLocked(W).length,all=CHAR_IDS.filter(rgPlayable).length;h+=`<p class="sub" style="margin-top:10px">한 번에 초빙패 1장. <b style="color:#ffd24a">인물 ${RG_CHAR_RATE*100}%</b>(보장까지 ${RG_PITY-W.pity}번), 나머지는 <b style="color:#8fd0ff">새 무공·비급 해금</b> — 열린 것은 그때부터 던전에 나온다. 한 번 열린 것은 다시 나오지 않는다.<br>가진 인물이 또 나오면 한계돌파(다섯 단계, 피해 +${RG_BRK*100}%씩 + 고유 효과). 다 찬 뒤에는 심득 ${RG_DUP_INS}. 해금이 다 끝나면 그 자리는 심득 ${RG_FULL_INS}.<br>초빙패는 던전에서 번다 — 깬 방 셋마다 1, 우두머리 ${RG_BOSS_TIX.join('·')}, 끝까지 깨면 +${RG_WIN_TIX}.</p>
     <div class="row3"><button data-n="1" ${W.tix<1?'disabled':''}>한 번 (1)</button><button data-n="10" class="pri" ${W.tix<10?'disabled':''}>열 번 (10)</button></div><p class="sub">가진 인물 ${ids.length}/${all}명 · 남은 해금 ${L}개</p>`}
   else if(rgTab==='up'){h+=`<p class="sub" style="margin-top:10px">심득은 판이 끝날 때 받는다. 여기서 올린 것은 모든 판에 계속 남는다.</p>`+Object.keys(RG_UP).map(k=>{const U=RG_UP[k],l=G.up[k]||0,c=RG_UP_COST[l];return `<div class="rgl"><button data-u="${k}" ${l>=U.max||G.ins<c?'disabled':''}>${l>=U.max?'끝':'심득 '+c}</button><b>${U.n} ${l}/${U.max}</b><small>${U.d}</small></div>`}).join('')}
-  else{const row=id=>`<div class="rgl">${!rgOpen(W,id)?'<b style="color:#5a626c">잠김</b><small>초빙으로 열린다</small>':G.seen[id]||W.rgm.unl[id]?rgItemH(id):'<b style="color:#5a626c">???</b><small>아직 보지 못했다</small>'}</div>`,a=Object.keys(RG_ART),p=Object.keys(RG_PAS),n=x=>x.filter(id=>G.seen[id]).length;
-    h+=`<p class="sub" style="margin-top:10px">흔한 것은 처음부터 던전에 나오고, 귀한 것과 절세는 초빙으로 열어야 나온다.</p><h1 style="font-size:15px;margin-top:8px">쓰는 무공 ${n(a)}/${a.length}</h1>${a.map(row).join('')}<h1 style="font-size:15px;margin-top:12px">지니는 비급 ${n(p)}/${p.length}</h1>${p.map(row).join('')}
+  else{const row=id=>`<div class="rgl">${!rgOpen(W,id)?'<b style="color:#5a626c">잠김</b><small>초빙으로 열린다</small>':G.seen[id]||W.rgm.unl[id]?rgItemH(id):'<b style="color:#5a626c">???</b><small>아직 보지 못했다</small>'}</div>`,a=Object.keys(RG_ART),p=Object.keys(RG_PAS),n=x=>x.filter(id=>G.seen[id]).length,sec=(t,o)=>{const k=Object.keys(o);return `<h1 style="font-size:15px;margin-top:12px">${t} ${n(k)}/${k.length}</h1>${k.map(row).join('')}`};
+    h+=`<p class="sub" style="margin-top:10px">흔한 것은 처음부터 던전에 나오고, 귀한 것과 절세는 초빙으로 열어야 나온다.</p><h1 style="font-size:15px;margin-top:8px">쓰는 무공 ${n(a)}/${a.length}</h1>${a.map(row).join('')}${sec('경공',RG_GG)+sec('심법',RG_SIM)+sec('필살기',RG_FIN)}<h1 style="font-size:15px;margin-top:12px">지니는 비급 ${n(p)}/${p.length}</h1>${p.map(row).join('')}
+    <h1 style="font-size:15px;margin-top:12px">특별 조합</h1>${RG_COMBO.map(c=>`<div class="rgl"><b style="color:#ff9ad0">「${c[2]}」</b> <span class="sub">${[c[0],c[1]].map(id=>rgOpen(W,id)&&(G.seen[id]||G.unl[id])?rgItem(id).n:'???').join(' + ')}</span><small>${c[3]}</small></div>`).join('')}
     <h1 style="font-size:15px;margin-top:12px">꼬리표 시너지</h1>${Object.keys(RG_SYN).map(g=>`<div class="rgl"><b style="color:${RG_TAG[g]}">${g}</b><small>${RG_SYN[g].map(s=>s[0]+'개: '+s[1]).join(' / ')}</small></div>`).join('')}`}
   const B=$('pRgHubB');B.innerHTML=h;show('pRgHub');
   for(const b of B.querySelectorAll('[data-t]'))b.addEventListener('click',()=>{rgTab=b.dataset.t;rgHub();$('pRgHub').scrollTop=0});
@@ -66,13 +78,13 @@ function rgPullShow(r){const line=x=>x.t==='char'?`<div class="rgl"><b style="co
   $('pRgPullB').innerHTML=`<h1>초빙 결과</h1>${r.map(line).join('')}<button class="pri" id="rgPX">확인</button>`;show('pRgPull');$('pRgPull').scrollTop=0;$('rgPX').addEventListener('click',()=>{rgTab='pull';rgHub()})}
 /* ── 판 안의 창 ── */
 function rgPickShow(){const R=W.run;if(!R||!R.pick)return;const P=R.pick,full=R.arts.length>=RG_SLOT;
-  let h=`<h1>${P.kind==='boss'?'우두머리가 남긴 것':P.kind==='elite'?'사범이 내준 것':P.kind==='chest'?'보물 상자':'하나를 고른다'}</h1>`+P.opts.map((id,i)=>`<button class="rgo" data-i="${i}">${rgItemH(id,R)}${rgIsArt(id)&&full?`<small style="color:#ff9a8a">무공 칸이 찼다 — 지금 고른 「${RG_ART[R.arts[R.sel]].n}」와(과) 바뀐다</small>`:''}</button>`).join('')
+  let h=`<h1>${P.kind==='boss'?'우두머리가 남긴 것':P.kind==='elite'?'사범이 내준 것':P.kind==='chest'?'보물 상자':'하나를 고른다'}</h1>`+P.opts.map((id,i)=>`<button class="rgo" data-i="${i}">${rgItemH(id,R)}${rgSwapH(id,R)}</button>`).join('')
     +`<div class="row3"><button data-i="-1">받지 않는다 (은자 +12)</button>${R.reroll>0?`<button id="rgRe">다시 뽑기 (${R.reroll})</button>`:''}</div>`+rgHaveH(R);
   const B=$('pRgPickB');B.innerHTML=h;show('pRgPick');$('pRgPick').scrollTop=0;
   for(const b of B.querySelectorAll('[data-i]'))b.addEventListener('click',()=>{rgTake(W,+b.dataset.i);takeEvents(W);show(null)});
   if($('rgRe'))$('rgRe').addEventListener('click',()=>{rgReroll(W);W.ev=W.ev.filter(e=>e.k!=='rgPick');rgPickShow()})}
-function rgHaveH(R){const T=R.tags,ks=Object.keys(T);return `<p class="sub" style="margin-top:10px">꼬리표: ${ks.length?ks.map(g=>`<span style="color:${RG_TAG[g]}">${g} ${T[g]}</span>`).join(' · '):'아직 없음'} (2개·4개에서 효과)${R.combos.length?'<br>특별 조합: '+R.combos.map(c=>'「'+c+'」').join(' '):''}</p>`}
-function rgShop(){const R=W.run,rm=R.rooms[R.cur];let h=`<h1>${rm.npc?CHARS[rm.npc].n+'의 좌판':'상점'}</h1><p class="mats">은자 <b>${R.gold}</b></p>`+rm.goods.map((g,i)=>{const c=rgPrice(W,g);return `<div class="rgl"><button data-b="${i}" ${g.sold||R.gold<c?'disabled':''}>${g.sold?'팔림':'은자 '+c}</button>${g.t==='item'?rgItemH(g.id,R):`<b>${g.n}</b><small>${g.d}</small>`}</div>`}).join('')+rgHaveH(R)+'<button class="pri" id="rgXS">닫기</button>';
+function rgHaveH(R){const T=R.tags,ks=Object.keys(T);return `<p class="sub" style="margin-top:10px">꼬리표: ${ks.length?ks.map(g=>`<span style="color:${RG_TAG[g]}">${g} ${T[g]}</span>`).join(' · '):'아직 없음'} (2개·4개에서 효과)${R.combos.length?'<br>특별 조합: '+R.combos.map(c=>'「'+c+'」').join(' '):''}${R.csyn.length?'<br>궁합: '+R.csyn.map(c=>'「'+c+'」').join(' '):''}</p>`}
+function rgShop(){const R=W.run,rm=R.rooms[R.cur];let h=`<h1>${rm.npc?CHARS[rm.npc].n+'의 좌판':'상점'}</h1><p class="mats">은자 <b>${R.gold}</b></p>`+rm.goods.map((g,i)=>{const c=rgPrice(W,g);return `<div class="rgl"><button data-b="${i}" ${g.sold||R.gold<c?'disabled':''}>${g.sold?'팔림':'은자 '+c}</button>${g.t==='item'?rgItemH(g.id,R)+(g.sold?'':rgSwapH(g.id,R)):`<b>${g.n}</b><small>${g.d}</small>`}</div>`}).join('')+rgHaveH(R)+'<button class="pri" id="rgXS">닫기</button>';
   const B=$('pRgShopB');B.innerHTML=h;show('pRgShop');for(const b of B.querySelectorAll('[data-b]'))b.addEventListener('click',()=>{if(rgBuy(W,+b.dataset.b)){takeEvents(W);rgShop()}});$('rgXS').addEventListener('click',()=>show(null))}
 function rgRestShow(){const R=W.run,al=rgAllies(W);let h=`<h1>쉼터</h1><p class="sub">${R.rooms[R.cur].npc?CHARS[R.rooms[R.cur].npc].n+'이(가) 불을 피워 두었다. ':''}하나만 고를 수 있다.</p><button class="rgo" data-r="heal"><b>쉰다</b><small>아군 모두 체력 40% 회복. 쓰러진 사람도 일어난다</small></button><button class="rgo" data-r="train"><b>수련한다</b><small>모두 레벨 +1</small></button>`
     +al.map(id=>{const c=CHARS[id],b=R.ids.map(o=>bondOf(o,id)).find(Boolean);return `<button class="rgo" data-r="${id}"><b style="color:${c.c}">${c.n}</b> <span class="sub">${c.sect} · ${stars(c.star)}</span><small>동료로 맞는다 — 얼굴을 눌러 바꿔 가며 싸운다${b?' · <span style="color:#ffe45a">인연: 합격기를 쓸 수 있다</span>':''}</small></button>`}).join('')
@@ -80,16 +92,18 @@ function rgRestShow(){const R=W.run,al=rgAllies(W);let h=`<h1>쉼터</h1><p clas
   const B=$('pRgRestB');B.innerHTML=h;show('pRgRest');for(const b of B.querySelectorAll('[data-r]'))b.addEventListener('click',()=>{rgRest(W,b.dataset.r);takeEvents(W);buildHud();show(null)});$('rgXR').addEventListener('click',()=>show(null))}
 function rgInfo(){const R=W.run;let h=`<h1>보따리 · ${R.floor}층</h1><p class="mats">은자 <b>${R.gold}</b> · 내공 <b>${Math.floor(R.nq)}/${R.nqMax}</b> · 깬 방 <b>${R.cleared}</b></p>
     <h1 style="font-size:15px;margin-top:8px">쓰는 무공 ${R.arts.length}/${RG_SLOT}</h1>${R.arts.map(id=>`<div class="rgl">${rgItemH(id,R)}</div>`).join('')||'<p class="sub">아직 없다. 보물 방과 상점에서 잘 나온다.</p>'}
+    ${[['gg','경공','회피가 바뀐다'],['sim','심법','내공이 차는 방식이 바뀐다'],['fin','필살기','살기가 차면 쓴다']].map(q=>`<h1 style="font-size:15px;margin-top:12px">${q[1]}</h1>${R[q[0]]?`<div class="rgl">${rgItemH(R[q[0]],R)}</div>`:`<p class="sub">아직 없다 — ${q[2]}.</p>`}`).join('')}
     <h1 style="font-size:15px;margin-top:12px">지니는 비급 ${R.pas.length}</h1>${R.pas.map(id=>`<div class="rgl">${rgItemH(id,R)}</div>`).join('')||'<p class="sub">아직 없다.</p>'}
     <h1 style="font-size:15px;margin-top:12px">시너지</h1>${Object.keys(R.tags).map(g=>{const n=R.tags[g],on=RG_SYN[g].filter(s=>n>=s[0]),nx=RG_SYN[g].find(s=>n<s[0]);return `<div class="rgl"><b style="color:${RG_TAG[g]}">${g} ${n}</b><small>${on.length?on[on.length-1][1]:'아직 효과 없음'}${nx?' · 다음('+nx[0]+'개): '+nx[1]:''}</small></div>`}).join('')||'<p class="sub">같은 꼬리표를 2개·4개 모으면 효과가 열린다.</p>'}
     ${R.combos.map(n=>{const c=RG_COMBO.find(x=>x[2]===n);return `<div class="rgl"><b style="color:#ff9ad0">특별 조합 「${n}」</b><small>${c[3]}</small></div>`}).join('')}
-    <button class="pri" id="rgXI">닫기</button><button id="rgQuit">이번 판을 그만둔다</button><p class="sub">자판: F 무공 · G 무공 바꿈 · C 살펴보기 · Tab 보따리</p>`;
+    ${R.csyn.map(n=>{const c=RG_CSYN.find(x=>x[2]===n);return `<div class="rgl"><b style="color:#ff9ad0">궁합 「${n}」</b><small>${c[3]}</small></div>`}).join('')}
+    <button class="pri" id="rgXI">닫기</button><button id="rgQuit">이번 판을 그만둔다</button><p class="sub">자판: F 무공 · G 무공 바꿈 · V 필살기 · C 살펴보기 · Tab 보따리</p>`;
   const B=$('pRgInfoB');B.innerHTML=h;show('pRgInfo');$('pRgInfo').scrollTop=0;$('rgXI').addEventListener('click',()=>show(null));
   $('rgQuit').addEventListener('click',()=>{if($('rgQuit').dataset.ok){rgEnd(W,false);takeEvents(W)}else{$('rgQuit').dataset.ok=1;$('rgQuit').textContent='한 번 더 누르면 그만둔다 (지금까지 번 것은 받는다)'}})}
 function rgEndShow(){const o=W.rgLast;if(!o)return;const mm=Math.floor(o.time/60),ss=o.time%60,row=(a,b)=>`<div><span>${a}</span><b>${b}</b></div>`;
   $('pRgEndB').innerHTML=`<h1>${o.win?'던전을 끝까지 깼다!':o.floor+'층에서 쓰러졌다'}</h1><div id="resBox">${row('걸린 시간',mm+'분 '+ss+'초')+row('깬 방',o.rooms)+row('쓰러뜨린 적',o.kills)+row('잡은 우두머리',o.boss)+row('일행',o.ids.map(id=>CHARS[id].n).join(' · '))+row('초빙패','+'+o.tix)+row('심득','+'+o.ins)}</div>
     ${o.first.map(s=>`<p style="color:#ffe45a;margin:8px 0 0">${s} — 초빙패 +${RG_FIRST_TIX}</p>`).join('')}<p class="sub">모은 것: ${o.arts.concat(o.pas).map(id=>rgItem(id).n).join(' · ')||'없음'}</p><button class="pri" id="rgHome">객잔으로</button>`;
-  for(const id of ['rgBar','rgMini','bRg','bArt','bArtSel','rgUse'])$(id).style.display='none';buildHud();show('pRgEnd');$('rgHome').addEventListener('click',()=>{rgTab='go';rgHub()})}
+  for(const id of ['rgBar','rgMini','bRg','bArt','bArtSel','bFin','rgUse'])$(id).style.display='none';buildHud();show('pRgEnd');$('rgHome').addEventListener('click',()=>{rgTab='go';rgHub()})}
 function rgDo(){const s=rgSpot(W);if(!s)return;const k=rgUse(W);takeEvents(W);if(k==='shop')rgShop();else if(k==='rest')rgRestShow();else if(k==='stairs'){rgMini();buildHud()}}
 /* ── 이벤트 · HUD · 작은 지도 ── */
 function rgEvent(W,e){const run=W.run&&W.run.rogue;
@@ -104,7 +118,8 @@ function rgEvent(W,e){const run=W.run&&W.run.rogue;
 function rgOnMap(W){if(!W.run||!W.run.rogue)return;$('where').textContent=W.map.name;$('hint').textContent='';toast(W.map.name,1.2)}
 const RG_USE={chest:'상자를 연다',shop:'상점',rest:'쉼터',stairs:'다음으로'};
 function rgHud(){const R=W.run&&W.run.rogue?W.run:null,on=!!R;for(const id of ['rgBar','rgMini','bRg'])$(id).style.display=on?'block':'none';
-  if(!on){$('bArt').style.display=$('bArtSel').style.display=$('rgUse').style.display='none';return}
+  if(!on){$('bArt').style.display=$('bArtSel').style.display=$('bFin').style.display=$('rgUse').style.display='none';return}
+  {const bf=$('bFin');bf.style.display=R.fin?'flex':'none';if(R.fin){$('bFinF').style.height=Math.round(R.fg)+'%';bf.classList.toggle('rdy',R.fg>=RG_FG)}}
   const t=`은자 ${R.gold} <span>· 내공</span><div class="nq"><i style="width:${Math.round(R.nq/R.nqMax*100)}%"></i></div><span>${Math.floor(R.nq)}</span>`;if(rgHud.t!==t){rgHud.t=t;$('rgBar').innerHTML=t}
   const id=R.arts[R.sel],ba=$('bArt');ba.style.display=id?'flex':'none';$('bArtSel').style.display=R.arts.length>1?'flex':'none';
   if(id){const A=RG_ART[id],c=rgCost(W,A);ba.classList.toggle('no',R.nq<c);const s=A.n+' '+c;if($('bArtN').textContent!==s)$('bArtN').textContent=s}

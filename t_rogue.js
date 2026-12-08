@@ -16,4 +16,9 @@ console.log('끝까지 깬 판 '+win+'/'+n);
  const L0=A.rgLocked(W).length;W.tix=2000;let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;const r=A.rgPull(W,1500,rnd),it=r.filter(x=>x.t==='item').map(x=>x.id);
  ok(it.length===L0&&new Set(it).size===L0&&A.rgLocked(W).length===0,'해금은 겹치지 않고 전부 열린다 ('+L0+'개)');ok(r.some(x=>x.t==='ins'),'다 열린 뒤에는 심득');ok(r.filter(x=>x.t==='char').every(x=>A.CHARS[x.id].star===5),'인물은 ★5만');
  const c=r.filter(x=>x.t==='char').length;ok(c>1500*.07&&c<1500*.14,'인물 비율 '+c+'/1500');ok(A.RG_NPC.length===30,'던전 안 사람 30명')}ok(win>0,'봇이 한 번은 끝까지 간다');
+// 자료가 맞물리는지: 조합·궁합이 가리키는 것이 다 있고, 궁합이 실제로 열린다
+for(const c of A.RG_COMBO)ok(A.rgItem(c[0])&&A.rgItem(c[1]),'조합 '+c[2]);for(const e of A.RG_CSYN)ok(A.rgItem(e[1])&&(e[0][0]==='@'?A.CHARS[e[0].slice(1)]:A.SECT[e[0]]),'궁합 '+e[2]);
+{const {W}=run(8,{rogue:'maeseolhwa',mins:.01}),R=W.run;A.rgGain(W,'manhwa');ok(R.csyn.includes('낙화검우'),'화산 + 만화검우 = 궁합');A.rgGain(W,'f_mangeom');ok(R.csyn.includes('매화만검')&&R.combos.includes('검림'),'매설화 + 만검귀종 = 궁합과 조합');
+ A.rgGain(W,'g_chukji');A.rgGain(W,'s_pokryu');ok(R.gg==='g_chukji'&&R.sim==='s_pokryu'&&R.fin==='f_mangeom','경공·심법·필살기 칸');const n=R.nqMax;A.rgGain(W,'s_daeju');ok(R.sim==='s_daeju'&&R.nqMax>n,'심법은 바꿔 끼워진다');
+ R.fg=100;ok(A.rgFinCast(W)&&R.fg===0,'필살기를 쓴다');ok(!A.rgFinCast(W),'살기가 없으면 못 쓴다')}
 console.log(bad?'로그라이크 시험 실패 '+bad:'로그라이크 시험 모두 통과');process.exit(bad?1:0);

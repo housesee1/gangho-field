@@ -12,7 +12,9 @@ with sync_playwright() as p:
     errs=[];pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None);pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.goto('file://'+D+'/rogue.html');pg.wait_for_timeout(1500)
     pg.evaluate("localStorage.setItem('gf_save_v2','{\"keep\":1}')")
-    pg.screenshot(path=out+'1_title.png');pg.click('#go');pg.wait_for_timeout(400);pg.screenshot(path=out+'2_hub.png')
+    pg.screenshot(path=out+'1_title.png');pg.click('#go');pg.wait_for_timeout(900)
+    if pg.evaluate("!!document.getElementById('pNews')&&document.getElementById('pNews').classList.contains('on')"):pg.screenshot(path=out+'2_news.png');pg.click('#newsX');pg.wait_for_timeout(200)
+    pg.screenshot(path=out+'2_hub.png')
     ok(pg.evaluate("document.getElementById('pRgHub').classList.contains('on')"),'객잔 창이 뜬다')
     for t in ['pull','up','dex','go']:
         pg.click(f'#pRgHubB [data-t="{t}"]');pg.wait_for_timeout(150);pg.screenshot(path=out+f'3_{t}.png')
@@ -32,7 +34,7 @@ with sync_playwright() as p:
         ok(pg.evaluate("document.getElementById('pRgPick').classList.contains('on')"),'방을 깨면 고르는 창')
         ok(pg.evaluate("__W.party[0].lv")>=2,'방을 깨면 레벨이 오른다')
         pg.click('#pRgPickB [data-i="0"]');pg.wait_for_timeout(300)
-        ok(pg.evaluate("__W.run.pas.length+__W.run.arts.length")==1,'고른 것이 들어온다')
+        ok(pg.evaluate("rgHeld(__W.run).length")==1,'고른 것이 들어온다')
     # 특별한 방들을 차례로 가 본다
     for want in ['shop','rest','chest']:
         pg.evaluate("(w=>{const R=__W.run,i=R.rooms.findIndex(r=>r.type===w);R.rooms.forEach(r=>{if(r.type==='fight')r.clr=1});rgEnter(__W,i,null)})('%s')"%want);pg.wait_for_timeout(500)
@@ -51,6 +53,10 @@ with sync_playwright() as p:
     # 무공 쓰기
     pg.evaluate("(()=>{const R=__W.run;if(!R.arts.length)rgGain(__W,'bungsan');R.nq=R.nqMax})()");pg.wait_for_timeout(200)
     nq=pg.evaluate("__W.run.nq");pg.keyboard.press('f');pg.wait_for_timeout(700);ok(pg.evaluate("__W.run.nq")<nq,'무공을 쓰면 내공이 준다');pg.screenshot(path=out+'9_art.png')
+    pg.evaluate("rgGain(__W,'f_ildo');__W.run.fg=100");pg.wait_for_timeout(200);ok(pg.evaluate("getComputedStyle(document.getElementById('bFin')).display")!='none','필살 단추가 뜬다')
+    pg.keyboard.press('v');pg.wait_for_timeout(900);ok(pg.evaluate("__W.run.fg")<100,'필살기를 쓰면 살기가 비워진다');pg.screenshot(path=out+'9_fin.png')
+    pg.evaluate("rgGain(__W,'g_chukji');rgGain(__W,'s_soju');__W.run.arts=['geomgi','ilseom'];rgRecalc(__W)");x0=pg.evaluate("__W.pl.y");pg.keyboard.down('ArrowDown');pg.wait_for_timeout(60);pg.keyboard.press('k');pg.wait_for_timeout(120);pg.keyboard.up('ArrowDown')
+    ok(pg.evaluate("__W.pl.y")-x0>40,'축지: 회피가 순간 이동');ok(pg.evaluate("__W.run.combos.includes('검기연환')"),'무공끼리 조합이 열린다')
     pg.keyboard.press('Tab');pg.wait_for_timeout(300);pg.screenshot(path=out+'10_info.png');ok(pg.evaluate("document.getElementById('pRgInfo').classList.contains('on')"),'보따리 창');pg.click('#rgXI')
     # 우두머리 → 다음 층
     pg.evaluate("(()=>{const R=__W.run,i=R.rooms.findIndex(r=>r.type==='boss');rgEnter(__W,i,null)})()");pg.wait_for_timeout(2500);pg.screenshot(path=out+'11_boss.png')
@@ -75,6 +81,6 @@ with sync_playwright() as p:
     ok(pg.evaluate("Object.keys(__W.own).length+Object.values(__W.own).reduce((a,m)=>a+m.brk,0)+Object.keys(__W.rgm.unl).length")>n0 and pg.evaluate("__W.tix")==19,'초빙이 된다(인물이나 해금 하나)')
     sv=json.loads(pg.evaluate("localStorage.getItem('gf_rogue_v1')"));ok(sv.get('rv')==1 and sv['rgm']['runs']==1,'시험판 기록이 따로 저장된다')
     ok(pg.evaluate("localStorage.getItem('gf_save_v2')")=='{"keep":1}','기존 게임 기록은 그대로')
-    pg.reload();pg.wait_for_timeout(1500);pg.click('#go');pg.wait_for_timeout(300);ok(pg.evaluate("__W.rgm.runs")==1 and pg.evaluate("__W.tix")==19,'다시 열어도 남는다')
+    pg.reload();pg.wait_for_timeout(1500);pg.click('#go');pg.wait_for_timeout(700);ok(pg.evaluate("__W.rgm.runs")==1 and pg.evaluate("__W.tix")==19,'다시 열어도 남는다')
     errs=[e for e in errs if 'ERR_FILE_NOT_FOUND' not in e];ok(not errs,'콘솔 오류 없음 '+str(errs[:3]));b.close()
 print('로그라이크 화면 시험 '+('모두 통과' if not bad else '실패 %d'%len(bad)));sys.exit(1 if bad else 0)

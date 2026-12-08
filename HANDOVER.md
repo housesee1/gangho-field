@@ -5,7 +5,7 @@
 ## 0. 지금 상태 (2026-12-04 19:30) — 새 대화는 여기부터 읽는다
 
 - **(12/5 05:25 갱신) 3기 15명 공개·배포함 — main `fa855a8`. 자세한 것은 맨 아래 「3기」 절들.** 명단 75명(★5 45), 픽업 = 3기, 인연 178줄, 이야기 178편, 파일 28.5MB.
-- **사이트**: https://housesee1.github.io/gangho-field/ (저장소 `housesee1/gangho-field`, main). 마지막 배포 `c66cacd`(3기 특색 강화·진영 능력 — 3기 공개는 `fa855a8`). 묶음 안의 소스는 이 배포와 같다.
+- **사이트**: https://housesee1.github.io/gangho-field/ (저장소 `housesee1/gangho-field`, main). **12/8부터 사이트는 로그라이크 판**(`python3 build.py rogue` → index.html, 맨 아래 「로그라이크 전환」 절). 옛 게임의 마지막 배포는 `c66cacd`(3기 특색 강화·진영 능력 — 3기 공개는 `fa855a8`). 묶음 안의 소스는 이 배포와 같다.
 - **배포 방법**: `python3 build.py` → `field.html` 을 저장소의 `index.html` 로 복사 + `pwa/*` 도 같이 복사 → 커밋(작성자 housesee1, `user.email=housesee1@users.noreply.github.com`) → `git -c push.negotiate=true push origin main`. 뽑기 영상 `char_<id>.mp4` 들은 저장소에만 있다(묶음에는 없음) — 저장소를 새로 받으면 그대로 있다.
 - **패치할 때마다**: `src/56_news.js` 의 `NEWS` 맨 위에 소식 한 묶음 추가(v 겹치지 않게). `HANDOVER.md` 맨 아래에 한 일 기록.
 - **시험**: node `t_bot t_chars t_arm t_combo t_regions t_modes t_new5 t_event t_bimu`(.js) · playwright `t_shot t_team t_world t_gacha t_smith t_cloud t_video t_illust t_realm t_tower t_raid t_news t_bimu t_bimu2`(.py). `t_team`·`t_world`·`t_gacha`·`t_smith`·`t_bimu2` 는 느리다(따로, 넉넉한 시간으로). build.py 는 문법만 본다 → node 시험을 꼭 돌릴 것.
@@ -436,3 +436,9 @@
   - 적 배율 `RG_FOE_HP=[1,1.9,3.0]`, `RG_FOE_ATK=[1.3,2.8,4.6]`. 봇: 피하면 ★5로 5/5(9분 반~11분 반), 안 피하면 절반쯤 — 여전히 쉬운 편일 수 있다. 사람이 해 본 뒤 조정.
 - **(12/8 17:35) 시험판도 강호열전 서버를 그대로 쓴다**(사용자: "강호열전 서버 그대로 쓰라니까?" — 처음에 기기에만 저장하게 만든 것을 고침). 같은 로그인(`gf_auth`), 같은 문서 `field/{uid}`. 다만 시험 기간에는 기존 게임과 함께 있어야 하므로 **그 문서의 `rg`·`rgt` 칸에만** 쓴다(`cloudPut`의 ROGUE 갈래, `updateMask.fieldPaths=rg&…=rgt`) → 기존 게임의 `data` 칸은 그대로. 반대로 기존 게임이 저장하면 문서를 통째로 바꾸므로 `rg` 칸이 지워진다(시험판이 다음에 저장할 때 다시 올림 — 둘을 번갈아 하는 사람만 해당). `cloudGet`·`cloudLoad`·`saveObj`·`saveNow`·`clBack`도 ROGUE 갈래. 동기 시각은 `a.rsync`로 따로. `rank/{uid}`에는 쓰지 않는다. `saves/{uid}`(강호외전)는 여전히 건드리지 않는다. 객잔 창 위쪽 글자를 누르면 로그인. 시험 `python3 t_rogue_cloud.py`(가짜 서버 — 실제 Firebase 규칙에서 updateMask가 통하는지는 확인 못 함).
   - **정식으로 바꿀 때**: `rg` 칸 대신 `data`를 쓰도록 되돌리고(= 기존 기록 초기화), 옛 형식(`v:2`)의 서버 기록을 만나면 무시하게 할 것.
+- **(12/8 18:10) 경공·심법·필살기·무공 조합·인물 궁합, 그리고 정식 주소에 배포** (사용자: "다 넣어줘 … 필살기도 너가 구상해서 … 무공끼리 시너지 몇 가지 … 인물과 무공 시너지까지 … 시험주소 말고 강호열전 거기에 그냥 올려버려"):
+  - 칸: 쓰는 무공 2(`R.arts`) + 경공 1(`R.gg`, `RG_GG` 6종 — 회피가 시작될 때 `rgDodge`) + 심법 1(`R.sim`, `RG_SIM` 7종 — 내공이 차는 방식, `m` 값으로) + 필살기 1(`R.fin`, `RG_FIN` 7종 — 살기 `R.fg` 0~100, 때리면 +0.8~1.2·쓰러뜨리면 +6·우두머리 +30·간발 +8, 가득 차면 `rgFinCast`, 내공 안 씀) + 비급 여럿. `rgKind(id)`·`rgHeld(R)`·`RG_ALL()`. 굴림 `rgRoll`은 종류별 확률(`o.art/gg/sim/fin`, 나머지는 비급). 처음부터 열린 것: tier 1 전부 + `open:1`(필살기 둘). 전체 76종, 잠긴 것 48종.
+  - `RG_COMBO` 16개(무공끼리 9개 더함), `RG_CSYN` 인물 궁합 20개(문파 15 + 인물 5 — 일행에 그 문파·그 사람이 있고 그 무공을 지니면. `R.csyn`). 객잔 인물 창과 도감·보따리에 보인다.
+  - 단추: 필살(`#bFin`, 자판 V). 도움말 「놀이 방법」을 새 글로 바꿈(`rgBoot`). 새 소식 `2026-12-08a`(ROGUE에서는 누구에게나 한 번 뜬다). 「기록 지우고 처음부터」는 ROGUE에서 `gf_rogue_v1`만 지운다.
+  - **배포**: `python3 build.py rogue` → `rogue.html`을 main의 `index.html`로 올림(+`pwa/*`). 즉 **지금 사이트는 로그라이크 판**이다. 옛 게임은 main 기록 `c66cacd`와 소스의 `python3 build.py`(인자 없이)로 언제든 다시 만들 수 있다. 서버의 옛 기록(`data` 칸)과 기기의 옛 기록(`gf_save_v2`)은 지우지 않고 그대로 뒀다(되돌릴 때를 위해) — 새 판은 `rg` 칸과 `gf_rogue_v1`만 쓴다.
+  - 확인 못 한 것: 실제 폰에서의 손맛·난이도, 실제 Firebase에서 `updateMask` 저장이 받아들여지는지(가짜 서버로만 시험), 경공·필살기의 화면 연출(기존 부품의 이펙트를 빌려 씀).

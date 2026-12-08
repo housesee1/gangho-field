@@ -90,19 +90,65 @@ const RG_COMBO=[
   ['jeonnang','geumjeon','부호','은자 +60% · 상점 20% 할인',{gold:.6,disc:.2}],
   ['hosin','bantan','철옹성','보호막이 있는 동안 피해 +30%',{shieldDmg:.3}],
   ['baesu','bulsa','사중구생','배수진의 효과가 +30% 더',{lowHp:.3}],
-  ['noeryeong','sajahu','뇌음','벼락이 기절도 건다',{thunderStun:1}]];
-const RG_MULK={cdK:1,costK:1,dgCd:1};   // 곱으로 쌓이는 값(나머지는 더한다)
+  ['noeryeong','sajahu','뇌음','벼락이 기절도 건다',{thunderStun:1}],
+  // 무공끼리(12/8 사용자: "무공끼리 시너지 몇 가지")
+  ['geomgi','ilseom','검기연환','주운 무공 피해 +25%',{artB:.25}],
+  ['bido','dokchim','독비','때릴 때 15%로 중독 · 중독된 적에게 +15%',{psnHit:.15,vsPsn:.15}],
+  ['sajahu','tangeum','음파공명','기절한 적에게 +25% · 궁극기 기 +15%',{vsStun:.25,qi:.15}],
+  ['hosin','unki','금종조','받는 피해 -10% · 방을 깰 때 체력 4%',{dr:.1,roomHeal:.04}],
+  ['ihyeong','jilpung','신출귀몰','회피 재사용 -20% · 회피 뒤 피해 +20%',{dgCd:.8,afterDodge:.2}],
+  ['manhwa','f_mangeom','검림','기본 공격 +20% · 주운 무공 피해 +20%',{atkB:.2,artB:.2}],
+  ['hanbing','f_bingbong','극한','느려지거나 언 적에게 +30%',{vsCold:.3}],
+  ['g_noegwang','noeryeong','뇌보','벼락이 더 세진다',{thunder:.6}],
+  ['g_janyeong','janyeong','그림자 밟기','회피 뒤 피해 +30%',{afterDodge:.3}]];
+/* 경공: 하나만 지닌다. 회피가 바뀐다(12/8 사용자) */
+const RG_GG={
+  g_chukji:{n:'축지',tier:1,tags:['신법'],d:'회피가 순간 이동이 된다 — 더 멀리, 바로',m:{}},
+  g_yeonhwan:{n:'연환보',tier:1,tags:['신법'],d:'회피를 두 번 잇달아 쓸 수 있다',m:{}},
+  g_janyeong:{n:'잔영보',tier:2,tags:['신법'],d:'회피한 자리에 잔상이 남아 잠시 뒤 주위를 벤다',m:{}},
+  g_dapseol:{n:'답설무흔',tier:2,tags:['신법'],d:'회피의 무적이 길어지고, 스친 적을 벤다',m:{}},
+  g_eopung:{n:'어풍',tier:2,tags:['신법','기공'],d:'이동 +12% · 회피한 뒤 2초 동안 공격이 빨라진다',m:{spd:.12}},
+  g_noegwang:{n:'뇌광보',tier:3,tags:['신법','뇌'],d:'회피로 지나간 길에 번개가 친다. 맞은 적은 잠깐 기절',m:{}}};
+/* 심법: 하나만 지닌다. 내공이 차는 방식이 바뀐다 */
+const RG_SIM={
+  s_soju:{n:'소주천',tier:1,tags:['기공'],d:'내공이 저절로 찬다(1초에 2)',m:{nqRegen:2}},
+  s_salgi:{n:'살기심법',tier:1,tags:['기공'],d:'적을 쓰러뜨릴 때마다 내공 +5',m:{killNq:5}},
+  s_jeongsim:{n:'정심결',tier:2,tags:['기공'],d:'멈춰 서 있으면 내공이 빨리 찬다(1초에 6)',m:{stillNq:6}},
+  s_yeokhyeol:{n:'역혈공',tier:2,tags:['기공','혈'],d:'내공이 모자라면 체력을 깎아 무공을 쓴다',m:{hpCast:1}},
+  s_pokryu:{n:'폭류공',tier:2,tags:['기공'],d:'최대 내공 -30% · 주운 무공 피해 +50%',m:{nqK:.7,artB:.5}},
+  s_bangyeok:{n:'반격심법',tier:2,tags:['기공','신법'],d:'간발 회피에 성공하면 내공 +20',m:{justNq:20}},
+  s_daeju:{n:'대주천',tier:3,tags:['기공'],d:'최대 내공 +50 · 방을 깰 때 내공이 가득 찬다',m:{nq:50,roomFull:1}}};
+/* 필살기: 하나만 지닌다. 살기(때리고 쓰러뜨리면 찬다)가 가득 차면 쓴다. 내공은 안 쓴다 */
+const RG_FIN={
+  f_mangeom:{n:'만검귀종',tier:2,open:1,tags:['검'],d:'넓게 열두 번 베고 크게 한 번 더',S:SK('만검귀종',0,'',1.6,[...cuts(.15,12,.1,110,1.5),[1.4,'ring',{r:120,mul:5,kb:20,clear:130,fill:1}]],{inv:1.8})},
+  f_ildo:{n:'일도양단',tier:2,open:1,tags:['검'],d:'화면을 가르는 한 줄. 탄을 지운다',S:SK('일도양단',0,'',.7,[[.35,'beam',{len:230,w:34,mul:16,clear:120}]],{inv:.9})},
+  f_bingbong:{n:'만리빙봉',tier:3,tags:['장','빙'],d:'아주 넓게, 오래 얼린다',S:SK('만리빙봉',0,'',.8,[[.35,'ring',{r:150,mul:7,frz:3,clear:160,fill:1}]],{inv:1})},
+  f_noesin:{n:'뇌신강림',tier:3,tags:['음공','뇌'],d:'벼락을 세 번 내리쳐 오래 기절시킨다',S:SK('뇌신강림',0,'',1.2,[[.25,'ring',{r:130,mul:4,stun:2,clear:140,fill:1}],[.6,'ring',{r:130,mul:4,stun:2,fill:1}],[.95,'ring',{r:130,mul:5,stun:2,heavy:1,fill:1}]],{inv:1.4})},
+  f_hyeolhae:{n:'혈해',tier:3,tags:['혈'],d:'넓게 베어 깊은 출혈을 걸고, 아군 모두 체력 15% 회복',S:SK('혈해',0,'',.8,[[.35,'ring',{r:140,mul:8,bleed:1,bleedT:8,clear:130,fill:1}],[.4,'heal',{pct:.15,all:1}]],{inv:1})},
+  f_muyeong:{n:'무영난무',tier:3,tags:['신법','암기'],d:'적 뒤로 넘어가 열 번 벤다',S:SK('무영난무',0,'',1.4,[[.05,'blink',{inv:1.5}],...cuts(.2,10,.11,62,1.7)],{inv:1.6})},
+  f_geumgang:{n:'금강복마',tier:3,tags:['장','기공'],d:'넓게 쳐서 기절시키고 10초 동안 두꺼운 보호막',S:SK('금강복마',0,'',.8,[[.35,'ring',{r:130,mul:7,stun:1.5,heavy:1,clear:130,fill:1}],[.4,'shield',{pct:.5,T:10}]],{inv:1})}};
+/* 인물과의 궁합: 일행에 그 문파(또는 그 사람)가 있고 그 무공·비급을 지니면 열린다 (12/8 사용자) */
+const RG_CSYN=[
+  ['hua','manhwa','낙화검우','주운 무공 피해 +30%',{artB:.3}],['jong','geomgi','분광검기','기본 공격 +20%',{atkB:.2}],['wudang','hosin','태극호신','받는 피해 -10% · 최대 내공 +20',{dr:.1,nq:20}],
+  ['shaolin','noejeong','금강뇌정','기절한 적에게 +30%',{vsStun:.3}],['emei','unki','자비','방을 깰 때 체력 5% · 체력 +8%',{roomHeal:.05,hp:.08}],['kunlun','ihyeong','운룡신법','회피 뒤 피해 +25%',{afterDodge:.25}],
+  ['cheongseong','kwaegeom','청풍쾌검','기술 재사용 -15% · 기본 공격 +10%',{cdK:.85,atkB:.1}],['jeomchang','salsu','일점홍','처음 때리는 적에게 +40% · 치명 +5%',{first:.4,crit:.05}],['gongdong','bungsan','칠상','주운 무공 피해 +20% · 기절한 적에게 +15%',{artB:.2,vsStun:.15}],
+  ['demon','pokgi','마기폭주','체력이 낮을수록 피해 +30%까지 · 공격 +8%',{lowHp:.3,atk:.08}],['blood','heupseong','혈마공','흡혈 +3% · 출혈 중인 적에게 +20%',{ls:.03,vsBleed:.2}],['sado','hyeolpyo','암류','치명 +10% · 출혈 중인 적에게 +15%',{crit:.1,vsBleed:.15}],
+  ['ice','hanbing','빙백','느려지거나 언 적에게 +30%',{vsCold:.3}],['beggar','cheolpo','타구','방어 +10 · 받는 피해 -8%',{def:10,dr:.08}],['tang','dokchim','만천독우','때릴 때 20%로 중독 · 중독된 적에게 +20%',{psnHit:.2,vsPsn:.2}],
+  ['@dangsua','pokwu','천라지망','주운 무공 피해 +40%',{artB:.4}],['@mukran','g_janyeong','묵영','회피 뒤 피해 +30%',{afterDodge:.3}],['@donga','seorit','혹한','느려지거나 언 적에게 +25%',{vsCold:.25}],['@cheongseong5','biyeon','쾌검난무','회피 검기가 더 세진다',{dodgeWave:1}],['@maeseolhwa','f_mangeom','매화만검','기본 공격 +25%',{atkB:.25}]];
+const rgCsynOn=(c,e)=>e[0][0]==='@'?c.id===e[0].slice(1):c.sk0===e[0];
+const RG_MULK={cdK:1,costK:1,dgCd:1,nqK:1};   // 곱으로 쌓이는 값(나머지는 더한다)
 const RG_UP={hp:{n:'단련',d:'체력 +4%',max:5},gold:{n:'노잣돈',d:'시작 은자 +15',max:5},nq:{n:'내공 수련',d:'최대 내공 +10',max:5},reroll:{n:'다시 고르기',d:'한 판에 선택지를 다시 뽑는 횟수 +1',max:3}};
 const RG_UP_COST=[20,40,70,110,160];
-const rgItem=id=>RG_PAS[id]||RG_ART[id],rgIsArt=id=>!!RG_ART[id];
+const rgItem=id=>RG_PAS[id]||RG_ART[id]||RG_GG[id]||RG_SIM[id]||RG_FIN[id],rgIsArt=id=>!!RG_ART[id],rgKind=id=>RG_ART[id]?'art':RG_GG[id]?'gg':RG_SIM[id]?'sim':RG_FIN[id]?'fin':'pas';
+const RG_ALL=()=>Object.keys(RG_ART).concat(Object.keys(RG_PAS),Object.keys(RG_GG),Object.keys(RG_SIM),Object.keys(RG_FIN)),RG_KN={art:'쓰는 무공',pas:'비급',gg:'경공',sim:'심법',fin:'필살기'},RG_FG=100;
 function rgMeta(W,sv){W.rgm=Object.assign({best:0,runs:0,wins:0,ins:0,seen:{},first:{},unl:{}},sv);W.rgm.up=Object.assign({hp:0,gold:0,nq:0,reroll:0},sv&&sv.up);rgFix(W);return W.rgm}
 /* 뽑을 수 있는 인물은 ★5뿐(12/8 사용자: ★3·★4는 던전 안 사람으로 쓴다). 처음에는 1기 셋을 준다 */
 const RG_START=['maeseolhwa','jeonghye','heukryeon'],RG_NPC=CHAR_IDS.filter(id=>CHARS[id].star<5);
 const rgPlayable=id=>!!CHARS[id]&&CHARS[id].star===5;
 function rgFix(W){for(const id in W.own)if(!rgPlayable(id))delete W.own[id];if(!Object.keys(W.own).length)for(const id of RG_START)W.own[id]=mkMember(id);W.team=Object.keys(W.own).slice(0,1);W.party=W.team.map(id=>W.own[id]);applyBonds(W)}
 /* 해금: 흔한 것(tier 1)은 처음부터 던전에 나온다. 귀한 것·절세는 초빙으로 열어야 나온다. 한 번 열린 것은 다시 안 나온다 */
-const rgOpen=(W,id)=>rgItem(id).tier===1||!!W.rgm.unl[id];
-const rgLocked=W=>Object.keys(RG_ART).concat(Object.keys(RG_PAS)).filter(id=>!rgOpen(W,id));
+const rgOpen=(W,id)=>rgItem(id).tier===1||!!rgItem(id).open||!!W.rgm.unl[id];
+const rgLocked=W=>RG_ALL().filter(id=>!rgOpen(W,id));
 const RG_CHAR_RATE=.08,RG_PITY=30,RG_DUP_INS=30,RG_FULL_INS=5;
 function rgPull(W,n,rnd){rnd=rnd||Math.random;if(W.run||W.tix<n)return null;W.tix-=n;W.pullN=(W.pullN||0)+n;const G=W.rgm,out=[];
   for(let i=0;i<n;i++){W.pity++;if(W.pity>=RG_PITY||rnd()<RG_CHAR_RATE){W.pity=0;const pool=CHAR_IDS.filter(rgPlayable),id=pool[Math.floor(rnd()*pool.length)],o=W.own[id];
@@ -156,11 +202,13 @@ function rgEnter(W,i,from){const R=W.run,rm=R.rooms[i];R.cur=i;rm.seen=1;for(con
 function rgGo(W,dir){const R=W.run,rm=R.rooms[R.cur],j=rm.nb[dir];if(j==null||R.pick)return;rgEnter(W,j,dir)}
 
 /* ── 능력치와 꼬리표 ── */
-function rgTags(R){const t={};for(const id of R.pas.concat(R.arts))for(const g of rgItem(id).tags)t[g]=(t[g]||0)+1;return t}
+const rgHeld=R=>R.pas.concat(R.arts,[R.gg,R.sim,R.fin].filter(Boolean));
+function rgTags(R){const t={};for(const id of rgHeld(R))for(const g of rgItem(id).tags)t[g]=(t[g]||0)+1;return t}
 function rgRecalc(W){const R=W.run,m={},add=o=>{for(const k in o){if(k in RG_MULK)m[k]=(m[k]==null?1:m[k])*o[k];else m[k]=(m[k]||0)+o[k]}};
-  for(const id of R.pas)add(RG_PAS[id].m);const T=R.tags=rgTags(R);R.syn=[];for(const g in T)for(const s of RG_SYN[g]||[])if(T[g]>=s[0]){add(s[2]);R.syn.push(g+' '+s[0])}
-  const has=id=>R.pas.includes(id)||R.arts.includes(id);R.combos=[];for(const c of RG_COMBO)if(has(c[0])&&has(c[1])){add(c[4]);R.combos.push(c[2])}
-  for(const k in RG_MULK)if(m[k]==null)m[k]=1;R.mod=m;const lead=W.party[0]||{c:CHARS[R.ids[0]]};R.nqMax=rgNq0(lead.c)+(m.nq||0)+10*(W.rgm.up.nq||0);R.nq=Math.min(R.nq==null?R.nqMax:R.nq,R.nqMax);
+  for(const id of R.pas)add(RG_PAS[id].m);if(R.gg)add(RG_GG[R.gg].m);if(R.sim)add(RG_SIM[R.sim].m);const T=R.tags=rgTags(R);R.syn=[];for(const g in T)for(const s of RG_SYN[g]||[])if(T[g]>=s[0]){add(s[2]);R.syn.push(g+' '+s[0])}
+  const held=rgHeld(R),has=id=>held.includes(id);R.combos=[];for(const c of RG_COMBO)if(has(c[0])&&has(c[1])){add(c[4]);R.combos.push(c[2])}
+  R.csyn=[];for(const e of RG_CSYN)if(has(e[1])&&R.ids.some(id=>rgCsynOn(CHARS[id],e))){add(e[4]);R.csyn.push(e[2])}
+  for(const k in RG_MULK)if(m[k]==null)m[k]=1;R.mod=m;const lead=W.party[0]||{c:CHARS[R.ids[0]]};R.nqMax=Math.round((rgNq0(lead.c)+(m.nq||0)+10*(W.rgm.up.nq||0))*(m.nqK||1));R.nq=Math.min(R.nq==null?R.nqMax:R.nq,R.nqMax);
   for(const M of W.party){const o=M.max;calcStats(M);if(o&&M.max>o&&!M.dead)M.hp+=M.max-o;M.hp=Math.min(M.hp,M.max)}}
 function rgStats(M){const R=M.rg,c=M.c,m=R.mod||{},k=1+.08*(M.lv-1),S=RG_STAR[c.star]||1;
   M.max=Math.round(c.hp*S*k*(1+.02*M.brk)*(1+(m.hp||0)+.04*(R.up.hp||0))*(1+(M.tpHp||0)));M.atk=c.atk*S*k*(1+(m.atk||0));M.def=c.def+2*(M.lv-1)+(m.def||0);M.dmB=1+RG_BRK*M.brk;M.spd=c.spd*(1+(m.spd||0));
@@ -172,14 +220,14 @@ const rgCost=(W,A)=>Math.max(1,Math.round(A.cost*(W.run.mod.costK||1)*(A.el===W.
 
 /* ── 한 판 시작과 끝 ── */
 function rgStart(W,id,seed){if(W.run||!W.own[id])return false;seed=seed||Math.floor(W.rng()*1e9)+1;const U=W.rgm.up;
-  const R={rogue:1,floor:1,seed,rng:mkRng(seed),gold:20+15*(U.gold||0),nq:null,nqMax:0,arts:[],sel:0,pas:[],mod:{},tags:{},syn:[],combos:[],rooms:null,cur:0,cleared:0,kills:0,bossK:0,reroll:U.reroll||0,up:Object.assign({},U),
+  const R={rogue:1,floor:1,seed,rng:mkRng(seed),gold:20+15*(U.gold||0),nq:null,nqMax:0,arts:[],sel:0,pas:[],gg:null,sim:null,fin:null,fg:0,dgCh:1,dgChT:0,mod:{},tags:{},syn:[],combos:[],csyn:[],rooms:null,cur:0,cleared:0,kills:0,bossK:0,reroll:U.reroll||0,up:Object.assign({},U),
     own0:W.own,team0:W.team,ids:[id],pick:null,hitN:0,dgT:0,dgOn:false,revived:0,ward:0,qArt:0};
   W.run=R;W.own={};W.own[id]=rgMember(W,id,1);W.act=0;W.stats=newStats();W.loot={};W.drop=null;W.over=false;W.hap=0;W.revive=0;W.rgLast=null;
   rgRecalc(W);rgTeam(W);rgRecalc(W);rgFloor(W);rgEnter(W,0,null);return true}
 function rgNextFloor(W){const R=W.run;if(R.floor>=RG_FLOORS){rgEnd(W,true);return}R.floor++;for(const M of W.party){if(M.dead){M.dead=false;M.hp=Math.round(M.max*.3)}else M.hp=Math.min(M.max,M.hp+Math.round(M.max*.3))}R.nq=R.nqMax;rgFloor(W);rgEnter(W,0,null);
   W.ev.push({k:'text',x:W.pl.x,y:W.pl.y-40,s:R.floor+'층',c:'#ffe45a',big:1})}
 const RG_BOSS_TIX=[2,3,5],RG_WIN_TIX=4,RG_FIRST_TIX=5;   // 끝까지 깨면 20장쯤(방 18÷3 + 우두머리 10 + 4). 추정
-function rgEnd(W,win){const R=W.run;if(!R||!R.rogue)return null;const G=W.rgm,o={win:!!win,floor:R.floor,rooms:R.cleared,kills:R.kills,boss:R.bossK,time:Math.round(W.stats.time),id:R.ids[0],ids:R.ids.slice(),pas:R.pas.slice(),arts:R.arts.slice(),first:[]};
+function rgEnd(W,win){const R=W.run;if(!R||!R.rogue)return null;const G=W.rgm,o={win:!!win,floor:R.floor,rooms:R.cleared,kills:R.kills,boss:R.bossK,time:Math.round(W.stats.time),id:R.ids[0],ids:R.ids.slice(),pas:R.pas.slice(),arts:R.arts.concat([R.gg,R.sim,R.fin].filter(Boolean)),first:[]};
   let tix=Math.floor(R.cleared/3);for(let i=0;i<R.bossK;i++)tix+=RG_BOSS_TIX[i]||5;if(win)tix+=RG_WIN_TIX;
   const mark=(k,s)=>{if(!G.first[k]){G.first[k]=1;tix+=RG_FIRST_TIX;o.first.push(s)}};if(R.floor>=2)mark('f2','처음으로 2층에 닿았다');if(R.floor>=3)mark('f3','처음으로 3층에 닿았다');if(win)mark('win','처음으로 끝까지 깼다');
   o.tix=tix;o.ins=Math.floor(R.kills/4)+R.cleared*2+R.bossK*10;
@@ -191,29 +239,31 @@ function rgUpBuy(W,k){const G=W.rgm,U=RG_UP[k],l=G.up[k]||0;if(!U||l>=U.max||G.i
 /* ── 방을 깼을 때 · 고르기 ── */
 function rgLevel(W,n){for(const M of W.party){const o=M.max;M.lv=Math.min(LV_MAX,M.lv+n);calcStats(M);if(!M.dead)M.hp=Math.min(M.max,M.hp+(M.max-o))}}
 function rgGold(W,n,x,y){const R=W.run;n=Math.round(n*(1+(R.mod.gold||0)));R.gold+=n;if(x!=null)W.ev.push({k:'text',x,y:y-18,s:'+'+n+' 은자',c:'#f0d870',small:1})}
-function rgRoll(W,n,o){o=o||{};const R=W.run,rng=R.rng,f=R.floor,w=[[6,3,.4],[4,4,1.4],[2,4,3]][Math.min(2,f-1)],out=[];
-  const have=id=>R.pas.includes(id)||R.arts.includes(id)||out.includes(id);
-  for(let t=0;t<n;t++){const art=rng()<(o.art==null?.25:o.art),src=art?RG_ART:RG_PAS;let ids=Object.keys(src).filter(id=>!have(id)&&rgOpen(W,id)&&src[id].tier>=(o.min||1));if(!ids.length)ids=Object.keys(src).filter(id=>!have(id)&&rgOpen(W,id));if(!ids.length)continue;
-    let sum=0;for(const id of ids)sum+=w[src[id].tier-1];let r=rng()*sum,pickId=ids[0];for(const id of ids){r-=w[src[id].tier-1];if(r<=0){pickId=id;break}}out.push(pickId)}
+function rgRoll(W,n,o){o=o||{};const R=W.run,rng=R.rng,f=R.floor,w=[[6,3,.4],[4,4,1.4],[2,4,3]][Math.min(2,f-1)],out=[],held=rgHeld(R);
+  const have=id=>held.includes(id)||out.includes(id),K={art:o.art==null?.2:o.art,gg:o.gg==null?.08:o.gg,sim:o.sim==null?.08:o.sim,fin:o.fin==null?.04:o.fin},SRC={art:RG_ART,gg:RG_GG,sim:RG_SIM,fin:RG_FIN,pas:RG_PAS};
+  for(let t=0;t<n;t++){let r=rng(),kind='pas';for(const k in K){if(out.some(id=>rgKind(id)===k)&&k!=='art')continue;r-=K[k];if(r<0){kind=k;break}}
+    let src=SRC[kind],ids=Object.keys(src).filter(id=>!have(id)&&rgOpen(W,id)&&src[id].tier>=(o.min||1));if(!ids.length)ids=Object.keys(src).filter(id=>!have(id)&&rgOpen(W,id));
+    if(!ids.length){src=RG_PAS;ids=Object.keys(src).filter(id=>!have(id)&&rgOpen(W,id))}if(!ids.length)continue;
+    let sum=0;for(const id of ids)sum+=w[src[id].tier-1];let q=rng()*sum,pickId=ids[0];for(const id of ids){q-=w[src[id].tier-1];if(q<=0){pickId=id;break}}out.push(pickId)}
   return out}
 function rgOffer(W,kind,o){const R=W.run,opts=rgRoll(W,3,o);if(!opts.length)return;R.pick={kind,opts,o:o||{}};for(const id of opts)W.rgm.seen[id]=1;W.ev.push({k:'rgPick'})}
 function rgClear(W){const R=W.run,rm=R.rooms[R.cur],p=W.pl,boss=rm.type==='boss',el=rm.type==='elite';rm.clr=1;R.cleared++;W.map.waves=[];
-  rgLevel(W,boss?2:1);rgGold(W,(boss?40:el?25:8)+R.floor*4,p.x,p.y);R.nq=Math.min(R.nqMax,R.nq+rgNqR(W.party[0].c)+(R.mod.roomNq||0));
+  rgLevel(W,boss?2:1);rgGold(W,(boss?40:el?25:8)+R.floor*4,p.x,p.y);R.nq=R.mod.roomFull?R.nqMax:Math.min(R.nqMax,R.nq+rgNqR(W.party[0].c)+(R.mod.roomNq||0));
   if(R.mod.roomHeal)for(const M of W.party)healM(W,M,M.max*R.mod.roomHeal,true);
   W.ev.push({k:'text',x:p.x,y:p.y-40,s:'레벨 업! Lv.'+W.party[W.act].lv,c:'#ffe45a',big:1});W.ev.push({k:'ring',x:p.x,y:p.y,r:40,c:'#ffe45a',t:.5});
-  if(boss){R.bossK++;const m=W.map,o={k:'stele',x:m.cx,y:m.cy+7,hw:5,dp:5};m.objs.push(o);m.spots.push({k:'stairs',x:o.x,y:o.y,o});for(const M of W.party)if(M.dead){M.dead=false;M.hp=Math.round(M.max*.3)}rgOffer(W,'boss',{min:2,art:.4})}
-  else rgOffer(W,el?'elite':'room',el?{min:2,art:.35}:null);
+  if(boss){R.bossK++;const m=W.map,o={k:'stele',x:m.cx,y:m.cy+7,hw:5,dp:5};m.objs.push(o);m.spots.push({k:'stairs',x:o.x,y:o.y,o});for(const M of W.party)if(M.dead){M.dead=false;M.hp=Math.round(M.max*.3)}rgOffer(W,'boss',{min:2,art:.3,fin:.2})}
+  else rgOffer(W,el?'elite':'room',el?{min:2,art:.3,fin:.1}:null);
   W.ev.push({k:'open'});W.ev.push({k:'rgRoom'})}
 function rgTake(W,i){const R=W.run,P=R.pick;if(!P)return false;const id=P.opts[i];R.pick=null;if(id==null){rgGold(W,12,W.pl.x,W.pl.y);return true}
   rgGain(W,id);return true}
-function rgGain(W,id){const R=W.run,p=W.pl;if(rgIsArt(id)){if(R.arts.length<RG_SLOT){R.arts.push(id);R.sel=R.arts.length-1}else R.arts[R.sel]=id}else if(!R.pas.includes(id))R.pas.push(id);
-  W.rgm.seen[id]=1;const was=R.combos.slice(),ws=R.syn.slice();rgRecalc(W);W.ev.push({k:'text',x:p.x,y:p.y-34,s:rgItem(id).n,c:'#ffe08a',big:1});
-  for(const c of R.combos)if(!was.includes(c))W.ev.push({k:'text',x:p.x,y:p.y-52,s:'특별 조합 「'+c+'」',c:'#ff9ad0',big:1});for(const s of R.syn)if(!ws.includes(s))W.ev.push({k:'text',x:p.x,y:p.y-20,s:s.split(' ')[0]+' 시너지',c:RG_TAG[s.split(' ')[0]]});W.ev.push({k:'rgRoom'})}
+function rgGain(W,id){const R=W.run,p=W.pl,k=rgKind(id);if(k==='art'){if(R.arts.length<RG_SLOT){R.arts.push(id);R.sel=R.arts.length-1}else R.arts[R.sel]=id}else if(k==='gg')R.gg=id;else if(k==='sim')R.sim=id;else if(k==='fin')R.fin=id;else if(!R.pas.includes(id))R.pas.push(id);
+  W.rgm.seen[id]=1;const was=R.combos.concat(R.csyn),ws=R.syn.slice();rgRecalc(W);W.ev.push({k:'text',x:p.x,y:p.y-34,s:rgItem(id).n,c:'#ffe08a',big:1});
+  for(const c of R.combos.concat(R.csyn))if(!was.includes(c))W.ev.push({k:'text',x:p.x,y:p.y-52,s:(R.csyn.includes(c)?'궁합 「':'특별 조합 「')+c+'」',c:'#ff9ad0',big:1});for(const s of R.syn)if(!ws.includes(s))W.ev.push({k:'text',x:p.x,y:p.y-20,s:s.split(' ')[0]+' 시너지',c:RG_TAG[s.split(' ')[0]]});W.ev.push({k:'rgRoom'})}
 function rgReroll(W){const R=W.run;if(!R.pick||R.reroll<=0)return false;R.reroll--;const P=R.pick;R.pick=null;rgOffer(W,P.kind,P.o);return true}
 
 /* ── 상점 · 보물 · 쉼터 · 계단 ── */
 const RG_PRICE=[0,30,55,90];
-function rgGoods(W){const R=W.run,a=rgRoll(W,3,{art:.4}).map(id=>({t:'item',id,price:RG_PRICE[rgItem(id).tier]+R.floor*5}));
+function rgGoods(W){const R=W.run,a=rgRoll(W,3,{art:.35,gg:.1,sim:.1,fin:.06}).map(id=>({t:'item',id,price:RG_PRICE[rgItem(id).tier]+R.floor*5}));
   a.push({t:'hp',n:'금창약',d:'아군 모두 체력 40% 회복',price:20+R.floor*5});a.push({t:'nq',n:'내공 단약',d:'내공을 가득 채운다',price:15+R.floor*5});return a}
 const rgPrice=(W,g)=>Math.max(1,Math.round(g.price*(1-(W.run.mod.disc||0))));
 function rgBuy(W,i){const R=W.run,rm=R.rooms[R.cur],g=rm.goods&&rm.goods[i];if(!g||g.sold)return false;const c=rgPrice(W,g);if(R.gold<c)return false;R.gold-=c;g.sold=1;
@@ -229,24 +279,37 @@ function rgRest(W,opt){const R=W.run,rm=R.rooms[R.cur],s=W.map.spots.find(q=>q.k
   rm.used=1;W.map.spots=W.map.spots.filter(q=>q!==s);W.ev.push({k:'rgRoom'});return true}
 function rgUse(W){const s=rgSpot(W);if(!s)return null;const R=W.run,rm=R.rooms[R.cur];
   if(s.k==='stairs'){rgNextFloor(W);return'stairs'}
-  if(s.k==='chest'){rm.used=1;s.o.k='chestOpen';W.map.spots=W.map.spots.filter(q=>q!==s);rgOffer(W,'chest',{art:.7,min:R.floor>=2?2:1});return'chest'}
+  if(s.k==='chest'){rm.used=1;s.o.k='chestOpen';W.map.spots=W.map.spots.filter(q=>q!==s);rgOffer(W,'chest',{art:.45,gg:.15,sim:.15,fin:.12,min:R.floor>=2?2:1});return'chest'}
   return s.k}
 
 /* ── 싸움 중 갈고리 ── */
 function rgCast(W){const R=W.run,M=W.party[W.act],id=R.arts[R.sel],p=W.pl;if(!id)return false;const A=RG_ART[id],c=rgCost(W,A);
-  if(R.nq<c){W.ev.push({k:'text',x:p.x,y:p.y-30,s:'내공이 모자라다',c:'#aab4c8',small:1});return false}R.nq-=c;runSkill(W,M,A.S,'art');W.ev.push({k:'text',x:p.x,y:p.y-34,s:A.n,c:'#ffe08a'});return true}
+  if(R.nq<c){if(R.mod.hpCast&&M.hp>M.max*.15){const need=c-R.nq;R.nq=0;M.hp=Math.max(1,M.hp-Math.round(M.max*.004*need))}else{W.ev.push({k:'text',x:p.x,y:p.y-30,s:'내공이 모자라다',c:'#aab4c8',small:1});return false}}else R.nq-=c;runSkill(W,M,A.S,'art');W.ev.push({k:'text',x:p.x,y:p.y-34,s:A.n,c:'#ffe08a'});return true}
+function rgFinCast(W){const R=W.run,M=W.party[W.act],p=W.pl;if(!R.fin||R.fg<RG_FG)return false;R.fg=0;const F=RG_FIN[R.fin];runSkill(W,M,F.S,'art');W.ev.push({k:'text',x:p.x,y:p.y-44,s:'필살 · '+F.n,c:'#ff9ad0',big:1});W.ev.push({k:'shake',v:6});W.slow=.35;return true}
+const rgFg=(R,n)=>{if(R.fin)R.fg=Math.min(RG_FG,R.fg+n)};
 function rgPre(W,dt,I){const R=W.run,p=W.pl,m=R.mod;if(W.over)return;
+  if(I.fin){I.fin=false;R.qFin=.4}if(R.qFin>0){R.qFin-=dt;if(p.st==='idle'&&!R.pick){R.qFin=0;rgFinCast(W)}}
+  if(m.stillNq&&!p.mvg&&p.st==='idle')R.nq=Math.min(R.nqMax,R.nq+m.stillNq*dt);
+  if(R.gg==='g_yeonhwan'&&R.dgCh<1){R.dgChT-=dt;if(R.dgChT<=0)R.dgCh=1}
   if(I.artSel){I.artSel=false;if(R.arts.length>1)R.sel=(R.sel+1)%R.arts.length}
   if(I.art){I.art=false;R.qArt=.4}if(R.qArt>0){R.qArt-=dt;if(p.st==='idle'&&!R.pick){R.qArt=0;rgCast(W)}}
   if(m.nqRegen)R.nq=Math.min(R.nqMax,R.nq+m.nqRegen*dt);if(R.dgT>0)R.dgT-=dt;
-  if(p.st==='dodge'){if(!R.dgOn){R.dgOn=true;p.dodgeCd*=m.dgCd||1;if(m.afterDodge)R.dgT=2.4;
+  if(p.st==='dodge'){if(!R.dgOn){R.dgOn=true;p.dodgeCd*=m.dgCd||1;if(m.afterDodge)R.dgT=2.4;if(R.gg)rgDodge(W);
       if(m.dodgeWave){const M=W.party[W.act],f=nearestFoe(W,p.x,p.y,150),a=f?Math.atan2(f.y-p.y,f.x-p.x):Math.atan2(p.fy,p.fx);pShot(W,{spd:280,rng:150,r:10,mul:m.dodgeWave,pierce:2},a,W.act,'art')}}}
   else R.dgOn=false}
+/* 경공: 회피가 시작될 때 한 번 */
+function rgDodge(W){const R=W.run,p=W.pl,M=W.party[W.act],mi=W.act,g=R.gg,x0=p.x,y0=p.y,e={mi,src:'art',echo:1,rg:1};
+  if(g==='g_chukji'){for(let i=0;i<11;i++){if(solid(W,p.x+p.fx*6,p.y+p.fy*6,5))break;p.x+=p.fx*6;p.y+=p.fy*6}p.vx*=.25;p.vy*=.25;p.inv=Math.max(p.inv,.3);W.ev.push({k:'ghost',x:x0,y:y0,art:M.c.art,T:.3});W.ev.push({k:'line',x:x0,y:y0-5,x2:p.x,y2:p.y-5,c:'#8fe0d0',w:2})}
+  else if(g==='g_yeonhwan'){if(R.dgCh>0){R.dgCh=0;R.dgChT=1.6;p.dodgeCd=.06}}
+  else if(g==='g_janyeong'){W.ev.push({k:'ghost',x:x0,y:y0,art:M.c.art,T:.5});W.later.push({t:.5,f:()=>{W.ev.push({k:'ring',x:x0,y:y0,r:42,c:'#8fe0d0',t:.25});for(const f of foesIn(W,x0,y0,42))hurtFoe(W,f,1.6,Object.assign({stag:1},e))}})}
+  else if(g==='g_dapseol'){p.inv=Math.max(p.inv,.5);W.later.push({t:.18,f:()=>{for(const f of foesIn(W,(x0+p.x)/2,(y0+p.y)/2,30))hurtFoe(W,f,1.3,Object.assign({stag:1},e))}})}
+  else if(g==='g_eopung'){M.bHaste=Math.max(M.bHasteT>0?M.bHaste:0,.3);M.bHasteT=Math.max(M.bHasteT,2)}
+  else if(g==='g_noegwang'){W.later.push({t:.22,f:()=>{W.ev.push({k:'line',x:x0,y:y0-5,x2:p.x,y2:p.y-5,c:'#ffe45a',w:6});segHit(W,M,x0,y0-5,p.x,p.y-5,20,1.5,Object.assign({stun:.5},e),'art')}})}}
 function rgMul(W,M,f,o,src){const R=M.rg,m=R.mod,p=W.pl;let k=1;
   if(src==='art')k*=1+(m.artB||0);if(m.lowHp)k*=1+m.lowHp*(1-M.hp/M.max);if(m.fullHp&&M.hp>=M.max*.9)k*=1+m.fullHp;if(m.boss&&f.e.boss)k*=1+m.boss;
   const ps=f.psnT>0,bl=f.bldT>0;if(m.vsPsn&&ps)k*=1+m.vsPsn;if(m.vsBleed&&bl)k*=1+m.vsBleed;if(m.vsBoth&&ps&&bl)k*=1+m.vsBoth;if(m.vsCold&&(f.slowT>0||f.frzT>0))k*=1+m.vsCold;if(m.vsStun&&f.stunT>0)k*=1+m.vsStun;
   if(m.afterDodge&&R.dgT>0)k*=1+m.afterDodge;if(m.first&&!f.touched)k*=1+m.first;if(m.goldDmg)k*=1+Math.min(.3,m.goldDmg*Math.floor(R.gold/100));if(m.shieldDmg&&p.shield>0)k*=1+m.shieldDmg;return k}
-function rgHit(W,M,f,o,src,dmg,crit){if(o.echo||o.rg)return;const R=M.rg,m=R.mod,mi=o.mi==null?W.act:o.mi,e={mi,src:'art',echo:1,rg:1};
+function rgHit(W,M,f,o,src,dmg,crit){if(o.echo||o.rg)return;rgFg(M.rg,src==='atk'?1.2:.8);const R=M.rg,m=R.mod,mi=o.mi==null?W.act:o.mi,e={mi,src:'art',echo:1,rg:1};
   if(m.psnHit&&W.rng()<m.psnHit){f.psnD=Math.max(f.psnT>0?f.psnD:0,M.atk*M.dmB*.3);f.psnT=Math.max(f.psnT,5)}
   if(m.slowHit&&W.rng()<m.slowHit){f.slow=Math.max(f.slowT>0?f.slow:0,f.e.boss?.15:.3);f.slowT=Math.max(f.slowT,3)}
   if(crit&&m.bleedCrit){f.bldD=Math.max(f.bldT>0?f.bldD:0,M.atk*M.dmB*.35);f.bldT=Math.max(f.bldT,5)}
@@ -254,11 +317,11 @@ function rgHit(W,M,f,o,src,dmg,crit){if(o.echo||o.rg)return;const R=M.rg,m=R.mod
   if(crit&&m.critChain&&!(R.chainT>W.t)){R.chainT=W.t+.25;let g=null,bd=70;for(const q of W.foes){if(q.dead||q===f||q.st==='spawn')continue;const d=hyp(q.x-f.x,q.y-f.y);if(d<bd){bd=d;g=q}}
     if(g){W.ev.push({k:'line',x:f.x,y:f.y-6,x2:g.x,y2:g.y-6,c:'#b8e08a',w:2});hurtFoe(W,g,m.critChain,e)}}
   if(m.thunder){R.hitN++;if(R.hitN>=8){R.hitN=0;W.ev.push({k:'line',x:f.x,y:f.y-90,x2:f.x,y2:f.y,c:'#ffe45a',w:5});W.ev.push({k:'ring',x:f.x,y:f.y,r:38,c:'#ffe45a',t:.25});for(const g of foesIn(W,f.x,f.y,38))hurtFoe(W,g,m.thunder,Object.assign({stun:m.thunderStun?.8:0},e))}}}
-function rgKill(W,f,M){const R=W.run,m=R.mod;R.kills++;if(!f.e.boss)rgGold(W,2+R.floor+(f.elite?6:0),f.x,f.y);const mi=Math.max(0,W.party.indexOf(M||W.party[W.act])),e={mi,src:'art',echo:1,rg:1};
+function rgKill(W,f,M){const R=W.run,m=R.mod;R.kills++;rgFg(R,f.e.boss?30:6);if(m.killNq)R.nq=Math.min(R.nqMax,R.nq+m.killNq);if(!f.e.boss)rgGold(W,2+R.floor+(f.elite?6:0),f.x,f.y);const mi=Math.max(0,W.party.indexOf(M||W.party[W.act])),e={mi,src:'art',echo:1,rg:1};
   if(m.coldKillNq&&(f.slowT>0||f.frzT>0))R.nq=Math.min(R.nqMax,R.nq+m.coldKillNq);
   if(m.killBoom){const x=f.x,y=f.y;W.later.push({t:.12,f:()=>{W.ev.push({k:'ring',x,y,r:44,c:'#ff6a7a',t:.3,fill:1});for(const g of foesIn(W,x,y,44))hurtFoe(W,g,m.killBoom,e)}})}
   if(m.psnBoom&&f.psnT>0){const x=f.x,y=f.y,D=f.psnD;W.ev.push({k:'ring',x,y,r:56,c:'#8fe36a',t:.35});for(const g of foesIn(W,x,y,56)){if(g===f)continue;g.psnD=Math.max(g.psnT>0?g.psnD:0,D);g.psnT=Math.max(g.psnT,5);hurtFoe(W,g,.5,e)}}}
-function rgJust(W,M){const R=M.rg,m=R.mod;if(m.justNq)R.nq=Math.min(R.nqMax,R.nq+m.justNq);if(m.justHeal)healM(W,M,M.max*m.justHeal)}
+function rgJust(W,M){const R=M.rg,m=R.mod;rgFg(R,8);if(m.justNq)R.nq=Math.min(R.nqMax,R.nq+m.justNq);if(m.justHeal)healM(W,M,M.max*m.justHeal)}
 function rgHurt(W,M,dmg,sx,sy){const R=M.rg,m=R.mod,p=W.pl;if(dmg<=0)return dmg;
   if(R.ward>0){R.ward=0;W.ev.push({k:'text',x:p.x,y:p.y-26,s:'금강부동',c:'#f0b060'});return 0}
   if(m.thorns&&!(R.thT>W.t)){R.thT=W.t+.8;const mi=W.act;W.later.push({t:.05,f:()=>{W.ev.push({k:'ring',x:p.x,y:p.y,r:46,c:'#f0b060',t:.25});for(const g of foesIn(W,p.x,p.y,46))hurtFoe(W,g,m.thorns,{mi,src:'art',echo:1,rg:1,stag:1})}})}
@@ -267,7 +330,7 @@ function rgHurt(W,M,dmg,sx,sy){const R=M.rg,m=R.mod,p=W.pl;if(dmg<=0)return dmg;
 
 /* ── 시험용 봇의 길잡이: 고를 것은 첫째를 고르고, 볼일(상자·쉼터·계단)을 본 뒤, 안 가 본 방 → 우두머리 방으로 ── */
 function rgBotGoal(W){const R=W.run,m=W.map,rm=R.rooms[R.cur];if(R.pick)rgTake(W,0);
-  if(R.arts.length&&R.nq>=rgCost(W,RG_ART[R.arts[R.sel]])&&W.foes.some(f=>!f.dead))R.botArt=1;
+  
   const s=m.spots&&m.spots.find(q=>q.k!=='shop'&&!(q.k==='stairs'&&R.rooms.some(r=>!r.clr&&(r.type==='fight'||r.type==='elite')&&r.known)));
   if(s){if(hyp(W.pl.x-s.x,W.pl.y-s.y)<26){const k=rgUse(W);if(k==='rest'){const a=rgAllies(W);rgRest(W,a[0]||(W.party.some(M=>M.hp<M.max*.6)?'heal':'train'))}return null}return[s.x,s.y+12]}
   if(rm.type==='shop'&&rm.goods)rm.goods.forEach((g,i)=>{if(g.t==='item')rgBuy(W,i)});
