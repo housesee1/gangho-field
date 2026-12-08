@@ -423,10 +423,11 @@ function rgHit(W,M,f,o,src,dmg,crit){if(o.echo||o.rg)return;rgFg(M.rg,src==='atk
   if(crit&&m.critChain&&!(R.chainT>W.t)){R.chainT=W.t+.25;let g=null,bd=70;for(const q of W.foes){if(q.dead||q===f||q.st==='spawn')continue;const d=hyp(q.x-f.x,q.y-f.y);if(d<bd){bd=d;g=q}}
     if(g){W.ev.push({k:'line',x:f.x,y:f.y-6,x2:g.x,y2:g.y-6,c:'#b8e08a',w:2});hurtFoe(W,g,m.critChain,e)}}
   if(m.thunder){R.hitN++;if(R.hitN>=8){R.hitN=0;W.ev.push({k:'line',x:f.x,y:f.y-90,x2:f.x,y2:f.y,c:'#ffe45a',w:5});W.ev.push({k:'ring',x:f.x,y:f.y,r:38,c:'#ffe45a',t:.25});for(const g of foesIn(W,f.x,f.y,38))hurtFoe(W,g,m.thunder,Object.assign({stun:m.thunderStun?.8:0},e))}}}
-function rgKill(W,f,M){const R=W.run,m=R.mod;R.kills++;rgFg(R,f.e.boss?30:6);if(m.killNq)R.nq=Math.min(R.nqMax,R.nq+m.killNq);if(!f.e.boss)rgGold(W,2+R.floor+(f.elite?6:0),f.x,f.y);const mi=Math.max(0,W.party.indexOf(M||W.party[W.act])),e={mi,src:'art',echo:1,rg:1};
+function rgKill(W,f,M){if(f.rgK)return;f.rgK=1;const R=W.run,m=R.mod;R.kills++;rgFg(R,f.e.boss?30:6);if(m.killNq)R.nq=Math.min(R.nqMax,R.nq+m.killNq);if(!f.e.boss)rgGold(W,2+R.floor+(f.elite?6:0),f.x,f.y);const mi=Math.max(0,W.party.indexOf(M||W.party[W.act])),e={mi,src:'art',echo:1,rg:1};
   if(m.coldKillNq&&(f.slowT>0||f.frzT>0))R.nq=Math.min(R.nqMax,R.nq+m.coldKillNq);
   if(m.killBoom){const x=f.x,y=f.y;W.later.push({t:.12,f:()=>{W.ev.push({k:'ring',x,y,r:44,c:'#ff6a7a',t:.3,fill:1});for(const g of foesIn(W,x,y,44))hurtFoe(W,g,m.killBoom,e)}})}
-  if(m.psnBoom&&f.psnT>0){const x=f.x,y=f.y,D=f.psnD;W.ev.push({k:'ring',x,y,r:56,c:'#8fe36a',t:.35});for(const g of foesIn(W,x,y,56)){if(g===f)continue;g.psnD=Math.max(g.psnT>0?g.psnD:0,D);g.psnT=Math.max(g.psnT,5);hurtFoe(W,g,.5,e)}}}
+  // 독 폭발도 조금 뒤에 터뜨린다. 그 자리에서 바로 터뜨리면, 옆의 적이 죽으며 다시 이쪽(아직 '죽음' 표시 전)을 때려 끝없이 되돌았다 → 게임이 멈췄다(12/8 밤 사용자 신고)
+  if(m.psnBoom&&f.psnT>0){const x=f.x,y=f.y,D=f.psnD;W.later.push({t:.1,f:()=>{W.ev.push({k:'ring',x,y,r:56,c:'#8fe36a',t:.35});for(const g of foesIn(W,x,y,56)){if(g===f||g.dead)continue;g.psnD=Math.max(g.psnT>0?g.psnD:0,D);g.psnT=Math.max(g.psnT,5);hurtFoe(W,g,.5,e)}}})}}
 function rgJust(W,M){const R=M.rg,m=R.mod;rgFg(R,8);if(m.justNq)R.nq=Math.min(R.nqMax,R.nq+m.justNq);if(m.justHeal)healM(W,M,M.max*m.justHeal)}
 function rgHurt(W,M,dmg,sx,sy){const R=M.rg,m=R.mod,p=W.pl;if(dmg<=0)return dmg;
   if(R.ward>0){R.ward=0;W.ev.push({k:'text',x:p.x,y:p.y-26,s:'금강부동',c:'#f0b060'});return 0}
@@ -451,3 +452,4 @@ function rgPath(W,gx,gy){const m=W.map,p=W.pl,w=m.w,h=m.h,cl=(v,n)=>Math.max(0,M
   const blk=k=>{const t=m.gt[k];return t===6||t===3},prev=new Int32Array(w*h).fill(-1),q=[ty*w+tx];prev[q[0]]=q[0];
   for(let i=0;i<q.length;i++){const c=q[i],x=c%w,y=(c/w)|0;if(x===sx&&y===sy)break;for(const e of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+e[0],ny=y+e[1];if(nx<0||ny<0||nx>=w||ny>=h)continue;const k=ny*w+nx;if(prev[k]>=0||blk(k))continue;prev[k]=c;q.push(k)}}
   const n=prev[sy*w+sx];if(n<0)return[gx,gy];return n===ty*w+tx?[gx,gy]:[(n%w)*TS+8,((n/w)|0)*TS+8]}
+const rgMemberT=rgMember,rgTeamT=rgTeam;

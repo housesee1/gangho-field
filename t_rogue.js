@@ -29,6 +29,10 @@ for(const c of A.RG_COMBO)ok(A.rgItem(c[0])&&A.rgItem(c[1]),'조합 '+c[2]);for(
  const M=W.party[0];M.qi=100;let seen=false,I={mx:0,my:0};I.ult=true;for(let n=0;n<60*8&&!seen;n++){A.step(W,1/60,I);I.ult=false;for(const e of W.ev)if(e.k==='text'&&String(e.s).startsWith('필살'))seen=true;W.ev.length=0}ok(seen,'궁극기를 쓰면 필살기가 이어서 나간다');ok(R.nq<R.nqMax,'필살기는 내공을 쓴다');
  R.nq=0;M.qi=100;seen=false;I.ult=true;for(let n=0;n<60*8;n++){A.step(W,1/60,I);I.ult=false;for(const e of W.ev)if(e.k==='text'&&String(e.s).startsWith('필살'))seen=true;W.ev.length=0}ok(!seen,'내공이 모자라면 필살기는 이어지지 않는다');
  R.fin=null;M.qi=100;seen=false;I.ult=true;for(let n=0;n<60*6;n++){A.step(W,1/60,I);I.ult=false;for(const e of W.ev)if(e.k==='text'&&String(e.s).startsWith('필살'))seen=true;W.ev.length=0}ok(!seen,'필살기가 없으면 궁극기만 나간다')}
+// 독 폭발이 끝없이 되돌지 않는다(12/8 밤: 독 4개 시너지로 게임이 멈췄다 — 옆의 적이 죽으며 서로를 다시 때렸음)
+{const {W}=run(6,{rogue:'heukryeon',mins:.01}),R=W.run;for(const id of ['dokchim','dokni','mandok','bugol','pokhyeol'])A.rgGain(W,id);ok(R.mod.psnBoom,'독 4개 시너지');
+ W.foes.length=0;const p=W.pl,k=Object.keys(A.ENEMY).find(q=>!A.ENEMY[q].boss);for(let i=0;i<4;i++)A.addFoe(W,k,p.x+20+i*6,p.y,false,1);for(const f of W.foes){f.st='idle';f.psnT=5;f.psnD=5;f.hp=1}
+ let err=null;try{A.hurtFoe(W,W.foes[0],5,{});for(let n=0;n<90;n++){A.step(W,1/60,{mx:0,my:0});W.ev.length=0}}catch(e){err=e}ok(!err,'독 폭발로 멈추지 않는다 '+(err?err.message:''));ok(R.kills===4&&R.gold<200,'넷이 한 번씩만 쓰러진다 (처치 '+R.kills+', 은자 '+R.gold+')')}
 // 던전 안 사람: 문파마다 인사말·제안이 있고, 제안과 길손의 일이 오류 없이 돈다
 for(const sk in A.SECT)ok(A.RG_HI[sk]&&A.RG_BOON[sk],'문파 말·제안 '+sk);
 for(const sk in A.SECT){const {W}=run(4,{rogue:'maeseolhwa',mins:.01}),R=W.run,rm=R.rooms.find(r=>r.type==='rest');rm.npc=sk+'3';R.cur=rm.i;const a0=W.party[0].atk,g0=R.gold;A.rgBoon(W);ok(isFinite(W.party[0].atk)&&isFinite(R.gold)&&R.nqMax>0,'제안 '+sk)}
