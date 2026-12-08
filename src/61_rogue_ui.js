@@ -1,11 +1,12 @@
 /* ── 로그라이크 시험판 화면(12/8). ROGUE 빌드(rogue.html)에서만 돈다. 계산은 60_rogue.js ──
-   기록은 이 기기에만(gf_rogue_v1). 기존 게임의 기록(gf_save_v2)과 서버(field/{uid})는 읽지도 쓰지도 않는다.
+   기록: 기기에는 gf_rogue_v1(기존 게임의 gf_save_v2 는 건드리지 않는다). 서버는 강호열전 것을 그대로 쓴다(12/8 사용자) — 같은 로그인, 같은 문서 field/{uid} 의 rg·rgt 칸(55_cloud.js).
    객잔(인물 고르기·초빙·단련·도감) → 한 판 → 결과 → 객잔. 판 도중에 닫으면 그 판은 사라진다(저장하지 않음) */
 const RG_SAVE='gf_rogue_v1',RG_TIER=['','#c8ccd4','#8fd0ff','#ffd24a'],RG_TN=['','흔함','귀함','절세'];
 let rgSv=null,rgSel=null,rgTab='go';
 function rgLoad(){try{const o=JSON.parse(localStorage.getItem(RG_SAVE));if(o&&o.rv===1){rgSv=o;return{v:2,own:o.own,team:o.team,tix:o.tix,pity:o.pity,pullN:o.pullN,pick:o.pick,shard:o.shard,inv:{insight:o.insight||0}}}}catch(e){}rgSv=null;return null}
-function rgSave(){if(!W||!W.rgm)return;const own=W.run&&W.run.rogue?W.run.own0:W.own,o={rv:1,own:{},team:W.run&&W.run.rogue?W.run.team0:W.team,tix:W.tix,pity:W.pity,pullN:W.pullN,pick:W.pick,shard:W.shard,insight:W.inv.insight||0,rgm:W.rgm};
-  for(const id in own)o.own[id]={brk:own[id].brk};try{localStorage.setItem(RG_SAVE,JSON.stringify(o))}catch(e){}}
+function rgSaveObj(){const own=W.run&&W.run.rogue?W.run.own0:W.own,o={rv:1,own:{},team:W.run&&W.run.rogue?W.run.team0:W.team,tix:W.tix,pity:W.pity,pullN:W.pullN,pick:W.pick,shard:W.shard,insight:W.inv.insight||0,rgm:W.rgm};
+  for(const id in own)o.own[id]={brk:own[id].brk};return o}
+function rgSave(){if(!W||!W.rgm)return;try{localStorage.setItem(RG_SAVE,JSON.stringify(rgSaveObj()))}catch(e){}}
 const rgEl=(tag,id,cls,html)=>{const e=document.createElement(tag);if(id)e.id=id;if(cls)e.className=cls;if(html)e.innerHTML=html;return e};
 function rgBoot(){rgMeta(W,rgSv&&rgSv.rgm);for(const t of TIPS)if(!['fight','dodge','skill','ult','swap'].includes(t[0]))W.hints[t[0]]=1;
   const st=document.createElement('style');st.textContent=`
@@ -29,8 +30,8 @@ function rgBoot(){rgMeta(W,rgSv&&rgSv.rgm);for(const t of TIPS)if(!['fight','dod
   const bs=rgEl('button','bArtSel','ab','<span>바꿈</span>');$('pad').appendChild(bs);bindBtn('bArtSel',()=>{I.artSel=true});
   const bu=rgEl('button','rgUse','pri','');$('acts').appendChild(bu);bu.addEventListener('click',rgDo);
   for(const id of ['pRgHub','pRgPull','pRgPick','pRgShop','pRgRest','pRgEnd','pRgInfo'])app.appendChild(rgEl('div',id,'panel','<div class="box" id="'+id+'B"></div>'));
-  for(const id of ['bMap','bBook','bTeam','tLogin','xp'])if($(id))$(id).style.display='none';
-  $('go').textContent='객잔으로';$('tInfo').textContent='로그라이크 시험판 · 기록은 이 기기에만 남는다';{const s=document.querySelector('.tlogo span');if(s)s.textContent='江湖列傳 · 로그라이크 시험판'}
+  for(const id of ['bMap','bBook','bTeam','xp'])if($(id))$(id).style.display='none';
+  $('go').textContent='객잔으로';$('tInfo').textContent='로그라이크 시험판 · 로그인하면 기록이 서버에도 남는다';{const s=document.querySelector('.tlogo span');if(s)s.textContent='江湖列傳 · 로그라이크 시험판'}
   addEventListener('keydown',e=>{if(e.repeat||!W.run||!W.run.rogue)return;const k=e.key.length===1?e.key.toLowerCase():e.key;if(k==='f')I.art=true;else if(k==='g')I.artSel=true;else if(k==='c'||k==='Enter'){if(!paused)rgDo()}else if(k==='Tab'){e.preventDefault();if(!paused)rgInfo()}});
   rgSave()}
 const rgOwn=()=>W.run&&W.run.rogue?W.run.own0:W.own;
@@ -40,7 +41,7 @@ function rgItemH(id,R){const A=rgItem(id),art=rgIsArt(id);return `<b style="colo
 function rgStatH(c){const S=RG_STAR[c.star]||1,rows=[['체력',c.hp*S/1650],['공격',c.atk*S/135],['방어',c.def/62],['내공',rgNq0(c)/135],['속도',(c.spd-52)/20]];
   return '<div class="rgs">'+rows.map(r=>`<span>${r[0]}</span><div class="bar"><i style="width:${Math.round(Math.min(1,Math.max(.05,r[1]))*100)}%"></i></div>`).join('')+'</div>'}
 function rgHub(){const G=W.rgm,own=W.own,ids=CHAR_IDS.filter(id=>own[id]);if(!rgSel||!own[rgSel])rgSel=ids[0];
-  let h=`<h1>객잔</h1><p class="mats">초빙패 <b>${W.tix}</b> · 심득 <b>${G.ins}</b></p><p class="sub">지금까지 ${G.runs}판 · 끝까지 깬 횟수 ${G.wins} · 가장 멀리 간 곳 ${G.best>RG_FLOORS?'끝':G.best?G.best+'층':'없음'}</p>
+  let h=`<h1>객잔</h1><p class="mats">초빙패 <b>${W.tix}</b> · 심득 <b>${G.ins}</b></p><p class="sub"><a id="rgLog" style="color:#8fd0ff;text-decoration:underline">${cloudAuth()?cloudAuth().id+' 로그인 중 · 서버에 저장':'로그인하면 서버에 저장된다'}</a><br>지금까지 ${G.runs}판 · 끝까지 깬 횟수 ${G.wins} · 가장 멀리 간 곳 ${G.best>RG_FLOORS?'끝':G.best?G.best+'층':'없음'}</p>
   <div class="row3">${[['go','출발'],['pull','초빙'],['up','단련'],['dex','도감']].map(t=>`<button data-t="${t[0]}" class="${rgTab===t[0]?'pri':''}">${t[1]}</button>`).join('')}</div>`;
   if(rgTab==='go'){const c=CHARS[rgSel],M=own[rgSel];
     h+=`<div class="rgc">${ids.map(id=>`<button data-c="${id}" class="${id===rgSel?'pri':''}"><div class="sp" style="background-image:url(${IMG[CHARS[id].art]})"></div><small style="color:${CHARS[id].c}">${CHARS[id].n}</small></button>`).join('')}</div>
@@ -59,6 +60,7 @@ function rgHub(){const G=W.rgm,own=W.own,ids=CHAR_IDS.filter(id=>own[id]);if(!rg
   for(const b of B.querySelectorAll('[data-c]'))b.addEventListener('click',()=>{rgSel=b.dataset.c;const t=$('pRgHub').scrollTop;rgHub();$('pRgHub').scrollTop=t});
   for(const b of B.querySelectorAll('[data-u]'))b.addEventListener('click',()=>{if(rgUpBuy(W,b.dataset.u)){takeEvents(W);rgHub()}});
   for(const b of B.querySelectorAll('[data-n]'))b.addEventListener('click',()=>{const r=rgPull(W,+b.dataset.n);takeEvents(W);if(!r)return;const ch=r.filter(x=>x.t==='char');if(ch.length){show(null);paused=true;gachaShow(ch,()=>rgPullShow(r))}else rgPullShow(r)});
+  $('rgLog').addEventListener('click',()=>{clFromTitle=false;cloudAuth()?openAccount():openLogin()});
   if($('rgGo'))$('rgGo').addEventListener('click',()=>{if(!rgStart(W,rgSel))return;takeEvents(W);buildHud();show(null);rgMini();toast('1층 — 문으로 나가 방을 돌아라',2.4)})}
 function rgPullShow(r){const line=x=>x.t==='char'?`<div class="rgl"><b style="color:${CHARS[x.id].c}">${CHARS[x.id].n}</b> <span class="sub">${CHARS[x.id].sect}</span><small style="color:#ffd24a">${x.res==='new'?'새 인물!':x.res==='brk'?'한계돌파 '+x.brk+'단계':'돌파가 다 찼다 — 심득 +'+x.n}</small></div>`:x.t==='item'?`<div class="rgl"><span class="sub">해금</span> ${rgItemH(x.id)}</div>`:`<div class="rgl"><b>심득 +${x.n}</b><small>열 것이 더 없다</small></div>`;
   $('pRgPullB').innerHTML=`<h1>초빙 결과</h1>${r.map(line).join('')}<button class="pri" id="rgPX">확인</button>`;show('pRgPull');$('pRgPull').scrollTop=0;$('rgPX').addEventListener('click',()=>{rgTab='pull';rgHub()})}

@@ -21,13 +21,15 @@ async function cloudToken(){const a=cloudAuth();if(!a)throw new Error('NOAUTH');
   const j=await fbFetch(FBTOK+'?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(a.rt)});
   a.tok=j.id_token;a.rt=j.refresh_token||a.rt;a.exp=Date.now()+(+j.expires_in||3600)*1000-60000;cloudSet(a);return a.tok}
 async function cloudGet(){const a=cloudAuth(),tok=await cloudToken();let j;try{j=await fbFetch(FBDOC+a.uid,{headers:{Authorization:'Bearer '+tok}})}catch(e){if(/^(NOT_FOUND|404)/.test(e.message))return null;throw e}
-  const f=j&&j.fields||{};if(!f.data)return null;return{data:f.data.stringValue,t:+(f.t&&f.t.integerValue)||0,n:+(f.n&&f.n.integerValue)||0,lv:+(f.lv&&f.lv.integerValue)||0}}
+  const f=j&&j.fields||{};if(ROGUE){if(!f.rg)return null;const o=JSON.parse(f.rg.stringValue),s=svInfo(o);return{data:f.rg.stringValue,t:+(f.rgt&&f.rgt.integerValue)||0,n:s.n,lv:s.lv}}if(!f.data)return null;return{data:f.data.stringValue,t:+(f.t&&f.t.integerValue)||0,n:+(f.n&&f.n.integerValue)||0,lv:+(f.lv&&f.lv.integerValue)||0}}
 async function cloudPut(str,info){const a=cloudAuth(),tok=await cloudToken(),t=Date.now();
+  // 로그라이크 시험판: 같은 문서(field/<uid>)의 다른 칸(rg·rgt)에만 쓴다 — updateMask 로 그 칸만 바꾸므로 기존 게임의 기록(data)은 그대로 남는다. (기존 게임이 저장하면 문서를 통째로 바꾸므로 rg 칸은 사라진다 → 시험판이 다음에 저장할 때 다시 올린다)
+  if(ROGUE){await fbFetch(FBDOC+a.uid+'?updateMask.fieldPaths=rg&updateMask.fieldPaths=rgt',{method:'PATCH',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({fields:{rg:{stringValue:str},rgt:{integerValue:String(t)}}})});const b=cloudAuth();if(b){b.rsync=t;cloudSet(b)}return t}
   await fbFetch(FBDOC+a.uid,{method:'PATCH',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({fields:{data:{stringValue:str},t:{integerValue:String(t)},n:{integerValue:String(info.n)},lv:{integerValue:String(info.lv)},id:{stringValue:a.id}}})});
   const b=cloudAuth();if(b){b.sync=t;cloudSet(b)}return t}
 const FBRANK=FBDOC.replace('/field/','/rank/');let rankSent='';
 /* 순위표: rank/<uid> 문서에 아이디·역대 최고 층·이번 주 최고 층·경지(rm)·합동 토벌 주간 점수(rd, 주 rdk)·지난주 기록(주 pwk, 층 pwbest, 토벌 prd)을 적는다. 지난주 순위는 이 지난주 기록으로 매긴다(새 주에 아직 안 들어온 사람은 wk·rdk 가 지난주 그대로라 그 값을 쓴다)(본인만 쓴다, 로그인한 사람은 모두 읽는다) */
-async function rankPut(){const a=cloudAuth();if(!a||!W)return;const wk=W.tower.wk.k===W.week.k?W.tower.wk.best:0,rd=raidScore(W),lw=prevWeek(W.week.k),pw=towerPrev(W),prd=raidPrev(W),sig=[W.tower.best,W.week.k,wk,W.realm|0,rd,pw,prd].join();if(sig===rankSent||(!W.tower.best&&!wk&&!rd&&!pw&&!prd))return;const tok=await cloudToken();
+async function rankPut(){const a=cloudAuth();if(!a||!W||ROGUE)return;const wk=W.tower.wk.k===W.week.k?W.tower.wk.best:0,rd=raidScore(W),lw=prevWeek(W.week.k),pw=towerPrev(W),prd=raidPrev(W),sig=[W.tower.best,W.week.k,wk,W.realm|0,rd,pw,prd].join();if(sig===rankSent||(!W.tower.best&&!wk&&!rd&&!pw&&!prd))return;const tok=await cloudToken();
   await fbFetch(FBRANK+a.uid,{method:'PATCH',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({fields:{id:{stringValue:a.id},best:{integerValue:String(W.tower.best)},wk:{stringValue:W.week.k},wbest:{integerValue:String(wk)},rm:{integerValue:String(W.realm|0)},rd:{integerValue:String(rd)},rdk:{stringValue:W.week.k},pwk:{stringValue:lw},pwbest:{integerValue:String(pw)},prd:{integerValue:String(prd)},t:{integerValue:String(Date.now())}}})});rankSent=sig}
 async function rankList(){const tok=await cloudToken(),j=await fbFetch(FBRANK.slice(0,-1)+'?pageSize=300',{headers:{Authorization:'Bearer '+tok}});
   return(j.documents||[]).map(d=>{const f=d.fields||{};return{uid:d.name.split('/').pop(),id:f.id&&f.id.stringValue||'?',best:+(f.best&&f.best.integerValue)||0,wk:f.wk&&f.wk.stringValue||'',wbest:+(f.wbest&&f.wbest.integerValue)||0,rm:Math.min(8,+(f.rm&&f.rm.integerValue)||0),rd:+(f.rd&&f.rd.integerValue)||0,rdk:f.rdk&&f.rdk.stringValue||'',pwk:f.pwk&&f.pwk.stringValue||'',pwbest:+(f.pwbest&&f.pwbest.integerValue)||0,prd:+(f.prd&&f.prd.integerValue)||0,t:+(f.t&&f.t.integerValue)||0}})}
@@ -41,11 +43,11 @@ async function cloudPush(quiet){if(!cloudAuth()||clBusy||clHold||!W)return false
 /* 기기에 저장될 때마다 불린다: 1분에 한 번까지만 서버에 올린다 */
 function cloudTouch(){if(!cloudAuth()||clTimer||clHold)return;clTimer=setTimeout(()=>{clTimer=null;cloudPush(true)},Math.max(4000,60000-(Date.now()-clLast)))}
 /* 서버 기록을 이 기기에 덮어쓰고 다시 연다 */
-function cloudLoad(rem){clHold=true;try{const o=JSON.parse(rem.data);if(!o||o.v!==2)throw 0;localStorage.setItem(SAVE,rem.data);const a=cloudAuth();if(a){a.sync=rem.t;cloudSet(a)}noSave=true;localStorage.setItem(SAVE,rem.data);location.reload();return true}catch(e){clHold=false;toast('서버의 기록을 읽지 못했다',3);return false}}
+function cloudLoad(rem){clHold=true;try{const o=JSON.parse(rem.data);if(ROGUE){if(!o||o.rv!==1)throw 0;localStorage.setItem(RG_SAVE,rem.data);const a=cloudAuth();if(a){a.rsync=rem.t;cloudSet(a)}noSave=true;location.reload();return true}if(!o||o.v!==2)throw 0;localStorage.setItem(SAVE,rem.data);const a=cloudAuth();if(a){a.sync=rem.t;cloudSet(a)}noSave=true;localStorage.setItem(SAVE,rem.data);location.reload();return true}catch(e){clHold=false;toast('서버의 기록을 읽지 못했다',3);return false}}
 function clBox(h){$('cloudBox').innerHTML=h;show('pCloud')}
-const clBack=()=>{if(clFromTitle)show('pIntro');else show(null);cloudBtn()};let clFromTitle=true;
+const clBack=()=>{if(clFromTitle)show('pIntro');else if(ROGUE&&W&&!W.run)rgHub();else show(null);cloudBtn()};let clFromTitle=true;
 /* 로그인 뒤: 서버 기록과 기기 기록을 맞춘다 */
-async function cloudSync(){let rem;try{rem=await cloudGet()}catch(e){toast(clMsg(e),4);clBack();return}const a=cloudAuth(),loc=saveObj(),li=svInfo(loc),fresh=li.n<=3&&li.lv<=1&&!loc.pullN&&!loc.clears&&!(loc.tower&&loc.tower.best);   // 막 시작한 빈 기록이면 묻지 않고 서버 것을 받는다
+async function cloudSync(){let rem;try{rem=await cloudGet()}catch(e){toast(clMsg(e),4);clBack();return}const a=cloudAuth(),loc=saveObj(),li=svInfo(loc),fresh=li.n<=3&&li.lv<=1&&!loc.pullN&&!loc.clears&&!(loc.tower&&loc.tower.best)&&!(loc.rgm&&loc.rgm.runs);   // 막 시작한 빈 기록이면 묻지 않고 서버 것을 받는다
   if(!rem){await cloudPush(true);toast(`${a.id}(으)로 로그인했다 · 이 기기의 기록을 서버에 올렸다`,3);clBack();return}
   if(fresh){cloudLoad(rem);return}
   clBox(`<p>서버에도, 이 기기에도 기록이 있다. <b style="color:#ff8a7a">고르지 않은 쪽은 덮어쓴다.</b></p>
@@ -67,10 +69,10 @@ function cloudBtn(){const a=cloudAuth();for(const id of ['tLogin','hLogin']){con
 /* 처음 열 때: 로그인 중이면 서버에 더 새 기록이 있는지 한 번 본다 */
 function cloudBoot(){cloudBtn();$('tLogin').onclick=()=>{clFromTitle=true;cloudAuth()?openAccount():openLogin()};$('hLogin').onclick=()=>{clFromTitle=false;cloudAuth()?openAccount():openLogin()};
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&cloudAuth()&&W){saveNow();cloudPush(true)}});
-  const a=cloudAuth();if(!a)return;cloudGet().then(rem=>{if(!rem||rem.t<=(a.sync||0)+5000)return;const li=svInfo(saveObj());
+  const a=cloudAuth();if(!a)return;cloudGet().then(rem=>{if(!rem||rem.t<=((ROGUE?a.rsync:a.sync)||0)+5000)return;const li=svInfo(saveObj());
     clBox(`<p>다른 기기에서 <b>${clWhen(rem.t)}</b>에 저장한 더 새 기록이 서버에 있다. <span class="sub">(동료 ${rem.n}명 · 최고 Lv.${rem.lv})</span><br><span class="sub">이 기기의 기록: 동료 ${li.n}명 · 최고 Lv.${li.lv}</span></p>
       <button class="pri" id="clY">서버의 기록을 불러온다</button><button id="clN">이 기기의 기록으로 계속한다<small>다음에 저장할 때 서버 기록을 덮어쓴다</small></button>`);
-    $('clY').onclick=()=>cloudLoad(rem);$('clN').onclick=()=>{const b=cloudAuth();b.sync=rem.t;cloudSet(b);show('pIntro')}}).catch(()=>{})}
+    $('clY').onclick=()=>cloudLoad(rem);$('clN').onclick=()=>{const b=cloudAuth();b[ROGUE?'rsync':'sync']=rem.t;cloudSet(b);show('pIntro')}}).catch(()=>{})}
 
-{const b0=boot;boot=async function(){await b0();if(!ROGUE)cloudBoot();sndBoot();if(ROGUE)rgBoot()}}
+{const b0=boot;boot=async function(){await b0();cloudBoot();sndBoot();if(ROGUE)rgBoot()}}
 boot();
