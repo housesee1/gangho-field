@@ -64,6 +64,8 @@ with sync_playwright() as p:
     pg.evaluate("rgGain(__W,'g_chukji');rgGain(__W,'s_soju');__W.run.arts=['geomgi','ilseom'];rgRecalc(__W)");pg.evaluate("(()=>{const m=__W.map;__W.pl.x=m.at.n[0];__W.pl.y=m.at.n[1]+6})()");pg.wait_for_timeout(100);x0=pg.evaluate("__W.pl.y");pg.keyboard.down('ArrowDown');pg.wait_for_timeout(60);pg.keyboard.press('k');pg.wait_for_timeout(120);pg.keyboard.up('ArrowDown')
     ok(pg.evaluate("__W.pl.y")-x0>40,'축지: 회피가 순간 이동');ok(pg.evaluate("__W.run.combos.includes('검기연환')"),'무공끼리 조합이 열린다')
     pg.keyboard.press('Tab');pg.wait_for_timeout(300);pg.screenshot(path=out+'10_info.png');ok(pg.evaluate("document.getElementById('pRgInfo').classList.contains('on')"),'보따리 창');pg.click('#rgXI')
+    # 바닥 그림은 방마다 따로 굽는다(예전에는 같은 그림을 돌려써서 문이 벽으로 보였다)
+    ok(pg.evaluate("(()=>{const R=__W.run,a=rgMapT(__W,R.rooms[0],null),b=rgMapT(__W,R.rooms[1],null);return a.gid!==b.gid&&ground(a)!==ground(b)&&a.gid.includes(String(R.seed))})()"),'방마다 바닥 그림이 따로다')
     # 숨은 방: 금 간 벽이 있는 방에서 무공을 쓰면 문이 드러난다 → 들어가 신물 조각
     pg.evaluate("(()=>{const R=__W.run,h=R.rooms.find(r=>r.sec);h.clr=1;rgEnter(__W,h.i,null);R.nq=R.nqMax})()");pg.wait_for_timeout(500);pg.keyboard.press('f');pg.wait_for_timeout(1800);pg.screenshot(path=out+'10_secret0.png')
     ok(pg.evaluate("__W.run.rooms[__W.run.cur].sec.f")==1,'깬 방에서 무공을 쓰면 숨은 문이 드러난다')

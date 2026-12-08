@@ -6,7 +6,8 @@ function loadImages(){return Promise.all(Object.keys(IMG).map(k=>new Promise(res
 function white(k){if(WH[k])return WH[k];const im=IM[k],c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);return WH[k]=c}
 function resize(){const box=cv.parentNode,w=box.clientWidth,h=box.clientHeight;SC=clamp(Math.round(w/195),2,5);VW=Math.ceil(w/SC);VH=Math.ceil(h/SC);
   cv.width=VW*ART;cv.height=VH*ART;cv.style.width=VW*SC+'px';cv.style.height=VH*SC+'px';cx.setTransform(ART,0,0,ART,0,0);cx.imageSmoothingEnabled=false}
-function ground(m){const id=m.room?'room_'+m.key:m.id;if(!GROUND[id])GROUND[id]=[bakeGround(m,0),bakeGround(m,1)];return GROUND[id]}
+const GROUND_RG=[];   // 로그라이크 방은 판·층·방·문마다 바닥이 다르다(m.gid). 예전에는 방 틀 이름(m.key)으로만 구워 둬서 문 위치가 다른 방이 같은 그림을 썼다 → 문이 벽으로 보였다(12/8 사용자 신고의 원인). 최근 8개만 남긴다
+function ground(m){const id=m.gid||(m.room?'room_'+m.key:m.id);if(!GROUND[id]){GROUND[id]=[bakeGround(m,0),bakeGround(m,1)];if(m.gid){GROUND_RG.push(id);while(GROUND_RG.length>8)delete GROUND[GROUND_RG.shift()]}}return GROUND[id]}
 function dirOf(dx,dy){return Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0)}
 function sprite(key,dir,fr,x,y,o){const im=o&&o.flash?white(key):IM[key];if(!im)return;const fw=im.width/3,fh=im.height/4,dw=fw/ART,dh=fh/ART;
   cx.drawImage(im,fr*fw,dir*fh,fw,fh,Math.round(x-dw/2),Math.round(y-dh+3-((o&&o.z)||0)),dw,dh)}
