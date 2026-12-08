@@ -140,7 +140,10 @@ function rgMini(){const R=W.run;if(!R||!R.rogue||!R.rooms)return;const cv=$('rgM
 /* ── 싸움터 위에 그리는 것(40_view.js 의 문 그리는 자리에서 부른다) ── */
 function rgDoor(W,d,shut,im,ox,oy){const R=W.run;
   if(shut){if(!im)return;if(d.side){for(let y=d.y;y<d.y+d.h;y+=14)cx.drawImage(im,d.x+(d.x?0:14)-ox,y+2-oy,16,14)}else for(let x=d.x;x<d.x+d.w;x+=16)cx.drawImage(im,x-ox,d.y+(d.dir==='n'?d.h-18:2)-oy,16,14);return}
-  if(!R||!R.rooms)return;const nb=R.rooms[R.rooms[R.cur].nb[d.dir]];if(!nb)return;const b=Math.sin(tick*5)*2,pos={n:[d.x+d.w/2,d.y+d.h+14+b],s:[d.x+d.w/2,d.y-4-b],w:[d.x+d.w+18+b,d.y+d.h/2+3],e:[d.x-18-b,d.y+d.h/2+3]}[d.dir];
+  if(!R||!R.rooms)return;const nb=R.rooms[R.rooms[R.cur].nb[d.dir]];if(!nb)return;
+  {const k=.16+.1*Math.sin(tick*4);cx.fillStyle='rgba(255,224,138,'+k.toFixed(3)+')';cx.fillRect(d.x-ox,d.y-oy,d.w,d.h);cx.fillStyle='#3a2a18';if(d.side){cx.fillRect(d.x-ox,d.y-3-oy,d.w,3);cx.fillRect(d.x-ox,d.y+d.h-oy,d.w,3)}else{cx.fillRect(d.x-3-ox,d.y-oy,3,d.h);cx.fillRect(d.x+d.w-ox,d.y-oy,3,d.h)}
+   const a={n:'▲',s:'▼',w:'◀',e:'▶'}[d.dir],o=(Math.sin(tick*6)+1)*2;txt(a,d.x+d.w/2-ox+(d.dir==='w'?-o:d.dir==='e'?o:0),d.y+d.h/2+4-oy+(d.dir==='n'?-o:d.dir==='s'?o:0),'#ffe08a',12)}
+  const b=Math.sin(tick*5)*2,pos={n:[d.x+d.w/2,d.y+d.h+14+b],s:[d.x+d.w/2,d.y-4-b],w:[d.x+d.w+18+b,d.y+d.h/2+3],e:[d.x-18-b,d.y+d.h/2+3]}[d.dir];
   const lab=nb.type==='fight'?(nb.clr?'지나온 방':'싸움터'):RG_TYPE[nb.type],col=nb.clr&&nb.type==='fight'?'#8b93a0':RG_MC[nb.type]==='#c2643f'?'#ffb08a':RG_MC[nb.type];txt(lab,pos[0]-ox,pos[1]-oy,col,9)}
 function rgSpots(W,ox,oy){if(W.locked)return;const b=Math.sin(tick*4)*2;
   {const R=W.run,rm=R&&R.rooms&&R.rooms[R.cur],m=W.map;if(rm&&rm.sec&&!rm.sec.f){const c=(m.w>>1)*TS+8,my=(m.h>>1)*TS+8,q={n:[c,2*TS+6],s:[c,(m.h-2)*TS-2],w:[2*TS+14,my],e:[(m.w-2)*TS-14,my]}[rm.sec.d];if(hyp(W.pl.x-q[0],W.pl.y-q[1])<54)txt('벽에 금이 가 있다',q[0]-ox,q[1]-oy,'#b8a0d8',9)}}for(const s of W.map.spots){if(W.map.town){if(s.k==='gate'||s.k==='dex')txt(s.k==='gate'?'던전':'서고',s.x-ox,s.y-26+b-oy,'#ffe08a',9);continue}if(s.k==='npc'||s.k==='sage'){txt('…',s.x-ox,s.y-44+b-oy,'#ffe08a',11);continue}txt({chest:'보물 상자',shop:'상점',rest:'쉼터',stairs:'다음으로'}[s.k],s.x-ox,s.y-30+b-oy,'#ffe08a',9)}}

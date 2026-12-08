@@ -61,7 +61,7 @@ with sync_playwright() as p:
     nq=pg.evaluate("__W.run.nq");pg.keyboard.press('f');pg.wait_for_timeout(700);ok(pg.evaluate("__W.run.nq")<nq,'무공을 쓰면 내공이 준다');pg.screenshot(path=out+'9_art.png')
     pg.evaluate("rgGain(__W,'f_ildo');__W.party[__W.act].qi=100;__W.run.nq=__W.run.nqMax");pg.wait_for_timeout(200);ok(pg.evaluate("!document.getElementById('bFin')"),'필살 단추는 없다(궁극기와 합침)')
     pg.evaluate("window.__fin=0;const o=runSkill;I.ult=true");pg.wait_for_timeout(4500);ok(pg.evaluate("__W.run.qFin")<=0 and pg.evaluate("__W.party[__W.act].qi")<100,'궁극기 뒤에 필살기가 이어서 나간다');pg.screenshot(path=out+'9_fin.png')
-    pg.evaluate("rgGain(__W,'g_chukji');rgGain(__W,'s_soju');__W.run.arts=['geomgi','ilseom'];rgRecalc(__W)");x0=pg.evaluate("__W.pl.y");pg.keyboard.down('ArrowDown');pg.wait_for_timeout(60);pg.keyboard.press('k');pg.wait_for_timeout(120);pg.keyboard.up('ArrowDown')
+    pg.evaluate("rgGain(__W,'g_chukji');rgGain(__W,'s_soju');__W.run.arts=['geomgi','ilseom'];rgRecalc(__W)");pg.evaluate("(()=>{const m=__W.map;__W.pl.x=m.at.n[0];__W.pl.y=m.at.n[1]+6})()");pg.wait_for_timeout(100);x0=pg.evaluate("__W.pl.y");pg.keyboard.down('ArrowDown');pg.wait_for_timeout(60);pg.keyboard.press('k');pg.wait_for_timeout(120);pg.keyboard.up('ArrowDown')
     ok(pg.evaluate("__W.pl.y")-x0>40,'축지: 회피가 순간 이동');ok(pg.evaluate("__W.run.combos.includes('검기연환')"),'무공끼리 조합이 열린다')
     pg.keyboard.press('Tab');pg.wait_for_timeout(300);pg.screenshot(path=out+'10_info.png');ok(pg.evaluate("document.getElementById('pRgInfo').classList.contains('on')"),'보따리 창');pg.click('#rgXI')
     # 숨은 방: 금 간 벽이 있는 방에서 무공을 쓰면 문이 드러난다 → 들어가 신물 조각
