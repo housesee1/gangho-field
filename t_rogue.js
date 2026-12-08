@@ -21,7 +21,10 @@ console.log('끝까지 깬 판 '+win+'/'+n);
 // 자료가 맞물리는지: 조합·궁합이 가리키는 것이 다 있고, 궁합이 실제로 열린다
 for(const c of A.RG_COMBO)ok(A.rgItem(c[0])&&A.rgItem(c[1]),'조합 '+c[2]);for(const e of A.RG_CSYN)ok(A.rgItem(e[1])&&(e[0][0]==='@'?A.CHARS[e[0].slice(1)]:A.SECT[e[0]]),'궁합 '+e[2]);
 {const {W}=run(8,{rogue:'maeseolhwa',mins:.01}),R=W.run;A.rgGain(W,'manhwa');ok(R.csyn.includes('낙화검우'),'화산 + 만화검우 = 궁합');A.rgGain(W,'f_mangeom');ok(R.csyn.includes('매화만검')&&R.combos.includes('검림'),'매설화 + 만검귀종 = 궁합과 조합');
- A.rgGain(W,'g_chukji');A.rgGain(W,'s_pokryu');ok(R.gg==='g_chukji'&&R.sim==='s_pokryu'&&R.fin==='f_mangeom','경공·심법·필살기 칸');const n=R.nqMax;A.rgGain(W,'s_daeju');ok(R.sim==='s_daeju'&&R.nqMax>n,'심법은 바꿔 끼워진다');
+ A.rgGain(W,'g_chukji');A.rgGain(W,'s_pokryu');ok(R.gg[0]==='g_chukji'&&R.sim==='s_pokryu'&&R.fin==='f_mangeom','경공·심법·필살기 칸');
+ A.rgGain(W,'g_yeonhwan');ok(R.gg.length===2,'경공은 둘까지');A.rgGain(W,'g_eopung',0);ok(R.gg.join()==='g_eopung,g_yeonhwan','경공이 찼으면 고른 칸과 바뀐다');A.rgGain(W,'g_janyeong',1);ok(R.gg.join()==='g_eopung,g_janyeong','둘째 칸도');
+ R.arts=['geomgi','ilseom'];R.sel=1;A.rgGain(W,'bido',0);ok(R.arts.join()==='bido,ilseom'&&R.sel===0,'쓰는 무공도 고른 칸과 바뀐다');
+ {const p=W.pl;p.st='idle';p.dodgeCd=0;let I2={mx:0,my:1,dodge:true};for(let n=0;n<40;n++){A.step(W,1/60,I2);I2.dodge=false;W.ev.length=0}ok(isFinite(p.x)&&isFinite(p.y),'경공 둘이 함께 걸려도 오류 없다')}const n=R.nqMax;A.rgGain(W,'s_daeju');ok(R.sim==='s_daeju'&&R.nqMax>n,'심법은 바꿔 끼워진다');
  // 필살기는 궁극기에 이어서 나간다: 궁극기를 쓰게 하고, 동작이 끝난 뒤 필살 글자가 뜨는지
  const M=W.party[0];M.qi=100;let seen=false,I={mx:0,my:0};I.ult=true;for(let n=0;n<60*8&&!seen;n++){A.step(W,1/60,I);I.ult=false;for(const e of W.ev)if(e.k==='text'&&String(e.s).startsWith('필살'))seen=true;W.ev.length=0}ok(seen,'궁극기를 쓰면 필살기가 이어서 나간다');ok(R.nq<R.nqMax,'필살기는 내공을 쓴다');
  R.nq=0;M.qi=100;seen=false;I.ult=true;for(let n=0;n<60*8;n++){A.step(W,1/60,I);I.ult=false;for(const e of W.ev)if(e.k==='text'&&String(e.s).startsWith('필살'))seen=true;W.ev.length=0}ok(!seen,'내공이 모자라면 필살기는 이어지지 않는다');

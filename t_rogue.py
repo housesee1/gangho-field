@@ -62,7 +62,12 @@ with sync_playwright() as p:
     pg.evaluate("rgGain(__W,'f_ildo');__W.party[__W.act].qi=100;__W.run.nq=__W.run.nqMax");pg.wait_for_timeout(200);ok(pg.evaluate("!document.getElementById('bFin')"),'필살 단추는 없다(궁극기와 합침)')
     pg.evaluate("window.__fin=0;const o=runSkill;I.ult=true");pg.wait_for_timeout(4500);ok(pg.evaluate("__W.run.qFin")<=0 and pg.evaluate("__W.party[__W.act].qi")<100,'궁극기 뒤에 필살기가 이어서 나간다');pg.screenshot(path=out+'9_fin.png')
     pg.evaluate("rgGain(__W,'g_chukji');rgGain(__W,'s_soju');__W.run.arts=['geomgi','ilseom'];rgRecalc(__W)");pg.evaluate("(()=>{const m=__W.map;__W.pl.x=m.at.n[0];__W.pl.y=m.at.n[1]+6})()");pg.wait_for_timeout(100);x0=pg.evaluate("__W.pl.y");pg.keyboard.down('ArrowDown');pg.wait_for_timeout(60);pg.keyboard.press('k');pg.wait_for_timeout(120);pg.keyboard.up('ArrowDown')
-    ok(pg.evaluate("__W.pl.y")-x0>40,'축지: 회피가 순간 이동');ok(pg.evaluate("__W.run.combos.includes('검기연환')"),'무공끼리 조합이 열린다')
+    ok(pg.evaluate("__W.pl.y")-x0>40,'축지: 회피가 순간 이동')
+    # 칸이 찼을 때: 어느 것과 바꿀지 묻는다
+    pg.evaluate("(()=>{const R=__W.run;R.arts=['geomgi','ilseom'];R.sel=0;R.pick={kind:'room',opts:['bido','cheolpo','danjeon'],o:{}};rgRecalc(__W);rgPickShow()})()");pg.wait_for_timeout(200);pg.click('#pRgPickB [data-i="0"]');pg.wait_for_timeout(200);pg.screenshot(path=out+'9_swap.png')
+    ok(pg.evaluate("!!document.querySelector('#pRgPickB [data-s=\"1\"]')"),'무공 칸이 찼으면 어느 것과 바꿀지 묻는다');pg.click('#pRgPickB [data-s="1"]');pg.wait_for_timeout(300)
+    ok(pg.evaluate("__W.run.arts.join()")=='geomgi,bido','고른 쪽이 바뀐다');pg.evaluate("__W.run.arts=['geomgi','ilseom'];__W.run.pick=null;rgRecalc(__W);show(null)");pg.wait_for_timeout(200)
+    ok(pg.evaluate("__W.run.combos.includes('검기연환')"),'무공끼리 조합이 열린다')
     pg.keyboard.press('Tab');pg.wait_for_timeout(300);pg.screenshot(path=out+'10_info.png');ok(pg.evaluate("document.getElementById('pRgInfo').classList.contains('on')"),'보따리 창');pg.click('#rgXI')
     # 바닥 그림은 방마다 따로 굽는다(예전에는 같은 그림을 돌려써서 문이 벽으로 보였다)
     ok(pg.evaluate("(()=>{const R=__W.run,a=rgMapT(__W,R.rooms[0],null),b=rgMapT(__W,R.rooms[1],null);return a.gid!==b.gid&&ground(a)!==ground(b)&&a.gid.includes(String(R.seed))})()"),'방마다 바닥 그림이 따로다')
@@ -76,7 +81,9 @@ with sync_playwright() as p:
     for _ in range(6):
         if pg.evaluate("!!document.getElementById('talk').classList.contains('on')"):pg.mouse.click(200,400);pg.wait_for_timeout(300)
     clear_room();pg.wait_for_timeout(1400)
-    ok(pg.evaluate("document.getElementById('pRgPick').classList.contains('on')"),'우두머리를 잡으면 고르는 창');pg.screenshot(path=out+'12_bosspick.png');pg.click('#pRgPickB [data-i="1"]');pg.wait_for_timeout(300)
+    ok(pg.evaluate("document.getElementById('pRgPick').classList.contains('on')"),'우두머리를 잡으면 고르는 창');pg.screenshot(path=out+'12_bosspick.png');print('   우두머리 선택지',pg.evaluate("JSON.stringify(__W.run.pick&&__W.run.pick.opts)"));
+    if not pg.evaluate("!!document.querySelector('#pRgPickB [data-s]')"):pg.click('#pRgPickB [data-i="0"]');pg.wait_for_timeout(300)
+    if pg.evaluate("!!document.querySelector('#pRgPickB [data-s]')"):pg.click('#pRgPickB [data-s="0"]');pg.wait_for_timeout(300)
     pg.evaluate("(()=>{const s=__W.map.spots.find(q=>q.k==='stairs');__W.pl.x=s.x;__W.pl.y=s.y+14})()");pg.wait_for_timeout(300);pg.click('#rgUse');pg.wait_for_timeout(800)
     ok(pg.evaluate("__W.run.floor")==2,'비석을 살피면 2층');pg.screenshot(path=out+'13_floor2.png')
     # 쓰러짐 → 결과 → 객잔
