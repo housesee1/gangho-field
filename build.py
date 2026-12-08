@@ -7,7 +7,8 @@ for f in sorted(glob.glob(D+'art/*.jpg')):IMG[os.path.basename(f)[:-4]]='data:im
 for f in sorted(glob.glob(D+'illust/*.webp')):IMG['il_'+os.path.basename(f)[:-5]]='data:image/webp;base64,'+base64.b64encode(open(f,'rb').read()).decode()
 ILM=json.load(open(D+'illust/meta.json')) if os.path.exists(D+'illust/meta.json') else {}
 import sys
-js=''.join(open(f,encoding='utf-8').read()+'\n' for f in sorted(glob.glob(D+'src/*.js')))
+RG='rogue' in sys.argv   # python3 build.py rogue → rogue.html (로그라이크 시험판). 인자가 없으면 기존 게임 field.html
+js='const ROGUE=%s;\n'%('true' if RG else 'false')+''.join(open(f,encoding='utf-8').read()+'\n' for f in sorted(glob.glob(D+'src/*.js')))
 # 문법 검사: 합친 코드에 문법 오류가 있으면 여기서 멈춘다(한 줄짜리 코드 중간에 // 주석을 넣어 전체가 죽은 적이 있다)
 import subprocess,tempfile
 with tempfile.NamedTemporaryFile('w',suffix='.js',delete=False,encoding='utf-8') as _t:_t.write('async function __all(){'+js+'}')
@@ -21,5 +22,5 @@ def font(name):
     subprocess.run([sys.executable,'-m','fontTools.subset',D+'font/package/dist/%s.ttf'%name,'--text-file='+D+'chars.txt','--flavor=woff2','--output-file='+out,'--layout-features=','--no-hinting'],check=True,capture_output=True)
     return base64.b64encode(open(out,'rb').read()).decode()
 html=t.replace('/*F11*/',font('Galmuri11')).replace('/*F9*/',font('Galmuri9')).replace('/*IMG*/','const IMG='+json.dumps(IMG)+';const ILM='+json.dumps(ILM)+';').replace('/*JS*/',js)
-open(D+'field.html','w',encoding='utf-8').write(html)
+open(D+('rogue.html' if RG else 'field.html'),'w',encoding='utf-8').write(html)
 print('그림',len(IMG),'장 (일러스트',sum(1 for k in IMG if k.startswith('il_')),'장) ·',len(html)//1024,'KB')

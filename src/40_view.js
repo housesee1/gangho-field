@@ -370,8 +370,10 @@ function drawWorld(W,dt){
   if(W.freeze<=0){for(const k of SKS)k.t+=dt;SKS=SKS.filter(k=>k.t<k.T)}if(!(typeof hdOn==='function'&&hdOn(W)))for(const k of SKS)if(k.fx.under)k.fx.under(k,p.x-ox,p.y-oy,W,ox,oy);
   // 문
   for(const d of m.doors){const shut=d.back||(d.exit&&W.locked),im=IM.ob_fence;
+    if(d.dir){rgDoor(W,d,shut,im,ox,oy);continue}
     if(shut&&im){for(let x=d.x;x<d.x+d.w;x+=16)cx.drawImage(im,x-ox,d.y+d.h-18-oy,16,14)}
     else if(d.exit){const b=Math.sin(tick*5)*2;tri(d.x+d.w/2-ox,d.y+d.h+8+b-oy,'#ffe08a')}}
+  if(m.spots)rgSpots(W,ox,oy);
   if(!m.room&&m.exits.length){const e=m.exits[0];const b=Math.sin(tick*4)*2;tri(e.x+e.w/2-ox,e.y+e.h+8+b-oy,'#ffe08a');txt(REGION[m.reg]?REGION[m.reg].dun.n:'던전',e.x+e.w/2-ox,e.y+e.h+24+b-oy,'#ffe08a',9)}
   // 독안개
   for(const h of W.haz||[]){const q=Math.min(1,h.t/h.w),x=h.x-ox,y=h.y-oy,blink=q>.75&&Math.floor(tick*18)%2?.12:0;cx.save();   // 바닥 예고 공격: 옅은 자리 + 차오르는 속 + 테두리(터지기 직전에 깜빡인다)

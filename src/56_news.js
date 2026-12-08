@@ -39,7 +39,7 @@ const NEWS=[
 function newsHtml(){return NEWS.map((n,i)=>`<h1${i?' style="margin-top:14px"':''}>${n.t}</h1>`+n.s.map(x=>`<div class="rg"><b style="color:#f3cf6a">${x[0]}</b><br><span class="sub">${x[1]}</span></div>`).join('')).join('')}
 function newsOpen(){let p=$('pNews');if(!p){p=document.createElement('div');p.className='panel';p.id='pNews';p.innerHTML='<div class="box"><div id="newsBox"></div><button class="pri" id="newsX">닫기</button></div>';$('pHelp').parentNode.appendChild(p);p.querySelector('#newsX').addEventListener('click',()=>show(null))}
   $('newsBox').innerHTML=newsHtml();show('pNews');p.scrollTop=0;try{localStorage.setItem('gf_news',NEWS[0].v)}catch(e){}}
-function newsMaybe(){let seen='';try{seen=localStorage.getItem('gf_news')||''}catch(e){}if(seen===NEWS[0].v||typeof W==='undefined'||!W)return false;
+function newsMaybe(){if(ROGUE)return false;let seen='';try{seen=localStorage.getItem('gf_news')||''}catch(e){}if(seen===NEWS[0].v||typeof W==='undefined'||!W)return false;
   const old=W.clears||W.pullN||Object.keys(W.own).length>3||W.tower.best>0;if(!old){try{localStorage.setItem('gf_news',NEWS[0].v)}catch(e){}return false}newsOpen();return true}
 /* 진동: 치명타·피격·우두머리 격파·궁극기. 안드로이드 브라우저만 된다(아이폰은 브라우저가 막는다). 도움말 창에서 끈다(gf_vib) */
 let vibMode='on',vibLast=0;try{if(localStorage.getItem('gf_vib')==='off')vibMode='off'}catch(e){}

@@ -12,10 +12,10 @@ function moveEnt(W,e,dx,dy,r){let ok=true;if(dx){if(!solid(W,e.x+dx,e.y,r))e.x+=
 
 /* ── 인물(가진 사람 W.own[id], 편성 W.team → W.party) ── */
 function calcStats(M){const k=1+.08*(M.lv-1),w=M.arm&&WEAPON[M.arm.k];M.fx=(w&&w.fx)||{};M.max=Math.round(M.c.hp*k*(1+BRK_HP[M.c.star]*M.brk)*(1+TR_V.h*M.tr.h)*(1+(M.tpHp||0))*(1+(M.hdHp||0)));M.atk=M.c.atk*k*(1+TR_V.a*M.tr.a)*(1+(M.hdAtk||0))+(w?armAtk(M.arm.k,M.arm.plus):0);M.def=M.c.def+2*(M.lv-1)+TR_V.d*M.tr.d;
-  M.dmB=1+BRK_DM[M.c.star]*M.brk;M.pv=M.c.pas.v*(1+BRK_PV[M.brk]);M.bk=brkFx(M.c,M.brk)} // dmB 돌파 피해 배율 · pv 돌파로 커진 고유 능력 값
+  M.dmB=1+BRK_DM[M.c.star]*M.brk;M.pv=M.c.pas.v*(1+BRK_PV[M.brk]);M.bk=brkFx(M.c,M.brk);if(M.rg)rgStats(M)} // dmB 돌파 피해 배율 · pv 돌파로 커진 고유 능력 값
 function mkMember(id,sv){const c=CHARS[id],g=sv&&sv.mg||{},r=sv&&sv.tr||{},M={id,c,mg:{a:g.a||1,s:g.s||1,u:g.u||1},tr:{a:Math.min(TR_MAX,r.a|0),h:Math.min(TR_MAX,r.h|0),d:Math.min(TR_MAX,r.d|0),c:Math.min(TR_MAX,r.c|0)},arm:null,fx:{},lv:sv&&sv.lv||1,xp:sv&&sv.xp||0,brk:sv&&sv.brk||0,hp:0,max:0,atk:0,def:0,qi:40,skCd:0,dead:false,maki:0,stk:0,formT:0,mode:false,drain:0,bAtk:0,bAtkT:0,bHaste:0,bHasteT:0,bLs:0,bLsT:0,bCrit:0,bCritT:0,bDr:0,bDrT:0,jbT:0};calcStats(M);M.hp=M.max;return M}
 function refit(M){const o=M.max;calcStats(M);if(!M.dead)M.hp=Math.max(1,Math.min(M.max,M.hp+Math.max(0,M.max-o)))}
-function gainXp(W,n,x,y){if(W.tr0)return;let up=0;for(const M of W.party){if(M.lv>=LV_MAX)continue;M.xp+=n;while(M.lv<LV_MAX&&M.xp>=xpNeed(M.lv)){M.xp-=xpNeed(M.lv);M.lv++;up++;const o=M.max;calcStats(M);if(!M.dead)M.hp=Math.min(M.max,M.hp+(M.max-o)+Math.round(M.max*.1))}if(M.lv>=LV_MAX)M.xp=0}
+function gainXp(W,n,x,y){if(W.tr0||(W.run&&W.run.rogue))return;let up=0;for(const M of W.party){if(M.lv>=LV_MAX)continue;M.xp+=n;while(M.lv<LV_MAX&&M.xp>=xpNeed(M.lv)){M.xp-=xpNeed(M.lv);M.lv++;up++;const o=M.max;calcStats(M);if(!M.dead)M.hp=Math.min(M.max,M.hp+(M.max-o)+Math.round(M.max*.1))}if(M.lv>=LV_MAX)M.xp=0}
   W.ev.push({k:'text',x,y:y-10,s:'+'+n+' 경험',c:'#e8d48a',small:1});
   if(up){const p=W.pl;W.ev.push({k:'ring',x:p.x,y:p.y,r:40,c:'#ffe45a',t:.5});W.ev.push({k:'text',x:p.x,y:p.y-36,s:'레벨 업! Lv.'+W.party[W.act].lv,c:'#ffe45a',big:1});W.ev.push({k:'save'})}}
 const PRESET_N=3;
@@ -111,8 +111,8 @@ function revive(W){W.over=false;W.timeUp=0;W.run=null;healAll(W);W.act=0;enterMa
 /* ── 적 ── */
 const TOMB_HP=5,TOMB_ATK=1.4;   // 신병총의 망령: 숨겨진 우두머리라 체력 다섯 배·공격 1.4배(추정)
 const FOE_HP=2.1,FOE_ATK=2.2,FOE_CD=.75; // 적 전체 배율 (난이도 손잡이)
-function addFoe(W,k,x,y,fx,lv,elite){lv=lv||1;const e=ENEMY[k],H=Math.round(e.hp*FOE_HP*(1+.12*(lv-1))*(W.run&&W.run.hard?1.4:1)*(W.run&&W.run.tomb!=null?TOMB_HP:1)*(W.run&&W.run.tower?towerHp(W.run.floor):1)*(elite?3:1));   // 정예: 체력 세 배, 하루 한 번 초빙패
-  const f={k,e,lv,elite:!!elite,am:FOE_ATK*(1+.07*(lv-1))*(elite?1.15:1)*(W.run&&W.run.tomb!=null?TOMB_ATK:1),x,y,hx:x,hy:y,hp:H,max:H,st:fx?'spawn':'idle',t:0,ax:0,ay:1,dx:0,dy:1,aggro:!!fx,cd:.5+W.rng()*.9,kx:0,ky:0,flash:0,
+function addFoe(W,k,x,y,fx,lv,elite){lv=lv||1;const e=ENEMY[k],H=Math.round(e.hp*FOE_HP*(1+.12*(lv-1))*(W.run&&W.run.hard?1.4:1)*(W.run&&W.run.tomb!=null?TOMB_HP:1)*(W.run&&W.run.tower?towerHp(W.run.floor):1)*(elite?3:1)*(W.run&&W.run.rogue?RG_FOE_HP[W.run.floor-1]||1:1));   // 정예: 체력 세 배, 하루 한 번 초빙패
+  const f={k,e,lv,elite:!!elite,am:FOE_ATK*(1+.07*(lv-1))*(elite?1.15:1)*(W.run&&W.run.rogue?RG_FOE_ATK[W.run.floor-1]||1:1)*(W.run&&W.run.tomb!=null?TOMB_ATK:1),x,y,hx:x,hy:y,hp:H,max:H,st:fx?'spawn':'idle',t:0,ax:0,ay:1,dx:0,dy:1,aggro:!!fx,cd:.5+W.rng()*.9,kx:0,ky:0,flash:0,
     psnT:0,psnD:0,psnTick:0,bldT:0,bldD:0,bldTick:0,ddn:0,ddnT:0,stunT:0,frzT:0,slow:0,slowT:0,grog:0,lightT:0,unbT:0,plum:0,plumT:0,cutId:null,cutT:0,sealT:0,markT:0,openT:0,ccd:0,hapCd:0,touched:false,dead:false,deadT:0,pat:null,w:0,rep:0,ph:0,wt:W.rng()*2,wx:0,wy:0,mv:false,last:-1,hit:false,sa:0,se:0,tx:0,ty:0,z:0};
   W.foes.push(f);return f}
 function nearestFoe(W,x,y,r){let b=null,bd=r;for(const f of W.foes){if(f.dead||f.st==='spawn')continue;const d=hyp(f.x-x,f.y-y)-f.e.r;if(d<bd){bd=d;b=f}}return b}
@@ -149,7 +149,7 @@ function hurtFoe(W,f,mul,o){
   if(o.prc&&sect==='jeomchang')def*=1-smv(W,sect);
   if(o.prc&&f.ddnT>0){crit=true;def=0;tag='파죽';if(sect==='jeomchang'&&smLv(W,sect)>=5&&!o.echo)M.qi=Math.min(100,M.qi+8)}                                                    // 파죽: 방어 깎인 적 + 꿰뚫는 일격
   if(FX.sure)crit=true;                                                                              // 신병: 무조건 치명타, 치명 확률의 절반은 치명 피해로
-  const cm=1.5+(M.fx.cd||0)+(P.k==='critDmg'?M.pv:0)+(B.cdm||0)+(TP.cdm||0)+(FX.sure?Math.min(1,cp)*SB_CD:0),wm=smMul(W,M,f,o,src)*(C.focus?1+C.focus.v*(M.foc||0):1)*(C.grit&&o.fin&&M.grit?1+.2*M.grit:1)*(FX.frost&&(f.slowT>0||f.frzT>0)?1.2:1)*(FX.dragon?(f.e.boss||f.elite?1.3:1)*(f.hp<f.max*.3?1.3:1):1)*n3Mul(W,M,f,o,src),em=elemMul(C.elem,f.e.elem);
+  const cm=1.5+(M.fx.cd||0)+(P.k==='critDmg'?M.pv:0)+(B.cdm||0)+(TP.cdm||0)+(FX.sure?Math.min(1,cp)*SB_CD:0),wm=smMul(W,M,f,o,src)*(C.focus?1+C.focus.v*(M.foc||0):1)*(C.grit&&o.fin&&M.grit?1+.2*M.grit:1)*(FX.frost&&(f.slowT>0||f.frzT>0)?1.2:1)*(FX.dragon?(f.e.boss||f.elite?1.3:1)*(f.hp<f.max*.3?1.3:1):1)*n3Mul(W,M,f,o,src)*(M.rg?rgMul(W,M,f,o,src):1),em=elemMul(C.elem,f.e.elem);
   let gm=1;if(src!=='ult'&&guardUp(f)){const G=f.e.guard,a=Math.atan2(W.pl.y-f.y,W.pl.x-f.x)-Math.atan2(f.dy,f.dx);
     if(Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))<G.arc/2){gm=G.mul;f.gh=(f.gh||0)+1;if(!f.gtip){f.gtip=1;W.ev.push({k:'text',x:f.x,y:f.y-46,s:'앞은 막힌다 — 뒤를 치거나 공격이 끝난 틈을 노려라',c:'#ffe08a'})}else if(f.gh%3===1)W.ev.push({k:'text',x:f.x,y:f.y-f.e.r-22,s:'막힘',c:'#aab4c8',small:1});
       if(f.gh>=G.hits){f.gh=0;f.gbT=G.open;f.stunT=Math.max(f.stunT,1.5);f.openT=Math.max(f.openT,G.open);f.pat=null;f.st='idle';W.ev.push({k:'text',x:f.x,y:f.y-36,s:'방패가 깨졌다!',c:'#ffe08a',big:1});W.ev.push({k:'shake',v:4})}}}
@@ -192,7 +192,7 @@ function hurtFoe(W,f,mul,o){
     W.later.push({t:.09,f:()=>{const A=W.party[a.mi];if(!A)return;
       if(a.k==='echo'){const g=f.dead?nearestFoe(W,fx,fy,60):f;if(!g)return;W.ev.push({k:'cut',x:g.x,y:g.y-6,a:W.rng()*6.28,c:A.c.c});hurtFoe(W,g,a.o.mul,{mi:a.mi,src:'sk',echo:1})}
       else{W.ev.push({k:'ring',x:fx,y:fy,r:a.o.r,c:A.c.c,t:.25,fill:1});for(const g of foesIn(W,fx,fy,a.o.r))hurtFoe(W,g,a.o.mul,{mi:a.mi,src:'ult',echo:1,heavy:1,kb:8})}}})}
-  smHit(W,M,f,o,src,dmg);n3Hit(W,M,f,o,src,dmg,mul);   // n3*: 3기 장치(31_new5c.js)
+  smHit(W,M,f,o,src,dmg);n3Hit(W,M,f,o,src,dmg,mul);if(M.rg)rgHit(W,M,f,o,src,dmg,crit);   // n3*: 3기 장치(31_new5c.js)
   if(C.nw&&!o.echo&&!o.wp){const mi=o.mi==null?W.act:o.mi;                                           // ── 신규 ★5의 장치 (16_new5.js) ──
     if(C.mark&&(o.fin||src==='sk')&&!f.dead){f.mk=Math.min(5,(f.mk||0)+1);W.ev.push({k:'text',x:f.x,y:f.y-f.e.r-20,s:'꽃 '+f.mk,c:C.c,small:1})}
     if(C.grit&&o.fin&&M.grit&&!M.gritL){M.gritL=1;W.later.push({t:.05,f:()=>{M.grit=0;M.gritL=0}})}
@@ -213,8 +213,8 @@ function hurtFoe(W,f,mul,o){
   if(f.hp<=0&&!f.dead)killFoe(W,f,M);
   return dmg}
 function killFoe(W,f,M){if(M&&M.bk&&M.bk.killQi)M.qi=Math.min(100,M.qi+M.bk.killQi);
-  if(f.dead)return;n3Kill(W,f,M);W.life.kill++;W.daily.q.kill++;if(W.tp&&W.tp.killQi)for(const m of W.party)if(!m.dead)m.qi=Math.min(100,m.qi+W.tp.killQi);f.dead=true;f.deadT=.45;f.pat=null;W.stats.kills++;W.ev.push({k:'die',x:f.x,y:f.y,boss:f.e.boss});
-  if(!W.over){gainXp(W,Math.round(f.e.xp*(1+.15*(f.lv-1))),f.x,f.y);if(!f.e.boss&&W.rng()<(W.map.room?.6:.25)){loot(W,{ore:1});W.ev.push({k:'text',x:f.x,y:f.y-20,s:'+철광석',c:'#c8ccd4',small:1})}
+  if(f.dead)return;n3Kill(W,f,M);if(W.run&&W.run.rogue)rgKill(W,f,M);W.life.kill++;W.daily.q.kill++;if(W.tp&&W.tp.killQi)for(const m of W.party)if(!m.dead)m.qi=Math.min(100,m.qi+W.tp.killQi);f.dead=true;f.deadT=.45;f.pat=null;W.stats.kills++;W.ev.push({k:'die',x:f.x,y:f.y,boss:f.e.boss});
+  if(!W.over){gainXp(W,Math.round(f.e.xp*(1+.15*(f.lv-1))),f.x,f.y);if(!f.e.boss&&!(W.run&&W.run.rogue)&&W.rng()<(W.map.room?.6:.25)){loot(W,{ore:1});W.ev.push({k:'text',x:f.x,y:f.y-20,s:'+철광석',c:'#c8ccd4',small:1})}
     if(f.elite&&!W.map.room&&!W.daily.el[W.map.reg]){W.daily.el[W.map.reg]=1;const R=REGION[W.map.reg];loot(W,{tix:GACHA.elite,[R.spec]:2});W.ev.push({k:'text',x:f.x,y:f.y-30,s:'정예를 쓰러뜨렸다 · 초빙패 +'+GACHA.elite,c:'#f0c040',big:1});W.ev.push({k:'save'})}}
   if(f.psnT>0&&W.party.some(m=>m.c.pas.k==='psnSpread')){ // 독이 옮겨 간다
     let n=0;for(const g of W.foes){if(g.dead||g===f||hyp(g.x-f.x,g.y-f.y)>56)continue;g.psnD=Math.max(g.psnT>0?g.psnD:0,f.psnD);g.psnT=Math.max(g.psnT,4);n++}
@@ -317,7 +317,7 @@ function stepFoe(W,f,dt){
   else if(f.st==='stag'){f.t-=dt;if(f.t<=0){f.st='idle';f.cd=Math.max(f.cd,.35)}}}
 
 /* ── 플레이어 ── */
-function justOk(W,M,s){const p=W.pl;W.slow=.5;W.stats.just++;W.life.just++;hapAdd(W,8);M.qi=Math.min(100,M.qi+15);if(M.c.pas.k==='justBuff')M.jbT=6;if(M.c.sk0==='kunlun'&&smLv(W,'kunlun')>=5)M.skCd=Math.max(0,M.skCd-1.5);if(M.fx.just){M.bAtk=Math.max(M.bAtkT>0?M.bAtk:0,.4);M.bAtkT=Math.max(M.bAtkT||0,5)}if(M.c.pas.k==='justTeam')for(const m of W.party){m.bAtk=Math.max(m.bAtkT>0?m.bAtk:0,M.pv);m.bAtkT=6}W.ev.push({k:'text',x:p.x,y:p.y-30,s,c:'#fff',big:1});W.ev.push({k:'just'});n3Just(W,M)}
+function justOk(W,M,s){const p=W.pl;W.slow=.5;W.stats.just++;W.life.just++;hapAdd(W,8);M.qi=Math.min(100,M.qi+15);if(M.c.pas.k==='justBuff')M.jbT=6;if(M.c.sk0==='kunlun'&&smLv(W,'kunlun')>=5)M.skCd=Math.max(0,M.skCd-1.5);if(M.fx.just){M.bAtk=Math.max(M.bAtkT>0?M.bAtk:0,.4);M.bAtkT=Math.max(M.bAtkT||0,5)}if(M.c.pas.k==='justTeam')for(const m of W.party){m.bAtk=Math.max(m.bAtkT>0?m.bAtk:0,M.pv);m.bAtkT=6}W.ev.push({k:'text',x:p.x,y:p.y-30,s,c:'#fff',big:1});W.ev.push({k:'just'});n3Just(W,M);if(M.rg)rgJust(W,M)}
 /* 레벨 차: 적이 나보다 3 이상 높으면, 넘는 레벨마다 내가 주는 피해 -9%(최저 25%), 받는 피해 +13%. 2 차이까지(던전 권장 레벨로 보스를 만날 때)와 낮은 적은 그대로 */
 const LV_DEAL=.09,LV_TAKE=.13,LV_FREE=2;
 function hurtPlayer(W,raw,elem,sx,sy,lv){
@@ -328,7 +328,7 @@ function hurtPlayer(W,raw,elem,sx,sy,lv){
   if(p.inv>0){if(p.st==='dodge'&&!p.just){p.just=true;justOk(W,M,'간발!')}return false}
   let dmg=Math.max(1,Math.round(raw*100/(100+M.def)*elemMul(elem,M.c.elem)*(1-(M.fx.dr||0))*(M.c.pas.k==='dr'?1-M.pv:1)*(M.bDrT>0?1-M.bDr:1)*(1-((M.bk&&M.bk.dr)||0))*(1-((W.tp&&W.tp.dr)||0))));
   if(p.shield>0){const a=Math.min(p.shield,dmg);p.shield-=a;dmg-=a;W.ev.push({k:'text',x:p.x,y:p.y-26,s:'막음',c:'#f0c040'});if(p.shield<=0)n3Hurt(W,M,0,1)}
-  if(dmg>0&&M.c.grit)M.grit=Math.min(5,(M.grit||0)+1);n3Hurt(W,M,dmg,0);
+  if(dmg>0&&M.c.grit)M.grit=Math.min(5,(M.grit||0)+1);if(M.rg)dmg=rgHurt(W,M,dmg,sx,sy);n3Hurt(W,M,dmg,0);
   if(dmg>0){M.hp-=dmg;if(M.hp<=0&&M.formT>0&&M.c.form&&M.c.form.undying)M.hp=1;W.stats.taken+=dmg;W.ev.push({k:'phit',x:p.x,y:p.y-20,n:dmg});W.ev.push({k:'shake',v:3})}
   p.inv=.45;const d=hyp(p.x-sx,p.y-sy)||1;moveEnt(W,p,(p.x-sx)/d*6,(p.y-sy)/d*6,5);
   if(M.hp<=0){
@@ -440,9 +440,9 @@ function stepPlayer(W,dt,I){
     if(I.dodge&&dodge())return;
     if(I.atkP||I.atk||p.buf||(W.autoAtk&&!moving&&autoFoe(W,C))){I.atkP=false;p.buf=0;const h=C.combo[p.combo%C.combo.length];face(W,C.aim);
       p.st='atk';p.t=0;p.h=h;p.hitDone=false;return}
-    if(moving){p.fx=mx;p.fy=my;moveEnt(W,p,mx*C.spd*amt*dt,my*C.spd*amt*dt,5);p.mv=true}else p.mv=false}
+    if(moving){p.fx=mx;p.fy=my;moveEnt(W,p,mx*(M.spd||C.spd)*amt*dt,my*(M.spd||C.spd)*amt*dt,5);p.mv=true}else p.mv=false}
   else if(p.st==='atk'){const h=p.h;p.t+=dt*(M.bHasteT>0?1+M.bHaste:1);p.mv=false;
-    if(moving)moveEnt(W,p,mx*C.spd*.35*dt,my*C.spd*.35*dt,5);
+    if(moving)moveEnt(W,p,mx*(M.spd||C.spd)*.35*dt,my*(M.spd||C.spd)*.35*dt,5);
     if(I.atkP){p.buf=1;I.atkP=false}
     if(I.dodge&&dodge())return;
     if(!p.hitDone&&p.t>=h.w){p.hitDone=true;const A=Math.atan2(p.fy,p.fx);let fan=h.fan||[0];if(M.formT>0&&C.form&&C.form.twin)fan=[].concat(...fan.map(a=>[a-.13,a+.13]));for(const a of fan)pShot(W,h,A+a,W.act,'atk');W.ev.push({k:'swing',fx:h.fx,a:A,fin:h.fin,c:C.c})}
@@ -454,7 +454,7 @@ function stepPlayer(W,dt,I){
   I.dodge=false;
   if(!W.map.room)for(let i=W.map.objs.length-1;i>=0;i--){const o=W.map.objs[i];if(!o.herb||hyp(p.x-o.x,p.y-o.y)>13)continue;W.map.objs.splice(i,1);const k=REGION[W.map.reg].spec;(W.daily.hb[W.map.reg]||(W.daily.hb[W.map.reg]=[])).push(o.hi);
     loot(W,{[k]:1});W.ev.push({k:'text',x:o.x,y:o.y-16,s:'+'+MATS[k],c:'#9fe89a',small:1});W.ev.push({k:'save'})}
-  for(const e of W.map.exits){if(p.x>e.x&&p.x<e.x+e.w&&p.y>e.y&&p.y<e.y+e.h){if(e.to==='dungeon'){startRun(W);return}if(e.to==="next"&&!W.locked){nextRoom(W);return}}}
+  for(const e of W.map.exits){if(p.x>e.x&&p.x<e.x+e.w&&p.y>e.y&&p.y<e.y+e.h){if(e.to==='dungeon'){startRun(W);return}if(e.to==="next"&&!W.locked){nextRoom(W);return}if(e.to==='rg'&&!W.locked){rgGo(W,e.dir);return}}}
   if(W.chest&&W.map.room&&!W.chest.open&&hyp(p.x-W.chest.x,p.y-W.chest.y)<18){W.chest.open=true;W.chest.o.k='chestOpen';chestLoot(W);W.result=true;W.ev.push({k:'result'})}}
 
 /* 채주 상자: 정강 3·철광석 4·보구 조각 1(4할은 2)·초빙패 2(처음 깰 때 5 더). 3%로 편성한 문파의 보구가 통째로 나온다(이미 다 가졌으면 조각 2) */
@@ -484,7 +484,7 @@ function step(W,dt,I){
   if(W.stop>0){W.stop-=dt;return}
   if(W.slow>0){W.slow-=dt;dt*=.35}
   W.t+=dt;if(W.run&&!W.done&&!W.over)W.stats.time+=dt;
-  raidStep(W,dt);
+  raidStep(W,dt);if(W.run&&W.run.rogue)rgPre(W,dt,I);
   if(W.run&&W.run.tower&&W.locked&&!W.over&&W.map.tower){const L=towerLimit(W.map.tower);if(L){W.twT=(W.twT||0)+dt;if(W.twT>=L){W.over=true;W.pl.st='idle';W.timeUp=1;W.ev.push({k:'over'})}}}
   for(const l of W.later)l.t-=dt;const due=W.later.filter(l=>l.t<=0);W.later=W.later.filter(l=>l.t>0);for(const l of due)l.f();
   const map=W.map;stepPlayer(W,dt,I);if(W.map!==map)return;
@@ -502,6 +502,7 @@ function step(W,dt,I){
     if(W.waveT>0){W.waveT-=dt;if(W.waveT<=0){for(const s of W.map.waves[W.wave]){addFoe(W,s[0],s[1]*TS+8,s[2]*TS+8,true,s[3]);if(ENEMY[s[0]].boss){W.met[s[0]]=(W.met[s[0]]||0)+1;W.ev.push({k:'bossIn',key:s[0],n:W.met[s[0]]})}}W.wave++;W.ev.push({k:'wave',n:W.wave,of:W.map.waves.length})}}
     else if(!W.foes.some(f=>!f.dead)){
       if(W.wave<W.map.waves.length)W.waveT=.7;
+      else if(W.run&&W.run.rogue){W.locked=false;rgClear(W)}
       else if(W.map.tower){W.locked=false;towerClear(W);W.ev.push({k:'open'})}
       else{W.locked=false;if(!W.map.boss)loot(W,{ore:2,steel:1});W.ev.push({k:'open'});
         if(W.map.boss){W.done=true;W.clears++;W.ev.push({k:'save'});const c=W.map.cx,cy=W.map.cy,o={k:'chest',x:c,y:cy+7,hw:7,dp:7};W.map.objs.push(o);W.chest={x:c,y:cy,o,open:false};W.ev.push({k:'text',x:c,y:cy-30,s:'보물 상자가 나타났다',c:'#f0c040',big:1})}}}}

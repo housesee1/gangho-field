@@ -15,17 +15,18 @@ const SAVE='gf_save_v2',SAVE_OLD='gf_save_v1';
 function saveObj(){const o={v:2,own:{},team:W.team,clears:W.clears,inv:W.inv,arms:{},equip:{},tix:W.tix,pity:W.pity,reg:W.reg,cleared:W.cleared,daily:W.daily,pullN:W.pullN,pick:W.pick,shard:W.shard,tower:W.tower,tomb:W.tomb,realm:W.realm,bimu:W.bimu,presets:W.presets,raid:W.raid,fin:W.fin,sect:W.sect,trial:W.trial,fest:W.fest,btalk:W.btalk,week:W.week,ach:W.ach,life:W.life,met:W.met,hints:W.hints,comp1:1,clearedH:W.clearedH,story:W.story,rankGot:W.rankGot};for(const k in W.arms)o.arms[k]=W.arms[k].plus;
   for(const id in W.own){const M=W.own[id];o.own[id]={lv:M.lv,xp:M.xp,brk:M.brk,mg:M.mg,tr:M.tr};if(M.arm)o.equip[id]=M.arm.k}return o}
 let noSave=false;   // 서버 기록을 받아 다시 여는 동안에는 기기 기록을 덮어쓰지 않는다
-function saveNow(){if(!W||noSave||W.tr0)return;try{localStorage.setItem(SAVE,JSON.stringify(saveObj()))}catch(e){}if(typeof cloudTouch==='function')cloudTouch()}
-function loadSave(){try{const o=JSON.parse(localStorage.getItem(SAVE));if(o&&o.v===2)return o}catch(e){}try{const o=JSON.parse(localStorage.getItem(SAVE_OLD));if(o&&o.v===1)return o}catch(e){}return null}
+function saveNow(){if(ROGUE){rgSave();return}if(!W||noSave||W.tr0)return;try{localStorage.setItem(SAVE,JSON.stringify(saveObj()))}catch(e){}if(typeof cloudTouch==='function')cloudTouch()}
+function loadSave(){if(ROGUE)return rgLoad();try{const o=JSON.parse(localStorage.getItem(SAVE));if(o&&o.v===2)return o}catch(e){}try{const o=JSON.parse(localStorage.getItem(SAVE_OLD));if(o&&o.v===1)return o}catch(e){}return null}
 function toast(s,t){const e=$('toast');e.textContent=s;e.classList.add('on');toastT=t||1.6}
-function onMap(W){const m=W.map,R=REGION[W.reg],sp=m.tower||m.week!=null||m.tomb!=null,ev=W.run&&(W.run.sect||W.run.trial);if(W.trialNew!=null){const n=W.trialNew;W.trialNew=null;toast(n?'시험장을 깼다 · 초빙패 +'+n:'시험장에서 나왔다',3)}$('where').textContent=ev&&m.room?(W.run.sect?SECT[W.run.sect].n+' 시련':CHARS[W.run.trial].n+' 시험장')+` ${m.idx+1}/${m.total} · ${m.name} · 적 Lv.${m.lv}`:sp?m.name+' · 적 Lv.'+m.lv:m.room?`${R.dun.n}${W.run&&W.run.hard?' 상급':''} ${m.idx+1}/${m.total} · ${m.name}`:m.name;$('hint').textContent=m.room?'':(m.hint||'');$('bMap').textContent=m.room?'포기':'지도';
+function onMap(W){if(ROGUE){rgOnMap(W);return}const m=W.map,R=REGION[W.reg],sp=m.tower||m.week!=null||m.tomb!=null,ev=W.run&&(W.run.sect||W.run.trial);if(W.trialNew!=null){const n=W.trialNew;W.trialNew=null;toast(n?'시험장을 깼다 · 초빙패 +'+n:'시험장에서 나왔다',3)}$('where').textContent=ev&&m.room?(W.run.sect?SECT[W.run.sect].n+' 시련':CHARS[W.run.trial].n+' 시험장')+` ${m.idx+1}/${m.total} · ${m.name} · 적 Lv.${m.lv}`:sp?m.name+' · 적 Lv.'+m.lv:m.room?`${R.dun.n}${W.run&&W.run.hard?' 상급':''} ${m.idx+1}/${m.total} · ${m.name}`:m.name;$('hint').textContent=m.room?'':(m.hint||'');$('bMap').textContent=m.room?'포기':'지도';
   if(sp){toast(m.name,1.6);return}
   toast(m.room?(m.idx===0?(W.run&&W.run.hard?`${R.dun.n} 상급 · 적 Lv.${W.run.lv}`:`${R.dun.n} · 권장 Lv.${R.rec}`):m.name):`${R.tn} (${R.n})`,m.room&&m.idx===0?2.2:1.4)}
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const weekKey=()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};   // 그 주 월요일 날짜
 const dayNum=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/86400000);
-function daily(){if(W)weekTick(W,weekKey());if(W)festTick(W,dayNum());if(W&&dayTick(W,today())){takeEvents(W);toast('오늘의 초빙패 +'+GACHA.daily+' · 들판 정예와 특산이 다시 났다',3)}}
+function daily(){if(ROGUE)return;if(W)weekTick(W,weekKey());if(W)festTick(W,dayNum());if(W&&dayTick(W,today())){takeEvents(W);toast('오늘의 초빙패 +'+GACHA.daily+' · 들판 정예와 특산이 다시 났다',3)}}
 function onEvent(W,e){
+  if(ROGUE&&rgEvent(W,e))return;
   if(e.k==='save')saveNow();
   else if(e.k==='team')buildHud();
   else if(e.k==='wave'&&e.n>1)toast(e.n+'번째 무리!');
@@ -309,7 +310,7 @@ function hud(){storyTick();tips();
   $('shield').style.display=W.pl.shield>0?'block':'none';
   {const a=[];for(const x of W.assist)a.push(x.o.name+' '+Math.ceil(x.T));for(const F of W.fields)a.push('불광 '+Math.ceil(F.T-F.t));for(const t of W.turrets)a.push('기관 '+Math.ceil(t.T));if(M.formT>0)a.push(C.ult.n+' '+Math.ceil(M.formT));if(M.mode)a.push('혈마');const t=a.join(' · ');if($('fx').textContent!==t)$('fx').textContent=t}
   if(sayT>0&&!talkQ){sayT-=1/60;if(sayT<=0)$('talk').className=''}
-  if(toastT>0){toastT-=1/60;if(toastT<=0)$('toast').classList.remove('on')}}
+  if(toastT>0){toastT-=1/60;if(toastT<=0)$('toast').classList.remove('on')}if(ROGUE)rgHud()}
 function frame(t){
   const dt=Math.min(.05,(t-lastT)/1000||0);lastT=t;
   if(!paused){const n=dt>.02?2:1;for(let i=0;i<n;i++)step(W,dt/n,I)}
@@ -353,7 +354,7 @@ function bindInput(){
   $('tAll').addEventListener('click',()=>{ownAll(W);takeEvents(W);toast('모든 사람을 얻었다 (시험용)')});$('tTix').addEventListener('click',()=>{W.tix+=10;saveNow();toast('초빙패 +10 (시험용)')});
   $('bHelp').addEventListener('click',()=>{$('guide').open=false;buildHelp();show('pHelp')});
   {const b=$('wipe');let arm=0;b.addEventListener('click',()=>{if(!arm){arm=1;b.textContent='정말 지운다 — 한 번 더 누르기';setTimeout(()=>{arm=0;b.textContent='기록 지우고 처음부터'},3000);return}try{localStorage.removeItem(SAVE);localStorage.removeItem(SAVE_OLD);localStorage.removeItem('gf_auth')}catch(e){}W=null;location.reload()})}$('helpX').addEventListener('click',()=>{if(fromTitle){fromTitle=false;show('pIntro')}else show(null)});
-  $('go').addEventListener('click',()=>{fromTitle=false;show(null)});$('how').addEventListener('click',()=>{fromTitle=true;buildHelp();$('guide').open=true;show('pHelp');$('pHelp').scrollTop=0});
+  $('go').addEventListener('click',()=>{fromTitle=false;if(ROGUE){rgHub();return}show(null)});$('how').addEventListener('click',()=>{fromTitle=true;buildHelp();$('guide').open=true;show('pHelp');$('pHelp').scrollTop=0});
   $('overGo').addEventListener('click',()=>{revive(W);show(null)});
   document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-bt]');if(!t||!W||W.map.room)return;const ab=t.dataset.bt.split('|'),r=btalkSeen(W,ab[0],ab[1]);if(!r)return;takeEvents(W);{const on=document.querySelector('.panel.on');talkBack=on?{id:on.id,top:on.scrollTop}:null}show(null);if(r.first)toast('인연 이야기 · 초빙패 +'+BT_TIX,3);
     talkStart(r.lines.map(l=>{const c=CHARS[r.ids[+l[0]]];return[c.n,c.c,c.art,l.slice(1),l[0]==='1']}))});

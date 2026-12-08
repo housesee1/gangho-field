@@ -72,5 +72,5 @@ function cloudBoot(){cloudBtn();$('tLogin').onclick=()=>{clFromTitle=true;cloudA
       <button class="pri" id="clY">서버의 기록을 불러온다</button><button id="clN">이 기기의 기록으로 계속한다<small>다음에 저장할 때 서버 기록을 덮어쓴다</small></button>`);
     $('clY').onclick=()=>cloudLoad(rem);$('clN').onclick=()=>{const b=cloudAuth();b.sync=rem.t;cloudSet(b);show('pIntro')}}).catch(()=>{})}
 
-{const b0=boot;boot=async function(){await b0();cloudBoot();sndBoot()}}
+{const b0=boot;boot=async function(){await b0();if(!ROGUE)cloudBoot();sndBoot();if(ROGUE)rgBoot()}}
 boot();

@@ -1,0 +1,118 @@
+/* ── 로그라이크 시험판 화면(12/8). ROGUE 빌드(rogue.html)에서만 돈다. 계산은 60_rogue.js ──
+   기록은 이 기기에만(gf_rogue_v1). 기존 게임의 기록(gf_save_v2)과 서버(field/{uid})는 읽지도 쓰지도 않는다.
+   객잔(인물 고르기·초빙·단련·도감) → 한 판 → 결과 → 객잔. 판 도중에 닫으면 그 판은 사라진다(저장하지 않음) */
+const RG_SAVE='gf_rogue_v1',RG_TIER=['','#c8ccd4','#8fd0ff','#ffd24a'],RG_TN=['','흔함','귀함','절세'];
+let rgSv=null,rgSel=null,rgTab='go';
+function rgLoad(){try{const o=JSON.parse(localStorage.getItem(RG_SAVE));if(o&&o.rv===1){rgSv=o;return{v:2,own:o.own,team:o.team,tix:o.tix,pity:o.pity,pullN:o.pullN,pick:o.pick,shard:o.shard,inv:{insight:o.insight||0}}}}catch(e){}rgSv=null;return null}
+function rgSave(){if(!W||!W.rgm)return;const own=W.run&&W.run.rogue?W.run.own0:W.own,o={rv:1,own:{},team:W.run&&W.run.rogue?W.run.team0:W.team,tix:W.tix,pity:W.pity,pullN:W.pullN,pick:W.pick,shard:W.shard,insight:W.inv.insight||0,rgm:W.rgm};
+  for(const id in own)o.own[id]={brk:own[id].brk};try{localStorage.setItem(RG_SAVE,JSON.stringify(o))}catch(e){}}
+const rgEl=(tag,id,cls,html)=>{const e=document.createElement(tag);if(id)e.id=id;if(cls)e.className=cls;if(html)e.innerHTML=html;return e};
+function rgBoot(){rgMeta(W,rgSv&&rgSv.rgm);for(const t of TIPS)if(!['fight','dodge','skill','ult','swap'].includes(t[0]))W.hints[t[0]]=1;
+  const st=document.createElement('style');st.textContent=`
+#rgBar{position:absolute;left:8px;top:calc(25px + env(safe-area-inset-top));font-size:12px;color:#f0d870;text-shadow:0 1px 0 #000,1px 0 0 #000,-1px 0 0 #000;display:none}
+#rgBar .nq{display:inline-block;vertical-align:middle;width:84px;height:7px;background:rgba(20,24,34,.8);border:1px solid #5a6a8a;border-radius:4px;overflow:hidden;margin:0 4px}#rgBar .nq i{display:block;height:100%;background:#6ab8ff}
+#rgBar span{color:#bfe0ff}
+#rgMini{position:absolute;right:8px;top:calc(80px + env(safe-area-inset-top));width:86px;height:86px;background:rgba(10,12,18,.55);border:1px solid #3a424d;border-radius:6px;display:none}
+#bRg{position:absolute;right:50px;top:calc(6px + env(safe-area-inset-top));height:36px;border-radius:18px;padding:0 12px;font-size:13px;display:none}
+#bArt{right:100px;bottom:156px;width:58px;height:58px;border-color:#6ab8ff;display:none}#bArt.no{opacity:.45}
+#bArtSel{right:164px;bottom:172px;width:38px;height:38px;font-size:11px;display:none}
+#rgUse{display:none}
+.rgo{display:block;width:100%;text-align:left;margin-top:8px;padding:10px;line-height:1.35}.rgo b{font-size:15px}.rgo small{display:block;color:#c8ccd4;font-size:12px;margin-top:2px}
+.rgt{display:inline-block;font:10px G9;padding:1px 5px;border-radius:8px;margin-left:4px;border:1px solid currentColor}
+.rgs{display:grid;grid-template-columns:44px 1fr;gap:3px 6px;align-items:center;font-size:12px;margin:8px 0}.rgs .bar{height:7px;background:#2c333c;border-radius:4px;overflow:hidden}.rgs .bar i{display:block;height:100%;background:#f0c040}
+.rgl{border-top:1px solid #2c333c;padding:6px 0;font-size:13px;line-height:1.35}.rgl small{color:#9aa1a8;display:block;font-size:12px}
+.panel .rgl button{width:84px;float:right;margin:0 0 0 6px;padding:8px 2px;font-size:12px}
+.rgc{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:8px}.panel .rgc button{margin:0;padding:3px 0;display:flex;flex-direction:column;align-items:center;background:#1f242b;border-color:#3a424d;min-width:0}.panel .rgc button.pri{border-color:#f0c040;background:#2a2412}.rgc small{font:10px G9;white-space:nowrap}`;document.head.appendChild(st);
+  const app=$('app'),pre=e=>app.insertBefore(e,$('pIntro'));pre(rgEl('div','rgBar'));pre(rgEl('canvas','rgMini'));$('rgMini').width=172;$('rgMini').height=172;
+  const br=rgEl('button','bRg','','보따리');pre(br);br.addEventListener('click',()=>{if(W.run&&W.run.rogue&&!W.over)rgInfo()});
+  const ba=rgEl('button','bArt','ab','<span>무공</span><small id="bArtN"></small>');$('pad').appendChild(ba);bindBtn('bArt',()=>{I.art=true});
+  const bs=rgEl('button','bArtSel','ab','<span>바꿈</span>');$('pad').appendChild(bs);bindBtn('bArtSel',()=>{I.artSel=true});
+  const bu=rgEl('button','rgUse','pri','');$('acts').appendChild(bu);bu.addEventListener('click',rgDo);
+  for(const id of ['pRgHub','pRgPick','pRgShop','pRgRest','pRgEnd','pRgInfo'])app.appendChild(rgEl('div',id,'panel','<div class="box" id="'+id+'B"></div>'));
+  for(const id of ['bMap','bBook','bTeam','tLogin','xp'])if($(id))$(id).style.display='none';
+  $('go').textContent='객잔으로';$('tInfo').textContent='로그라이크 시험판 · 기록은 이 기기에만 남는다';{const s=document.querySelector('.tlogo span');if(s)s.textContent='江湖列傳 · 로그라이크 시험판'}
+  addEventListener('keydown',e=>{if(e.repeat||!W.run||!W.run.rogue)return;const k=e.key.length===1?e.key.toLowerCase():e.key;if(k==='f')I.art=true;else if(k==='g')I.artSel=true;else if(k==='c'||k==='Enter'){if(!paused)rgDo()}else if(k==='Tab'){e.preventDefault();if(!paused)rgInfo()}});
+  rgSave()}
+const rgOwn=()=>W.run&&W.run.rogue?W.run.own0:W.own;
+const rgTagsH=t=>t.map(g=>`<span class="rgt" style="color:${RG_TAG[g]}">${g}</span>`).join('');
+function rgItemH(id,R){const A=rgItem(id),art=rgIsArt(id);return `<b style="color:${RG_TIER[A.tier]}">${A.n}</b> <span class="sub">${RG_TN[A.tier]}${art?' · 쓰는 무공':''}</span>${rgTagsH(A.tags)}<small>${A.d}${art?` · 내공 ${R?rgCost(W,A):A.cost} · ${ELEM[A.el].n} 계열`:''}</small>`}
+/* ── 객잔 ── */
+function rgStatH(c){const S=RG_STAR[c.star]||1,rows=[['체력',c.hp*S/1650],['공격',c.atk*S/135],['방어',c.def/62],['내공',rgNq0(c)/135],['속도',(c.spd-52)/20]];
+  return '<div class="rgs">'+rows.map(r=>`<span>${r[0]}</span><div class="bar"><i style="width:${Math.round(Math.min(1,Math.max(.05,r[1]))*100)}%"></i></div>`).join('')+'</div>'}
+function rgHub(){const G=W.rgm,own=W.own,ids=CHAR_IDS.filter(id=>own[id]);if(!rgSel||!own[rgSel])rgSel=ids[0];
+  let h=`<h1>객잔</h1><p class="mats">초빙패 <b>${W.tix}</b> · 심득 <b>${G.ins}</b></p><p class="sub">지금까지 ${G.runs}판 · 끝까지 깬 횟수 ${G.wins} · 가장 멀리 간 곳 ${G.best>RG_FLOORS?'끝':G.best?G.best+'층':'없음'}</p>
+  <div class="row3">${[['go','출발'],['pull','초빙'],['up','단련'],['dex','도감']].map(t=>`<button data-t="${t[0]}" class="${rgTab===t[0]?'pri':''}">${t[1]}</button>`).join('')}</div>`;
+  if(rgTab==='go'){const c=CHARS[rgSel],M=own[rgSel];
+    h+=`<div class="rgc">${ids.map(id=>`<button data-c="${id}" class="${id===rgSel?'pri':''}"><div class="sp" style="background-image:url(${IMG[CHARS[id].art]})"></div><small style="color:${CHARS[id].c}">${CHARS[id].n}</small></button>`).join('')}</div>
+    <div style="margin-top:10px">${ilBox(c)}<p style="margin:8px 0 0"><b style="color:${c.c};font-size:17px">${c.n}</b> <span class="sub">${c.sect} · <span style="color:${ELEM[c.elem].c}">${ELEM[c.elem].n}</span> · <span style="color:#f0c040">${stars(c.star)}</span>${M.brk?' · 돌파 '+M.brk:''}</span></p>
+    ${rgStatH(c)}<div class="rgl"><b>기술 · ${c.sk.n}</b><small>${c.sk.d}</small></div><div class="rgl"><b>궁극기 · ${c.ult.n}</b><small>${c.ult.d}</small></div><div class="rgl"><b>고유 · ${c.pas.n}</b><small>${c.pas.d}</small></div></div>
+    <button class="pri" id="rgGo" style="font-size:17px;padding:12px">${c.n}(으)로 던전에 들어간다</button>
+    <p class="sub">한 명으로 시작한다. 레벨과 주운 무공·비급은 그 판에서만 통한다. 3층 우두머리를 잡으면 끝. 쉼터에서 가진 사람 가운데 동료를 만날 수 있다.</p>`}
+  else if(rgTab==='pull'){h+=`<p class="sub" style="margin-top:10px">★5 ${GACHA.rate[5]*100}% · ★4 ${GACHA.rate[4]*100}% · 나머지 ★3. ★5 보장까지 ${GACHA.pity-W.pity}번. 가진 사람이 또 나오면 한계돌파(피해 +${RG_BRK*100}%씩, 고유 효과가 열린다).<br>초빙패는 던전에서 번다 — 깬 방마다 1, 우두머리 ${RG_BOSS_TIX.join('·')}, 끝까지 깨면 +10.</p>
+    <div class="row3"><button data-n="1" ${W.tix<1?'disabled':''}>한 번 (1)</button><button data-n="10" class="pri" ${W.tix<10?'disabled':''}>열 번 (10)</button></div><p class="sub">가진 사람 ${ids.length}/${CHAR_IDS.length}명. 초빙의 구성(등급·나오는 것)은 곧 바뀔 수 있다.</p>`}
+  else if(rgTab==='up'){h+=`<p class="sub" style="margin-top:10px">심득은 판이 끝날 때 받는다. 여기서 올린 것은 모든 판에 계속 남는다.</p>`+Object.keys(RG_UP).map(k=>{const U=RG_UP[k],l=G.up[k]||0,c=RG_UP_COST[l];return `<div class="rgl"><button data-u="${k}" ${l>=U.max||G.ins<c?'disabled':''}>${l>=U.max?'끝':'심득 '+c}</button><b>${U.n} ${l}/${U.max}</b><small>${U.d}</small></div>`}).join('')}
+  else{const row=id=>`<div class="rgl">${G.seen[id]?rgItemH(id):'<b style="color:#5a626c">???</b><small>아직 보지 못했다</small>'}</div>`,a=Object.keys(RG_ART),p=Object.keys(RG_PAS),n=x=>x.filter(id=>G.seen[id]).length;
+    h+=`<p class="sub" style="margin-top:10px">던전에서 한 번이라도 본 것이 적힌다.</p><h1 style="font-size:15px;margin-top:8px">쓰는 무공 ${n(a)}/${a.length}</h1>${a.map(row).join('')}<h1 style="font-size:15px;margin-top:12px">지니는 비급 ${n(p)}/${p.length}</h1>${p.map(row).join('')}
+    <h1 style="font-size:15px;margin-top:12px">꼬리표 시너지</h1>${Object.keys(RG_SYN).map(g=>`<div class="rgl"><b style="color:${RG_TAG[g]}">${g}</b><small>${RG_SYN[g].map(s=>s[0]+'개: '+s[1]).join(' / ')}</small></div>`).join('')}`}
+  const B=$('pRgHubB');B.innerHTML=h;show('pRgHub');
+  for(const b of B.querySelectorAll('[data-t]'))b.addEventListener('click',()=>{rgTab=b.dataset.t;rgHub();$('pRgHub').scrollTop=0});
+  for(const b of B.querySelectorAll('[data-c]'))b.addEventListener('click',()=>{rgSel=b.dataset.c;const t=$('pRgHub').scrollTop;rgHub();$('pRgHub').scrollTop=t});
+  for(const b of B.querySelectorAll('[data-u]'))b.addEventListener('click',()=>{if(rgUpBuy(W,b.dataset.u)){takeEvents(W);rgHub()}});
+  for(const b of B.querySelectorAll('[data-n]'))b.addEventListener('click',()=>{const r=pull(W,+b.dataset.n,null,'std');takeEvents(W);if(!r)return;show(null);paused=true;gachaShow(r,()=>{rgSave();rgHub()})});
+  if($('rgGo'))$('rgGo').addEventListener('click',()=>{if(!rgStart(W,rgSel))return;takeEvents(W);buildHud();show(null);rgMini();toast('1층 — 문으로 나가 방을 돌아라',2.4)})}
+/* ── 판 안의 창 ── */
+function rgPickShow(){const R=W.run;if(!R||!R.pick)return;const P=R.pick,full=R.arts.length>=RG_SLOT;
+  let h=`<h1>${P.kind==='boss'?'우두머리가 남긴 것':P.kind==='chest'?'보물 상자':'하나를 고른다'}</h1>`+P.opts.map((id,i)=>`<button class="rgo" data-i="${i}">${rgItemH(id,R)}${rgIsArt(id)&&full?`<small style="color:#ff9a8a">무공 칸이 찼다 — 지금 고른 「${RG_ART[R.arts[R.sel]].n}」와(과) 바뀐다</small>`:''}</button>`).join('')
+    +`<div class="row3"><button data-i="-1">받지 않는다 (은자 +12)</button>${R.reroll>0?`<button id="rgRe">다시 뽑기 (${R.reroll})</button>`:''}</div>`+rgHaveH(R);
+  const B=$('pRgPickB');B.innerHTML=h;show('pRgPick');$('pRgPick').scrollTop=0;
+  for(const b of B.querySelectorAll('[data-i]'))b.addEventListener('click',()=>{rgTake(W,+b.dataset.i);takeEvents(W);show(null)});
+  if($('rgRe'))$('rgRe').addEventListener('click',()=>{rgReroll(W);W.ev=W.ev.filter(e=>e.k!=='rgPick');rgPickShow()})}
+function rgHaveH(R){const T=R.tags,ks=Object.keys(T);return `<p class="sub" style="margin-top:10px">꼬리표: ${ks.length?ks.map(g=>`<span style="color:${RG_TAG[g]}">${g} ${T[g]}</span>`).join(' · '):'아직 없음'} (2개·4개에서 효과)${R.combos.length?'<br>특별 조합: '+R.combos.map(c=>'「'+c+'」').join(' '):''}</p>`}
+function rgShop(){const R=W.run,rm=R.rooms[R.cur];let h=`<h1>상점</h1><p class="mats">은자 <b>${R.gold}</b></p>`+rm.goods.map((g,i)=>{const c=rgPrice(W,g);return `<div class="rgl"><button data-b="${i}" ${g.sold||R.gold<c?'disabled':''}>${g.sold?'팔림':'은자 '+c}</button>${g.t==='item'?rgItemH(g.id,R):`<b>${g.n}</b><small>${g.d}</small>`}</div>`}).join('')+rgHaveH(R)+'<button class="pri" id="rgXS">닫기</button>';
+  const B=$('pRgShopB');B.innerHTML=h;show('pRgShop');for(const b of B.querySelectorAll('[data-b]'))b.addEventListener('click',()=>{if(rgBuy(W,+b.dataset.b)){takeEvents(W);rgShop()}});$('rgXS').addEventListener('click',()=>show(null))}
+function rgRestShow(){const R=W.run,al=rgAllies(W);let h=`<h1>쉼터</h1><p class="sub">하나만 고를 수 있다.</p><button class="rgo" data-r="heal"><b>쉰다</b><small>아군 모두 체력 40% 회복. 쓰러진 사람도 일어난다</small></button><button class="rgo" data-r="train"><b>수련한다</b><small>모두 레벨 +1</small></button>`
+    +al.map(id=>{const c=CHARS[id],b=R.ids.map(o=>bondOf(o,id)).find(Boolean);return `<button class="rgo" data-r="${id}"><b style="color:${c.c}">${c.n}</b> <span class="sub">${c.sect} · ${stars(c.star)}</span><small>동료로 맞는다 — 얼굴을 눌러 바꿔 가며 싸운다${b?' · <span style="color:#ffe45a">인연: 합격기를 쓸 수 있다</span>':''}</small></button>`}).join('')
+    +(R.ids.length>=RG_PARTY?'<p class="sub">일행이 셋이라 더 맞을 수 없다.</p>':al.length?'':'<p class="sub">만날 사람이 없다 — 초빙으로 사람을 늘리면 여기서 만난다.</p>')+'<button id="rgXR">그냥 간다</button>';
+  const B=$('pRgRestB');B.innerHTML=h;show('pRgRest');for(const b of B.querySelectorAll('[data-r]'))b.addEventListener('click',()=>{rgRest(W,b.dataset.r);takeEvents(W);buildHud();show(null)});$('rgXR').addEventListener('click',()=>show(null))}
+function rgInfo(){const R=W.run;let h=`<h1>보따리 · ${R.floor}층</h1><p class="mats">은자 <b>${R.gold}</b> · 내공 <b>${Math.floor(R.nq)}/${R.nqMax}</b> · 깬 방 <b>${R.cleared}</b></p>
+    <h1 style="font-size:15px;margin-top:8px">쓰는 무공 ${R.arts.length}/${RG_SLOT}</h1>${R.arts.map(id=>`<div class="rgl">${rgItemH(id,R)}</div>`).join('')||'<p class="sub">아직 없다. 보물 방과 상점에서 잘 나온다.</p>'}
+    <h1 style="font-size:15px;margin-top:12px">지니는 비급 ${R.pas.length}</h1>${R.pas.map(id=>`<div class="rgl">${rgItemH(id,R)}</div>`).join('')||'<p class="sub">아직 없다.</p>'}
+    <h1 style="font-size:15px;margin-top:12px">시너지</h1>${Object.keys(R.tags).map(g=>{const n=R.tags[g],on=RG_SYN[g].filter(s=>n>=s[0]),nx=RG_SYN[g].find(s=>n<s[0]);return `<div class="rgl"><b style="color:${RG_TAG[g]}">${g} ${n}</b><small>${on.length?on[on.length-1][1]:'아직 효과 없음'}${nx?' · 다음('+nx[0]+'개): '+nx[1]:''}</small></div>`}).join('')||'<p class="sub">같은 꼬리표를 2개·4개 모으면 효과가 열린다.</p>'}
+    ${R.combos.map(n=>{const c=RG_COMBO.find(x=>x[2]===n);return `<div class="rgl"><b style="color:#ff9ad0">특별 조합 「${n}」</b><small>${c[3]}</small></div>`}).join('')}
+    <button class="pri" id="rgXI">닫기</button><button id="rgQuit">이번 판을 그만둔다</button><p class="sub">자판: F 무공 · G 무공 바꿈 · C 살펴보기 · Tab 보따리</p>`;
+  const B=$('pRgInfoB');B.innerHTML=h;show('pRgInfo');$('pRgInfo').scrollTop=0;$('rgXI').addEventListener('click',()=>show(null));
+  $('rgQuit').addEventListener('click',()=>{if($('rgQuit').dataset.ok){rgEnd(W,false);takeEvents(W)}else{$('rgQuit').dataset.ok=1;$('rgQuit').textContent='한 번 더 누르면 그만둔다 (지금까지 번 것은 받는다)'}})}
+function rgEndShow(){const o=W.rgLast;if(!o)return;const mm=Math.floor(o.time/60),ss=o.time%60,row=(a,b)=>`<div><span>${a}</span><b>${b}</b></div>`;
+  $('pRgEndB').innerHTML=`<h1>${o.win?'던전을 끝까지 깼다!':o.floor+'층에서 쓰러졌다'}</h1><div id="resBox">${row('걸린 시간',mm+'분 '+ss+'초')+row('깬 방',o.rooms)+row('쓰러뜨린 적',o.kills)+row('잡은 우두머리',o.boss)+row('일행',o.ids.map(id=>CHARS[id].n).join(' · '))+row('초빙패','+'+o.tix)+row('심득','+'+o.ins)}</div>
+    ${o.first.map(s=>`<p style="color:#ffe45a;margin:8px 0 0">${s} — 초빙패 +10</p>`).join('')}<p class="sub">모은 것: ${o.arts.concat(o.pas).map(id=>rgItem(id).n).join(' · ')||'없음'}</p><button class="pri" id="rgHome">객잔으로</button>`;
+  for(const id of ['rgBar','rgMini','bRg','bArt','bArtSel','rgUse'])$(id).style.display='none';buildHud();show('pRgEnd');$('rgHome').addEventListener('click',()=>{rgTab='go';rgHub()})}
+function rgDo(){const s=rgSpot(W);if(!s)return;const k=rgUse(W);takeEvents(W);if(k==='shop')rgShop();else if(k==='rest')rgRestShow();else if(k==='stairs'){rgMini();buildHud()}}
+/* ── 이벤트 · HUD · 작은 지도 ── */
+function rgEvent(W,e){const run=W.run&&W.run.rogue;
+  if(e.k==='rgPick'){setTimeout(()=>{if(W.run&&W.run.pick&&!W.over)rgPickShow()},650);return true}
+  if(e.k==='rgRoom'){rgMini();return true}
+  if(e.k==='rgEnd'){rgEndShow();return true}
+  if(!run)return false;
+  if(e.k==='over'){setTimeout(()=>{if(W.run&&W.run.rogue){rgEnd(W,false);takeEvents(W)}},1100);return true}
+  if(e.k==='open'){toast(W.map.boss?'우두머리를 쓰러뜨렸다! 비석을 살펴 다음으로':'문이 열렸다',2);return true}
+  if(e.k==='result')return true;
+  return false}
+function rgOnMap(W){if(!W.run||!W.run.rogue)return;$('where').textContent=W.map.name;$('hint').textContent='';toast(W.map.name,1.2)}
+const RG_USE={chest:'상자를 연다',shop:'상점',rest:'쉼터',stairs:'다음으로'};
+function rgHud(){const R=W.run&&W.run.rogue?W.run:null,on=!!R;for(const id of ['rgBar','rgMini','bRg'])$(id).style.display=on?'block':'none';
+  if(!on){$('bArt').style.display=$('bArtSel').style.display=$('rgUse').style.display='none';return}
+  const t=`은자 ${R.gold} <span>· 내공</span><div class="nq"><i style="width:${Math.round(R.nq/R.nqMax*100)}%"></i></div><span>${Math.floor(R.nq)}</span>`;if(rgHud.t!==t){rgHud.t=t;$('rgBar').innerHTML=t}
+  const id=R.arts[R.sel],ba=$('bArt');ba.style.display=id?'flex':'none';$('bArtSel').style.display=R.arts.length>1?'flex':'none';
+  if(id){const A=RG_ART[id],c=rgCost(W,A);ba.classList.toggle('no',R.nq<c);const s=A.n+' '+c;if($('bArtN').textContent!==s)$('bArtN').textContent=s}
+  const s=!paused&&rgSpot(W),bu=$('rgUse');bu.style.display=s?'block':'none';if(s){const lab=s.k==='stairs'&&R.floor>=RG_FLOORS?'던전을 나선다':RG_USE[s.k];if(bu.textContent!==lab)bu.textContent=lab}}
+const RG_MC={start:'#8b93a0',fight:'#c2643f',chest:'#f0c040',shop:'#8fd0ff',rest:'#9fe89a',boss:'#d05a8a'},RG_ML={chest:'보',shop:'상',rest:'쉼',boss:'우'};
+function rgMini(){const R=W.run;if(!R||!R.rogue||!R.rooms)return;const cv=$('rgMini'),g=cv.getContext('2d'),S=172,c=30,gap=4,o=(S-5*c-4*gap)/2,X=r=>o+r.gx*(c+gap),Y=r=>o+r.gy*(c+gap);g.clearRect(0,0,S,S);
+  g.strokeStyle='#5a626c';g.lineWidth=3;for(const r of R.rooms){if(!r.seen)continue;for(const d in r.nb){const b=R.rooms[r.nb[d]];g.beginPath();g.moveTo(X(r)+c/2,Y(r)+c/2);g.lineTo(X(b)+c/2,Y(b)+c/2);g.stroke()}}
+  for(const r of R.rooms){if(!r.seen&&!r.known)continue;const x=X(r),y=Y(r),col=RG_MC[r.type];g.fillStyle=r.seen?(r.clr?'#2a303a':col):'#161a20';g.fillRect(x,y,c,c);g.strokeStyle=r.i===R.cur?'#fff':col;g.lineWidth=r.i===R.cur?4:2;g.strokeRect(x+1,y+1,c-2,c-2);
+    const l=r.seen||r.type==='boss'?RG_ML[r.type]:(r.seen?'':'?');if(l){g.font='18px G11';g.textAlign='center';g.textBaseline='middle';g.fillStyle=r.seen&&!r.clr?'#12141a':col;g.fillText(l,x+c/2,y+c/2+1)}}}
+/* ── 싸움터 위에 그리는 것(40_view.js 의 문 그리는 자리에서 부른다) ── */
+function rgDoor(W,d,shut,im,ox,oy){const R=W.run;
+  if(shut){if(!im)return;if(d.side){for(let y=d.y;y<d.y+d.h;y+=14)cx.drawImage(im,d.x+(d.x?0:14)-ox,y+2-oy,16,14)}else for(let x=d.x;x<d.x+d.w;x+=16)cx.drawImage(im,x-ox,d.y+(d.dir==='n'?d.h-18:2)-oy,16,14);return}
+  if(!R||!R.rooms)return;const nb=R.rooms[R.rooms[R.cur].nb[d.dir]];if(!nb)return;const b=Math.sin(tick*5)*2,pos={n:[d.x+d.w/2,d.y+d.h+14+b],s:[d.x+d.w/2,d.y-4-b],w:[d.x+d.w+18+b,d.y+d.h/2+3],e:[d.x-18-b,d.y+d.h/2+3]}[d.dir];
+  const lab=nb.type==='fight'?(nb.clr?'지나온 방':'싸움터'):RG_TYPE[nb.type],col=nb.clr&&nb.type==='fight'?'#8b93a0':RG_MC[nb.type]==='#c2643f'?'#ffb08a':RG_MC[nb.type];txt(lab,pos[0]-ox,pos[1]-oy,col,9)}
+function rgSpots(W,ox,oy){if(W.locked)return;const b=Math.sin(tick*4)*2;for(const s of W.map.spots)txt({chest:'보물 상자',shop:'상점',rest:'쉼터',stairs:'다음으로'}[s.k],s.x-ox,s.y-30+b-oy,'#ffe08a',9)}
