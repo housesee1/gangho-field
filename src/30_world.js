@@ -499,7 +499,7 @@ function step(W,dt,I){
     W.shots.push({side:'p',x:t.x,y:t.y-8,vx:Math.cos(a)*250,vy:Math.sin(a)*250,r:4,life:t.o.rng/250+.1,T:t.o.rng/250+.1,mul:t.o.mul,pierce:0,kb:2,fx:'needle',psn:t.o.psn,src:'sk',echo:1,mi:t.mi,hit:[],a})}else t.cd=.2}}W.turrets=W.turrets.filter(t=>t.T>0);if(W.mines&&W.mines.length)stepMines(W,dt);
   W.foes=W.foes.filter(f=>!f.dead||f.deadT>0);
   if(W.map.room&&W.locked&&!W.over){
-    if(W.waveT>0){W.waveT-=dt;if(W.waveT<=0){for(const s of W.map.waves[W.wave]){addFoe(W,s[0],s[1]*TS+8,s[2]*TS+8,true,s[3]);if(ENEMY[s[0]].boss){W.met[s[0]]=(W.met[s[0]]||0)+1;W.ev.push({k:'bossIn',key:s[0],n:W.met[s[0]]})}}W.wave++;W.ev.push({k:'wave',n:W.wave,of:W.map.waves.length})}}
+    if(W.waveT>0){W.waveT-=dt;if(W.waveT<=0){for(const s of W.map.waves[W.wave]){addFoe(W,s[0],s[1]*TS+8,s[2]*TS+8,true,s[3],s[4]);if(ENEMY[s[0]].boss){W.met[s[0]]=(W.met[s[0]]||0)+1;W.ev.push({k:'bossIn',key:s[0],n:W.met[s[0]]})}}W.wave++;W.ev.push({k:'wave',n:W.wave,of:W.map.waves.length})}}
     else if(!W.foes.some(f=>!f.dead)){
       if(W.wave<W.map.waves.length)W.waveT=.7;
       else if(W.run&&W.run.rogue){W.locked=false;rgClear(W)}

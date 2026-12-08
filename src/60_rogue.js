@@ -4,7 +4,7 @@
    한 명으로 시작(레벨 1) → 싸움 방을 깰 때마다 레벨 +1, 비급 셋 중 하나 → 쉼터에서 동료 합류(최대 셋) → 3층 우두머리를 잡으면 끝.
    주운 무공(쓰는 것, 내공 소모, 둘까지) · 비급(지니는 것) · 꼬리표 시너지 · 특별 조합. 수치는 전부 추정(봇으로만 재 봄).
    30_world.js 에는 한 줄짜리 갈고리만: rgStats·rgMul·rgHit·rgKill·rgJust·rgHurt·rgPre·rgClear·rgGo */
-const RG_FOE_HP=[1,1.9,3.0],RG_FOE_ATK=[1.3,2.8,4.6];   // 층마다 적 체력·공격 배율(레벨과 따로)
+const RG_FOE_HP=[1,1.8,2.7],RG_FOE_ATK=[1.7,3.8,6.2],RG_ELITE=[0,.5,1],RG_FLOOR_HEAL=.15,RG_REST_HEAL=.3;   // 12/8 저녁 사용자: "좀 어렵게" — 배율을 올리고, 2층부터 무리마다 정예(체력 세 배)가 하나 섞인다   // 층마다 적 체력·공격 배율(레벨과 따로)
 const RG_FLOORS=3,RG_BRK=.05,RG_STAR={5:1,4:1.05,3:1.1},RG_SLOT=2,RG_PARTY=3;
 const RG_NQ={hua:90,jong:90,wudang:130,shaolin:110,emei:130,kunlun:100,cheongseong:90,jeomchang:80,gongdong:100,demon:100,blood:90,sado:70,ice:110,beggar:60,tang:70};
 const RG_NQR={tang:25,sado:25,beggar:12};
@@ -193,6 +193,7 @@ function rgMap(W,rm){const R=W.run,D=rm.key?ROOMS[rm.key]:{floor:'s',obs:[['lant
   for(const o of D.obs){const ty=Y(o[2]);if(!near(o[1],ty))m.obj(o[0],o[1],ty)}
   m.at=at;m.start=at.s;m.cx=c*TS+8;m.cy=Y(S>>1)*TS+8;m.lv=rm.lv||1;m.boss=rm.type==='boss';m.elite=rm.type==='elite';
   m.waves=rm.clr?[]:D.waves.map(w=>w.map(q=>[q[0],q[1],Y(q[2]),m.lv]));
+  if(rm.type==='fight')for(const w of m.waves){if(hash(R.seed%997,rm.i*13+m.waves.indexOf(w),R.floor)<(RG_ELITE[R.floor-1]||0)){const c=w.filter(q=>!ENEMY[q[0]].boss);if(c.length)c[Math.floor(hash(rm.i,R.floor,7)*c.length)%c.length][4]=1}}
   m.spots=[];const sp=(k,dy,obj)=>{const s={k,x:m.cx,y:m.cy+(dy||0)};if(obj){m.obj(obj,c,Math.round((s.y-15)/TS));s.o=m.objs[m.objs.length-1];s.x=s.o.x;s.y=s.o.y}m.spots.push(s);return s};
   if(rm.type==='chest'&&!rm.used)sp('chest',0,'chest');if(rm.type==='shop')sp('shop',-16,'stall');if(rm.type==='rest'&&!rm.used)sp('rest',0,'fire');if(rm.npc&&(rm.type==='shop'||!rm.used)){const C=CHARS[rm.npc];m.obj('npc',c+2,Math.round(m.cy/TS)-(rm.type==='shop'?1:0),{npc:C.art,name:C.n})}if(rm.type==='boss'&&rm.clr)sp('stairs',0,'stele');
   return m.done()}
@@ -224,7 +225,7 @@ function rgStart(W,id,seed){if(W.run||!W.own[id])return false;seed=seed||Math.fl
     own0:W.own,team0:W.team,ids:[id],pick:null,hitN:0,dgT:0,dgOn:false,revived:0,ward:0,qArt:0};
   W.run=R;W.own={};W.own[id]=rgMember(W,id,1);W.act=0;W.stats=newStats();W.loot={};W.drop=null;W.over=false;W.hap=0;W.revive=0;W.rgLast=null;
   rgRecalc(W);rgTeam(W);rgRecalc(W);rgFloor(W);rgEnter(W,0,null);return true}
-function rgNextFloor(W){const R=W.run;if(R.floor>=RG_FLOORS){rgEnd(W,true);return}R.floor++;for(const M of W.party){if(M.dead){M.dead=false;M.hp=Math.round(M.max*.3)}else M.hp=Math.min(M.max,M.hp+Math.round(M.max*.3))}R.nq=R.nqMax;rgFloor(W);rgEnter(W,0,null);
+function rgNextFloor(W){const R=W.run;if(R.floor>=RG_FLOORS){rgEnd(W,true);return}R.floor++;for(const M of W.party){if(M.dead){M.dead=false;M.hp=Math.round(M.max*.3)}else M.hp=Math.min(M.max,M.hp+Math.round(M.max*RG_FLOOR_HEAL))}R.nq=R.nqMax;rgFloor(W);rgEnter(W,0,null);
   W.ev.push({k:'text',x:W.pl.x,y:W.pl.y-40,s:R.floor+'층',c:'#ffe45a',big:1})}
 const RG_BOSS_TIX=[2,3,5],RG_WIN_TIX=4,RG_FIRST_TIX=5;   // 끝까지 깨면 20장쯤(방 18÷3 + 우두머리 10 + 4). 추정
 function rgEnd(W,win){const R=W.run;if(!R||!R.rogue)return null;const G=W.rgm,o={win:!!win,floor:R.floor,rooms:R.cleared,kills:R.kills,boss:R.bossK,time:Math.round(W.stats.time),id:R.ids[0],ids:R.ids.slice(),pas:R.pas.slice(),arts:R.arts.concat([R.gg,R.sim,R.fin].filter(Boolean)),first:[]};
@@ -273,7 +274,7 @@ function rgAllies(W){const R=W.run,rm=R.rooms[R.cur];if(rm.allies)return rm.alli
   // 인연이 있는 사람이 있으면 하나는 꼭 낀다
   const b=c.find(id=>R.ids.some(o=>bondOf(o,id)));const a=c.slice(0,2);if(b&&!a.includes(b))a[0]=b;return rm.allies=R.ids.length<RG_PARTY?a:[]}
 function rgRest(W,opt){const R=W.run,rm=R.rooms[R.cur],s=W.map.spots.find(q=>q.k==='rest');if(!s||rm.used)return false;
-  if(opt==='heal'){for(const M of W.party){if(M.dead){M.dead=false;M.hp=Math.round(M.max*.4)}else healM(W,M,M.max*.4,true)}}
+  if(opt==='heal'){for(const M of W.party){if(M.dead){M.dead=false;M.hp=Math.round(M.max*RG_REST_HEAL)}else healM(W,M,M.max*RG_REST_HEAL,true)}}
   else if(opt==='train')rgLevel(W,1);
   else{if(R.ids.length>=RG_PARTY||!rgAllies(W).includes(opt))return false;R.ids.push(opt);W.own[opt]=rgMember(W,opt,W.party[0].lv);rgTeam(W);rgRecalc(W);W.ev.push({k:'text',x:W.pl.x,y:W.pl.y-40,s:CHARS[opt].n+' 합류!',c:CHARS[opt].c,big:1})}
   rm.used=1;W.map.spots=W.map.spots.filter(q=>q!==s);W.ev.push({k:'rgRoom'});return true}
