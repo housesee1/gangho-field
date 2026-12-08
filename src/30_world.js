@@ -433,7 +433,7 @@ function stepPlayer(W,dt,I){
     if(I.joint){I.joint=false;if(doJoint(W))return}
     if(p.qUlt>0){p.qUlt=0;if(M.qi>=100){const B=M.bk;M.qi=B.refund||0;if(B.fury){M.bAtk=Math.max(M.bAtkT>0?M.bAtk:0,B.fury[0]);M.bAtkT=B.fury[1]}if(B.ultCd)M.skCd=0;if(B.ultHeal)for(const m of W.party)if(!m.dead)m.hp=Math.min(m.max,m.hp+m.max*B.ultHeal);if(B.ultShield){p.shield=Math.max(p.shield||0,Math.round(M.max*B.ultShield));p.shieldT=8}if(M.fx.mount){for(const m of W.party)if(!m.dead)m.hp=Math.min(m.max,m.hp+Math.round(m.max*.15));hapAdd(W,20);W.ev.push({k:'ring',x:p.x,y:p.y,r:50,c:'#9fe0a0',t:.4})}   // 한계돌파 효과(궁극기를 쓸 때)
       const fxm=W.ultFx||'always';if(fxm==='always'||(fxm==='first'&&!M.cutSeen)){M.cutSeen=true;W.freeze=.75;W.ev.push({k:'cutin',mi:W.act})}   // 궁극기 컷인: 매번 / 방마다 처음만 / 끔 (개인 설정)
-      W.ev.push({k:'ultfx',id:M.id,dur:C.ult.dur});runSkill(W,M,C.ult,'ult');n3Ult(W,M);
+      W.ev.push({k:'ultfx',id:M.id,dur:C.ult.dur});runSkill(W,M,C.ult,'ult');n3Ult(W,M);if(M.rg&&M.rg.fin)M.rg.qFin=C.ult.dur+2.5;
       if(C.star===5&&M.brk>=BRK_MAX){const mi=W.act;W.later.push({t:C.ult.dur+.06,f:()=>{if(W.over||M.dead)return;const q=W.pl;W.ev.push({k:'geuk',x:q.x,y:q.y,c:C.c});W.ev.push({k:'text',x:q.x,y:q.y-52,s:'극의',c:'#ffe45a',big:1});for(const f of foesIn(W,q.x,q.y,125)){const d=hyp(f.x-q.x,f.y-q.y)||1;hurtFoe(W,f,GEUK_MUL,{mi,src:'ult',crit:true,stag:1,kb:20,dx:(f.x-q.x)/d,dy:(f.y-q.y)/d})}}})}   // 풀돌 ★5: 궁극기 끝에 「극의」 한 방
       return}}
     if(p.qSk>0){p.qSk=0;const emp=C.sk2&&C.stk&&M.stk>=C.stk.n;if(emp){M.stk=0;W.ev.push({k:'text',x:p.x,y:p.y-34,s:C.sk2.n,c:C.c,big:1});runSkill(W,M,C.sk2,'sk');return}if(M.skCd<=0){M.skCd=C.sk.cd*(M.bk.cd||1)*(1-((W.tp&&W.tp.cd)||0));runSkill(W,M,C.sk,'sk');return}}

@@ -118,7 +118,7 @@ const RG_SIM={
   s_pokryu:{n:'폭류공',tier:2,tags:['기공'],d:'최대 내공 -30% · 주운 무공 피해 +50%',m:{nqK:.7,artB:.5}},
   s_bangyeok:{n:'반격심법',tier:2,tags:['기공','신법'],d:'간발 회피에 성공하면 내공 +20',m:{justNq:20}},
   s_daeju:{n:'대주천',tier:3,tags:['기공'],d:'최대 내공 +50 · 방을 깰 때 내공이 가득 찬다',m:{nq:50,roomFull:1}}};
-/* 필살기: 하나만 지닌다. 살기(때리고 쓰러뜨리면 찬다)가 가득 차면 쓴다. 내공은 안 쓴다 */
+/* 필살기: 하나만 지닌다. 궁극기를 쓰면 이어서 나간다(따로 누르는 단추는 없다) */
 const RG_FIN={
   f_mangeom:{n:'만검귀종',tier:2,open:1,tags:['검'],d:'넓게 열두 번 베고 크게 한 번 더',S:SK('만검귀종',0,'',1.6,[...cuts(.15,12,.1,110,1.5),[1.4,'ring',{r:120,mul:5,kb:20,clear:130,fill:1}]],{inv:1.8})},
   f_ildo:{n:'일도양단',tier:2,open:1,tags:['검'],d:'화면을 가르는 한 줄. 탄을 지운다',S:SK('일도양단',0,'',.7,[[.35,'beam',{len:230,w:34,mul:16,clear:120}]],{inv:.9})},
@@ -339,10 +339,12 @@ function rgUse(W){const s=rgSpot(W);if(!s)return null;const R=W.run,rm=R.rooms[R
 /* ── 싸움 중 갈고리 ── */
 function rgCast(W){const R=W.run,M=W.party[W.act],id=R.arts[R.sel],p=W.pl;if(!id)return false;const A=RG_ART[id],c=rgCost(W,A);
   if(R.nq<c){if(R.mod.hpCast&&M.hp>M.max*.15){const need=c-R.nq;R.nq=0;M.hp=Math.max(1,M.hp-Math.round(M.max*.004*need))}else{W.ev.push({k:'text',x:p.x,y:p.y-30,s:'내공이 모자라다',c:'#aab4c8',small:1});return false}}else R.nq-=c;runSkill(W,M,A.S,'art');W.ev.push({k:'text',x:p.x,y:p.y-34,s:A.n,c:'#ffe08a'});rgSecretTry(W);return true}
-function rgFinCast(W){const R=W.run,M=W.party[W.act],p=W.pl;if(!R.fin||R.fg<RG_FG)return false;R.fg=0;const F=RG_FIN[R.fin];runSkill(W,M,F.S,'art');W.ev.push({k:'text',x:p.x,y:p.y-44,s:'필살 · '+F.n,c:'#ff9ad0',big:1});W.ev.push({k:'shake',v:6});W.slow=.35;rgSecretTry(W);return true}
-const rgFg=(R,n)=>{if(R.fin)R.fg=Math.min(RG_FG,R.fg+n)};
+/* 필살기는 궁극기와 합쳤다(12/8 저녁 사용자: "필살이랑 궁극기랑 같은 거 아닌가" → "합치는 거 맘에 드는데"): 단추도 살기도 없다. 궁극기를 쓰면 그 동작이 끝나자마자 지닌 필살기가 이어서 나간다 */
+const rgFinCost=(W,F)=>Math.max(1,Math.round((F.tier>=3?45:35)*(W.run.mod.costK||1)));   // 제한(사용자: "합치는 것도 제한이 있어야") — 필살기는 내공을 쓴다. 모자라면 궁극기만 나간다
+function rgFinCast(W){const R=W.run,M=W.party[W.act],p=W.pl;if(!R.fin)return false;const F=RG_FIN[R.fin],c=rgFinCost(W,F);if(R.nq<c){W.ev.push({k:'text',x:p.x,y:p.y-30,s:'내공이 모자라 필살기가 이어지지 않았다',c:'#aab4c8',small:1});return false}R.nq-=c;runSkill(W,M,F.S,'art');W.ev.push({k:'text',x:p.x,y:p.y-44,s:'필살 · '+F.n,c:'#ff9ad0',big:1});W.ev.push({k:'shake',v:6});W.slow=.35;rgSecretTry(W);return true}
+const rgFg=()=>{};
 function rgPre(W,dt,I){const R=W.run,p=W.pl,m=R.mod;if(W.over)return;
-  if(I.fin){I.fin=false;R.qFin=.4}if(R.qFin>0){R.qFin-=dt;if(p.st==='idle'&&!R.pick){R.qFin=0;rgFinCast(W)}}
+  if(R.qFin>0){R.qFin-=dt;if(p.st==='idle'&&!R.pick){R.qFin=0;rgFinCast(W)}}
   if(m.stillNq&&!p.mvg&&p.st==='idle')R.nq=Math.min(R.nqMax,R.nq+m.stillNq*dt);
   if(R.gg==='g_yeonhwan'&&R.dgCh<1){R.dgChT-=dt;if(R.dgChT<=0)R.dgCh=1}
   if(I.artSel){I.artSel=false;if(R.arts.length>1)R.sel=(R.sel+1)%R.arts.length}
