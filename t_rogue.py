@@ -30,6 +30,9 @@ with sync_playwright() as p:
     ok(pg.evaluate("document.getElementById('pRgNpc').classList.contains('on')"),'들머리의 길손에게 말을 건다');pg.click('#pRgNpcB [data-e="1"]');pg.wait_for_timeout(300);ok(pg.evaluate("__W.run.rooms[0].used")==1,'길손의 일은 한 번')
     # 싸움 방으로: 이웃한 싸움 방에 들어가 적을 지운다
     pg.evaluate("(()=>{const R=__W.run,rm=R.rooms[0];const d=Object.keys(rm.nb)[0];rgGo(__W,d)})()");pg.wait_for_timeout(1500);pg.screenshot(path=out+'5_room.png')
+    def pick():   # 고르기: 칸이 찼으면 「어느 것과 바꿀까」가 한 번 더 뜬다
+        if not pg.evaluate("!!document.querySelector('#pRgPickB [data-s]')"):pg.click('#pRgPickB [data-i="0"]');pg.wait_for_timeout(250)
+        if pg.evaluate("!!document.querySelector('#pRgPickB [data-s]')"):pg.click('#pRgPickB [data-s="0"]');pg.wait_for_timeout(250)
     def clear_room():
         for _ in range(12):
             if not pg.evaluate("__W.locked"):break
@@ -39,7 +42,7 @@ with sync_playwright() as p:
         clear_room();pg.wait_for_timeout(1200);pg.screenshot(path=out+'6_pick.png')
         ok(pg.evaluate("document.getElementById('pRgPick').classList.contains('on')"),'방을 깨면 고르는 창')
         ok(pg.evaluate("__W.party[0].lv")>=2,'방을 깨면 레벨이 오른다')
-        pg.click('#pRgPickB [data-i="0"]');pg.wait_for_timeout(300)
+        pick();pg.wait_for_timeout(300)
         ok(pg.evaluate("rgHeld(__W.run).length")==1,'고른 것이 들어온다')
     # 특별한 방들을 차례로 가 본다
     for want in ['shop','rest','chest']:
@@ -54,7 +57,7 @@ with sync_playwright() as p:
             pg.click('#pRgRestB [data-r="maeseolhwa"]')
             pg.wait_for_timeout(300);ok(pg.evaluate("__W.party.length")==2,'동료가 합류한다');pg.screenshot(path=out+'8_ally.png')
         else:
-            ok(pg.evaluate("document.getElementById('pRgPick').classList.contains('on')"),'보물 상자: 고르는 창');pg.click('#pRgPickB [data-i="0"]')
+            ok(pg.evaluate("document.getElementById('pRgPick').classList.contains('on')"),'보물 상자: 고르는 창');pick()
         pg.wait_for_timeout(300)
     # 무공 쓰기
     pg.evaluate("(()=>{const R=__W.run;if(!R.arts.length)rgGain(__W,'bungsan');R.nq=R.nqMax})()");pg.wait_for_timeout(200)
@@ -75,15 +78,14 @@ with sync_playwright() as p:
     pg.evaluate("(()=>{const R=__W.run,h=R.rooms.find(r=>r.sec);h.clr=1;rgEnter(__W,h.i,null);R.nq=R.nqMax})()");pg.wait_for_timeout(500);pg.keyboard.press('f');pg.wait_for_timeout(1800);pg.screenshot(path=out+'10_secret0.png')
     ok(pg.evaluate("__W.run.rooms[__W.run.cur].sec.f")==1,'깬 방에서 무공을 쓰면 숨은 문이 드러난다')
     pg.evaluate("(()=>{const R=__W.run,h=R.rooms[R.cur];rgGo(__W,h.sec.d)})()");pg.wait_for_timeout(500);pg.evaluate("(()=>{const s=__W.map.spots.find(q=>q.k==='sage');__W.pl.x=s.x-14;__W.pl.y=s.y+10})()");pg.wait_for_timeout(300);pg.click('#rgUse');pg.wait_for_timeout(900);pg.screenshot(path=out+'10_secret.png')
-    ok(pg.evaluate("__W.run.tokens")==1 and pg.evaluate("document.getElementById('pRgPick').classList.contains('on')"),'숨은 방에서 신물 조각과 선물');pg.click('#pRgPickB [data-i="0"]');pg.wait_for_timeout(300)
+    ok(pg.evaluate("__W.run.tokens")==1 and pg.evaluate("document.getElementById('pRgPick').classList.contains('on')"),'숨은 방에서 신물 조각과 선물');pick();pg.wait_for_timeout(300)
     # 우두머리 → 다음 층
     pg.evaluate("(()=>{const R=__W.run,i=R.rooms.findIndex(r=>r.type==='boss');rgEnter(__W,i,null)})()");pg.wait_for_timeout(2500);pg.screenshot(path=out+'11_boss.png')
     for _ in range(6):
         if pg.evaluate("!!document.getElementById('talk').classList.contains('on')"):pg.mouse.click(200,400);pg.wait_for_timeout(300)
     clear_room();pg.wait_for_timeout(1400)
     ok(pg.evaluate("document.getElementById('pRgPick').classList.contains('on')"),'우두머리를 잡으면 고르는 창');pg.screenshot(path=out+'12_bosspick.png');print('   우두머리 선택지',pg.evaluate("JSON.stringify(__W.run.pick&&__W.run.pick.opts)"));
-    if not pg.evaluate("!!document.querySelector('#pRgPickB [data-s]')"):pg.click('#pRgPickB [data-i="0"]');pg.wait_for_timeout(300)
-    if pg.evaluate("!!document.querySelector('#pRgPickB [data-s]')"):pg.click('#pRgPickB [data-s="0"]');pg.wait_for_timeout(300)
+    pick()
     pg.evaluate("(()=>{const s=__W.map.spots.find(q=>q.k==='stairs');__W.pl.x=s.x;__W.pl.y=s.y+14})()");pg.wait_for_timeout(300);pg.click('#rgUse');pg.wait_for_timeout(800)
     ok(pg.evaluate("__W.run.floor")==2,'비석을 살피면 2층');pg.screenshot(path=out+'13_floor2.png')
     # 쓰러짐 → 결과 → 객잔
