@@ -16,9 +16,9 @@ with sync_playwright() as p:
     ok(pg.evaluate("document.getElementById('pRgHub').classList.contains('on')"),'객잔 창이 뜬다')
     for t in ['pull','up','dex','go']:
         pg.click(f'#pRgHubB [data-t="{t}"]');pg.wait_for_timeout(150);pg.screenshot(path=out+f'3_{t}.png')
-    pg.click('#pRgHubB [data-c="emei3"]');pg.wait_for_timeout(150)
+    pg.click('#pRgHubB [data-c="jeonghye"]');pg.wait_for_timeout(150)
     pg.click('#rgGo');pg.wait_for_timeout(900);pg.screenshot(path=out+'4_start.png')
-    ok(pg.evaluate("!!(__W.run&&__W.run.rogue)&&__W.party.length===1&&__W.party[0].id==='emei3'&&__W.party[0].lv===1"),'한 명, 레벨 1로 시작')
+    ok(pg.evaluate("!!(__W.run&&__W.run.rogue)&&__W.party.length===1&&__W.party[0].id==='jeonghye'&&__W.party[0].lv===1"),'한 명, 레벨 1로 시작')
     ok(pg.evaluate("__W.run.rooms.length")==10,'방 10개')
     # 싸움 방으로: 이웃한 싸움 방에 들어가 적을 지운다
     pg.evaluate("(()=>{const R=__W.run,rm=R.rooms[0];const d=Object.keys(rm.nb)[0];rgGo(__W,d)})()");pg.wait_for_timeout(1500);pg.screenshot(path=out+'5_room.png')
@@ -42,8 +42,8 @@ with sync_playwright() as p:
         if want=='shop':
             pg.click('#pRgShopB [data-b="0"]');pg.wait_for_timeout(200);ok(pg.evaluate("__W.run.gold")<500,'상점에서 산다');pg.click('#rgXS')
         elif want=='rest':
-            pg.evaluate("__W.run.own0.hua3||0");n=pg.evaluate("document.querySelectorAll('#pRgRestB [data-r]').length");ok(n>=3,'쉼터: 쉬기·수련·동료 (%d)'%n)
-            pg.click('#pRgRestB [data-r="hua3"]') if pg.evaluate("!!document.querySelector('#pRgRestB [data-r=\"hua3\"]')") else pg.click('#pRgRestB [data-r]:nth-of-type(3)')
+            n=pg.evaluate("document.querySelectorAll('#pRgRestB [data-r]').length");ok(n>=3,'쉼터: 쉬기·수련·동료 (%d)'%n)
+            pg.click('#pRgRestB [data-r="maeseolhwa"]')
             pg.wait_for_timeout(300);ok(pg.evaluate("__W.party.length")==2,'동료가 합류한다');pg.screenshot(path=out+'8_ally.png')
         else:
             ok(pg.evaluate("document.getElementById('pRgPick').classList.contains('on')"),'보물 상자: 고르는 창');pg.click('#pRgPickB [data-i="0"]')
@@ -66,12 +66,13 @@ with sync_playwright() as p:
     ok(pg.evaluate("__W.tix")>tix and pg.evaluate("__W.run")is None,'초빙패를 받고 판이 끝난다')
     pg.click('#rgHome');pg.wait_for_timeout(300);ok(pg.evaluate("document.getElementById('pRgHub').classList.contains('on')"),'객잔으로 돌아온다');pg.screenshot(path=out+'15_hub2.png')
     # 초빙 한 번
-    pg.evaluate("__W.tix=20");pg.click('#pRgHubB [data-t="pull"]');pg.wait_for_timeout(150);n0=pg.evaluate("Object.keys(__W.own).length+Object.values(__W.own).reduce((a,m)=>a+m.brk,0)")
+    pg.evaluate("__W.tix=20");pg.click('#pRgHubB [data-t="pull"]');pg.wait_for_timeout(150);n0=pg.evaluate("Object.keys(__W.own).length+Object.values(__W.own).reduce((a,m)=>a+m.brk,0)+Object.keys(__W.rgm.unl).length")
     pg.click('#pRgHubB [data-n="1"]');pg.wait_for_timeout(600)
     for _ in range(30):
-        if pg.evaluate("document.getElementById('pRgHub').classList.contains('on')"):break
+        if pg.evaluate("document.getElementById('pRgPull').classList.contains('on')"):break
         pg.mouse.click(200,400);pg.wait_for_timeout(400)
-    ok(pg.evaluate("Object.keys(__W.own).length+Object.values(__W.own).reduce((a,m)=>a+m.brk,0)")>=n0 and pg.evaluate("__W.tix")==19,'초빙이 된다')
+    pg.screenshot(path=out+'16_pull.png');pg.click('#rgPX');pg.wait_for_timeout(200)
+    ok(pg.evaluate("Object.keys(__W.own).length+Object.values(__W.own).reduce((a,m)=>a+m.brk,0)+Object.keys(__W.rgm.unl).length")>n0 and pg.evaluate("__W.tix")==19,'초빙이 된다(인물이나 해금 하나)')
     sv=json.loads(pg.evaluate("localStorage.getItem('gf_rogue_v1')"));ok(sv.get('rv')==1 and sv['rgm']['runs']==1,'시험판 기록이 따로 저장된다')
     ok(pg.evaluate("localStorage.getItem('gf_save_v2')")=='{"keep":1}','기존 게임 기록은 그대로')
     pg.reload();pg.wait_for_timeout(1500);pg.click('#go');pg.wait_for_timeout(300);ok(pg.evaluate("__W.rgm.runs")==1 and pg.evaluate("__W.tix")==19,'다시 열어도 남는다')

@@ -4,7 +4,7 @@
    한 명으로 시작(레벨 1) → 싸움 방을 깰 때마다 레벨 +1, 비급 셋 중 하나 → 쉼터에서 동료 합류(최대 셋) → 3층 우두머리를 잡으면 끝.
    주운 무공(쓰는 것, 내공 소모, 둘까지) · 비급(지니는 것) · 꼬리표 시너지 · 특별 조합. 수치는 전부 추정(봇으로만 재 봄).
    30_world.js 에는 한 줄짜리 갈고리만: rgStats·rgMul·rgHit·rgKill·rgJust·rgHurt·rgPre·rgClear·rgGo */
-const RG_FOE_HP=[1,1.8,2.8],RG_FOE_ATK=[1,2.1,3.4];   // 층마다 적 체력·공격 배율(레벨과 따로)
+const RG_FOE_HP=[1,1.9,3.0],RG_FOE_ATK=[1.3,2.8,4.6];   // 층마다 적 체력·공격 배율(레벨과 따로)
 const RG_FLOORS=3,RG_BRK=.05,RG_STAR={5:1,4:1.05,3:1.1},RG_SLOT=2,RG_PARTY=3;
 const RG_NQ={hua:90,jong:90,wudang:130,shaolin:110,emei:130,kunlun:100,cheongseong:90,jeomchang:80,gongdong:100,demon:100,blood:90,sado:70,ice:110,beggar:60,tang:70};
 const RG_NQR={tang:25,sado:25,beggar:12};
@@ -95,7 +95,21 @@ const RG_MULK={cdK:1,costK:1,dgCd:1};   // 곱으로 쌓이는 값(나머지는 
 const RG_UP={hp:{n:'단련',d:'체력 +4%',max:5},gold:{n:'노잣돈',d:'시작 은자 +15',max:5},nq:{n:'내공 수련',d:'최대 내공 +10',max:5},reroll:{n:'다시 고르기',d:'한 판에 선택지를 다시 뽑는 횟수 +1',max:3}};
 const RG_UP_COST=[20,40,70,110,160];
 const rgItem=id=>RG_PAS[id]||RG_ART[id],rgIsArt=id=>!!RG_ART[id];
-function rgMeta(W,sv){W.rgm=Object.assign({best:0,runs:0,wins:0,ins:0,seen:{},first:{}},sv);W.rgm.up=Object.assign({hp:0,gold:0,nq:0,reroll:0},sv&&sv.up);return W.rgm}
+function rgMeta(W,sv){W.rgm=Object.assign({best:0,runs:0,wins:0,ins:0,seen:{},first:{},unl:{}},sv);W.rgm.up=Object.assign({hp:0,gold:0,nq:0,reroll:0},sv&&sv.up);rgFix(W);return W.rgm}
+/* 뽑을 수 있는 인물은 ★5뿐(12/8 사용자: ★3·★4는 던전 안 사람으로 쓴다). 처음에는 1기 셋을 준다 */
+const RG_START=['maeseolhwa','jeonghye','heukryeon'],RG_NPC=CHAR_IDS.filter(id=>CHARS[id].star<5);
+const rgPlayable=id=>!!CHARS[id]&&CHARS[id].star===5;
+function rgFix(W){for(const id in W.own)if(!rgPlayable(id))delete W.own[id];if(!Object.keys(W.own).length)for(const id of RG_START)W.own[id]=mkMember(id);W.team=Object.keys(W.own).slice(0,1);W.party=W.team.map(id=>W.own[id]);applyBonds(W)}
+/* 해금: 흔한 것(tier 1)은 처음부터 던전에 나온다. 귀한 것·절세는 초빙으로 열어야 나온다. 한 번 열린 것은 다시 안 나온다 */
+const rgOpen=(W,id)=>rgItem(id).tier===1||!!W.rgm.unl[id];
+const rgLocked=W=>Object.keys(RG_ART).concat(Object.keys(RG_PAS)).filter(id=>!rgOpen(W,id));
+const RG_CHAR_RATE=.08,RG_PITY=30,RG_DUP_INS=30,RG_FULL_INS=5;
+function rgPull(W,n,rnd){rnd=rnd||Math.random;if(W.run||W.tix<n)return null;W.tix-=n;W.pullN=(W.pullN||0)+n;const G=W.rgm,out=[];
+  for(let i=0;i<n;i++){W.pity++;if(W.pity>=RG_PITY||rnd()<RG_CHAR_RATE){W.pity=0;const pool=CHAR_IDS.filter(rgPlayable),id=pool[Math.floor(rnd()*pool.length)],o=W.own[id];
+      if(!o){W.own[id]=mkMember(id);out.push({t:'char',id,star:5,res:'new'})}else if(o.brk<BRK_MAX){o.brk++;refit(o);out.push({t:'char',id,star:5,res:'brk',brk:o.brk})}else{G.ins+=RG_DUP_INS;out.push({t:'char',id,star:5,res:'ins',n:RG_DUP_INS})}}
+    else{const L=rgLocked(W);if(L.length){let sum=0;const w=id=>rgItem(id).tier===3?1:3;for(const id of L)sum+=w(id);let r=rnd()*sum,pk=L[0];for(const id of L){r-=w(id);if(r<=0){pk=id;break}}G.unl[pk]=1;out.push({t:'item',id:pk})}
+      else{G.ins+=RG_FULL_INS;out.push({t:'ins',n:RG_FULL_INS})}}}
+  W.ev.push({k:'save'});return out}
 
 /* ── 층 만들기: 5×5 격자에 방 10개를 나무 모양으로 잇고(가끔 고리 하나), 가장 먼 끝 방이 우두머리 ── */
 const RG_DIR={n:[0,-1],s:[0,1],e:[1,0],w:[-1,0]},RG_OPP={n:'s',s:'n',e:'w',w:'e'};
@@ -116,9 +130,11 @@ function rgFloor(W){const R=W.run,rng=R.rng,N=10,G={},rooms=[],key=(x,y)=>x+','+
   const regs=rgTier(R.floor).slice();for(let i=regs.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[regs[i],regs[j]]=[regs[j],regs[i]]}
   const use=regs.slice(0,2),pool=[];for(const r of use)for(const k of REGION[r].dun.rooms)pool.push(k);for(let i=pool.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
   let n=0;const lv0=1+(R.floor-1)*5;
-  for(const r of rooms){r.dist=dist[r.i];if(r.type==='fight'){r.key=pool[n%pool.length];r.lv=lv0+Math.min(3,Math.floor(n/2));n++}else if(r.type==='boss'){r.key=REGION[use[0]].dun.boss;r.lv=lv0+3}}
+  if(R.floor>=2){const f=rooms.filter(r=>r.type==='fight'&&dist[r.i]>=2),e=f[Math.floor(rng()*f.length)];if(e){e.type='elite';e.key='Z_'+Object.keys(SECT)[Math.floor(rng()*15)];e.lv=lv0+2}}   // 2층부터 싸움 방 하나는 문파 사범이 막아선다
+  for(const r of rooms)if(r.type==='shop'||r.type==='rest')r.npc=RG_NPC[Math.floor(rng()*RG_NPC.length)];
+  for(const r of rooms){r.dist=dist[r.i];if(r.type==='elite')continue;if(r.type==='fight'){r.key=pool[n%pool.length];r.lv=lv0+Math.min(3,Math.floor(n/2));n++}else if(r.type==='boss'){r.key=REGION[use[0]].dun.boss;r.lv=lv0+3}}
   R.reg=use[0];R.rooms=rooms;R.cur=0;return rooms}
-const RG_TYPE={start:'들머리',fight:'싸움터',chest:'보물 방',shop:'상점',rest:'쉼터',boss:'우두머리 방'};
+const RG_TYPE={start:'들머리',fight:'싸움터',elite:'연무장',chest:'보물 방',shop:'상점',rest:'쉼터',boss:'우두머리 방'};
 function rgMap(W,rm){const R=W.run,D=rm.key?ROOMS[rm.key]:{floor:'s',obs:[['lantern',4,4],['lantern',10,4],['lantern',4,10],['lantern',10,10]],waves:[]},big=!!D.big,S=big?17:15,H=big?24:22,ys=(H-5)/(S-5),Y=y=>Math.round(2+(y-2)*ys);
   const m=mkMap('rg'+R.floor+'_'+rm.i,R.floor+'층 · '+(rm.key?D.name:RG_TYPE[rm.type]),S,H,D.floor);m.edge=6;m.room=1;m.key=rm.key||'rg';m.idx=rm.i;m.total=R.rooms.length;m.rgRoom=rm;m.reg=R.reg;if(REGION[R.reg].pal)m.pal=REGION[R.reg].pal;
   for(let y=0;y<H;y++)for(let x=0;x<S;x++){if(x<2||y<2||x>=S-2||y>=H-2)m.set(x,y,'#');else if(D.floor!=='s'&&hash(x+rm.i*7,y,21)<.1)m.set(x,y,D.floor==='d'?',':D.floor)}
@@ -129,13 +145,13 @@ function rgMap(W,rm){const R=W.run,D=rm.key?ROOMS[rm.key]:{floor:'s',obs:[['lant
     else{m.rect(S-2,my-1,2,3,pf);m.doors.push({x:(S-2)*TS,y:(my-1)*TS,w:2*TS,h:3*TS,exit:1,dir:d,side:1});m.exits.push({x:S*TS-10,y:(my-1)*TS,w:10,h:3*TS,to:'rg',dir:d})}}
   const near=(tx,ty)=>Object.keys(rm.nb).some(d=>Math.abs(tx*TS+8-at[d][0])<28&&Math.abs(ty*TS+8-at[d][1])<28);
   for(const o of D.obs){const ty=Y(o[2]);if(!near(o[1],ty))m.obj(o[0],o[1],ty)}
-  m.at=at;m.start=at.s;m.cx=c*TS+8;m.cy=Y(S>>1)*TS+8;m.lv=rm.lv||1;m.boss=rm.type==='boss';
+  m.at=at;m.start=at.s;m.cx=c*TS+8;m.cy=Y(S>>1)*TS+8;m.lv=rm.lv||1;m.boss=rm.type==='boss';m.elite=rm.type==='elite';
   m.waves=rm.clr?[]:D.waves.map(w=>w.map(q=>[q[0],q[1],Y(q[2]),m.lv]));
   m.spots=[];const sp=(k,dy,obj)=>{const s={k,x:m.cx,y:m.cy+(dy||0)};if(obj){m.obj(obj,c,Math.round((s.y-15)/TS));s.o=m.objs[m.objs.length-1];s.x=s.o.x;s.y=s.o.y}m.spots.push(s);return s};
-  if(rm.type==='chest'&&!rm.used)sp('chest',0,'chest');if(rm.type==='shop')sp('shop',-16,'stall');if(rm.type==='rest'&&!rm.used)sp('rest',0,'fire');if(rm.type==='boss'&&rm.clr)sp('stairs',0,'stele');
+  if(rm.type==='chest'&&!rm.used)sp('chest',0,'chest');if(rm.type==='shop')sp('shop',-16,'stall');if(rm.type==='rest'&&!rm.used)sp('rest',0,'fire');if(rm.npc&&(rm.type==='shop'||!rm.used)){const C=CHARS[rm.npc];m.obj('npc',c+2,Math.round(m.cy/TS)-(rm.type==='shop'?1:0),{npc:C.art,name:C.n})}if(rm.type==='boss'&&rm.clr)sp('stairs',0,'stele');
   return m.done()}
 function rgEnter(W,i,from){const R=W.run,rm=R.rooms[i];R.cur=i;rm.seen=1;for(const d in rm.nb)R.rooms[rm.nb[d]].known=1;const m=rgMap(W,rm);
-  enterMap(W,m,from?m.at[RG_OPP[from]]:[m.cx,m.cy+40]);if(rm.clr||rm.type!=='fight'&&rm.type!=='boss'){W.locked=false;W.waveT=0;rm.clr=1}
+  enterMap(W,m,from?m.at[RG_OPP[from]]:[m.cx,m.cy+40]);if(rm.clr||rm.type!=='fight'&&rm.type!=='boss'&&rm.type!=='elite'){W.locked=false;W.waveT=0;rm.clr=1}
   R.ward=R.mod.ward?1:0;if(rm.type==='shop'&&!rm.goods)rm.goods=rgGoods(W);W.ev.push({k:'rgRoom'})}
 function rgGo(W,dir){const R=W.run,rm=R.rooms[R.cur],j=rm.nb[dir];if(j==null||R.pick)return;rgEnter(W,j,dir)}
 
@@ -162,10 +178,10 @@ function rgStart(W,id,seed){if(W.run||!W.own[id])return false;seed=seed||Math.fl
   rgRecalc(W);rgTeam(W);rgRecalc(W);rgFloor(W);rgEnter(W,0,null);return true}
 function rgNextFloor(W){const R=W.run;if(R.floor>=RG_FLOORS){rgEnd(W,true);return}R.floor++;for(const M of W.party){if(M.dead){M.dead=false;M.hp=Math.round(M.max*.3)}else M.hp=Math.min(M.max,M.hp+Math.round(M.max*.3))}R.nq=R.nqMax;rgFloor(W);rgEnter(W,0,null);
   W.ev.push({k:'text',x:W.pl.x,y:W.pl.y-40,s:R.floor+'층',c:'#ffe45a',big:1})}
-const RG_BOSS_TIX=[5,8,12];
+const RG_BOSS_TIX=[2,3,5],RG_WIN_TIX=4,RG_FIRST_TIX=5;   // 끝까지 깨면 20장쯤(방 18÷3 + 우두머리 10 + 4). 추정
 function rgEnd(W,win){const R=W.run;if(!R||!R.rogue)return null;const G=W.rgm,o={win:!!win,floor:R.floor,rooms:R.cleared,kills:R.kills,boss:R.bossK,time:Math.round(W.stats.time),id:R.ids[0],ids:R.ids.slice(),pas:R.pas.slice(),arts:R.arts.slice(),first:[]};
-  let tix=R.cleared;for(let i=0;i<R.bossK;i++)tix+=RG_BOSS_TIX[i]||12;if(win)tix+=10;
-  const mark=(k,s)=>{if(!G.first[k]){G.first[k]=1;tix+=10;o.first.push(s)}};if(R.floor>=2)mark('f2','처음으로 2층에 닿았다');if(R.floor>=3)mark('f3','처음으로 3층에 닿았다');if(win)mark('win','처음으로 끝까지 깼다');
+  let tix=Math.floor(R.cleared/3);for(let i=0;i<R.bossK;i++)tix+=RG_BOSS_TIX[i]||5;if(win)tix+=RG_WIN_TIX;
+  const mark=(k,s)=>{if(!G.first[k]){G.first[k]=1;tix+=RG_FIRST_TIX;o.first.push(s)}};if(R.floor>=2)mark('f2','처음으로 2층에 닿았다');if(R.floor>=3)mark('f3','처음으로 3층에 닿았다');if(win)mark('win','처음으로 끝까지 깼다');
   o.tix=tix;o.ins=Math.floor(R.kills/4)+R.cleared*2+R.bossK*10;
   W.own=R.own0;W.team=R.team0;W.run=null;W.party=W.team.map(id=>W.own[id]).filter(Boolean);if(!W.party.length){W.team=Object.keys(W.own).slice(0,1);W.party=W.team.map(id=>W.own[id])}W.act=0;for(const id in W.own){W.own[id].dead=false}
   W.over=false;W.hap=0;W.revive=1;applyBonds(W);healAll(W);
@@ -177,16 +193,16 @@ function rgLevel(W,n){for(const M of W.party){const o=M.max;M.lv=Math.min(LV_MAX
 function rgGold(W,n,x,y){const R=W.run;n=Math.round(n*(1+(R.mod.gold||0)));R.gold+=n;if(x!=null)W.ev.push({k:'text',x,y:y-18,s:'+'+n+' 은자',c:'#f0d870',small:1})}
 function rgRoll(W,n,o){o=o||{};const R=W.run,rng=R.rng,f=R.floor,w=[[6,3,.4],[4,4,1.4],[2,4,3]][Math.min(2,f-1)],out=[];
   const have=id=>R.pas.includes(id)||R.arts.includes(id)||out.includes(id);
-  for(let t=0;t<n;t++){const art=rng()<(o.art==null?.25:o.art),src=art?RG_ART:RG_PAS,ids=Object.keys(src).filter(id=>!have(id)&&src[id].tier>=(o.min||1));if(!ids.length)continue;
+  for(let t=0;t<n;t++){const art=rng()<(o.art==null?.25:o.art),src=art?RG_ART:RG_PAS;let ids=Object.keys(src).filter(id=>!have(id)&&rgOpen(W,id)&&src[id].tier>=(o.min||1));if(!ids.length)ids=Object.keys(src).filter(id=>!have(id)&&rgOpen(W,id));if(!ids.length)continue;
     let sum=0;for(const id of ids)sum+=w[src[id].tier-1];let r=rng()*sum,pickId=ids[0];for(const id of ids){r-=w[src[id].tier-1];if(r<=0){pickId=id;break}}out.push(pickId)}
   return out}
 function rgOffer(W,kind,o){const R=W.run,opts=rgRoll(W,3,o);if(!opts.length)return;R.pick={kind,opts,o:o||{}};for(const id of opts)W.rgm.seen[id]=1;W.ev.push({k:'rgPick'})}
-function rgClear(W){const R=W.run,rm=R.rooms[R.cur],p=W.pl,boss=rm.type==='boss';rm.clr=1;R.cleared++;W.map.waves=[];
-  rgLevel(W,boss?2:1);rgGold(W,(boss?40:8)+R.floor*4,p.x,p.y);R.nq=Math.min(R.nqMax,R.nq+rgNqR(W.party[0].c)+(R.mod.roomNq||0));
+function rgClear(W){const R=W.run,rm=R.rooms[R.cur],p=W.pl,boss=rm.type==='boss',el=rm.type==='elite';rm.clr=1;R.cleared++;W.map.waves=[];
+  rgLevel(W,boss?2:1);rgGold(W,(boss?40:el?25:8)+R.floor*4,p.x,p.y);R.nq=Math.min(R.nqMax,R.nq+rgNqR(W.party[0].c)+(R.mod.roomNq||0));
   if(R.mod.roomHeal)for(const M of W.party)healM(W,M,M.max*R.mod.roomHeal,true);
   W.ev.push({k:'text',x:p.x,y:p.y-40,s:'레벨 업! Lv.'+W.party[W.act].lv,c:'#ffe45a',big:1});W.ev.push({k:'ring',x:p.x,y:p.y,r:40,c:'#ffe45a',t:.5});
   if(boss){R.bossK++;const m=W.map,o={k:'stele',x:m.cx,y:m.cy+7,hw:5,dp:5};m.objs.push(o);m.spots.push({k:'stairs',x:o.x,y:o.y,o});for(const M of W.party)if(M.dead){M.dead=false;M.hp=Math.round(M.max*.3)}rgOffer(W,'boss',{min:2,art:.4})}
-  else rgOffer(W,'room');
+  else rgOffer(W,el?'elite':'room',el?{min:2,art:.35}:null);
   W.ev.push({k:'open'});W.ev.push({k:'rgRoom'})}
 function rgTake(W,i){const R=W.run,P=R.pick;if(!P)return false;const id=P.opts[i];R.pick=null;if(id==null){rgGold(W,12,W.pl.x,W.pl.y);return true}
   rgGain(W,id);return true}
@@ -203,7 +219,7 @@ const rgPrice=(W,g)=>Math.max(1,Math.round(g.price*(1-(W.run.mod.disc||0))));
 function rgBuy(W,i){const R=W.run,rm=R.rooms[R.cur],g=rm.goods&&rm.goods[i];if(!g||g.sold)return false;const c=rgPrice(W,g);if(R.gold<c)return false;R.gold-=c;g.sold=1;
   if(g.t==='item')rgGain(W,g.id);else if(g.t==='hp'){for(const M of W.party)healM(W,M,M.max*.4,true);W.ev.push({k:'text',x:W.pl.x,y:W.pl.y-30,s:'회복',c:'#9fe89a'})}else R.nq=R.nqMax;return true}
 function rgSpot(W){const m=W.map,p=W.pl;if(!m.spots||W.locked||W.over||W.run.pick)return null;for(const s of m.spots)if(hyp(p.x-s.x,p.y-s.y)<30)return s;return null}
-function rgAllies(W){const R=W.run,rm=R.rooms[R.cur];if(rm.allies)return rm.allies;const c=Object.keys(R.own0).filter(id=>!R.ids.includes(id));for(let i=c.length-1;i>0;i--){const j=Math.floor(R.rng()*(i+1));[c[i],c[j]]=[c[j],c[i]]}
+function rgAllies(W){const R=W.run,rm=R.rooms[R.cur];if(rm.allies)return rm.allies;const c=Object.keys(R.own0).filter(id=>!R.ids.includes(id)&&rgPlayable(id));for(let i=c.length-1;i>0;i--){const j=Math.floor(R.rng()*(i+1));[c[i],c[j]]=[c[j],c[i]]}
   // 인연이 있는 사람이 있으면 하나는 꼭 낀다
   const b=c.find(id=>R.ids.some(o=>bondOf(o,id)));const a=c.slice(0,2);if(b&&!a.includes(b))a[0]=b;return rm.allies=R.ids.length<RG_PARTY?a:[]}
 function rgRest(W,opt){const R=W.run,rm=R.rooms[R.cur],s=W.map.spots.find(q=>q.k==='rest');if(!s||rm.used)return false;
@@ -252,7 +268,7 @@ function rgHurt(W,M,dmg,sx,sy){const R=M.rg,m=R.mod,p=W.pl;if(dmg<=0)return dmg;
 /* ── 시험용 봇의 길잡이: 고를 것은 첫째를 고르고, 볼일(상자·쉼터·계단)을 본 뒤, 안 가 본 방 → 우두머리 방으로 ── */
 function rgBotGoal(W){const R=W.run,m=W.map,rm=R.rooms[R.cur];if(R.pick)rgTake(W,0);
   if(R.arts.length&&R.nq>=rgCost(W,RG_ART[R.arts[R.sel]])&&W.foes.some(f=>!f.dead))R.botArt=1;
-  const s=m.spots&&m.spots.find(q=>q.k!=='shop'&&!(q.k==='stairs'&&R.rooms.some(r=>!r.clr&&r.type==='fight'&&r.known)));
+  const s=m.spots&&m.spots.find(q=>q.k!=='shop'&&!(q.k==='stairs'&&R.rooms.some(r=>!r.clr&&(r.type==='fight'||r.type==='elite')&&r.known)));
   if(s){if(hyp(W.pl.x-s.x,W.pl.y-s.y)<26){const k=rgUse(W);if(k==='rest'){const a=rgAllies(W);rgRest(W,a[0]||(W.party.some(M=>M.hp<M.max*.6)?'heal':'train'))}return null}return[s.x,s.y+12]}
   if(rm.type==='shop'&&rm.goods)rm.goods.forEach((g,i)=>{if(g.t==='item')rgBuy(W,i)});
   // 가장 가까운 「아직 안 깬 방」(우두머리는 맨 나중)으로 가는 첫 문
