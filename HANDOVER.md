@@ -440,5 +440,5 @@
   - 칸: 쓰는 무공 2(`R.arts`) + 경공 1(`R.gg`, `RG_GG` 6종 — 회피가 시작될 때 `rgDodge`) + 심법 1(`R.sim`, `RG_SIM` 7종 — 내공이 차는 방식, `m` 값으로) + 필살기 1(`R.fin`, `RG_FIN` 7종 — 살기 `R.fg` 0~100, 때리면 +0.8~1.2·쓰러뜨리면 +6·우두머리 +30·간발 +8, 가득 차면 `rgFinCast`, 내공 안 씀) + 비급 여럿. `rgKind(id)`·`rgHeld(R)`·`RG_ALL()`. 굴림 `rgRoll`은 종류별 확률(`o.art/gg/sim/fin`, 나머지는 비급). 처음부터 열린 것: tier 1 전부 + `open:1`(필살기 둘). 전체 76종, 잠긴 것 48종.
   - `RG_COMBO` 16개(무공끼리 9개 더함), `RG_CSYN` 인물 궁합 20개(문파 15 + 인물 5 — 일행에 그 문파·그 사람이 있고 그 무공을 지니면. `R.csyn`). 객잔 인물 창과 도감·보따리에 보인다.
   - 단추: 필살(`#bFin`, 자판 V). 도움말 「놀이 방법」을 새 글로 바꿈(`rgBoot`). 새 소식 `2026-12-08a`(ROGUE에서는 누구에게나 한 번 뜬다). 「기록 지우고 처음부터」는 ROGUE에서 `gf_rogue_v1`만 지운다.
-  - **배포**: `python3 build.py rogue` → `rogue.html`을 main의 `index.html`로 올림(+`pwa/*`). 즉 **지금 사이트는 로그라이크 판**이다. 옛 게임은 main 기록 `c66cacd`와 소스의 `python3 build.py`(인자 없이)로 언제든 다시 만들 수 있다. 서버의 옛 기록(`data` 칸)과 기기의 옛 기록(`gf_save_v2`)은 지우지 않고 그대로 뒀다(되돌릴 때를 위해) — 새 판은 `rg` 칸과 `gf_rogue_v1`만 쓴다.
+  - **배포**: `python3 build.py rogue` → `rogue.html`을 main의 `index.html`로 올림(main `9552aaa`). 즉 **지금 사이트는 로그라이크 판**이다. 옛 게임은 main 기록 `c66cacd`와 소스의 `python3 build.py`(인자 없이)로 언제든 다시 만들 수 있다. 서버의 옛 기록(`data` 칸)과 기기의 옛 기록(`gf_save_v2`)은 지우지 않고 그대로 뒀다(되돌릴 때를 위해) — 새 판은 `rg` 칸과 `gf_rogue_v1`만 쓴다.
   - 확인 못 한 것: 실제 폰에서의 손맛·난이도, 실제 Firebase에서 `updateMask` 저장이 받아들여지는지(가짜 서버로만 시험), 경공·필살기의 화면 연출(기존 부품의 이펙트를 빌려 씀).
