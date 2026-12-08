@@ -33,6 +33,18 @@ for(const c of A.RG_COMBO)ok(A.rgItem(c[0])&&A.rgItem(c[1]),'조합 '+c[2]);for(
 {const {W}=run(6,{rogue:'heukryeon',mins:.01}),R=W.run;for(const id of ['dokchim','dokni','mandok','bugol','pokhyeol'])A.rgGain(W,id);ok(R.mod.psnBoom,'독 4개 시너지');
  W.foes.length=0;const p=W.pl,k=Object.keys(A.ENEMY).find(q=>!A.ENEMY[q].boss);for(let i=0;i<4;i++)A.addFoe(W,k,p.x+20+i*6,p.y,false,1);for(const f of W.foes){f.st='idle';f.psnT=5;f.psnD=5;f.hp=1}
  let err=null;try{A.hurtFoe(W,W.foes[0],5,{});for(let n=0;n<90;n++){A.step(W,1/60,{mx:0,my:0});W.ev.length=0}}catch(e){err=e}ok(!err,'독 폭발로 멈추지 않는다 '+(err?err.message:''));ok(R.kills===4&&R.gold<200,'넷이 한 번씩만 쓰러진다 (처치 '+R.kills+', 은자 '+R.gold+')')}
+// 하던 판 이어 하기: 적어 둔 것으로 다시 만들면 층·방·가진 것·체력이 같다. 싸우는 중에는 적지 않는다
+{const r=run(17,{rogue:'jeonghye',own:['jeonghye','maeseolhwa','heukryeon'],mins:5}),W=r.W,R=W.run;ok(!!R,'판이 진행 중');if(R){
+ W.locked=false;const S=A.rgSnap(W),J=JSON.stringify(S);ok(S&&S.sv===1&&S.rooms.length===R.rooms.length,'판을 적어 둔다');const hp=W.party.map(M=>Math.round(M.hp)),lv=W.party[0].lv,keep={f:R.floor,c:R.cur,g:R.gold,a:R.arts.join(),p:R.pas.join(),gg:R.gg.join(),ids:R.ids.join(),tok:R.tokens,cl:R.cleared};
+ W.locked=true;ok(A.rgSnap(W)===null,'싸우는 중에는 적지 않는다');W.locked=false;
+ // 새 세계에서 이어 한다
+ const r2=run(99,{rogue:'maeseolhwa',own:['jeonghye','maeseolhwa','heukryeon'],mins:.001}),W2=r2.W;A.rgEnd(W2,false);const tix=W2.tix;ok(A.rgResume(W2,JSON.parse(J)),'이어 한다');const R2=W2.run;
+ ok(R2&&R2.floor===keep.f&&R2.cur===keep.c&&R2.gold===keep.g&&R2.arts.join()===keep.a&&R2.pas.join()===keep.p&&R2.gg.join()===keep.gg&&R2.ids.join()===keep.ids&&R2.tokens===keep.tok&&R2.cleared===keep.cl,'층·방·가진 것이 같다');
+ ok(W2.party[0].lv===lv&&W2.party.map(M=>Math.round(M.hp)).join()===hp.join(),'레벨과 체력이 같다');ok(W2.tix===tix,'이어 한다고 초빙패가 생기지 않는다');
+ const m1=A.rgMapT(W,R.rooms[R.cur],null),m2=W2.map;ok(m1.w===m2.w&&m1.h===m2.h&&m1.rows.map(x=>x.join('')).join()===m2.rows.map(x=>x.join('')).join(),'방 생김새가 같다');
+ let err=null;try{for(let n=0;n<600;n++){A.step(W2,1/60,{mx:0,my:0});W2.ev.length=0}}catch(e){err=e}ok(!err,'이어 한 뒤에도 돈다');
+ ok(!A.rgResume(W2,JSON.parse(J)),'판이 도는 중에는 또 이어 하지 않는다');const L=A.rgEnd(W2,false);ok(L&&L.rooms===keep.cl,'끝나면 깬 방 수가 이어진다');
+ const bad1=JSON.parse(J);bad1.pas.push('없는것');ok(!A.rgResume(W2,bad1)&&!W2.run,'없는 무공이 적혀 있으면 이어 하지 않는다')}}
 // 던전 안 사람: 문파마다 인사말·제안이 있고, 제안과 길손의 일이 오류 없이 돈다
 for(const sk in A.SECT)ok(A.RG_HI[sk]&&A.RG_BOON[sk],'문파 말·제안 '+sk);
 for(const sk in A.SECT){const {W}=run(4,{rogue:'maeseolhwa',mins:.01}),R=W.run,rm=R.rooms.find(r=>r.type==='rest');rm.npc=sk+'3';R.cur=rm.i;const a0=W.party[0].atk,g0=R.gold;A.rgBoon(W);ok(isFinite(W.party[0].atk)&&isFinite(R.gold)&&R.nqMax>0,'제안 '+sk)}

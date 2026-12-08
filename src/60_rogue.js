@@ -295,6 +295,18 @@ function rgStart(W,id,seed){if(W.run||!W.own[id])return false;seed=seed||Math.fl
   W.run=R;W.own={};W.own[id]=rgMember(W,id,1);W.act=0;W.stats=newStats();W.loot={};W.drop=null;W.over=false;W.hap=0;W.revive=0;W.rgLast=null;
   rgRecalc(W);rgTeam(W);rgRecalc(W);rgFloor(W);rgEnter(W,0,null);
   if(U.art){const a=Object.keys(RG_ART).filter(k=>RG_ART[k].tier===1);rgGain(W,a[Math.floor(R.rng()*a.length)])}return true}
+/* ── 하던 판 이어 하기(12/8 밤 사용자: "새로 고침하면 … 돌아가게는 안 되나") ──
+   안전한 때(싸우는 중이 아닐 때)의 판을 통째로 적어 둔다(rgSnap). 다시 열면 그 방에서 이어 한다(rgResume). 방 생김새는 씨앗으로 다시 지으니 같다.
+   싸우다가 새로 고치면 그 방에 들어오기 전으로 돌아간다. 쓰러지면 적어 둔 것을 지운다(되살아나지 못하게) */
+const RG_SNAP=['floor','seed','gold','nq','arts','sel','pas','boons','gg','sim','fin','rooms','cur','cleared','kills','bossK','reroll','up','ids','tokens','revived','reg','pick'];
+function rgSnap(W){const R=W.run;if(!R||!R.rogue||W.over||W.locked)return null;const o={sv:1};for(const k of RG_SNAP)o[k]=R[k];o.party=R.ids.map(id=>{const M=W.own[id];return{id,lv:M.lv,hp:Math.round(M.hp),dead:!!M.dead,qi:Math.round(M.qi||0)}});o.act=W.act;o.time=W.stats.time;return JSON.parse(JSON.stringify(o))}
+function rgResume(W,S){if(W.run||!S||S.sv!==1||!Array.isArray(S.rooms)||!S.rooms[S.cur]||!Array.isArray(S.party)||!S.party.length)return false;
+  if(!S.ids.every(id=>W.own[id]&&rgPlayable(id))||![].concat(S.arts,S.pas,S.gg,[S.sim,S.fin].filter(Boolean)).every(rgItem))return false;
+  const R=Object.assign({rogue:1,mod:{},tags:{},syn:[],combos:[],csyn:[],fg:0,dgCh:1,dgChT:0,hitN:0,dgT:0,dgOn:false,ward:0,qArt:0},S,{rng:mkRng((S.seed*13+S.cleared*7919+S.floor*101+S.gold)>>>0),own0:W.own,team0:W.team});delete R.party;delete R.act;delete R.time;delete R.sv;
+  W.run=R;W.own={};for(const q of S.party)W.own[q.id]=rgMember(W,q.id,q.lv);W.act=0;W.stats=newStats();W.stats.time=S.time||0;W.loot={};W.drop=null;W.over=false;W.hap=0;W.revive=0;W.rgLast=null;
+  rgRecalc(W);rgTeam(W);rgRecalc(W);for(const q of S.party){const M=W.own[q.id];M.dead=!!q.dead;M.hp=M.dead?0:Math.max(1,Math.min(M.max,q.hp));M.qi=q.qi||0}
+  W.act=Math.max(0,Math.min(W.party.length-1,S.act||0));if(W.party[W.act].dead)W.act=Math.max(0,W.party.findIndex(m=>!m.dead));R.nq=Math.min(R.nqMax,S.nq);
+  rgEnter(W,R.cur,null);if(R.pick)W.ev.push({k:'rgPick'});return true}
 function rgNextFloor(W,hid){const R=W.run;if(R.floor>RG_FLOORS||R.floor===RG_FLOORS&&!(hid&&R.tokens>=RG_TOKEN)){rgEnd(W,true);return}R.floor++;for(const M of W.party){if(M.dead){M.dead=false;M.hp=Math.round(M.max*.3)}else M.hp=Math.min(M.max,M.hp+Math.round(M.max*(RG_FLOOR_HEAL+.05*(R.up.heal||0))))}R.nq=R.nqMax;rgFloor(W);rgEnter(W,0,null);
   W.ev.push({k:'text',x:W.pl.x,y:W.pl.y-40,s:R.floor>RG_FLOORS?'숨은 층':R.floor+'층',c:'#ffe45a',big:1})}
 const RG_BOSS_TIX=[2,3,4,5,6,8],RG_WIN_TIX=4,RG_FIRST_TIX=5;   // 끝까지 깨면 20장쯤(방 18÷3 + 우두머리 10 + 4). 추정

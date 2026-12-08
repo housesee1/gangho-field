@@ -79,6 +79,10 @@ with sync_playwright() as p:
     ok(pg.evaluate("__W.run.rooms[__W.run.cur].sec.f")==1,'깬 방에서 무공을 쓰면 숨은 문이 드러난다')
     pg.evaluate("(()=>{const R=__W.run,h=R.rooms[R.cur];rgGo(__W,h.sec.d)})()");pg.wait_for_timeout(500);pg.evaluate("(()=>{const s=__W.map.spots.find(q=>q.k==='sage');__W.pl.x=s.x-14;__W.pl.y=s.y+10})()");pg.wait_for_timeout(300);pg.click('#rgUse');pg.wait_for_timeout(900);pg.screenshot(path=out+'10_secret.png')
     ok(pg.evaluate("__W.run.tokens")==1 and pg.evaluate("document.getElementById('pRgPick').classList.contains('on')"),'숨은 방에서 신물 조각과 선물');pick();pg.wait_for_timeout(300)
+    # 새로 고쳐도 하던 판으로 돌아온다
+    st=pg.evaluate("JSON.stringify([__W.run.floor,__W.run.cur,__W.run.gold,__W.run.tokens,rgHeld(__W.run).length,__W.party.length])")
+    pg.reload();pg.wait_for_timeout(1500);pg.click('#go');pg.wait_for_timeout(900);pg.screenshot(path=out+'10_resume.png')
+    ok(pg.evaluate("!!(__W.run&&__W.run.rogue)") and pg.evaluate("JSON.stringify([__W.run.floor,__W.run.cur,__W.run.gold,__W.run.tokens,rgHeld(__W.run).length,__W.party.length])")==st,'새로 고쳐도 하던 판(층·방·은자·가진 것·일행)으로 돌아온다')
     # 우두머리 → 다음 층
     pg.evaluate("(()=>{const R=__W.run,i=R.rooms.findIndex(r=>r.type==='boss');rgEnter(__W,i,null)})()");pg.wait_for_timeout(2500);pg.screenshot(path=out+'11_boss.png')
     for _ in range(6):
@@ -92,7 +96,7 @@ with sync_playwright() as p:
     tix=pg.evaluate("__W.tix");pg.evaluate("for(const M of __W.party){M.hp=1}hurtPlayer(__W,99999,null,0,0,1);__W.pl.inv=0;for(const M of __W.party)if(!M.dead){M.hp=1}hurtPlayer(__W,99999,null,0,0,1)");pg.wait_for_timeout(2200);pg.screenshot(path=out+'14_end.png')
     ok(pg.evaluate("document.getElementById('pRgEnd').classList.contains('on')"),'쓰러지면 결과 창')
     ok(pg.evaluate("__W.tix")>tix and pg.evaluate("__W.run")is None,'초빙패를 받고 판이 끝난다')
-    pg.click('#rgHome');pg.wait_for_timeout(300);ok(pg.evaluate("!!__W.map.town&&!document.querySelector('.panel.on')"),'마을로 돌아온다');spot('inn');pg.screenshot(path=out+'15_hub2.png')
+    ok(pg.evaluate("localStorage.getItem('gf_rogue_run')") is None,'쓰러지면 이어 할 판이 지워진다');pg.click('#rgHome');pg.wait_for_timeout(300);ok(pg.evaluate("!!__W.map.town&&!document.querySelector('.panel.on')"),'마을로 돌아온다');spot('inn');pg.screenshot(path=out+'15_hub2.png')
     # 초빙 한 번
     pg.evaluate("__W.tix=20");pg.click('#pRgHubB [data-t="pull"]');pg.wait_for_timeout(150);n0=pg.evaluate("Object.keys(__W.own).length+Object.values(__W.own).reduce((a,m)=>a+m.brk,0)+Object.keys(__W.rgm.unl).length")
     pg.click('#pRgHubB [data-n="1"]');pg.wait_for_timeout(600)
