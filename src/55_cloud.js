@@ -24,7 +24,9 @@ async function cloudGet(){const a=cloudAuth(),tok=await cloudToken();let j;try{j
   const f=j&&j.fields||{};if(ROGUE){if(!f.rg)return null;const o=JSON.parse(f.rg.stringValue),s=svInfo(o);return{data:f.rg.stringValue,t:+(f.rgt&&f.rgt.integerValue)||0,n:s.n,lv:s.lv}}if(!f.data)return null;return{data:f.data.stringValue,t:+(f.t&&f.t.integerValue)||0,n:+(f.n&&f.n.integerValue)||0,lv:+(f.lv&&f.lv.integerValue)||0}}
 async function cloudPut(str,info){const a=cloudAuth(),tok=await cloudToken(),t=Date.now();
   // 로그라이크 시험판: 같은 문서(field/<uid>)의 다른 칸(rg·rgt)에만 쓴다 — updateMask 로 그 칸만 바꾸므로 기존 게임의 기록(data)은 그대로 남는다. (기존 게임이 저장하면 문서를 통째로 바꾸므로 rg 칸은 사라진다 → 시험판이 다음에 저장할 때 다시 올린다)
-  if(ROGUE){await fbFetch(FBDOC+a.uid+'?updateMask.fieldPaths=rg&updateMask.fieldPaths=rgt',{method:'PATCH',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({fields:{rg:{stringValue:str},rgt:{integerValue:String(t)}}})});const b=cloudAuth();if(b){b.rsync=t;cloudSet(b)}return t}
+  if(ROGUE){await fbFetch(FBDOC+a.uid,{method:'PATCH',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({fields:{rg:{stringValue:str},rgt:{integerValue:String(t)},id:{stringValue:a.id}}})});   // 문서를 통째로 바꾼다 → 옛 게임의 기록(data 칸)은 이때 지워진다(사용자 12/8: 아이디·로그인만 빼고 다 지워도 된다). 옛 게임이 쓰던 방식 그대로라 서버 규칙도 그대로 통한다
+    if(!a.rk0){try{await fbFetch(FBRANK+a.uid,{method:'DELETE',headers:{Authorization:'Bearer '+tok}})}catch(e){}const c=cloudAuth();if(c){c.rk0=1;cloudSet(c)}}   // 옛 순위표 기록도 한 번 지워 본다(규칙이 막으면 그냥 둔다)
+const b=cloudAuth();if(b){b.rsync=t;cloudSet(b)}return t}
   await fbFetch(FBDOC+a.uid,{method:'PATCH',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({fields:{data:{stringValue:str},t:{integerValue:String(t)},n:{integerValue:String(info.n)},lv:{integerValue:String(info.lv)},id:{stringValue:a.id}}})});
   const b=cloudAuth();if(b){b.sync=t;cloudSet(b)}return t}
 const FBRANK=FBDOC.replace('/field/','/rank/');let rankSent='';

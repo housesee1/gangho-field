@@ -21,7 +21,9 @@ with sync_playwright() as p:
     pg.click('#pRgHubB [data-c="jeonghye"]');pg.wait_for_timeout(150)
     pg.click('#rgGo');pg.wait_for_timeout(900);pg.screenshot(path=out+'4_start.png')
     ok(pg.evaluate("!!(__W.run&&__W.run.rogue)&&__W.party.length===1&&__W.party[0].id==='jeonghye'&&__W.party[0].lv===1"),'한 명, 레벨 1로 시작')
-    ok(pg.evaluate("__W.run.rooms.length")==10,'방 10개')
+    ok(pg.evaluate("__W.run.rooms.length")==11,'방 10개 + 숨은 방')
+    pg.evaluate("(()=>{const s=__W.map.spots.find(q=>q.k==='npc');__W.pl.x=s.x-14;__W.pl.y=s.y+10})()");pg.wait_for_timeout(300);pg.click('#rgUse');pg.wait_for_timeout(300);pg.screenshot(path=out+'4_npc.png')
+    ok(pg.evaluate("document.getElementById('pRgNpc').classList.contains('on')"),'들머리의 길손에게 말을 건다');pg.click('#pRgNpcB [data-e="1"]');pg.wait_for_timeout(300);ok(pg.evaluate("__W.run.rooms[0].used")==1,'길손의 일은 한 번')
     # 싸움 방으로: 이웃한 싸움 방에 들어가 적을 지운다
     pg.evaluate("(()=>{const R=__W.run,rm=R.rooms[0];const d=Object.keys(rm.nb)[0];rgGo(__W,d)})()");pg.wait_for_timeout(1500);pg.screenshot(path=out+'5_room.png')
     def clear_room():
@@ -44,7 +46,7 @@ with sync_playwright() as p:
         if want=='shop':
             pg.click('#pRgShopB [data-b="0"]');pg.wait_for_timeout(200);ok(pg.evaluate("__W.run.gold")<500,'상점에서 산다');pg.click('#rgXS')
         elif want=='rest':
-            n=pg.evaluate("document.querySelectorAll('#pRgRestB [data-r]').length");ok(n>=3,'쉼터: 쉬기·수련·동료 (%d)'%n)
+            ok(pg.evaluate("!!document.querySelector('#pRgRestB [data-r=\"boon\"]')"),'쉼터의 길손이 제안을 내민다');n=pg.evaluate("document.querySelectorAll('#pRgRestB [data-r]').length");ok(n>=3,'쉼터: 쉬기·수련·동료 (%d)'%n)
             pg.click('#pRgRestB [data-r="maeseolhwa"]')
             pg.wait_for_timeout(300);ok(pg.evaluate("__W.party.length")==2,'동료가 합류한다');pg.screenshot(path=out+'8_ally.png')
         else:
@@ -58,6 +60,11 @@ with sync_playwright() as p:
     pg.evaluate("rgGain(__W,'g_chukji');rgGain(__W,'s_soju');__W.run.arts=['geomgi','ilseom'];rgRecalc(__W)");x0=pg.evaluate("__W.pl.y");pg.keyboard.down('ArrowDown');pg.wait_for_timeout(60);pg.keyboard.press('k');pg.wait_for_timeout(120);pg.keyboard.up('ArrowDown')
     ok(pg.evaluate("__W.pl.y")-x0>40,'축지: 회피가 순간 이동');ok(pg.evaluate("__W.run.combos.includes('검기연환')"),'무공끼리 조합이 열린다')
     pg.keyboard.press('Tab');pg.wait_for_timeout(300);pg.screenshot(path=out+'10_info.png');ok(pg.evaluate("document.getElementById('pRgInfo').classList.contains('on')"),'보따리 창');pg.click('#rgXI')
+    # 숨은 방: 금 간 벽이 있는 방에서 무공을 쓰면 문이 드러난다 → 들어가 신물 조각
+    pg.evaluate("(()=>{const R=__W.run,h=R.rooms.find(r=>r.sec);h.clr=1;rgEnter(__W,h.i,null);R.nq=R.nqMax})()");pg.wait_for_timeout(500);pg.keyboard.press('f');pg.wait_for_timeout(1800);pg.screenshot(path=out+'10_secret0.png')
+    ok(pg.evaluate("__W.run.rooms[__W.run.cur].sec.f")==1,'깬 방에서 무공을 쓰면 숨은 문이 드러난다')
+    pg.evaluate("(()=>{const R=__W.run,h=R.rooms[R.cur];rgGo(__W,h.sec.d)})()");pg.wait_for_timeout(500);pg.evaluate("(()=>{const s=__W.map.spots.find(q=>q.k==='sage');__W.pl.x=s.x-14;__W.pl.y=s.y+10})()");pg.wait_for_timeout(300);pg.click('#rgUse');pg.wait_for_timeout(900);pg.screenshot(path=out+'10_secret.png')
+    ok(pg.evaluate("__W.run.tokens")==1 and pg.evaluate("document.getElementById('pRgPick').classList.contains('on')"),'숨은 방에서 신물 조각과 선물');pg.click('#pRgPickB [data-i="0"]');pg.wait_for_timeout(300)
     # 우두머리 → 다음 층
     pg.evaluate("(()=>{const R=__W.run,i=R.rooms.findIndex(r=>r.type==='boss');rgEnter(__W,i,null)})()");pg.wait_for_timeout(2500);pg.screenshot(path=out+'11_boss.png')
     for _ in range(6):
@@ -80,7 +87,10 @@ with sync_playwright() as p:
     pg.screenshot(path=out+'16_pull.png');pg.click('#rgPX');pg.wait_for_timeout(200)
     ok(pg.evaluate("Object.keys(__W.own).length+Object.values(__W.own).reduce((a,m)=>a+m.brk,0)+Object.keys(__W.rgm.unl).length")>n0 and pg.evaluate("__W.tix")==19,'초빙이 된다(인물이나 해금 하나)')
     sv=json.loads(pg.evaluate("localStorage.getItem('gf_rogue_v1')"));ok(sv.get('rv')==1 and sv['rgm']['runs']==1,'시험판 기록이 따로 저장된다')
-    ok(pg.evaluate("localStorage.getItem('gf_save_v2')")=='{"keep":1}','기존 게임 기록은 그대로')
+    pass
     pg.reload();pg.wait_for_timeout(1500);pg.click('#go');pg.wait_for_timeout(700);ok(pg.evaluate("__W.rgm.runs")==1 and pg.evaluate("__W.tix")==19,'다시 열어도 남는다')
+    ok(pg.evaluate("localStorage.getItem('gf_save_v2')") is None,'옛 기기 기록은 지워진다')
+    ok(not pg.evaluate("!!document.getElementById('pNews')&&document.getElementById('pNews').classList.contains('on')"),'공지는 한 번만 뜬다')
+    ok(pg.evaluate("Object.keys(__W.hints).length")>=10,'본 안내는 다시 안 뜨게 기억한다')
     errs=[e for e in errs if 'ERR_FILE_NOT_FOUND' not in e];ok(not errs,'콘솔 오류 없음 '+str(errs[:3]));b.close()
 print('로그라이크 화면 시험 '+('모두 통과' if not bad else '실패 %d'%len(bad)));sys.exit(1 if bad else 0)

@@ -2,7 +2,7 @@
    NEWS 맨 위가 가장 새 소식이다. 패치할 때마다 맨 위에 한 묶음을 더한다(v 는 날짜+차수, 겹치지 않게).
    「이어서 한다」로 들어올 때 아직 못 본 소식이 있으면 한 번 띄운다. 처음 시작하는 사람에게는 띄우지 않는다. 도움말 창에서 다시 볼 수 있다. */
 const NEWS=[
- {v:'2026-12-08a',t:'강호열전이 로그라이크로 바뀌었다',s:[
+ {v:'2026-12-08a',rg:1,t:'강호열전이 로그라이크로 바뀌었다',s:[
   ['무엇이 바뀌었나','들판·줄거리·무극천·합동 토벌·비무대회가 사라지고, 판마다 처음부터 시작하는 던전 하나가 되었다. 이전 기록은 이어지지 않는다(모두 새로 시작). 아이디는 그대로 쓴다.'],
   ['한 판','인물 한 명으로 3층 던전에 들어간다. 층마다 방 열 개가 판마다 다르게 이어진다. 싸움터를 깨면 레벨이 오르고 셋 중 하나를 고른다. 상점·보물 방·쉼터(동료 합류)·연무장이 있다. 10분 안팎.'],
   ['줍는 것','쓰는 무공 둘(내공) · 경공 하나(회피가 바뀐다) · 심법 하나(내공이 차는 방식) · 필살기 하나(살기가 차면) · 비급 여럿. 같은 꼬리표를 모으면 시너지, 정해진 둘을 함께 지니면 특별 조합, 문파에 맞는 무공을 지니면 궁합.'],
@@ -42,10 +42,11 @@ const NEWS=[
   ['픽업 초빙','픽업에서 ★5가 나오면 80%가 신규 인물이다.'],
   ['화면','지방마다 다른 빛과 날씨, 던전 안의 어둠과 등불, 새 창 모양. 느리면 도움말 창 「빛과 분위기」에서 끈다.'],
   ['그 밖에','신규 ★5 15명의 게임 속 모습을 일러스트에 맞게 손봤다. 홈 화면에 추가하면 앱처럼 전체 화면으로 열린다. 진동(안드로이드).']]}];
-function newsHtml(){return NEWS.map((n,i)=>`<h1${i?' style="margin-top:14px"':''}>${n.t}</h1>`+n.s.map(x=>`<div class="rg"><b style="color:#f3cf6a">${x[0]}</b><br><span class="sub">${x[1]}</span></div>`).join('')).join('')}
+function newsHtml(){return NEWS.filter(n=>!ROGUE||n.rg).map((n,i)=>`<h1${i?' style="margin-top:14px"':''}>${n.t}</h1>`+n.s.map(x=>`<div class="rg"><b style="color:#f3cf6a">${x[0]}</b><br><span class="sub">${x[1]}</span></div>`).join('')).join('')}
 function newsOpen(){let p=$('pNews');if(!p){p=document.createElement('div');p.className='panel';p.id='pNews';p.innerHTML='<div class="box"><div id="newsBox"></div><button class="pri" id="newsX">닫기</button></div>';$('pHelp').parentNode.appendChild(p);p.querySelector('#newsX').addEventListener('click',()=>{if(ROGUE&&W&&!W.run)rgHub();else show(null)})}
   $('newsBox').innerHTML=newsHtml();show('pNews');p.scrollTop=0;try{localStorage.setItem('gf_news',NEWS[0].v)}catch(e){}}
-function newsMaybe(){let seen='';try{seen=localStorage.getItem('gf_news')||''}catch(e){}if(seen===NEWS[0].v||typeof W==='undefined'||!W)return false;
+let newsOnce=false;
+function newsMaybe(){if(newsOnce)return false;newsOnce=true;let seen='';try{seen=localStorage.getItem('gf_news')||''}catch(e){}if(seen===NEWS[0].v||typeof W==='undefined'||!W)return false;
   const old=ROGUE||W.clears||W.pullN||Object.keys(W.own).length>3||W.tower.best>0;if(!old){try{localStorage.setItem('gf_news',NEWS[0].v)}catch(e){}return false}newsOpen();return true}
 /* 진동: 치명타·피격·우두머리 격파·궁극기. 안드로이드 브라우저만 된다(아이폰은 브라우저가 막는다). 도움말 창에서 끈다(gf_vib) */
 let vibMode='on',vibLast=0;try{if(localStorage.getItem('gf_vib')==='off')vibMode='off'}catch(e){}

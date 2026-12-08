@@ -3,10 +3,12 @@ const {A,run}=require('./bot.js');let bad=0;const ok=(c,s)=>{if(!c){bad++;consol
 const quick=process.argv[2]==='quick',ids=quick?['maeseolhwa','tang5','dangsua']:A.CHAR_IDS.filter(id=>A.CHARS[id].star===5).filter((id,i)=>i%4===0);
 // 층 구성: 씨앗 200개
 {const {W}=run(3,{rogue:'maeseolhwa',mins:.01});for(let s=1;s<=200;s++){const R=W.run;R.rng=require('./bot.js').A.rgFloor?R.rng:R.rng;R.floor=1+s%3;const rooms=A.rgFloor(W),t=k=>rooms.filter(r=>r.type===k).length;
-  ok(rooms.length===10&&t('start')===1&&t('boss')===1&&t('shop')===1&&t('rest')===1&&t('chest')===1&&t('fight')+t('elite')===5&&t('elite')===(R.floor>=2?1:0),'방 종류 수 (씨앗 '+s+')');
+  ok(rooms.length===11&&t('secret')===1&&t('start')===1&&t('boss')===1&&t('shop')===1&&t('rest')===1&&t('chest')===1&&t('fight')+t('elite')===5&&t('elite')===(R.floor>=2?1:0),'방 종류 수 (씨앗 '+s+')');
   ok(Object.keys(rooms.find(r=>r.type==='boss').nb).length===1,'우두머리 방은 막다른 곳');
-  const seen=new Set([0]),q=[0];while(q.length){const i=q.shift();for(const d in rooms[i].nb){const j=rooms[i].nb[d];if(!seen.has(j)){seen.add(j);q.push(j)}}}ok(seen.size===10,'모든 방이 이어져 있다');
-  for(const r of rooms)for(const d in r.nb)ok(rooms[r.nb[d]].nb[{n:'s',s:'n',e:'w',w:'e'}[d]]===r.i,'문이 양쪽으로 통한다')}}
+  const seen=new Set([0]),q=[0];while(q.length){const i=q.shift();for(const d in rooms[i].nb){const j=rooms[i].nb[d];if(!seen.has(j)){seen.add(j);q.push(j)}}}ok(seen.size===10&&!seen.has(rooms.find(r=>r.type==='secret').i),'숨은 방만 빼고 모두 이어져 있다');const host=rooms.find(r=>r.sec);ok(host&&host.type!=='boss'&&rooms[host.sec.j].type==='secret'&&host.nb[host.sec.d]==null,'숨은 방은 벽 너머');
+  for(const r of rooms)for(const d in r.nb)if(r.type!=='secret')ok(rooms[r.nb[d]].nb[{n:'s',s:'n',e:'w',w:'e'}[d]]===r.i,'문이 양쪽으로 통한다')}}
+// 숨은 방 → 신물 셋 → 숨은 층
+{const r=run(31,{rogue:'jeonghye',own:['jeonghye','maeseolhwa','heukryeon'],mins:22,find:1}),W=r.W;let L=W.rgLast;if(!L&&W.run)L=A.rgEnd(W,false);ok(L&&L.tokens===3,'봇이 숨은 방 셋을 찾아 신물을 모은다 ('+(L&&L.tokens)+')');ok(L&&L.hidden,'신물 셋이면 숨은 층으로 간다');console.log('  숨은 층:',L&&(L.win?'깸':'쓰러짐'),L&&L.time+'초','방',L&&L.rooms,'초빙패',L&&L.tix)}
 let win=0,n=0;for(const id of ids){const r=run(11+n*7,{rogue:id,own:[id,'jeonghye','heukryeon'],mins:16});n++;const W=r.W;let L=W.rgLast;if(!L&&W.run)L=A.rgEnd(W,false);
   ok(!!L,id+': 판이 끝난다');if(!L)continue;if(L.win)win++;ok(L.tix>0&&L.ins>=0,id+': 보상');ok(!W.run&&W.own[id]&&W.own[id].lv===1&&!W.own[id].rg,id+': 판이 끝나면 가진 사람이 그대로 돌아온다');
   console.log('  '+A.CHARS[id].n.padEnd(5,'　'),L.win?'깸':L.floor+'층에서 쓰러짐','·',L.time+'초','· 방',L.rooms,'· 초빙패',L.tix,'· 일행',L.ids.length)}
@@ -15,10 +17,14 @@ console.log('끝까지 깬 판 '+win+'/'+n);
 {const {W}=run(5,{rogue:'maeseolhwa',mins:.01});A.rgEnd(W,false);ok(Object.keys(W.own).every(id=>A.CHARS[id].star===5)&&A.RG_START.every(id=>W.own[id]),'처음 인물은 ★5 셋');
  const L0=A.rgLocked(W).length;W.tix=2000;let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;const r=A.rgPull(W,1500,rnd),it=r.filter(x=>x.t==='item').map(x=>x.id);
  ok(it.length===L0&&new Set(it).size===L0&&A.rgLocked(W).length===0,'해금은 겹치지 않고 전부 열린다 ('+L0+'개)');ok(r.some(x=>x.t==='ins'),'다 열린 뒤에는 심득');ok(r.filter(x=>x.t==='char').every(x=>A.CHARS[x.id].star===5),'인물은 ★5만');
- const c=r.filter(x=>x.t==='char').length;ok(c>1500*.07&&c<1500*.14,'인물 비율 '+c+'/1500');ok(A.RG_NPC.length===30,'던전 안 사람 30명')}ok(win>0,'봇이 한 번은 끝까지 간다');
+ const c=r.filter(x=>x.t==='char').length;ok(c>1500*.028&&c<1500*.06,'인물 비율 '+c+'/1500');ok((W.rgm.shard||0)+(W.rgm.pick||0)*60===r.filter(x=>x.t==='ins').length,'해금이 끝난 뒤에는 인물 조각');if(W.rgm.pick>0){const n=W.rgm.pick,q=A.rgPickChar(W,'dangsua');ok(q&&W.rgm.pick===n-1&&W.own.dangsua,'선택권으로 고른 인물을 받는다')}ok(A.RG_NPC.length===30,'던전 안 사람 30명')}ok(win>0,'봇이 한 번은 끝까지 간다');
 // 자료가 맞물리는지: 조합·궁합이 가리키는 것이 다 있고, 궁합이 실제로 열린다
 for(const c of A.RG_COMBO)ok(A.rgItem(c[0])&&A.rgItem(c[1]),'조합 '+c[2]);for(const e of A.RG_CSYN)ok(A.rgItem(e[1])&&(e[0][0]==='@'?A.CHARS[e[0].slice(1)]:A.SECT[e[0]]),'궁합 '+e[2]);
 {const {W}=run(8,{rogue:'maeseolhwa',mins:.01}),R=W.run;A.rgGain(W,'manhwa');ok(R.csyn.includes('낙화검우'),'화산 + 만화검우 = 궁합');A.rgGain(W,'f_mangeom');ok(R.csyn.includes('매화만검')&&R.combos.includes('검림'),'매설화 + 만검귀종 = 궁합과 조합');
  A.rgGain(W,'g_chukji');A.rgGain(W,'s_pokryu');ok(R.gg==='g_chukji'&&R.sim==='s_pokryu'&&R.fin==='f_mangeom','경공·심법·필살기 칸');const n=R.nqMax;A.rgGain(W,'s_daeju');ok(R.sim==='s_daeju'&&R.nqMax>n,'심법은 바꿔 끼워진다');
  R.fg=100;ok(A.rgFinCast(W)&&R.fg===0,'필살기를 쓴다');ok(!A.rgFinCast(W),'살기가 없으면 못 쓴다')}
+// 던전 안 사람: 문파마다 인사말·제안이 있고, 제안과 길손의 일이 오류 없이 돈다
+for(const sk in A.SECT)ok(A.RG_HI[sk]&&A.RG_BOON[sk],'문파 말·제안 '+sk);
+for(const sk in A.SECT){const {W}=run(4,{rogue:'maeseolhwa',mins:.01}),R=W.run,rm=R.rooms.find(r=>r.type==='rest');rm.npc=sk+'3';R.cur=rm.i;const a0=W.party[0].atk,g0=R.gold;A.rgBoon(W);ok(isFinite(W.party[0].atk)&&isFinite(R.gold)&&R.nqMax>0,'제안 '+sk)}
+for(const ev in A.RG_NEV)for(const i of [0,1]){const {W}=run(4,{rogue:'maeseolhwa',mins:.01}),R=W.run;R.rooms[0].ev=ev;R.rooms[0].used=0;if(!W.map.spots.some(q=>q.k==='npc'))W.map.spots.push({k:'npc',x:0,y:0});const m=A.rgNpcDo(W,i);ok(typeof m==='string'&&R.rooms[0].used===1,'길손의 일 '+ev+' '+i)}
 console.log(bad?'로그라이크 시험 실패 '+bad:'로그라이크 시험 모두 통과');process.exit(bad?1:0);
