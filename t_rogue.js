@@ -53,4 +53,10 @@ for(const ev in A.RG_NEV)for(const i of [0,1]){const {W}=run(4,{rogue:'maeseolhw
 {let got=0,n=0,maxDry=0;for(let s=1;s<=60;s++){const {W}=run(400+s,{rogue:'maeseolhwa',mins:.01}),R=W.run;for(let k=0;k<20;k++){const rm=R.rooms.find(r=>r.type==='fight');R.cur=rm.i;R.pick=null;A.rgClear(W);n++;if(R.pick){got++;R.pick=null}else maxDry=Math.max(maxDry,R.dry);rm.clr=0}}
  const r=got/n;ok(r>.33&&r<.5,'싸움 방에서 고르기가 나오는 비율 '+(r*100).toFixed(0)+'% (보장 포함)');ok(maxDry<=3,'빈손은 세 번까지')}
 {const {W}=run(9,{rogue:'maeseolhwa',mins:.01}),R=W.run;R.dry=2;const S=A.rgSnap(W);ok(S&&S.dry===2,'빈손 횟수도 이어 하기에 적힌다')}
+// 12/9 PC판: 넓은 방 · 무리 1.5배 · 적 기술 추가 · 탄 촘촘 · 폰판은 그대로
+{const a=run(21,{rogue:'maeseolhwa',mins:.01}).W,b=run(21,{rogue:'maeseolhwa',mins:.01,pcMode:1}).W;ok(!a.run.pc&&b.run.pc,'PC 화면에서 나서면 PC판');
+ let wa=0,wb=0,na=0,nb=0;for(let i=0;i<a.run.rooms.length;i++){const ra=a.run.rooms[i];if(ra.type!=='fight')continue;A.rgEnter(a,i,null);A.rgEnter(b,i,null);wa+=a.map.w;wb+=b.map.w;na+=a.map.waves.flat().length;nb+=b.map.waves.flat().length}
+ ok(wb>wa*1.5,'PC판 방이 가로로 넓다 ('+wa+'→'+wb+')');ok(nb>na*1.3,'PC판 적이 더 많다 ('+na+'→'+nb+')');
+ const e=A.ENEMY.thug;ok(A.rgPcPats(e,1).length===e.pats.length+1&&A.rgPcPats(e,3).length===e.pats.length+2,'PC판 적 기술: 1층 하나, 3층 둘 더');
+ const sp=A.rgPcAmp({k:'shot',n:1,fan:0,spd:100},1);ok(sp.n===3&&sp.spd>100,'PC판 탄이 촘촘하고 빠르다');A.rgEnter(b,0,null);b.locked=false;ok((A.rgSnap(b)||{}).pc===true,'PC판도 이어 하기에 적힌다')}
 console.log(bad?'로그라이크 시험 실패 '+bad:'로그라이크 시험 모두 통과');process.exit(bad?1:0);

@@ -206,9 +206,25 @@ const RG_THEME={
   tomb:{n:'능묘',traps:['spike','dart','rock'],base:'a',door:'s',mix:[['s',.08],['S',.05]],props:['stele','stele','statue','rock','lantern'],pond:.15}};
 const RG_FLOOR_THEME=[['forest','bamboo','ruin'],['cave','bamboo','ruin'],['hall','court','ruin'],['cave','tomb','hall'],['tomb','court','hall'],['tomb','court']];
 const RG_SHAPE={hall:[15,22],square:[15,16],wide:[21,16],big:[19,24],small:[13,14]};
+/* ── PC판(12/9 사용자 친구: "PC 버전으로" · "너무 쉽다" → "게임 화면이 작으니 더 다양한 패턴이랑 더 넓은 화면이니까 더 피하기 힘들고") ──
+   넓은 PC 화면에서 판을 시작하면 R.pc. 폰판은 하나도 바뀌지 않는다.
+   ① 방이 가로로 넓다 ② 무리가 1.5배 ③ 적마다 PC판 기술이 하나(3층부터 둘) 더 ④ 모든 탄 공격이 촘촘하고 조금 빠르다
+   ⑤ 우두머리는 처음부터 분노 때 기술까지 다 쓴다 ⑥ 2층부터 쓰러진 적이 가끔 탄을 뿌린다 */
+const RG_SHAPE_PC={hall:[31,17],square:[25,17],wide:[33,19],big:[35,21],small:[19,13]},RG_PC_MORE=.5,RG_PC_BURST=.35,RG_PC_ATK=1.2;
+const RG_PC_MELEE=[{k:'slam',w:.7,r:36,mul:1.1,rec:.6,cd:2.2,ring:8,rspd:84,col:'#ff9a6a'},{k:'arc',w:.45,r:32,a:2.2,mul:1,rec:.4,cd:1.8,fanN:5,fanSpd:105,col:'#ffb070',reps:2,w2:.3}];
+const RG_PC_RANGED=[{k:'spiral',w:.5,dur:1.6,arms:2,rate:.1,spd:86,mul:.7,rec:.7,cd:2.6,col:'#ffd06a'},{k:'ring',w:.55,n:14,spd:80,mul:.7,rec:.5,cd:2.2,col:'#c8a0ff'}];
+function rgPcPats(e,floor){if(e.boss)return[];const far=(e.range||0)>=60||e.keep,A=far?RG_PC_RANGED:RG_PC_MELEE,B=far?RG_PC_MELEE:RG_PC_RANGED,out=[A[(e.hp|0)%A.length]];if(floor>=3)out.push(far?A[((e.hp|0)+1)%A.length]:B[(e.hp|0)%B.length]);return e.pats.concat(out)}
+const RG_PC_AMP=new Map();
+function rgPcAmp(p,floor){const key=floor>=3?3:1,M=RG_PC_AMP.get(p)||{};if(M[key])return M[key];const q=Object.assign({},p),v=1.1;
+  if(q.k==='shot'){q.n=q.n+(q.n>1?2:2);q.fan=q.fan||.16;if(q.n>3)q.fan=Math.min(q.fan,.5/(q.n-1)*2);q.spd*=v}
+  else if(q.k==='ring'){q.n=Math.round(q.n*1.4);q.spd*=v;if(floor>=3)q.dbl=1}
+  else if(q.k==='arc'){if(!q.fanN){q.fanN=3;q.fanSpd=100}q.fanSpd*=v}
+  else if(q.k==='slam'||q.k==='leap'){if(!q.ring){q.ring=8;q.rspd=80;q.col=q.col||'#ff9a6a'}else q.ring=Math.round(q.ring*1.3);q.rspd*=v}
+  else if(q.k==='spiral'){q.arms+=1;q.spd*=v}
+  M[key]=q;RG_PC_AMP.set(p,M);return q}
 function rgMap(W,rm,entry){const R=W.run,D=rm.key?ROOMS[rm.key]:null,rng=mkRng((R.seed*31+R.floor*977+rm.i*131+7)>>>0),pick=a=>a[Math.floor(rng()*a.length)];
   const fight=rm.type==='fight',boss=rm.type==='boss',el=rm.type==='elite',TH=RG_FLOOR_THEME[Math.min(5,R.floor-1)],tk=el?'court':boss?TH[0]:pick(TH),T=RG_THEME[tk];
-  const r0=rng(),shape=boss?'big':el?'square':fight?(r0<.35?'hall':r0<.65?'square':r0<.85?'wide':'big'):'small',S=RG_SHAPE[shape][0],H=RG_SHAPE[shape][1],c=S>>1,my=H>>1;
+  const r0=rng(),shape=boss?'big':el?'square':fight?(r0<.35?'hall':r0<.65?'square':r0<.85?'wide':'big'):'small',SH=R.pc?RG_SHAPE_PC:RG_SHAPE,S=SH[shape][0],H=SH[shape][1],c=S>>1,my=H>>1;
   const m=mkMap('rg'+R.floor+'_'+rm.i,(R.floor>RG_FLOORS?'숨은 층':R.floor+'층')+' · '+(boss||el?D.name:fight?T.n:RG_TYPE[rm.type]),S,H,T.base);m.edge=6;m.room=1;m.key=rm.key||'rg';m.idx=rm.i;m.total=R.rooms.length;m.rgRoom=rm;m.reg=R.reg;m.theme=tk;m.gid='rg'+R.seed+'_'+R.floor+'_'+rm.i+'_'+Object.keys(rm.nb).sort().join('');if(REGION[R.reg].pal)m.pal=REGION[R.reg].pal;
   const inside=(x,y)=>x>=2&&y>=2&&x<S-2&&y<H-2;
   for(let y=0;y<H;y++)for(let x=0;x<S;x++){if(!inside(x,y)){m.set(x,y,'#');continue}let h=hash(x+rm.i*7,y+R.floor*3,21);for(const q of T.mix){if(h<q[1]){m.set(x,y,q[0]);break}h-=q[1]}if(T.rim&&(x===2||y===2||x===S-3||y===H-3))m.set(x,y,T.rim)}
@@ -239,7 +255,8 @@ function rgMap(W,rm,entry){const R=W.run,D=rm.key?ROOMS[rm.key]:null,rng=mkRng((
   if(!fight&&!boss&&!el)for(const q of [[3,3],[S-4,3],[3,H-4],[S-4,H-4]]){if(!blocked(q[0],q[1])){m.obj('lantern',q[0],q[1]);taken.add(q[0]+','+q[1])}}
   for(let i=0;i<nP;i++){const q=takeTile((x,y)=>midFar(x,y)&&x>2&&x<S-3&&y>2&&y<H-3);if(q)m.obj(pick(T.props),q[0],q[1])}
   m.at=at;m.start=at.s;m.cx=c*TS+8;m.cy=my*TS+8;m.lv=rm.lv||1;m.boss=boss;m.elite=el;
-  m.waves=rm.clr||!D?[]:D.waves.map(w=>w.map(q=>{if(ENEMY[q[0]].boss)return[q[0],c,my-2,m.lv];const p=takeTile((x,y)=>hyp(x*TS+8-ent[0],y*TS+8-ent[1])>76)||[c,my];return[q[0],p[0],p[1],m.lv]}));
+  const waves0=!D?[]:R.pc?D.waves.map(w=>{const n=w.filter(q=>!ENEMY[q[0]].boss),k=Math.ceil(n.length*RG_PC_MORE),add=[];for(let i=0;i<k&&n.length;i++)add.push(n[Math.floor(rng()*n.length)]);return w.concat(add)}):D.waves;   // PC판: 무리 1.5배
+  m.waves=rm.clr||!D?[]:waves0.map(w=>w.map(q=>{if(ENEMY[q[0]].boss)return[q[0],c,my-2,m.lv];const p=takeTile((x,y)=>hyp(x*TS+8-ent[0],y*TS+8-ent[1])>(R.pc?110:76))||[c,my];return[q[0],p[0],p[1],m.lv]}));
   if(fight)for(const w of m.waves){if(hash(R.seed%997,rm.i*13+m.waves.indexOf(w),R.floor)<(RG_ELITE[R.floor-1]||0)){const e=w.filter(q=>!ENEMY[q[0]].boss);if(e.length)e[Math.floor(hash(rm.i,R.floor,7)*e.length)%e.length][4]=1}}
   // 함정(12/8 밤 사용자: "함정도 좀 넣고"): 싸움 방과 우두머리 방에만, 싸우는 동안에만 돈다. 깊은 층일수록 자주, 많이
   m.traps=[];if((fight||boss)&&rng()<.25+.13*R.floor){const k=pick(T.traps),n=1+(R.floor>=3&&rng()<.5?1:0);
@@ -290,7 +307,7 @@ function rgTown(seed){seed=seed|0;const S=15,H=20,m=mkMap('rgtown','객잔 마�
 function rgLead(W,id){if(W.run||!W.own[id]||!rgPlayable(id))return false;W.team=[id];W.party=[W.own[id]];W.act=0;applyBonds(W);healAll(W);W.ev.push({k:'team'});W.ev.push({k:'save'});return true}
 /* ── 한 판 시작과 끝 ── */
 function rgStart(W,id,seed){if(W.run||!W.own[id])return false;seed=seed||Math.floor(W.rng()*1e9)+1;const U=W.rgm.up;
-  const R={rogue:1,floor:1,seed,rng:mkRng(seed),gold:20+15*(U.gold||0),nq:null,nqMax:0,arts:[],sel:0,pas:[],boons:[],gg:[],sim:null,fin:null,fg:0,dgCh:1,dgChT:0,mod:{},tags:{},syn:[],combos:[],csyn:[],rooms:null,cur:0,cleared:0,kills:0,bossK:0,reroll:U.reroll||0,up:Object.assign({},U),
+  const R={rogue:1,pc:!!W.pcMode,floor:1,seed,rng:mkRng(seed),gold:20+15*(U.gold||0),nq:null,nqMax:0,arts:[],sel:0,pas:[],boons:[],gg:[],sim:null,fin:null,fg:0,dgCh:1,dgChT:0,mod:{},tags:{},syn:[],combos:[],csyn:[],rooms:null,cur:0,cleared:0,kills:0,bossK:0,reroll:U.reroll||0,up:Object.assign({},U),
     own0:W.own,team0:W.team,ids:[id],pick:null,tokens:0,hitN:0,dgT:0,dgOn:false,revived:0,ward:0,qArt:0};
   W.run=R;W.own={};W.own[id]=rgMember(W,id,1);W.act=0;W.stats=newStats();W.loot={};W.drop=null;W.over=false;W.hap=0;W.revive=0;W.rgLast=null;
   rgRecalc(W);rgTeam(W);rgRecalc(W);rgFloor(W);rgEnter(W,0,null);
@@ -298,7 +315,7 @@ function rgStart(W,id,seed){if(W.run||!W.own[id])return false;seed=seed||Math.fl
 /* ── 하던 판 이어 하기(12/8 밤 사용자: "새로 고침하면 … 돌아가게는 안 되나") ──
    안전한 때(싸우는 중이 아닐 때)의 판을 통째로 적어 둔다(rgSnap). 다시 열면 그 방에서 이어 한다(rgResume). 방 생김새는 씨앗으로 다시 지으니 같다.
    싸우다가 새로 고치면 그 방에 들어오기 전으로 돌아간다. 쓰러지면 적어 둔 것을 지운다(되살아나지 못하게) */
-const RG_SNAP=['floor','seed','gold','nq','arts','sel','pas','boons','gg','sim','fin','rooms','cur','cleared','kills','bossK','reroll','up','ids','tokens','revived','reg','pick','dry'];
+const RG_SNAP=['floor','seed','gold','nq','arts','sel','pas','boons','gg','sim','fin','rooms','cur','cleared','kills','bossK','reroll','up','ids','tokens','revived','reg','pick','dry','pc'];
 function rgSnap(W){const R=W.run;if(!R||!R.rogue||W.over||W.locked)return null;const o={sv:1};for(const k of RG_SNAP)o[k]=R[k];o.party=R.ids.map(id=>{const M=W.own[id];return{id,lv:M.lv,hp:Math.round(M.hp),dead:!!M.dead,qi:Math.round(M.qi||0)}});o.act=W.act;o.time=W.stats.time;return JSON.parse(JSON.stringify(o))}
 function rgResume(W,S){if(W.run||!S||S.sv!==1||!Array.isArray(S.rooms)||!S.rooms[S.cur]||!Array.isArray(S.party)||!S.party.length)return false;
   if(!S.ids.every(id=>W.own[id]&&rgPlayable(id))||![].concat(S.arts,S.pas,S.gg,[S.sim,S.fin].filter(Boolean)).every(rgItem))return false;
@@ -311,12 +328,12 @@ function rgNextFloor(W,hid){const R=W.run;if(R.floor>RG_FLOORS||R.floor===RG_FLO
   W.ev.push({k:'text',x:W.pl.x,y:W.pl.y-40,s:R.floor>RG_FLOORS?'숨은 층':R.floor+'층',c:'#ffe45a',big:1})}
 const RG_BOSS_TIX=[2,3,4,5,6,8],RG_WIN_TIX=4,RG_FIRST_TIX=5;   // 끝까지 깨면 20장쯤(방 18÷3 + 우두머리 10 + 4). 추정
 function rgEnd(W,win){const R=W.run;if(!R||!R.rogue)return null;const G=W.rgm,o={win:!!win,floor:R.floor,rooms:R.cleared,kills:R.kills,boss:R.bossK,time:Math.round(W.stats.time),id:R.ids[0],ids:R.ids.slice(),pas:R.pas.slice(),arts:R.arts.concat(R.gg,[R.sim,R.fin].filter(Boolean)),first:[]};
-  o.hidden=R.floor>RG_FLOORS;o.tokens=R.tokens;let tix=Math.floor(R.cleared/3);for(let i=0;i<R.bossK;i++)tix+=RG_BOSS_TIX[i]||8;if(win)tix+=RG_WIN_TIX;
+  o.hidden=R.floor>RG_FLOORS;o.tokens=R.tokens;o.pc=!!R.pc;let tix=Math.floor(R.cleared/3);for(let i=0;i<R.bossK;i++)tix+=RG_BOSS_TIX[i]||8;if(win)tix+=RG_WIN_TIX;
   const mark=(k,s)=>{if(!G.first[k]){G.first[k]=1;tix+=RG_FIRST_TIX;o.first.push(s)}};for(let f=2;f<=RG_FLOORS;f++)if(R.floor>=f)mark('f'+f,'처음으로 '+f+'층에 닿았다');if(win)mark('win','처음으로 끝까지 깼다');if(win&&o.hidden){mark('hid','처음으로 숨은 층을 깼다');G.hid=(G.hid||0)+1}
   o.tix=tix;o.ins=Math.floor(R.kills/4)+R.cleared*2+R.bossK*10;
   W.own=R.own0;W.team=R.team0;W.run=null;W.party=W.team.map(id=>W.own[id]).filter(Boolean);if(!W.party.length){W.team=Object.keys(W.own).slice(0,1);W.party=W.team.map(id=>W.own[id])}W.act=0;for(const id in W.own){W.own[id].dead=false}
   W.over=false;W.hap=0;W.revive=1;applyBonds(W);healAll(W);
-  W.tix+=o.tix;G.ins+=o.ins;G.runs++;if(win)G.wins++;G.best=Math.max(G.best,o.floor+(win?1:0));W.rgLast=o;if(W.own[o.id]){W.team=[o.id];W.party=[W.own[o.id]];applyBonds(W);healAll(W)}enterMap(W,rgTown(G.runs));W.ev=W.ev.filter(e=>e.k!=='map');W.ev.push({k:'rgEnd'});W.ev.push({k:'save'});return o}
+  W.tix+=o.tix;G.ins+=o.ins;G.runs++;if(win)G.wins++;G.best=Math.max(G.best,o.floor+(win?1:0));if(o.pc){G.pcRuns=(G.pcRuns||0)+1;if(win)G.pcWins=(G.pcWins||0)+1;G.pcBest=Math.max(G.pcBest||0,o.floor+(win?1:0))}W.rgLast=o;if(W.own[o.id]){W.team=[o.id];W.party=[W.own[o.id]];applyBonds(W);healAll(W)}enterMap(W,rgTown(G.runs));W.ev=W.ev.filter(e=>e.k!=='map');W.ev.push({k:'rgEnd'});W.ev.push({k:'save'});return o}
 function rgUpBuy(W,k){const G=W.rgm,U=RG_UP[k],l=G.up[k]||0;if(!U||l>=U.max||G.ins<rgUpCost(k,l))return false;G.ins-=rgUpCost(k,l);G.up[k]=l+1;W.ev.push({k:'save'});return true}
 
 /* ── 던전 안 사람들(★3·★4였던 30명): 상점 주인·쉼터의 길손·층 들머리의 길손. 문파마다 인사말과 쉼터에서 내미는 제안이 다르다 (12/8 사용자: "대화나 이벤트를 넣어 주자") ── */
@@ -437,7 +454,8 @@ function rgHit(W,M,f,o,src,dmg,crit){if(o.echo||o.rg)return;rgFg(M.rg,src==='atk
   if(crit&&m.critChain&&!(R.chainT>W.t)){R.chainT=W.t+.25;let g=null,bd=70;for(const q of W.foes){if(q.dead||q===f||q.st==='spawn')continue;const d=hyp(q.x-f.x,q.y-f.y);if(d<bd){bd=d;g=q}}
     if(g){W.ev.push({k:'line',x:f.x,y:f.y-6,x2:g.x,y2:g.y-6,c:'#b8e08a',w:2});hurtFoe(W,g,m.critChain,e)}}
   if(m.thunder){R.hitN++;if(R.hitN>=8){R.hitN=0;W.ev.push({k:'line',x:f.x,y:f.y-90,x2:f.x,y2:f.y,c:'#ffe45a',w:5});W.ev.push({k:'ring',x:f.x,y:f.y,r:38,c:'#ffe45a',t:.25});for(const g of foesIn(W,f.x,f.y,38))hurtFoe(W,g,m.thunder,Object.assign({stun:m.thunderStun?.8:0},e))}}}
-function rgKill(W,f,M){if(f.rgK)return;f.rgK=1;const R=W.run,m=R.mod;R.kills++;rgFg(R,f.e.boss?30:6);if(m.killNq)R.nq=Math.min(R.nqMax,R.nq+m.killNq);if(!f.e.boss)rgGold(W,2+R.floor+(f.elite?6:0),f.x,f.y);const mi=Math.max(0,W.party.indexOf(M||W.party[W.act])),e={mi,src:'art',echo:1,rg:1};
+function rgKill(W,f,M){if(f.rgK)return;f.rgK=1;const R=W.run,m=R.mod;if(R.pc&&R.floor>=2&&!f.e.boss&&!f.e.life&&hash(f.x|0,f.y|0,R.kills)<RG_PC_BURST){const n=5+R.floor,o0=W.rng()*6.28;W.ev.push({k:'ring',x:f.x,y:f.y,r:14,c:'#ff8a6a',t:.3});W.later.push({t:.35,f:()=>{if(W.over||!W.run)return;for(let i=0;i<n;i++)eShot(W,f,o0+i/n*6.2832,62,.6,'#ff8a6a')}})}   // PC판: 2층부터 쓰러진 적이 가끔 탄을 뿌린다(0.35초 뒤)
+  R.kills++;rgFg(R,f.e.boss?30:6);if(m.killNq)R.nq=Math.min(R.nqMax,R.nq+m.killNq);if(!f.e.boss)rgGold(W,2+R.floor+(f.elite?6:0),f.x,f.y);const mi=Math.max(0,W.party.indexOf(M||W.party[W.act])),e={mi,src:'art',echo:1,rg:1};
   if(m.coldKillNq&&(f.slowT>0||f.frzT>0))R.nq=Math.min(R.nqMax,R.nq+m.coldKillNq);
   if(m.killBoom){const x=f.x,y=f.y;W.later.push({t:.12,f:()=>{W.ev.push({k:'ring',x,y,r:44,c:'#ff6a7a',t:.3,fill:1});for(const g of foesIn(W,x,y,44))hurtFoe(W,g,m.killBoom,e)}})}
   // 독 폭발도 조금 뒤에 터뜨린다. 그 자리에서 바로 터뜨리면, 옆의 적이 죽으며 다시 이쪽(아직 '죽음' 표시 전)을 때려 끝없이 되돌았다 → 게임이 멈췄다(12/8 밤 사용자 신고)

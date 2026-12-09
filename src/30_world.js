@@ -112,8 +112,9 @@ function revive(W){W.over=false;W.timeUp=0;W.run=null;healAll(W);W.act=0;enterMa
 const TOMB_HP=5,TOMB_ATK=1.4;   // 신병총의 망령: 숨겨진 우두머리라 체력 다섯 배·공격 1.4배(추정)
 const FOE_HP=2.1,FOE_ATK=2.2,FOE_CD=.75; // 적 전체 배율 (난이도 손잡이)
 function addFoe(W,k,x,y,fx,lv,elite){lv=lv||1;const e=ENEMY[k],H=Math.round(e.hp*FOE_HP*(1+.12*(lv-1))*(W.run&&W.run.hard?1.4:1)*(W.run&&W.run.tomb!=null?TOMB_HP:1)*(W.run&&W.run.tower?towerHp(W.run.floor):1)*(elite?3:1)*(W.run&&W.run.rogue?RG_FOE_HP[W.run.floor-1]||1:1));   // 정예: 체력 세 배, 하루 한 번 초빙패
-  const f={k,e,lv,elite:!!elite,am:FOE_ATK*(1+.07*(lv-1))*(elite?1.15:1)*(W.run&&W.run.rogue?RG_FOE_ATK[W.run.floor-1]||1:1)*(W.run&&W.run.tomb!=null?TOMB_ATK:1),x,y,hx:x,hy:y,hp:H,max:H,st:fx?'spawn':'idle',t:0,ax:0,ay:1,dx:0,dy:1,aggro:!!fx,cd:.5+W.rng()*.9,kx:0,ky:0,flash:0,
+  const f={k,e,lv,elite:!!elite,am:FOE_ATK*(1+.07*(lv-1))*(elite?1.15:1)*(W.run&&W.run.rogue?RG_FOE_ATK[W.run.floor-1]||1:1)*(W.run&&W.run.pc?RG_PC_ATK:1)*(W.run&&W.run.tomb!=null?TOMB_ATK:1),x,y,hx:x,hy:y,hp:H,max:H,st:fx?'spawn':'idle',t:0,ax:0,ay:1,dx:0,dy:1,aggro:!!fx,cd:.5+W.rng()*.9,kx:0,ky:0,flash:0,
     psnT:0,psnD:0,psnTick:0,bldT:0,bldD:0,bldTick:0,ddn:0,ddnT:0,stunT:0,frzT:0,slow:0,slowT:0,grog:0,lightT:0,unbT:0,plum:0,plumT:0,cutId:null,cutT:0,sealT:0,markT:0,openT:0,ccd:0,hapCd:0,touched:false,dead:false,deadT:0,pat:null,w:0,rep:0,ph:0,wt:W.rng()*2,wx:0,wy:0,mv:false,last:-1,hit:false,sa:0,se:0,tx:0,ty:0,z:0};
+  if(W.run&&W.run.pc&&typeof rgPcPats==='function')f.pcP=rgPcPats(e,W.run.floor);   // PC판: 적마다 기술이 더 있다
   W.foes.push(f);return f}
 function nearestFoe(W,x,y,r){let b=null,bd=r;for(const f of W.foes){if(f.dead||f.st==='spawn')continue;const d=hyp(f.x-x,f.y-y)-f.e.r;if(d<bd){bd=d;b=f}}return b}
 function foesIn(W,x,y,r){return W.foes.filter(f=>!f.dead&&f.st!=='spawn'&&hyp(f.x-x,f.y-y)<=r+f.e.r)}
@@ -239,8 +240,8 @@ function cloneOut(W,f){const C=f.e.clone,n=C.n+(f.ph?1:0),m=W.map,cx=m.cx||f.x,c
 /* 방패가 서 있는가: 공격을 마친 틈(rec)·비틀거림·기절·빙결·방패가 깨진 동안·분노 뒤에는 내려가 있다 */
 function guardUp(f){return !!f.e.guard&&!f.ph&&!f.dead&&!(f.gbT>0)&&f.st!=='rec'&&f.st!=='stag'&&f.st!=='spawn'&&!(f.stunT>0)&&!(f.frzT>0)}
 function startPat(W,f,d){
-  const hot=f.ph||W.map.raid||(W.map.tower||0)>30,P=f.e.pats.filter((p,i)=>(!p.ph||hot)&&(p.near==null||d<=p.near)&&(p.far==null||d>=p.far)&&(f.e.pats.length<3||i!==f.last));if(!P.length)return false;
-  const p=P[Math.floor(W.rng()*P.length)];f.last=f.e.pats.indexOf(p);f.pat=p;f.st='wind';f.t=0;f.w=p.w;f.rep=0;aim(W,f);
+  const pc=W.run&&W.run.pc,PS=pc&&f.pcP||f.e.pats,hot=f.ph||W.map.raid||(W.map.tower||0)>30||pc&&f.e.boss,P=PS.filter((p,i)=>(!p.ph||hot)&&(p.near==null||d<=p.near)&&(p.far==null||d>=p.far)&&(PS.length<3||i!==f.last));if(!P.length)return false;
+  const p0=P[Math.floor(W.rng()*P.length)],p=pc?rgPcAmp(p0,W.run.floor):p0;f.last=PS.indexOf(p0);f.pat=p;f.st='wind';f.t=0;f.w=p.w;f.rep=0;aim(W,f);
   if(p.k==='leap'){f.tx=W.pl.x;f.ty=W.pl.y}return true}
 /* 바닥 예고 공격(W.haz): 붉은 자리가 차오른 뒤 터진다. 그 순간 안에 있으면 맞는다(회피로 피할 수 있다) */
 function hazCirc(W,f,x,y,r,w,mul,col){W.haz.push({k:'c',x,y,r,w,t:0,dmg:f.e.atk*f.am*mul,elem:f.e.elem,lv:f.lv,col:col||'#ff5a4a'})}
@@ -270,7 +271,7 @@ function doPat(W,f){
       if(p.second)W.later.push({t:p.hw*.7,f:()=>{if(f.dead)return;for(let i=0;i<4;i++)hazLine(W,f,f.x,f.y,a0+.7854+i*1.5708,p.len,p.wid,p.hw,p.mul,p.col)}})}
     else for(let i=0;i<p.n;i++)W.later.push({t:i*p.gap,f:()=>{if(f.dead||W.over)return;hazCirc(W,f,W.pl.x,W.pl.y,p.r,p.hw,p.mul,p.col)}});
     toRec(f,p)}
-  else if(p.k==='ring'){ringShots(W,f,p.n,p.spd,p.mul,p.col,W.rng()*6.28);toRec(f,p)}
+  else if(p.k==='ring'){const o=W.rng()*6.28;ringShots(W,f,p.n,p.spd,p.mul,p.col,o);if(p.dbl)W.later.push({t:.3,f:()=>{if(!f.dead&&!W.over)ringShots(W,f,p.n,p.spd*.85,p.mul,p.col,o+3.1416/p.n)}});toRec(f,p)}
   else if(p.k==='slam'||p.k==='leap'){
     if(p.k==='leap'&&!solid(W,f.tx,f.ty,f.e.r)){f.x=f.tx;f.y=f.ty}
     W.ev.push({k:'ring',x:f.x,y:f.y,r:p.r,c:'#ff6a5a',t:.3,fill:1});W.ev.push({k:'shake',v:p.k==='leap'?5:3});

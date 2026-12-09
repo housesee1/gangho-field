@@ -12,7 +12,20 @@ function rgSaveObj(){const own=W.run&&W.run.rogue?W.run.own0:W.own,o={rv:1,own:{
   for(const id in own)o.own[id]={brk:own[id].brk};return o}
 function rgSave(){if(!W||!W.rgm)return;try{localStorage.setItem(RG_SAVE,JSON.stringify(rgSaveObj()))}catch(e){}}
 const rgEl=(tag,id,cls,html)=>{const e=document.createElement(tag);if(id)e.id=id;if(cls)e.className=cls;if(html)e.innerHTML=html;return e};
-function rgBoot(){try{localStorage.removeItem('gf_save_v2');localStorage.removeItem('gf_save_v1')}catch(e){}rgMeta(W,rgSv&&rgSv.rgm);for(const t of TIPS)if(!['move','fight','dodge','skill','ult','swap'].includes(t[0])&&!(rgSv&&rgSv.hints&&t[0] in rgSv.hints))W.hints[t[0]]=1;enterMap(W,rgTown(Date.now()%997));takeEvents(W);buildHud();
+/* ── 화면: 자동/폰/PC (12/9). PC 화면에서 판을 시작하면 PC판(넓은 방·많은 적·촘촘한 탄) ── */
+let viewMode='auto',wheelT=0;
+const pcAuto=()=>{try{return matchMedia('(pointer:fine)').matches&&!matchMedia('(pointer:coarse)').matches&&innerWidth>=900}catch(e){return false}};
+function setView(k){if(!['auto','phone','pc'].includes(k))k='auto';viewMode=k;try{localStorage.setItem('gf_view',k)}catch(e){}const on=k==='pc'||k==='auto'&&pcAuto();
+  document.body.classList.toggle('pcv',on);W.pcMode=on;for(const b of document.querySelectorAll('#viewBox button'))b.classList.toggle('pri',b.dataset.k===k);
+  const d=$('viewD');if(d)d.textContent=(k==='auto'?'넓은 창에 마우스가 있으면 PC 화면. ':'')+(on?'지금 PC 화면 — 새로 나서는 판은 PC판(방이 넓고, 적이 많고, 탄이 촘촘하다)':'지금 폰 화면 — 보통 판')+(W.run&&!!W.run.pc!==on?' · 지금 하는 판은 끝날 때까지 그대로':'');
+  if(on&&!W.aimMode)W.aimMode='dir';try{resize()}catch(e){}}
+function rgBoot(){{let v='auto';try{v=localStorage.getItem('gf_view')||'auto'}catch(e){}for(const b of document.querySelectorAll('#viewBox button'))b.addEventListener('click',()=>setView(b.dataset.k));
+    const K={bAtk:'좌클릭 · J',bDodge:'우클릭 · Space',bSk:'E',bUlt:'Q',bArt:'F',bArtSel:'G · 휠'};for(const id in K){const e=$(id);if(e)e.dataset.key=K[id]}
+    const pk=$('pcKeys');if(pk)pk.innerHTML='WASD 이동 · 마우스로 겨눔<br>좌클릭 공격 · 우클릭/Space 회피<br>E 기술 · Q 궁극기 · F 무공 · G/휠 바꿈<br>1·2·3 교체 · C 살펴보기 · Tab 보따리';
+    addEventListener('resize',()=>{if(viewMode==='auto')setView('auto')});
+    addEventListener('wheel',e=>{if(!document.body.classList.contains('pcv')||!W.run||!W.run.rogue||paused)return;const t=performance.now();if(t-wheelT>250){wheelT=t;I.artSel=true}},{passive:true});
+    setView(v)}
+try{localStorage.removeItem('gf_save_v2');localStorage.removeItem('gf_save_v1')}catch(e){}rgMeta(W,rgSv&&rgSv.rgm);for(const t of TIPS)if(!['move','fight','dodge','skill','ult','swap'].includes(t[0])&&!(rgSv&&rgSv.hints&&t[0] in rgSv.hints))W.hints[t[0]]=1;enterMap(W,rgTown(Date.now()%997));takeEvents(W);buildHud();
   const st=document.createElement('style');st.textContent=`
 #rgBar{position:absolute;left:8px;top:calc(25px + env(safe-area-inset-top));font-size:12px;color:#f0d870;text-shadow:0 1px 0 #000,1px 0 0 #000,-1px 0 0 #000;display:none}
 #rgBar .nq{display:inline-block;vertical-align:middle;width:84px;height:7px;background:rgba(20,24,34,.8);border:1px solid #5a6a8a;border-radius:4px;overflow:hidden;margin:0 4px}#rgBar .nq i{display:block;height:100%;background:#6ab8ff}
@@ -117,14 +130,14 @@ function rgInfo(){const R=W.run;let h=`<h1>보따리 · ${R.floor}층</h1><p cla
   const B=$('pRgInfoB');B.innerHTML=h;show('pRgInfo');$('pRgInfo').scrollTop=0;$('rgXI').addEventListener('click',()=>show(null));
   $('rgQuit').addEventListener('click',()=>{if($('rgQuit').dataset.ok){rgEnd(W,false);takeEvents(W)}else{$('rgQuit').dataset.ok=1;$('rgQuit').textContent='한 번 더 누르면 그만둔다 (지금까지 번 것은 받는다)'}})}
 function rgEndShow(){const o=W.rgLast;if(!o)return;const mm=Math.floor(o.time/60),ss=o.time%60,row=(a,b)=>`<div><span>${a}</span><b>${b}</b></div>`;
-  $('pRgEndB').innerHTML=`<h1>${o.win?(o.hidden?'숨은 층까지 깼다!':'던전을 끝까지 깼다!'):(o.hidden?'숨은 층':o.floor+'층')+'에서 쓰러졌다'}</h1><div id="resBox">${row('걸린 시간',mm+'분 '+ss+'초')+row('깬 방',o.rooms)+row('쓰러뜨린 적',o.kills)+row('잡은 우두머리',o.boss)+row('일행',o.ids.map(id=>CHARS[id].n).join(' · '))+row('초빙패','+'+o.tix)+row('심득','+'+o.ins)}</div>
+  $('pRgEndB').innerHTML=`<h1>${o.win?(o.hidden?'숨은 층까지 깼다!':'던전을 끝까지 깼다!'):(o.hidden?'숨은 층':o.floor+'층')+'에서 쓰러졌다'}</h1><div id="resBox">${row('판',o.pc?'PC판':'보통')+row('걸린 시간',mm+'분 '+ss+'초')+row('깬 방',o.rooms)+row('쓰러뜨린 적',o.kills)+row('잡은 우두머리',o.boss)+row('일행',o.ids.map(id=>CHARS[id].n).join(' · '))+row('초빙패','+'+o.tix)+row('심득','+'+o.ins)}</div>
     ${o.first.map(s=>`<p style="color:#ffe45a;margin:8px 0 0">${s} — 초빙패 +${RG_FIRST_TIX}</p>`).join('')}<p class="sub">모은 것: ${o.arts.concat(o.pas).map(id=>rgItem(id).n).join(' · ')||'없음'}</p><button class="pri" id="rgHome">마을로</button>`;
   for(const id of ['rgBar','rgMini','bRg','bArt','bArtSel','rgUse'])$(id).style.display='none';buildHud();show('pRgEnd');$('rgHome').addEventListener('click',()=>show(null))}
 function rgNpcShow(){const R=W.run,rm=R.rooms[R.cur],E=RG_NEV[rm.ev];if(!E||rm.used)return;const B=$('pRgNpcB');B.innerHTML=`<h1>길손</h1>${rgSayH(rm.npc,E.say,rgKin(R,rm.npc))}`+E.opt.map((o,i)=>`<button class="rgo" data-e="${i}"><b>${o[0]}</b><small>${o[1]}</small></button>`).join('')+'<button id="rgXN">나중에</button>';show('pRgNpc');
   for(const b of B.querySelectorAll('[data-e]'))b.addEventListener('click',()=>{const m=rgNpcDo(W,+b.dataset.e);takeEvents(W);rgRunSave();show(null);if(m)toast(m,2.2)});$('rgXN').addEventListener('click',()=>show(null))}
 function rgAsk(){const B=$('pRgNpcB');B.innerHTML=`<h1>신물이 운다</h1><p>모은 조각 셋이 맞물려 비석 아래에서 길이 하나 더 열렸다. <b style="color:#d8a0ff">숨은 층</b>에는 옛 신병의 주인이 잠들어 있다 — 지금까지보다 훨씬 사납다.</p><button class="rgo" data-h="1"><b style="color:#d8a0ff">숨은 층으로 내려간다</b><small>쓰러지면 여기까지 번 것만 받는다. 깨면 초빙패를 더 받는다</small></button><button class="rgo" data-h="0"><b>던전을 나선다</b><small>여기서 끝낸다</small></button>`;show('pRgNpc');
   for(const b of B.querySelectorAll('[data-h]'))b.addEventListener('click',()=>{show(null);rgNextFloor(W,b.dataset.h==='1');takeEvents(W);rgMini();if(W.run)buildHud()})}
-function rgDo(){const s=rgSpot(W);if(!s)return;if(!W.run){if(s.k==='gate'){if(rgStart(W,W.team[0])){takeEvents(W);buildHud();rgMini();toast('1층 — 문으로 나가 방을 돌아라',2.4)}}else if(s.k==='folk'){const c=CHARS[s.id];$('pRgNpcB').innerHTML=rgSayH(s.id,RG_HI[c.sk0],rgKin({ids:W.team},s.id))+`<p class="sub">${c.sect}의 ${c.n}. 던전 안에서 상점이나 쉼터, 숨은 방에서 다시 만날 수 있다.</p><button class="pri" id="rgXF">그럼 이만</button>`;show('pRgNpc');$('rgXF').addEventListener('click',()=>show(null))}
+function rgDo(){const s=rgSpot(W);if(!s)return;if(!W.run){if(s.k==='gate'){if(rgStart(W,W.team[0])){takeEvents(W);buildHud();rgMini();toast(W.run&&W.run.pc?'1층 · PC판 — 적이 많고 탄이 촘촘하다':'1층 — 문으로 나가 방을 돌아라',2.4)}}else if(s.k==='folk'){const c=CHARS[s.id];$('pRgNpcB').innerHTML=rgSayH(s.id,RG_HI[c.sk0],rgKin({ids:W.team},s.id))+`<p class="sub">${c.sect}의 ${c.n}. 던전 안에서 상점이나 쉼터, 숨은 방에서 다시 만날 수 있다.</p><button class="pri" id="rgXF">그럼 이만</button>`;show('pRgNpc');$('rgXF').addEventListener('click',()=>show(null))}
     else{rgTab=s.k==='train'?'up':s.k==='dex'?'dex':'go';rgSel=W.team[0];rgHub();$('pRgHub').scrollTop=0}return}const k=rgUse(W);takeEvents(W);if(k==='shop')rgShop();else if(k==='rest')rgRestShow();else if(k==='npc')rgNpcShow();else if(k==='ask')rgAsk();else if(k==='stairs'){rgMini();buildHud()}}
 /* ── 이벤트 · HUD · 작은 지도 ── */
 function rgEvent(W,e){const run=W.run&&W.run.rogue;
