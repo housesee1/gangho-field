@@ -213,6 +213,11 @@ Object.assign(ENEMY,{ // 신병총의 망령: 신병의 옛 주인들. 뒤로 �
     pats:[{k:'dash',w:.4,len:250,wid:22,spd:440,mul:1.8,rec:.5,cd:.6,far:40},{k:'arc',w:.36,w2:.18,reps:5,r:50,a:2.8,mul:1.1,rec:.6,cd:.7,fanN:9,fanSpd:120,col:'#e8f4ff',near:64},
       {k:'spiral',w:.42,dur:3.4,arms:6,rate:.1,spd:96,mul:.8,rec:.7,cd:.9,col:'#e8f4ff'},{k:'leap',w:.65,r:62,mul:1.9,rec:.6,cd:.8,ring:26,rspd:104,col:'#e8f4ff',far:44},
       {k:'ring',w:.45,n:34,spd:100,mul:.8,rec:.45,cd:.8,col:'#e8f4ff'},{k:'shot',w:.42,n:13,fan:.13,spd:210,mul:.8,rec:.5,cd:.7,col:'#e8f4ff',far:50}]}});
+/* 12/9 진엔딩: 최고 난이도에서 숨은 층 우두머리를 깨면 열리는 "강호의 끝". 검성(g10)의 기술을 바탕으로 체력 세 배, 더 빠르고 더 촘촘하다 */
+ENEMY.g11=Object.assign({},ENEMY.g10,{xp:5000,n:'빈칼의 주인',hp:28800,atk:70,def:46,spd:70,sight:300,rage:{say:'빈칼의 주인이 칼집을 버린다!',add:[]},rageSpd:1.3,
+  pats:[{k:'dash',w:.4,len:260,wid:22,spd:450,mul:1.8,rec:.5,cd:.6,far:40},{k:'arc',w:.36,w2:.18,reps:5,r:52,a:2.9,mul:1.1,rec:.6,cd:.7,fanN:9,fanSpd:120,col:'#f4f0ff',near:64},
+    {k:'spiral',w:.42,dur:3.6,arms:6,rate:.1,spd:96,mul:.8,rec:.65,cd:.9,col:'#f4f0ff'},{k:'leap',w:.65,r:66,mul:1.9,rec:.55,cd:.7,ring:30,rspd:110,col:'#f4f0ff',far:44},
+    {k:'ring',w:.45,n:34,spd:102,mul:.8,rec:.45,cd:.8,col:'#f4f0ff'},{k:'shot',w:.42,n:13,fan:.13,spd:212,mul:.8,rec:.5,cd:.7,col:'#f4f0ff',far:50}]});
 /* 신병총 차례: [망령, 신병, 레벨] */
 const TOMB=[['g1','sb1',30],['g2','sb2',31],['g3','sb3',32],['g4','sb4',33],['g5','sb5',34],['g6','sb6',35],['g7','sb7',36],['g8','sb8',37],['g9','sb9',38],['g10','sb10',40]];
 Object.assign(ENEMY,{ // 주간 토벌: 검귀 독고패 — 지방 우두머리들의 수를 모두 쓴다
@@ -260,7 +265,7 @@ Object.assign(ENEMY,{ // 주간 토벌: 검귀 독고패 — 지방 우두머리
   x_yard:rm('연병장','s',S4,[['iron',4,5],['iron',10,5],['iron',7,3]],[['iron',5,5],['iron',9,5],['maskS',4,3],['maskS',10,3],['maskE',7,7]]),
   x_hall:rm('술사의 방','s',S4,[['maskS',4,4],['maskS',10,4],['maskS',7,3],['iron',7,6]],[['maskS',3,3],['maskS',11,3],['maskE',5,6],['maskE',9,6],['iron',7,4]]),
   x_wall:rm('성벽 위','s',R4,[['maskB',3,3],['maskB',11,3],['maskB',7,3],['iron',5,7],['iron',9,7]],[['maskE',4,4],['maskE',10,4],['iron',7,5],['maskB',4,7],['maskB',10,7]]),
-  B_guangxi:boss('장군의 누각','b_guangxi','banner'),G_1:boss('신병총','g1','banner'),G_2:boss('신병총','g2','banner'),G_3:boss('신병총','g3','banner'),G_4:boss('신병총','g4','banner'),G_5:boss('신병총','g5','banner'),G_6:boss('신병총','g6','banner'),G_7:boss('신병총','g7','banner'),G_8:boss('신병총','g8','banner'),G_9:boss('신병총','g9','banner'),G_10:boss('신병총','g10','banner'),B_week:boss('검귀의 폐관동','b_week','banner')})}
+  B_guangxi:boss('장군의 누각','b_guangxi','banner'),G_1:boss('신병총','g1','banner'),G_2:boss('신병총','g2','banner'),G_3:boss('신병총','g3','banner'),G_4:boss('신병총','g4','banner'),G_5:boss('신병총','g5','banner'),G_6:boss('신병총','g6','banner'),G_7:boss('신병총','g7','banner'),G_8:boss('신병총','g8','banner'),G_9:boss('신병총','g9','banner'),G_10:boss('신병총','g10','banner'),G_11:boss('빈칼의 방','g11','banner'),B_week:boss('검귀의 폐관동','b_week','banner')})}
 /* x·y 지도 그림 위 자리(%) · rec 던전 권장 레벨 · frag 던전에서 나오는 보구 조각 계열(any = 그때그때 아무 계열) · spec 특산 · sp 들판 적 열두 자리(가까운 곳→먼 곳) · elite 들판 정예 */
 const REGION={
   shaanxi:{n:'섬서',fn:'녹림 어귀',tn:'청석촌',x:38,y:24,rec:5,frag:'dao',spec:'s_shaanxi',mg:'m_lo',nb:['henan','hubei','sichuan'],

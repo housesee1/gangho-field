@@ -86,4 +86,13 @@ for(const ev in A.RG_NEV)for(const i of [0,1]){const {W}=run(4,{rogue:'maeseolhw
   let err=null;try{for(let i=0;i<60*10;i++){A.step(W,1/60,{mx:A.RG_BASIC[A.RG_FX[id].t]?0:i%90<45?1:-1,my:0,atk:A.RG_BASIC[A.RG_FX[id].t],atkP:i%2===0});W.ev.length=0;for(const f of fs){f.st='idle';f.t=0}}}catch(e){err=e.message}
   const d=fs.reduce((a,f)=>a+(f.max-f.hp),0);ok(!err&&(d>0||id==='baeksaui'||id==='jeonghye'),id+': 검기 '+A.RG_FX[id].t+(err?' 오류 '+err:' 피해 '+Math.round(d)));n++}
  ok(n===45,'검기 45명 시험')}
+// 진엔딩: 10단계에서 숨은 층 우두머리를 깨면 문이 열리고, 강호의 끝(쉼터 + 빈칼의 주인)에서 이기면 진엔딩
+{const mk=lv=>{const {W}=run(5,{rogue:'maeseolhwa',own:['maeseolhwa','jeonghye','heukryeon'],meta:{heat:10},rgOpt:{lv},mins:.01});return W};
+ let W=mk(9),R=W.run;R.floor=6;ok(!A.rgTrueOpen(R),'9단계에서는 진엔딩 문이 안 열린다');
+ W=mk(10);R=W.run;ok(R.lv===10,'10단계로 시작');R.floor=5;ok(!A.rgTrueOpen(R),'숨은 층 전에는 안 열린다');R.floor=6;ok(A.rgTrueOpen(R),'10단계 + 숨은 층이면 열린다');
+ A.rgNextFloor(W,true);ok(R.tf===1&&R.floor===6&&R.rooms.length===2&&R.rooms[1].type==='boss'&&R.rooms[1].key==='G_11'&&A.ENEMY.g11&&A.ENEMY.g11.n==='빈칼의 주인','진엔딩 층: 쉼터 + 빈칼의 주인');
+ ok(W.ev.some(e=>e.k==='rgStory'),'이야기가 시작된다');ok(!A.rgTrueOpen(R),'진엔딩 층에서는 다시 열리지 않는다');
+ A.rgEnter(W,1,'w');W.foes.length=0;const k0=R.bossK;A.rgClear(W);ok(!R.pick,'진엔딩 우두머리는 비급을 주지 않는다');
+ const o=A.rgEnd(W,true);ok(o.tru&&W.rgm.tru===1&&o.first.some(x=>x.includes('진엔딩')),'진엔딩 기록');
+ W=mk(10);R=W.run;R.floor=6;A.rgNextFloor(W,false);ok(W.rgLast&&W.rgLast.win&&!W.rgLast.tru,'문을 안 열고 나서면 지금처럼 끝')}
 console.log(bad?'로그라이크 시험 실패 '+bad:'로그라이크 시험 모두 통과');process.exit(bad?1:0);
