@@ -214,6 +214,9 @@ const RG_SHAPE_PC={hall:[31,17],square:[25,17],wide:[33,19],big:[35,21],small:[1
 const RG_PC_MELEE=[{k:'slam',w:.7,r:36,mul:1.1,rec:.6,cd:2.2,ring:8,rspd:84,col:'#ff9a6a'},{k:'arc',w:.45,r:32,a:2.2,mul:1,rec:.4,cd:1.8,fanN:5,fanSpd:105,col:'#ffb070',reps:2,w2:.3}];
 const RG_PC_RANGED=[{k:'spiral',w:.5,dur:1.6,arms:2,rate:.1,spd:86,mul:.7,rec:.7,cd:2.6,col:'#ffd06a'},{k:'ring',w:.55,n:14,spd:80,mul:.7,rec:.5,cd:2.2,col:'#c8a0ff'}];
 function rgPcPats(e,floor){if(e.boss)return[];const far=(e.range||0)>=60||e.keep,A=far?RG_PC_RANGED:RG_PC_MELEE,B=far?RG_PC_MELEE:RG_PC_RANGED,out=[A[(e.hp|0)%A.length]];if(floor>=3)out.push(far?A[((e.hp|0)+1)%A.length]:B[(e.hp|0)%B.length]);return e.pats.concat(out)}
+/* 12/9 "와이드가 너무 좁다": PC판 방은 판을 시작할 때의 화면 크기(R.pcSz, 게임 화소)에 맞춰 짓는다 → 어느 모니터에서나 가로를 꽉 채운다 */
+function rgPcShape(R){const z=R.pcSz;if(!z)return RG_SHAPE_PC;const S=clamp(Math.floor(z[0]/TS),25,64),H=clamp(Math.floor((z[1]-22)/TS),15,34);
+  return{big:[S,H],wide:[S,Math.max(15,H-2)],hall:[Math.max(25,S-4),H],square:[Math.max(23,Math.round(S*.78)),Math.max(15,H-2)],small:[Math.max(19,Math.round(S*.55)),Math.max(13,Math.round(H*.75))]}}
 const RG_PC_AMP=new Map();
 function rgPcAmp(p,floor){const key=floor>=3?3:1,M=RG_PC_AMP.get(p)||{};if(M[key])return M[key];const q=Object.assign({},p),v=1.1;
   if(q.k==='shot'){q.n=q.n+(q.n>1?2:2);q.fan=q.fan||.16;if(q.n>3)q.fan=Math.min(q.fan,.5/(q.n-1)*2);q.spd*=v}
@@ -224,7 +227,7 @@ function rgPcAmp(p,floor){const key=floor>=3?3:1,M=RG_PC_AMP.get(p)||{};if(M[key
   M[key]=q;RG_PC_AMP.set(p,M);return q}
 function rgMap(W,rm,entry){const R=W.run,D=rm.key?ROOMS[rm.key]:null,rng=mkRng((R.seed*31+R.floor*977+rm.i*131+7)>>>0),pick=a=>a[Math.floor(rng()*a.length)];
   const fight=rm.type==='fight',boss=rm.type==='boss',el=rm.type==='elite',TH=RG_FLOOR_THEME[Math.min(5,R.floor-1)],tk=el?'court':boss?TH[0]:pick(TH),T=RG_THEME[tk];
-  const r0=rng(),shape=boss?'big':el?'square':fight?(r0<.35?'hall':r0<.65?'square':r0<.85?'wide':'big'):'small',SH=R.pc?RG_SHAPE_PC:RG_SHAPE,S=SH[shape][0],H=SH[shape][1],c=S>>1,my=H>>1;
+  const r0=rng(),shape=boss?'big':el?'square':fight?(r0<.35?'hall':r0<.65?'square':r0<.85?'wide':'big'):'small',SH=R.pc?rgPcShape(R):RG_SHAPE,S=SH[shape][0],H=SH[shape][1],c=S>>1,my=H>>1;
   const m=mkMap('rg'+R.floor+'_'+rm.i,(R.floor>RG_FLOORS?'숨은 층':R.floor+'층')+' · '+(boss||el?D.name:fight?T.n:RG_TYPE[rm.type]),S,H,T.base);m.edge=6;m.room=1;m.key=rm.key||'rg';m.idx=rm.i;m.total=R.rooms.length;m.rgRoom=rm;m.reg=R.reg;m.theme=tk;m.gid='rg'+R.seed+'_'+R.floor+'_'+rm.i+'_'+Object.keys(rm.nb).sort().join('');if(REGION[R.reg].pal)m.pal=REGION[R.reg].pal;
   const inside=(x,y)=>x>=2&&y>=2&&x<S-2&&y<H-2;
   for(let y=0;y<H;y++)for(let x=0;x<S;x++){if(!inside(x,y)){m.set(x,y,'#');continue}let h=hash(x+rm.i*7,y+R.floor*3,21);for(const q of T.mix){if(h<q[1]){m.set(x,y,q[0]);break}h-=q[1]}if(T.rim&&(x===2||y===2||x===S-3||y===H-3))m.set(x,y,T.rim)}
@@ -255,7 +258,7 @@ function rgMap(W,rm,entry){const R=W.run,D=rm.key?ROOMS[rm.key]:null,rng=mkRng((
   if(!fight&&!boss&&!el)for(const q of [[3,3],[S-4,3],[3,H-4],[S-4,H-4]]){if(!blocked(q[0],q[1])){m.obj('lantern',q[0],q[1]);taken.add(q[0]+','+q[1])}}
   for(let i=0;i<nP;i++){const q=takeTile((x,y)=>midFar(x,y)&&x>2&&x<S-3&&y>2&&y<H-3);if(q)m.obj(pick(T.props),q[0],q[1])}
   m.at=at;m.start=at.s;m.cx=c*TS+8;m.cy=my*TS+8;m.lv=rm.lv||1;m.boss=boss;m.elite=el;
-  const waves0=!D?[]:R.pc?D.waves.map(w=>{const n=w.filter(q=>!ENEMY[q[0]].boss),k=Math.ceil(n.length*RG_PC_MORE),add=[];for(let i=0;i<k&&n.length;i++)add.push(n[Math.floor(rng()*n.length)]);return w.concat(add)}):D.waves;   // PC판: 무리 1.5배
+  const waves0=!D?[]:R.pc?D.waves.map(w=>{const n=w.filter(q=>!ENEMY[q[0]].boss),k=Math.ceil(n.length*Math.min(1.5,RG_PC_MORE+Math.max(0,S*H/600-1)*.5)),add=[];for(let i=0;i<k&&n.length;i++)add.push(n[Math.floor(rng()*n.length)]);return w.concat(add)}):D.waves;   // PC판: 무리 1.5배
   m.waves=rm.clr||!D?[]:waves0.map(w=>w.map(q=>{if(ENEMY[q[0]].boss)return[q[0],c,my-2,m.lv];const p=takeTile((x,y)=>hyp(x*TS+8-ent[0],y*TS+8-ent[1])>(R.pc?110:76))||[c,my];return[q[0],p[0],p[1],m.lv]}));
   if(fight)for(const w of m.waves){if(hash(R.seed%997,rm.i*13+m.waves.indexOf(w),R.floor)<(RG_ELITE[R.floor-1]||0)){const e=w.filter(q=>!ENEMY[q[0]].boss);if(e.length)e[Math.floor(hash(rm.i,R.floor,7)*e.length)%e.length][4]=1}}
   // 함정(12/8 밤 사용자: "함정도 좀 넣고"): 싸움 방과 우두머리 방에만, 싸우는 동안에만 돈다. 깊은 층일수록 자주, 많이
@@ -307,7 +310,7 @@ function rgTown(seed){seed=seed|0;const S=15,H=20,m=mkMap('rgtown','객잔 마�
 function rgLead(W,id){if(W.run||!W.own[id]||!rgPlayable(id))return false;W.team=[id];W.party=[W.own[id]];W.act=0;applyBonds(W);healAll(W);W.ev.push({k:'team'});W.ev.push({k:'save'});return true}
 /* ── 한 판 시작과 끝 ── */
 function rgStart(W,id,seed){if(W.run||!W.own[id])return false;seed=seed||Math.floor(W.rng()*1e9)+1;const U=W.rgm.up;
-  const R={rogue:1,pc:!!W.pcMode,floor:1,seed,rng:mkRng(seed),gold:20+15*(U.gold||0),nq:null,nqMax:0,arts:[],sel:0,pas:[],boons:[],gg:[],sim:null,fin:null,fg:0,dgCh:1,dgChT:0,mod:{},tags:{},syn:[],combos:[],csyn:[],rooms:null,cur:0,cleared:0,kills:0,bossK:0,reroll:U.reroll||0,up:Object.assign({},U),
+  const R={rogue:1,pc:!!W.pcMode,pcSz:W.pcMode&&W.pcView?W.pcView.slice():null,floor:1,seed,rng:mkRng(seed),gold:20+15*(U.gold||0),nq:null,nqMax:0,arts:[],sel:0,pas:[],boons:[],gg:[],sim:null,fin:null,fg:0,dgCh:1,dgChT:0,mod:{},tags:{},syn:[],combos:[],csyn:[],rooms:null,cur:0,cleared:0,kills:0,bossK:0,reroll:U.reroll||0,up:Object.assign({},U),
     own0:W.own,team0:W.team,ids:[id],pick:null,tokens:0,hitN:0,dgT:0,dgOn:false,revived:0,ward:0,qArt:0};
   W.run=R;W.own={};W.own[id]=rgMember(W,id,1);W.act=0;W.stats=newStats();W.loot={};W.drop=null;W.over=false;W.hap=0;W.revive=0;W.rgLast=null;
   rgRecalc(W);rgTeam(W);rgRecalc(W);rgFloor(W);rgEnter(W,0,null);
@@ -315,7 +318,7 @@ function rgStart(W,id,seed){if(W.run||!W.own[id])return false;seed=seed||Math.fl
 /* ── 하던 판 이어 하기(12/8 밤 사용자: "새로 고침하면 … 돌아가게는 안 되나") ──
    안전한 때(싸우는 중이 아닐 때)의 판을 통째로 적어 둔다(rgSnap). 다시 열면 그 방에서 이어 한다(rgResume). 방 생김새는 씨앗으로 다시 지으니 같다.
    싸우다가 새로 고치면 그 방에 들어오기 전으로 돌아간다. 쓰러지면 적어 둔 것을 지운다(되살아나지 못하게) */
-const RG_SNAP=['floor','seed','gold','nq','arts','sel','pas','boons','gg','sim','fin','rooms','cur','cleared','kills','bossK','reroll','up','ids','tokens','revived','reg','pick','dry','pc'];
+const RG_SNAP=['floor','seed','gold','nq','arts','sel','pas','boons','gg','sim','fin','rooms','cur','cleared','kills','bossK','reroll','up','ids','tokens','revived','reg','pick','dry','pc','pcSz'];
 function rgSnap(W){const R=W.run;if(!R||!R.rogue||W.over||W.locked)return null;const o={sv:1};for(const k of RG_SNAP)o[k]=R[k];o.party=R.ids.map(id=>{const M=W.own[id];return{id,lv:M.lv,hp:Math.round(M.hp),dead:!!M.dead,qi:Math.round(M.qi||0)}});o.act=W.act;o.time=W.stats.time;return JSON.parse(JSON.stringify(o))}
 function rgResume(W,S){if(W.run||!S||S.sv!==1||!Array.isArray(S.rooms)||!S.rooms[S.cur]||!Array.isArray(S.party)||!S.party.length)return false;
   if(!S.ids.every(id=>W.own[id]&&rgPlayable(id))||![].concat(S.arts,S.pas,S.gg,[S.sim,S.fin].filter(Boolean)).every(rgItem))return false;
