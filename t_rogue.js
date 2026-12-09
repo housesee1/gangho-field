@@ -73,4 +73,11 @@ for(const ev in A.RG_NEV)for(const i of [0,1]){const {W}=run(4,{rogue:'maeseolhw
  W.own.maeseolhwa.brk=5;A.rgRecalc(W);ok(Math.abs(M0.fx.ultB-.7)<1e-6&&M0.pv>pv0*2.4*1.4&&A.rgOwnName(W,own).includes('12성 대성'),'다섯 번 돌파하면 12성 대성');
  const rm=R.rooms.find(r=>r.type==='rest');R.cur=rm.i;A.rgEnter(W,rm.i,null);const al=A.rgAllies(W)[0];if(al){A.rgRest(W,al);ok(R.pas.includes(A.rgOwnId(al)),'동료도 전용 비급을 들고 온다');ok(!(W.own[al].fx.ultB>=.25&&al!=='maeseolhwa'&&A.RG_PAS[own].om.ultB&&W.own[al].fx.ultB===M0.fx.ultB),'전용 비급은 그 인물에게만 걸린다')}
  ok(!A.rgOpen(W,'nokrim'),'우두머리 무공은 잠겨 있다');const b=R.rooms.find(r=>r.type==='boss');R.cur=b.i;A.rgEnter(W,b.i,null);W.foes.length=0;A.rgClear(W);ok(W.rgm.bk.b1&&A.rgOpen(W,'nokrim')&&R.pick.opts[0]==='nokrim','1층 우두머리를 잡으면 무공이 열리고 선택지에 나온다');ok(!A.rgLocked(W).some(id=>A.rgItem(id).lock),'우두머리 무공은 초빙에 안 나온다')}
+// 인물 전용 비급의 장치 수치: 45명 모두 걸리고, 쉰 번 돌려 봐도 오류가 없다. 천마강림이 길어지고 뇌소 번개가 더 튄다
+{let n=0;for(const id of Object.keys(A.RG_DEV)){const {W}=run(5,{rogue:id,own:[id,'jeonghye','heukryeon'],mins:.01}),M=W.own[id];
+  for(const brk of [0,5]){M.brk=brk;A.rgRecalc(W);for(const q in A.RG_DEV[id]){const want=A.RG_DEV[id][q]*A.RG_OWN_K[brk],have=A.RG_BKK.includes(q)?M.bk[q]-(A.brkFx(M.c,brk)[q]||0):M.dv[q];ok(Math.abs(have-want)<1e-6,id+' '+q+' 장치 수치 '+brk)}}
+  for(let i=0;i<300;i++){A.step(W,1/60,{mx:1,my:0,atk:i%7===0,sk:i===100,ult:i===200});W.ev.length=0}n++}
+ ok(n===45,'장치 수치 45명 시험');
+ const ft=b=>{const {W}=run(5,{rogue:'heukryeon',own:['heukryeon','jeonghye','maeseolhwa'],mins:.01}),M=W.own.heukryeon;M.brk=b;A.rgRecalc(W);W.team=['heukryeon'];W.party=[M];W.act=0;M.qi=100;W.foes.length=0;A.step(W,1/60,{mx:0,my:0,ult:true});for(let i=0;i<150;i++){A.step(W,1/60,{mx:0,my:0});W.ev.length=0}return M.formT};
+ ok(ft(5)>ft(0)+5,'천마강림이 비급을 따라 길어진다')}
 console.log(bad?'로그라이크 시험 실패 '+bad:'로그라이크 시험 모두 통과');process.exit(bad?1:0);

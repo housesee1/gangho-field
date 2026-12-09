@@ -186,18 +186,36 @@ const RG_OWN={
   seodohwa:['도화 낙영결',{pv:1,skB:.4,spd:.1}],wicheongrang:['추성 일관결',{pv:1,atkB:.25,crit:.1}],yusoyo:['혼원 면장공',{pv:.6,skB:.3,hp:.2}],bangsohong:['나한 연환각',{pv:1,cdK:.75,atkB:.2}],myoeum:['범음 해조경',{pv:1,qi:.4,ultB:.2}],
   biyeon:['천리 질주보',{pv:.6,spd:.12,skB:.4}],sodam:['세우 난도결',{pv:1.2,atkB:.25,crit:.1}],danchaeun:['사일 귀골결',{pv:1,crit:.12,skB:.3}],gwakdan:['천단 담금질',{pv:.8,skB:.4,atk:.1}],mukran:['묵영 시립결',{pv:1.2,cdK:.7,ultB:.4}],
   hongra:['혈릉 혈무결',{pv:1,dot:.4,skB:.3}],jeoneunja:['삼육 판돈결',{pv:1,skB:.4,crit:.1}],donga:['북명 오한결',{pv:1,hp:.15,ultB:.4}],churyeong:['타구 떼창결',{pv:1.2,skB:.4,dr:.1}],dangsua:['만천 자수결',{pv:1,dot:.4,cdK:.75}]};
-const rgOwnId=id=>'c_'+id,RG_OWN_STAR=[3,5,7,9,10,12],RG_OWN_K=[.5,.65,.8,.95,1.1,1.4];
+/* 인물 고유 장치(CHARS 의 dev)를 키우는 값(대성 전 기준). 이름 뒤 숫자는 RG_OWN_K 를 곱한다.
+   dur 기술·궁극기 지속 · stk 쌓임 속도 · stkN 쌓임 최대 · killQi 처치 기 · frz 얼림 · refund 궁극기 뒤 기 환급 → M.bk(원래 돌파 효과와 같은 자리)
+   나머지는 M.dv 에 들어가 30_world.js 의 dvv/dvn 자리에서 읽는다 */
+const RG_DEV={
+  maeseolhwa:{stkN:12,dur:.5},jong5:{stk:.8},wudang5:{dur:.6},shaolin5:{grogK:.6},jeonghye:{dur:.6},kunlun5:{killQi:6},cheongseong5:{dur:.6},jeomchang5:{sealR:14},gongdong5:{openT:3},heukryeon:{dur:.5,splashM:.35},
+  blood5:{modeDmg:.2,modeHeal:.05},sado5:{markT:4},ice5:{dur:.5,frz:.5},beggar5:{dur:.6},tang5:{dur:.5,psnR:20},jinmugyeol:{markN:2},yukchuyeong:{focMax:2,focV:.06},baegunha:{dur:.6},seokyeon:{gritN:3,dur:.4},neungun:{stkN:10},
+  noeso:{chainN:2,chainV:.25},jugyeong:{killQi:8},yeomha:{burnK:.6},cheolyeonhwa:{stk:.7},samuheun:{dur:.5},baeksaui:{medicK:.8,dur:.4},cheonmyeonho:{refund:15},hanwol:{dur:.5},nosam:{dur:.6},dangsoroe:{dur:.5,mineN:2},
+  seodohwa:{stkN:2,bloomV:.15,dur:.5},wicheongrang:{traceV:.04},yusoyo:{dur:.5},bangsohong:{grogK:.5},myoeum:{dur:.5},biyeon:{windX:.6},sodam:{flowV:.12},danchaeun:{farV:.25},gwakdan:{forgeV:.06,forgeN:2},mukran:{shadeN:1,dur:.5},
+  hongra:{silkN:2,dur:.5},jeoneunja:{diceV:.1},donga:{frostV:.02,dur:.5},churyeong:{herdP:.06},dangsua:{needleN:4}};
+for(const id in RG_DEV)if(RG_OWN[id])Object.assign(RG_OWN[id][1],RG_DEV[id]);
+const RG_BKK=['dur','stk','killQi','frz','refund'];   // 나머지 장치 수치는 M.dv 로
+const RG_DL={maeseolhwa:'매화 검기',wudang5:'받아넘기기·보호막',jeonghye:'불광 장판',cheongseong5:'쾌검',heukryeon:'천마강림',ice5:'얼음 안개',beggar5:'타구봉',tang5:'기관',baegunha:'진',samuheun:'불사',baeksaui:'강화',hanwol:'빙벽',nosam:'음주',dangsoroe:'지뢰',seodohwa:'자동 회피',yusoyo:'호신강기',myoeum:'범음',mukran:'그림자',hongra:'비단',donga:'한기',seokyeon:'호신강기'};
+const RG_OWN_STD={pv:1,skB:1,cdK:1,ultB:1,qi:1,atkB:1,atk:1,crit:1,cdm:1,dot:1,ls:1,hp:1,dr:1,spd:1},rgOwnId=id=>'c_'+id,RG_OWN_STAR=[3,5,7,9,10,12],RG_OWN_K=[.5,.65,.8,.95,1.1,1.4];
 for(const id in RG_OWN)if(CHARS[id])RG_PAS[rgOwnId(id)]={n:RG_OWN[id][0],tier:3,own:id,tags:[],d:CHARS[id].n+' 전용',m:{},om:RG_OWN[id][1]};
 const rgOwnBrk=(W,cid)=>{const R=W&&W.run,o=W&&(W.own[cid]||R&&R.own0&&R.own0[cid]);return clamp(o&&o.brk||0,0,5)};
 function rgOwnMB(id,brk){const A=RG_PAS[id],k=RG_OWN_K[clamp(brk||0,0,5)],m={};for(const q in A.om)m[q]=q==='cdK'?1-(1-A.om[q])*k:A.om[q]*k;return m}
 const rgOwnM=(W,id)=>rgOwnMB(id,rgOwnBrk(W,RG_PAS[id].own));
-function rgOwnD(W,id){const C=CHARS[RG_PAS[id].own],m=rgOwnM(W,id),pc=v=>Math.round(v*100)+'%',o=[];
+function rgOwnD(W,id){const C=CHARS[RG_PAS[id].own],m=rgOwnM(W,id),pc=v=>Math.round(v*100)+'%',o=[],n=v=>Math.round(v),sn=C.stk&&C.stk.name||'쌓임',dl=RG_DL[RG_PAS[id].own]||C.ult.n;
+  if(m.stkN)o.push('「'+sn+'」 최대 +'+n(m.stkN));if(m.stk)o.push('「'+sn+'」이 한 번에 +'+m.stk.toFixed(1)+'씩 더 쌓인다');if(m.dur)o.push('「'+dl+'」 지속 +'+pc(m.dur));if(m.killQi)o.push('쓰러뜨리면 기 +'+n(m.killQi));if(m.refund)o.push('궁극기 뒤 기 +'+n(m.refund)+' 돌려받음');if(m.frz)o.push('얼리는 시간 +'+m.frz.toFixed(1)+'초');
+  if(m.gritN)o.push('금강 최대 +'+n(m.gritN));if(m.chainN)o.push('번개가 +'+n(m.chainN)+'명 더 튄다');if(m.chainV)o.push('튀는 번개 피해 +'+pc(m.chainV)+'p');if(m.medicK)o.push('기본 공격 치유 +'+pc(m.medicK));if(m.focMax)o.push('집중 최대 +'+n(m.focMax));if(m.focV)o.push('집중 하나당 피해 +'+pc(m.focV)+'p');if(m.grogK)o.push('경직 쌓임 +'+pc(m.grogK));
+  if(m.splashM)o.push('휩쓸기 피해 +'+pc(m.splashM)+'p');if(m.modeDmg)o.push('혈마 상태 피해 +'+pc(m.modeDmg)+'p');if(m.modeHeal)o.push('혈마 상태 처치 회복 +'+pc(m.modeHeal)+'p');if(m.openT)o.push('무방비 +'+m.openT.toFixed(1)+'초');if(m.sealR)o.push('검인 폭발 범위 +'+n(m.sealR));if(m.psnR)o.push('독이 옮겨 가는 범위 +'+n(m.psnR));
+  if(m.markT)o.push('표식 지속 +'+m.markT.toFixed(1)+'초');if(m.burnK)o.push('화상 피해 +'+pc(m.burnK));if(m.markN)o.push('꽃 표식 최대 +'+n(m.markN));if(m.mineN)o.push('지뢰 +'+n(m.mineN)+'개');if(m.needleN)o.push('침 최대 +'+n(m.needleN));if(m.traceV)o.push('추적 하나당 피해 +'+pc(m.traceV)+'p');
+  if(m.frostV)o.push('서리 하나당 피해 +'+pc(m.frostV)+'p');if(m.farV)o.push('멀 때 피해 +'+pc(m.farV)+'p');if(m.forgeV)o.push('상태 하나당 피해 +'+pc(m.forgeV)+'p');if(m.forgeN)o.push('세는 상태 +'+n(m.forgeN));if(m.shadeN)o.push('그림자 +'+n(m.shadeN));if(m.silkN)o.push('비단으로 묶는 적 +'+n(m.silkN));
+  if(m.bloomV)o.push('도화 하나당 기술 피해 +'+pc(m.bloomV)+'p');if(m.diceV)o.push('주사위 눈 하나당 피해 +'+pc(m.diceV)+'p');if(m.windX)o.push('질풍 가득 일격 +'+m.windX.toFixed(1)+'배');if(m.flowV)o.push('가랑비 검기 피해 +'+pc(m.flowV)+'p');if(m.herdP)o.push('모인 적 하나당 피해 +'+pc(m.herdP)+'p');
   if(m.pv)o.push('고유 「'+C.pas.n+'」 효과 +'+pc(m.pv));if(m.skB)o.push('「'+C.sk.n+'」 피해 +'+pc(m.skB));if(m.cdK)o.push('「'+C.sk.n+'」 재사용 -'+pc(1-m.cdK));if(m.ultB)o.push('「'+C.ult.n+'」 피해 +'+pc(m.ultB));if(m.qi)o.push('궁극기 기 +'+pc(m.qi));
   if(m.atkB)o.push('기본 공격 +'+pc(m.atkB));if(m.atk)o.push('공격 +'+pc(m.atk));if(m.crit)o.push('치명 +'+pc(m.crit));if(m.cdm)o.push('치명 피해 +'+pc(m.cdm));if(m.dot)o.push('독·출혈·화상 피해 +'+pc(m.dot));if(m.ls)o.push('입힌 피해의 '+pc(m.ls)+' 회복');if(m.hp)o.push('체력 +'+pc(m.hp));if(m.dr)o.push('받는 피해 -'+pc(m.dr));if(m.spd)o.push('이동 +'+pc(m.spd));
   return o.join(' · ')+' — '+C.n+'에게만 걸린다'}
 const rgOwnName=(W,id)=>{const b=rgOwnBrk(W,RG_PAS[id].own);return RG_PAS[id].n+' '+RG_OWN_STAR[b]+'성'+(b>=5?' 대성':'')};
 /* 그 인물의 능력치에 전용 비급을 건다(rgStats 끝에서) */
-function rgOwnApply(M){const R=M.rg,id=rgOwnId(M.id);if(!R||!R.pas||!R.pas.includes(id)||!RG_PAS[id])return;const m=rgOwnMB(id,M.brk),F=M.fx,B=M.bk;
+function rgOwnApply(M){const R=M.rg,id=rgOwnId(M.id);if(!R||!R.pas||!R.pas.includes(id)||!RG_PAS[id])return;const m=rgOwnMB(id,M.brk),F=M.fx,B=M.bk,DV=M.dv||(M.dv={});for(const q in m)if(RG_BKK.includes(q))B[q]=(B[q]||0)+m[q];else if(!(q in RG_OWN_STD))DV[q]=m[q];
   if(m.pv)M.pv*=1+m.pv;if(m.hp){const o=M.max;M.max=Math.round(M.max*(1+m.hp))}if(m.atk)M.atk*=1+m.atk;if(m.spd)M.spd*=1+m.spd;
   F.crit+=m.crit||0;F.cd+=m.cdm||0;F.dr=Math.min(.6,F.dr+(m.dr||0));F.atkB+=m.atkB||0;F.skB+=m.skB||0;F.ultB+=m.ultB||0;F.dotB=(F.dotB||0)+(m.dot||0);
   B.qi=(B.qi||0)+(m.qi||0);if(m.cdK)B.cd=(B.cd||1)*m.cdK;B.ls=(B.ls||0)+(m.ls||0)}

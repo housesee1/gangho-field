@@ -14,7 +14,7 @@ Object.assign(PRIM,{
     if(!oth.length){for(let k=0;k<3;k++)W.later.push({t:k*.15,f:()=>{if(W.party[W.act]===M)PRIM.shots(W,M,{n:12,ring:1,off:k*.26,spd:260,rng:120,r:5,mul:1.0,fx:'needle'},src)}});return}
     oth.forEach((mi,k)=>W.later.push({t:k*.3,f:()=>{const m=W.party[mi];if(!m||m.dead||W.over)return;W.ev.push({k:'ghost',x:p.x+(k?14:-14),y:p.y,art:m.c.art,T:.35});W.ev.push({k:'ring',x:p.x,y:p.y,r:o.r,c:m.c.c,t:.4,fill:1});W.ev.push({k:'shake',v:5});W.ev.push({k:'text',x:p.x,y:p.y-38-k*10,s:m.c.n+'의 가면',c:m.c.c});
       for(const f of foesIn(W,p.x,p.y,o.r)){const d=hyp(f.x-p.x,f.y-p.y)||1;hurtFoe(W,f,o.mul,{mi,src:'ult',echo:1,stag:1,kb:10,dx:(f.x-p.x)/d,dy:(f.y-p.y)/d})}}}))},
-  mine(W,M,o){const p=W.pl;W.mines=W.mines||[];if(W.mines.length>=o.max)W.mines.shift();W.mines.push({x:p.x,y:p.y,T:o.T,arm:.4,mi:W.act,o});W.ev.push({k:'dust',x:p.x,y:p.y})},   // 당소뢰
+  mine(W,M,o){const p=W.pl;W.mines=W.mines||[];if(W.mines.length>=o.max+dvn(M,'mineN'))W.mines.shift();W.mines.push({x:p.x,y:p.y,T:o.T,arm:.4,mi:W.act,o});W.ev.push({k:'dust',x:p.x,y:p.y})},   // 당소뢰
   mineBoom(W){for(const m of (W.mines||[]))boomMine(W,m);W.mines=[]},
   barrage(W,M,o){const p=W.pl,mi=W.act;for(let i=0;i<o.n;i++)W.later.push({t:i*o.gap,f:()=>{if(W.over)return;const fs=W.foes.filter(f=>!f.dead&&f.st!=='spawn'&&hyp(f.x-p.x,f.y-p.y)<o.rad+40),t=fs.length?fs[Math.floor(W.rng()*fs.length)]:null,
       x=t?t.x+(W.rng()-.5)*16:p.x+(W.rng()-.5)*o.rad*2,y=t?t.y+(W.rng()-.5)*16:p.y+(W.rng()-.5)*o.rad*1.4;W.ev.push({k:'ring',x,y,r:o.r,c:'#ffd24a',t:.25,fill:1});W.ev.push({k:'shake',v:2});

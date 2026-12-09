@@ -1,11 +1,11 @@
 /* 신규 ★5 3기 15명의 동작(PRIM)·장치 갈고리·소개 글. 인물 정의는 16_new5c.js. 장치는 c.n3 열쇠로 구분한다.
    상태: W.shd(묵란의 그림자 [{T,mi}]) · W.ndl(당수아의 침 [{x,y,T}]) · W.hymnT(묘음의 범음) · f.lnkT(홍라의 비단) · M.trF(위청랑이 쫓는 적) · M.kc/kcT(방소홍 연환각) · M.ajT(서도화 저절로 피하기) · M.chT(동아 설풍) · M.flT(소담 손놀림) · M.dice */
 function n3SegD(px,py,x1,y1,x2,y2){const ux=x2-x1,uy=y2-y1,L=ux*ux+uy*uy||1,t=Math.max(0,Math.min(1,((px-x1)*ux+(py-y1)*uy)/L));return hyp(px-x1-ux*t,py-y1-uy*t)}
-function n3Needle(W,x,y){W.ndl=W.ndl||[];if(W.ndl.length>=8)W.ndl.shift();W.ndl.push({x,y,T:14})}
+function n3Needle(W,x,y){W.ndl=W.ndl||[];if(W.ndl.length>=8+dvn(W.party.find(m=>m.c.n3==='needle'),'needleN'))W.ndl.shift();W.ndl.push({x,y,T:14})}
 function n3Text(W,s,c,big){W.ev.push({k:'text',x:W.pl.x,y:W.pl.y-36,s,c,big:big?1:0})}
 Object.assign(PRIM,{
   backstep(W,M,o){const p=W.pl;p.inv=Math.max(p.inv,o.inv||.3);for(let i=0;i<4;i++)moveEnt(W,p,-p.fx*o.d/4,-p.fy*o.d/4,5);W.ev.push({k:'dust',x:p.x,y:p.y})},              // 서도화
-  bloom(W,M,o,src){const n=M.stk||0;M.stk=0;PRIM.beam(W,M,Object.assign({},o,{mul:o.mul*(1+o.per*n)}),src);if(n){n3Text(W,'도화 '+n+'송이',M.c.c,n>=3);W.ev.push({k:'petal',x:W.pl.x,y:W.pl.y,r:60})}},
+  bloom(W,M,o,src){const n=M.stk||0;M.stk=0;PRIM.beam(W,M,Object.assign({},o,{mul:o.mul*(1+(o.per+dvv(M,'bloomV'))*n)}),src);if(n){n3Text(W,'도화 '+n+'송이',M.c.c,n>=3);W.ev.push({k:'petal',x:W.pl.x,y:W.pl.y,r:60})}},
   autoJust(W,M,o){M.ajT=M.c.ult.dur+o.T},
   single(W,M,o,src){const p=W.pl,mi=W.act;let t=face(W,o.rng)||nearestFoe(W,p.x,p.y,o.rng);                                                    // 위청랑: 한 명에게 여러 번
     for(let i=0;i<o.n;i++)W.later.push({t:i*o.gap,f:()=>{if(W.over||W.party[W.act]!==M)return;if(!t||t.dead)t=nearestFoe(W,W.pl.x,W.pl.y,o.rng);if(!t)return;
@@ -13,25 +13,25 @@ Object.assign(PRIM,{
   kick(W,M){M.kn=M.kc||0;if(M.kn<2){M.kc=M.kn+1;M.kcT=2.5;M.skCd=.12}else{M.kc=0;M.kcT=0;M.kfT=5}},                                                       // 방소홍: 세 번까지 연달아
   kickHit(W,M,o,src){const k=M.kn||0;PRIM.dashHit(W,M,{w:o.w,mul:o.mul[k],stag:1,heavy:1,stun:k===2?o.stun:0,kb:k===2?24:8},src);W.ev.push({k:'text',x:W.pl.x,y:W.pl.y-34,s:(k+1)+'격',c:M.c.c,big:k===2?1:0})},
   hymn(W,M,o){W.hymnT=o.T;n3Text(W,'범음 '+o.T+'초',M.c.c,1)},                                                                                    // 묘음
-  windHit(W,M,o,src){const full=M.stk>=M.c.stk.n;if(full){M.stk=0;n3Text(W,'질풍!',M.c.c,1)}PRIM.dashHit(W,M,Object.assign({},o,{mul:o.mul*(full?2.5:1),w:o.w*(full?1.7:1)}),src)},   // 비연
+  windHit(W,M,o,src){const full=M.stk>=M.c.stk.n;if(full){M.stk=0;n3Text(W,'질풍!',M.c.c,1)}PRIM.dashHit(W,M,Object.assign({},o,{mul:o.mul*(full?2.5+dvv(M,'windX'):1),w:o.w*(full?1.7:1)}),src)},   // 비연
   flowKeep(W,M){M.flT=3;if(M.stk>0)M.bHasteT=Math.max(M.bHasteT,3)},                                                                               // 소담
   lance(W,M,o,src){const p=W.pl,A=Math.atan2(p.fy,p.fx)+(o.ang||0),x2=p.x+Math.cos(A)*o.len,y2=p.y-5+Math.sin(A)*o.len;let n=0;                    // 단채운: 꿰뚫은 수만큼
     for(const f of W.foes)if(!f.dead&&f.st!=='spawn'&&n3SegD(f.x,f.y-5,p.x,p.y-5,x2,y2)<=o.w/2+f.e.r)n++;
     PRIM.beam(W,M,Object.assign({},o,{mul:o.mul*(1+.1*Math.min(5,Math.max(0,n-1)))}),src)},
-  shade(W,M,o){W.shd=W.shd||[];if(W.shd.length>=o.max)W.shd.shift();W.shd.push({T:o.T,mi:W.act});W.ev.push({k:'ghost',x:W.pl.x-12,y:W.pl.y,art:M.c.art,T:.4});n3Text(W,'그림자 '+W.shd.length,M.c.c)},   // 묵란
+  shade(W,M,o){W.shd=W.shd||[];if(W.shd.length>=o.max+dvn(M,'shadeN'))W.shd.shift();W.shd.push({T:o.T,mi:W.act});W.ev.push({k:'ghost',x:W.pl.x-12,y:W.pl.y,art:M.c.art,T:.4});n3Text(W,'그림자 '+W.shd.length,M.c.c)},   // 묵란
   shadeBoom(W,M,o){const n=(W.shd||[]).length,mi=W.act;W.shd=[];for(let k=0;k<n;k++)W.later.push({t:k*.14,f:()=>{if(W.over)return;const p=W.pl;W.ev.push({k:'ring',x:p.x,y:p.y,r:o.r,c:M.c.c,t:.35,fill:1});W.ev.push({k:'shake',v:4});
       for(const f of foesIn(W,p.x,p.y,o.r))hurtFoe(W,f,o.mul,{mi,src:'ult',echo:1,stag:1})}})},
-  silk(W,M,o,src){const p=W.pl,fs=foesIn(W,p.x,p.y,o.r).sort((a,b)=>hyp(a.x-p.x,a.y-p.y)-hyp(b.x-p.x,b.y-p.y)).slice(0,o.n);                       // 홍라: 묶기
+  silk(W,M,o,src){const p=W.pl,fs=foesIn(W,p.x,p.y,o.r).sort((a,b)=>hyp(a.x-p.x,a.y-p.y)-hyp(b.x-p.x,b.y-p.y)).slice(0,o.n+dvn(M,'silkN'));                       // 홍라: 묶기
     for(const f of fs){f.lnkT=o.T;W.ev.push({k:'line',x:p.x,y:p.y-5,x2:f.x,y2:f.y-5,c:M.c.c,w:3});hurtFoe(W,f,o.mul,{src,bleed:o.bleed,lnk:1,qi:1})}if(fs.length)n3Text(W,fs.length+'명을 묶었다',M.c.c)},
   silkPull(W,M,o,src){for(const f of W.foes){if(f.dead||!(f.lnkT>0))continue;W.ev.push({k:'ring',x:f.x,y:f.y-4,r:20,c:M.c.c,t:.3,fill:1});hurtFoe(W,f,o.mul,{src,bleed:o.bleed,bleedT:6,lnk:1,stag:1})}},
   dice(W,M){const d=1+Math.floor(W.rng()*6);M.dice=d;n3Text(W,'주사위 '+d,d===6?'#ffe45a':M.c.c,d===6);                                              // 전은자
     if(d===6){M.skCd=0;M.qi=Math.min(100,M.qi+15);PRIM.barrage(W,M,{n:6,gap:.07,r:30,mul:.6,rad:80})}else if(d===1)PRIM.cost(W,M,{hp:.05})},   // 6 = 대박: 엽전 비가 쏟아진다
-  diceShots(W,M,o,src){PRIM.shots(W,M,Object.assign({},o,{mul:o.mul*(1+.25*(M.dice||1))}),src)},
+  diceShots(W,M,o,src){PRIM.shots(W,M,Object.assign({},o,{mul:o.mul*(1+(.25+dvv(M,'diceV'))*(M.dice||1))}),src)},
   dice3(W,M){const a=[0,0,0].map(()=>1+Math.floor(W.rng()*6));M.dice3=a[0]+a[1]+a[2];n3Text(W,a.join(' · ')+' = '+M.dice3,M.dice3>=14?'#ffe45a':M.c.c,1)},
   diceRing(W,M,o,src){PRIM.ring(W,M,Object.assign({},o,{mul:o.mul*(M.dice3||10)}),src)},
   chillUp(W,M,o){M.chT=o.T},                                                                                                                      // 동아
   herdCount(W,M,o){const p=W.pl;let n=0;for(const f of foesIn(W,p.x,p.y,o.r))n+=f.e.boss||f.elite?6:1;M.stk=Math.min(M.c.stk.n,n)},   // 큰 놈은 혼자서 여섯으로 친다                                                           // 추령
-  herdRing(W,M,o,src){const n=M.stk||0;M.stk=0;PRIM.ring(W,M,Object.assign({},o,{mul:o.mul*(1+o.per*n)}),src);if(n>=2)n3Text(W,n+'마리 한 방',M.c.c,n>=4)},
+  herdRing(W,M,o,src){const n=M.stk||0;M.stk=0;PRIM.ring(W,M,Object.assign({},o,{mul:o.mul*(1+(o.per+dvv(M,'herdP'))*n)}),src);if(n>=2)n3Text(W,n+'마리 한 방',M.c.c,n>=4)},
   reel(W,M,o,src){const p=W.pl,N=W.ndl||[];                                                                                                       // 당수아: 침 거두기
     if(!N.length){PRIM.shots(W,M,{n:5,fan:.16,spd:270,rng:130,r:4,mul:.7,fx:'needle',psn:.3},src);return}
     W.ndl=[];const cnt=new Map();for(const d of N){W.ev.push({k:'line',x:d.x,y:d.y-5,x2:p.x,y2:p.y-5,c:M.c.c,w:2});
@@ -42,13 +42,13 @@ Object.assign(PRIM,{
 /* 피해 배율 (hurtFoe의 wm에 곱해진다) */
 function n3Mul(W,M,f,o,src){let k=1;const p=W.pl;
   switch(M.c.n3){
-    case'trace':if(M.trF===f)k*=1+.06*(M.stk||0);break;
+    case'trace':if(M.trF===f)k*=1+(.06+dvv(M,'traceV'))*(M.stk||0);break;
     case'shell':if(p.shield>0)k*=1.4;break;
     case'kick':if(M.kfT>0)k*=1.3;break;                                   // 방소홍: 세 번째 발차기 뒤 5초
-    case'chill':k*=1+.03*(f.frost||0);break;                              // 동아: 한기 속에 오래 있은 적(서리 열까지)
+    case'chill':k*=1+(.03+dvv(M,'frostV'))*(f.frost||0);break;                              // 동아: 한기 속에 오래 있은 적(서리 열까지)
     case'herd':if(f.e.boss||f.elite)k*=1.25;break;                        // 추령: 큰 놈은 혼자서도 한 무리
-    case'far':k*=1+.5*Math.max(0,Math.min(1,(hyp(f.x-p.x,f.y-p.y)-40)/110));break;
-    case'forge':{const n=(f.stunT>0)+(f.frzT>0)+(f.slowT>0&&!(f.frzT>0))+(f.bldT>0)+(f.psnT>0)+(f.ddnT>0)+(f.lightT>0)+(f.unbT>0)+(f.openT>0)+(f.sealT>0)+(f.plum>0)+(f.markT>0||f.mk>0)+(f.lnkT>0);k*=1+.15*Math.min(5,n)}}
+    case'far':k*=1+(.5+dvv(M,'farV'))*Math.max(0,Math.min(1,(hyp(f.x-p.x,f.y-p.y)-40)/110));break;
+    case'forge':{const n=(f.stunT>0)+(f.frzT>0)+(f.slowT>0&&!(f.frzT>0))+(f.bldT>0)+(f.psnT>0)+(f.ddnT>0)+(f.lightT>0)+(f.unbT>0)+(f.openT>0)+(f.sealT>0)+(f.plum>0)+(f.markT>0||f.mk>0)+(f.lnkT>0);k*=1+(.15+dvv(M,'forgeV'))*Math.min(5+dvn(M,'forgeN'),n)}}
   if(f.lnkT>0&&W.lnkN===1)k*=1.25;
   const tp=W.tp;if(tp){if(tp.zFocus&&f.z0!=null&&W.t-f.z0>5)k*=1+.1*tp.zFocus;if(tp.zHero&&W.party.some(m=>!m.dead&&m.hp<m.max*.5))k*=1+.12*tp.zHero;if(tp.zPaid&&W.zPaidT>0)k*=1+.08*tp.zPaid;if(tp.zJust&&W.zJustT>0)k*=1+.15*tp.zJust;if(tp.zNap&&p.shield>0)k*=1+.1*tp.zNap;if(tp.zChant&&W.zChantT>0)k*=1+.1*tp.zChant;if(tp.zMeal&&W.zMealT>0)k*=1+.12*tp.zMeal;
     if(tp.zTea&&f.hp>=f.max)k*=1+.5*tp.zTea;if(tp.zBet&&!o.echo&&W.rng()<.05*tp.zBet){k*=2;W.ev.push({k:'text',x:f.x,y:f.y-36,s:'대박!',c:'#ffe45a',big:1})}
@@ -74,7 +74,7 @@ function n3Hit(W,M,f,o,src,dmg,mul){
     case'kick':if(M.kfT>0&&once('kkL')){const fx=f.x,fy=f.y;W.later.push({t:.09,f:()=>{const g=f.dead?nearestFoe(W,fx,fy,40):f;if(!g||W.over)return;W.ev.push({k:'cut',x:g.x,y:g.y-6,a:W.rng()*6.28,c:'#ffcf60'});hurtFoe(W,g,mul*.5,{mi,src:'atk',echo:1})}})}break;   // 방소홍: 세 번째 발차기 뒤 5초 — 기본 공격마다 잔상 발차기가 한 번 더
     case'wind':if(M.stk>=C.stk.n&&once('wbL')){const A=Math.atan2(p.fy,p.fx),x2=p.x+Math.cos(A)*130,y2=p.y-5+Math.sin(A)*130;W.ev.push({k:'line',x:p.x,y:p.y-6,x2,y2,c:'#c8f0ff',w:3});                                 // 비연: 질풍이 가득하면 기본 공격마다 바람칼이 길게 꿰뚫는다
       for(const g of W.foes)if(!g.dead&&g.st!=='spawn'&&n3SegD(g.x,g.y-5,p.x,p.y-5,x2,y2)<=8+g.e.r)hurtFoe(W,g,mul*.5,{mi,src:'atk',echo:1})}break;
-    case'flow':if(M.stk>=C.stk.n&&once('fwL'))for(const t of [.05,.1]){const fx=f.x,fy=f.y;W.later.push({t,f:()=>{const g=f.dead?nearestFoe(W,fx,fy,40):f;if(!g||W.over)return;W.ev.push({k:'cut',x:g.x+(W.rng()-.5)*10,y:g.y-6,a:W.rng()*6.28,c:'#d8ffe0'});hurtFoe(W,g,mul*.25,{mi,src:'atk',echo:1})}})}break}   // 소담: 손놀림이 가득하면 기본 공격마다 가랑비 검기 두 줄이 더
+    case'flow':if(M.stk>=C.stk.n&&once('fwL'))for(const t of [.05,.1]){const fx=f.x,fy=f.y;W.later.push({t,f:()=>{const g=f.dead?nearestFoe(W,fx,fy,40):f;if(!g||W.over)return;W.ev.push({k:'cut',x:g.x+(W.rng()-.5)*10,y:g.y-6,a:W.rng()*6.28,c:'#d8ffe0'});hurtFoe(W,g,mul*(.25+dvv(M,'flowV')),{mi,src:'atk',echo:1})}})}break}   // 소담: 손놀림이 가득하면 기본 공격마다 가랑비 검기 두 줄이 더
   if(src==='sk'&&C.n3==='forge'&&!f.dead&&M.fgL!==W.t+'|'+f.id){M.fgL=W.t+'|'+f.id;f.fg=(f.fg||0)+1;                                    // 곽단: 기술을 같은 적에게 세 번 맞히면 「파쇄」
     if(f.fg>=3){f.fg=0;W.later.push({t:.12,f:()=>{if(f.dead||W.over)return;f.openT=Math.max(f.openT||0,5);W.ev.push({k:'ring',x:f.x,y:f.y-4,r:34,c:'#ffb04a',t:.35,fill:1});W.ev.push({k:'shake',v:6});W.ev.push({k:'text',x:f.x,y:f.y-34,s:'파쇄!',c:'#ffb04a',big:1});hurtFoe(W,f,4.0,{mi,src:'sk',echo:1,heavy:1})}})}
     else W.ev.push({k:'text',x:f.x,y:f.y-30,s:'담금질 '+f.fg,c:'#ffb04a'})}
@@ -89,7 +89,7 @@ function n3Ult(W,M){const tp=W.tp;if(tp&&tp.zChant){W.zChantT=6;W.ev.push({k:'te
 function n3Kill(W,f,M){const tp=W.tp;if(tp&&!f.dead){if(tp.zPaid)W.zPaidT=4}
   if(f.frzT>0){const ci=W.party.findIndex(m=>m.c.n3==='chill'&&!m.dead);if(ci>=0){const x=f.x,y=f.y;                             // 동아: 언 적이 쓰러지면 얼음 조각
     W.later.push({t:.08,f:()=>{if(W.over)return;W.ev.push({k:'ring',x,y,r:50,c:'#a0d8ff',t:.3,fill:1});for(const g of foesIn(W,x,y,50))hurtFoe(W,g,1.3,{mi:ci,src:'sk',echo:1,frz:.5})}})}}}
-function n3Just(W,M){if(W.tp&&W.tp.zJust)W.zJustT=3;if(M.c.n3!=='peach')return;M.stk=Math.min(M.c.stk.n,(M.stk||0)+1);                                                          // 서도화: 간발 → 반격 + 도화
+function n3Just(W,M){if(W.tp&&W.tp.zJust)W.zJustT=3;if(M.c.n3!=='peach')return;M.stk=Math.min(M.c.stk.n+dvn(M,'stkN'),(M.stk||0)+1);                                                          // 서도화: 간발 → 반격 + 도화
   W.later.push({t:.06,f:()=>{if(W.over||W.party[W.act]!==M)return;W.ev.push({k:'petal',x:W.pl.x,y:W.pl.y,r:58});PRIM.ring(W,M,{r:58,mul:2.2,cut:1,quiet:1,stag:1},'sk')}})}
 function n3Guard(W,M){if(M.c.n3==='peach'&&M.ajT>0&&W.pl.inv<=0&&!(W.pl.parryT>0)){W.pl.inv=.5;justOk(W,M,'도화!');return true}return false}
 function n3Hurt(W,M,dmg,brk){if(brk)W.n3brk=1;/* 주의: 이 갈고리는 hurtPlayer에서 피해를 빼기 직전에 불린다 */if(dmg>0&&M.c.n3==='flow'&&M.stk>0){M.stk=0;M.bHasteT=0}}
@@ -113,7 +113,7 @@ function n3Step(W,dt){
   if(C.n3==='wind'&&W.n3px!=null){const d=hyp(p.x-W.n3px,p.y-W.n3py);if(d<40){M.wd=(M.wd||0)+d;while(M.wd>=70){M.wd-=70;if(M.stk<C.stk.n){M.stk++;if(M.stk===C.stk.n)n3Text(W,'질풍 가득',C.c)}}}}
   W.n3px=p.x;W.n3py=p.y;
   if(C.n3==='chill'&&(W.map.room||W.foes.some(f=>!f.dead&&f.aggro))){W.chTick=(W.chTick||0)+dt;if(W.chTick>=.5){W.chTick-=.5;const r=48*(M.chT>0?2:1);for(const f of foesIn(W,p.x,p.y,r)){f.frost=Math.min(10,(f.frost||0)+1);f.frostT=3;if(f.frost>=10){f.frost=0;W.ev.push({k:'text',x:f.x,y:f.y-32,s:'빙결!',c:'#a0d8ff',big:1});W.ev.push({k:'ring',x:f.x,y:f.y-4,r:26,c:'#d8f0ff',t:.3,fill:1});hurtFoe(W,f,2.4,{mi:W.act,src:'sk',echo:1,frz:1.6})}else hurtFoe(W,f,.3,{mi:W.act,src:'sk',echo:1,slow:.3,slowT:1.2})}}}
-  if(C.n3==='peach'&&M.ajT>0&&p.st==='dodge'&&W.n3st!=='dodge'){M.stk=Math.min(C.stk.n,(M.stk||0)+1);W.ev.push({k:'petal',x:p.x,y:p.y,r:60});W.ev.push({k:'ring',x:p.x,y:p.y,r:60,c:C.c,t:.25});      // 서도화: 도화난무 뒤 5초 — 구를 때마다 꽃잎이 터지고 도화가 쌓인다
+  if(C.n3==='peach'&&M.ajT>0&&p.st==='dodge'&&W.n3st!=='dodge'){M.stk=Math.min(C.stk.n+dvn(M,'stkN'),(M.stk||0)+1);W.ev.push({k:'petal',x:p.x,y:p.y,r:60});W.ev.push({k:'ring',x:p.x,y:p.y,r:60,c:C.c,t:.25});      // 서도화: 도화난무 뒤 5초 — 구를 때마다 꽃잎이 터지고 도화가 쌓인다
     for(const f of foesIn(W,p.x,p.y,60))hurtFoe(W,f,1.8,{mi:W.act,src:'sk',echo:1,stag:1})}
   W.n3st=p.st;
   if(C.n3==='far'){M.fanCd=(M.fanCd||0)-dt;if(M.fanCd<=0&&(p.st==='idle'||p.st==='move'||p.st==='atk')&&!p.hide){const nf=foesIn(W,p.x,p.y,26).filter(f=>f.st!=='spawn')[0];                                // 단채운: 적이 코앞까지 오면 부채로 쳐 내고 물러선다(6초마다)
