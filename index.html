@@ -3978,7 +3978,7 @@ boot();
    「이어서 한다」로 들어올 때 아직 못 본 소식이 있으면 한 번 띄운다. 처음 시작하는 사람에게는 띄우지 않는다. 도움말 창에서 다시 볼 수 있다. */
 const NEWS=[
  {v:'2026-12-09e',rg:1,t:'진엔딩 · 우두머리 말과 무공 고르기 겹침 고침',s:[
-  ['진엔딩 — 강호의 끝','10단계(최고 난이도)에서 숨은 층 우두머리를 쓰러뜨리면 빛나는 문이 열린다. 문 너머에는 쉼터 하나와, 모든 칼의 마지막 주인 빈칼의 주인이 기다린다. 이기면 진엔딩 — 이야기가 이어지고 초빙패 +30. 문을 안 열고 나서면 지금처럼 끝난다.'],
+  ['진엔딩 — 강호의 끝','10단계(최고 난이도)에서 숨은 층 우두머리를 쓰러뜨리면 빛나는 문이 열린다. 문 너머에는 쉼터 하나와, 모든 칼의 마지막 주인 빈칼의 주인이 기다린다. 이기면 진엔딩 — 이야기가 이어지고 초빙패 +30, 볼 때마다 인물 선택권 1장. 문을 안 열고 나서면 지금처럼 끝난다.'],
   ['고친 것','우두머리를 쓰러뜨릴 때 하는 마지막 말과 무공 고르기 창이 겹쳐 뜨던 것을, 말이 끝난 뒤에 창이 뜨도록 고쳤다.']]},
  {v:'2026-12-09d',rg:1,t:'난이도 단계 · 저주받은 적 · 무기 · 전용 비급',s:[
   ['기본은 조금 쉽게','기본(0단계)의 적 수를 조금 줄였다.'],
@@ -4680,7 +4680,7 @@ function rgNextFloor(W,hid){const R=W.run,tf=rgTrueOpen(R)&&hid;if(!tf&&(R.floor
 const RG_TRUE_TIX=30,RG_BOSS_TIX=[2,3,4,5,6,8],RG_WIN_TIX=4,RG_FIRST_TIX=5;   // 끝까지 깨면 20장쯤(방 18÷3 + 우두머리 10 + 4). 추정
 function rgEnd(W,win){const R=W.run;if(!R||!R.rogue)return null;const G=W.rgm,o={win:!!win,floor:R.floor,rooms:R.cleared,kills:R.kills,boss:R.bossK,time:Math.round(W.stats.time),id:R.ids[0],ids:R.ids.slice(),pas:R.pas.slice(),arts:R.arts.concat(R.gg,[R.sim,R.fin].filter(Boolean)),first:[]};
   o.hidden=R.floor>RG_FLOORS;o.tru=!!(win&&R.tf);o.tokens=R.tokens;o.pc=!!R.pc;let tix=Math.floor(R.cleared/3);for(let i=0;i<R.bossK;i++)tix+=RG_BOSS_TIX[i]||8;if(win)tix+=RG_WIN_TIX;o.lv=R.lv||0;o.cons=(R.cons||[]).slice();tix=Math.round(tix*(1+RG_LV_TIX*o.lv+RG_CON_TIX*o.cons.length))+(R.bonusTix||0);if(win&&o.lv>=(G.heat||0)&&(G.heat||0)<RG_LV_MAX){G.heat=(G.heat||0)+1;o.heatUp=G.heat}
-  const mark=(k,s)=>{if(!G.first[k]){G.first[k]=1;tix+=RG_FIRST_TIX;o.first.push(s)}};for(let f=2;f<=RG_FLOORS;f++)if(R.floor>=f)mark('f'+f,'처음으로 '+f+'층에 닿았다');if(win)mark('win','처음으로 끝까지 깼다');if(win&&o.hidden){mark('hid','처음으로 숨은 층을 깼다');G.hid=(G.hid||0)+1}if(o.tru){mark('tru','처음으로 진엔딩을 봤다');G.tru=(G.tru||0)+1;tix+=RG_TRUE_TIX}
+  const mark=(k,s)=>{if(!G.first[k]){G.first[k]=1;tix+=RG_FIRST_TIX;o.first.push(s)}};for(let f=2;f<=RG_FLOORS;f++)if(R.floor>=f)mark('f'+f,'처음으로 '+f+'층에 닿았다');if(win)mark('win','처음으로 끝까지 깼다');if(win&&o.hidden){mark('hid','처음으로 숨은 층을 깼다');G.hid=(G.hid||0)+1}if(o.tru){mark('tru','처음으로 진엔딩을 봤다');G.tru=(G.tru||0)+1;tix+=RG_TRUE_TIX;G.pick=(G.pick||0)+1;o.pickGot=1}
   o.tix=tix;o.ins=Math.floor(R.kills/4)+R.cleared*2+R.bossK*10;
   W.own=R.own0;W.team=R.team0;W.run=null;W.party=W.team.map(id=>W.own[id]).filter(Boolean);if(!W.party.length){W.team=Object.keys(W.own).slice(0,1);W.party=W.team.map(id=>W.own[id])}W.act=0;for(const id in W.own){W.own[id].dead=false}
   W.over=false;W.hap=0;W.revive=1;applyBonds(W);healAll(W);
@@ -5054,7 +5054,7 @@ function rgInfo(){const R=W.run;let h=`<h1>보따리 · ${R.floor}층</h1><p cla
   $('rgQuit').addEventListener('click',()=>{if($('rgQuit').dataset.ok){rgEnd(W,false);takeEvents(W)}else{$('rgQuit').dataset.ok=1;$('rgQuit').textContent='한 번 더 누르면 그만둔다 (지금까지 번 것은 받는다)'}})}
 function rgEndShow(){const o=W.rgLast;if(!o)return;const mm=Math.floor(o.time/60),ss=o.time%60,row=(a,b)=>`<div><span>${a}</span><b>${b}</b></div>`;
   $('pRgEndB').innerHTML=`<h1>${o.tru?'진엔딩 — 강호제일!':o.win?(o.hidden?'숨은 층까지 깼다!':'던전을 끝까지 깼다!'):(o.hidden?'숨은 층':o.floor+'층')+'에서 쓰러졌다'}</h1><div id="resBox">${row('판',(o.pc?'PC판':'보통')+(o.lv?' · '+o.lv+'단계':'')+((o.cons||[]).length?' · 제약 '+o.cons.length:''))+row('걸린 시간',mm+'분 '+ss+'초')+row('깬 방',o.rooms)+row('쓰러뜨린 적',o.kills)+row('잡은 우두머리',o.boss)+row('일행',o.ids.map(id=>CHARS[id].n).join(' · '))+row('초빙패','+'+o.tix)+row('심득','+'+o.ins)}</div>
-    ${o.heatUp?`<p style="color:#ff8a7a;margin:8px 0 0">${o.heatUp}단계가 열렸다 — 문에서 고를 수 있다</p>`:''}${o.first.map(s=>`<p style="color:#ffe45a;margin:8px 0 0">${s} — 초빙패 +${RG_FIRST_TIX}</p>`).join('')}<p class="sub">모은 것: ${o.arts.concat(o.pas).map(id=>rgItem(id).n).join(' · ')||'없음'}</p><button class="pri" id="rgHome">마을로</button>`;
+    ${o.pickGot?'<p style="color:#f4f0ff;margin:8px 0 0">진엔딩 — 인물 선택권 +1 (객잔에서 원하는 인물을 고른다)</p>':''}${o.heatUp?`<p style="color:#ff8a7a;margin:8px 0 0">${o.heatUp}단계가 열렸다 — 문에서 고를 수 있다</p>`:''}${o.first.map(s=>`<p style="color:#ffe45a;margin:8px 0 0">${s} — 초빙패 +${RG_FIRST_TIX}</p>`).join('')}<p class="sub">모은 것: ${o.arts.concat(o.pas).map(id=>rgItem(id).n).join(' · ')||'없음'}</p><button class="pri" id="rgHome">마을로</button>`;
   for(const id of ['rgBar','rgMini','bRg','bArt','bArtSel','rgUse'])$(id).style.display='none';buildHud();show('pRgEnd');$('rgHome').addEventListener('click',()=>show(null))}
 function rgNpcShow(){const R=W.run,rm=R.rooms[R.cur],E=RG_NEV[rm.ev];if(!E||rm.used)return;const B=$('pRgNpcB');B.innerHTML=`<h1>길손</h1>${rgSayH(rm.npc,E.say,rgKin(R,rm.npc))}`+E.opt.map((o,i)=>`<button class="rgo" data-e="${i}"><b>${o[0]}</b><small>${o[1]}</small></button>`).join('')+'<button id="rgXN">나중에</button>';show('pRgNpc');
   for(const b of B.querySelectorAll('[data-e]'))b.addEventListener('click',()=>{const m=rgNpcDo(W,+b.dataset.e);takeEvents(W);rgRunSave();show(null);if(m)toast(m,2.2)});$('rgXN').addEventListener('click',()=>show(null))}
