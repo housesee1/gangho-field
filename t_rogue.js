@@ -93,6 +93,6 @@ for(const ev in A.RG_NEV)for(const i of [0,1]){const {W}=run(4,{rogue:'maeseolhw
  A.rgNextFloor(W,true);ok(R.tf===1&&R.floor===6&&R.rooms.length===2&&R.rooms[1].type==='boss'&&R.rooms[1].key==='G_11'&&A.ENEMY.g11&&A.ENEMY.g11.n==='빈칼의 주인','진엔딩 층: 쉼터 + 빈칼의 주인');
  ok(W.ev.some(e=>e.k==='rgStory'),'이야기가 시작된다');ok(!A.rgTrueOpen(R),'진엔딩 층에서는 다시 열리지 않는다');
  A.rgEnter(W,1,'w');W.foes.length=0;const k0=R.bossK;A.rgClear(W);ok(!R.pick,'진엔딩 우두머리는 비급을 주지 않는다');
- const o=A.rgEnd(W,true);ok(o.tru&&W.rgm.tru===1&&o.first.some(x=>x.includes('진엔딩')),'진엔딩 기록');
+ const pk0=W.rgm.pick||0,o=A.rgEnd(W,true);ok(o.tru&&W.rgm.tru===1&&(W.rgm.pick||0)===pk0+1&&o.first.some(x=>x.includes('진엔딩')),'진엔딩 기록');
  W=mk(10);R=W.run;R.floor=6;A.rgNextFloor(W,false);ok(W.rgLast&&W.rgLast.win&&!W.rgLast.tru,'문을 안 열고 나서면 지금처럼 끝')}
 console.log(bad?'로그라이크 시험 실패 '+bad:'로그라이크 시험 모두 통과');process.exit(bad?1:0);
