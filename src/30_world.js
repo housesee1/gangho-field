@@ -468,22 +468,28 @@ function chestLoot(W){if(W.map.week!=null)return weekLoot(W);if(W.map.tomb!=null
   const el='f_'+(R.frag==='any'?Object.keys(ELEM)[Math.floor(W.rng()*5)]:R.frag),o={ore:4,steel:3,tix:runTix(W,GACHA.run)+(first?10:0)};o[el]=2+(W.rng()<.4?1:0);o[R.spec]=2+(W.rng()<.5?1:0);o[R.mg]=2+(W.rng()<.5?1:0);W.drop=null;   // 처음 깨면 초빙패 10장 더
   if(W.rng()<.03){const c=Object.keys(WEAPON).filter(k=>WEAPON[k].tier===2&&!W.arms[k]&&W.party.some(M=>M.c.sect===WEAPON[k].sect));if(c.length){const k=c[Math.floor(W.rng()*c.length)];W.arms[k]={k,plus:0};W.drop=k}else o[el]+=2}
   loot(W,o);W.ev.push({k:'save'})}
+/* 인물 전용 비급의 탄(60_rogue.js rgFxStep): 몸 둘레를 돌거나(orb) 적을 쫓거나(home) 돌아온다(ret) */
+function fxShotMove(W,s,dt){const p=W.pl;
+  if(s.orb){const o=s.orb;s.ang=(s.ang||0)+o.w*dt;s.x=p.x+Math.cos(s.ang)*o.r;s.y=p.y-6+Math.sin(s.ang)*o.r*.8;s.a=s.ang+(o.w>0?1.57:-1.57);s.rh=(s.rh||0)-dt;if(s.rh<=0){s.rh=.5;s.hit.length=0}return}
+  if(s.home){const t=nearestFoe(W,s.x,s.y,170);if(t){const sp=hyp(s.vx,s.vy)||1,ca=Math.atan2(s.vy,s.vx);let d=Math.atan2(t.y-4-s.y,t.x-s.x)-ca;while(d>Math.PI)d-=6.2832;while(d<-Math.PI)d+=6.2832;const na=ca+Math.max(-5*dt,Math.min(5*dt,d));s.vx=Math.cos(na)*sp;s.vy=Math.sin(na)*sp;s.a=na}}
+  if(s.ret){s.a+=dt*14;if(!s.back&&s.life<s.T*.5){s.back=1;s.hit.length=0}if(s.back){const sp=hyp(s.vx,s.vy)||1,d=hyp(p.x-s.x,p.y-6-s.y)||1;s.vx=(p.x-s.x)/d*sp;s.vy=(p.y-6-s.y)/d*sp;if(d<10)s.dead=true}}}
 function stepShots(W,dt){
   const m=W.map,p=W.pl;
   for(const s of W.shots){
     s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt;
     if(s.life<=0){s.dead=true;continue}
-    if(tileBlock(m,s.x,s.y,true)||objAt(m,s.x,s.y+4,1)||doorBlock(W,s.x,s.y,1)){s.dead=true;W.ev.push({k:'puff',x:s.x,y:s.y,c:s.side==='e'?s.col:'#fff'});continue}
+    if(s.side==='p'&&(s.orb||s.home||s.ret))fxShotMove(W,s,dt);if(s.dead)continue;
+    if(!s.orb&&(tileBlock(m,s.x,s.y,true)||objAt(m,s.x,s.y+4,1)||doorBlock(W,s.x,s.y,1))){s.dead=true;W.ev.push({k:'puff',x:s.x,y:s.y,c:s.side==='e'?s.col:'#fff'});continue}
     if(s.side==='e'){if(hyp(s.x-p.x,s.y-(p.y-5))<s.r+4){if(hurtPlayer(W,s.dmg,s.elem,s.x-s.vx,s.y-s.vy,s.lv)){s.dead=true;if(s.cur)rgCurse(W)}}}
     else for(const f of W.foes){if(f.dead||f.st==='spawn'||s.hit.indexOf(f)>=0)continue;
       if(hyp(s.x-f.x,s.y-(f.y-4))<s.r+f.e.r+2){s.hit.push(f);const l=hyp(s.vx,s.vy)||1,first=s.hit.length===1,atk=s.src==='atk';
         const Ms=W.party[s.mi]||W.party[W.act],md=atk&&Ms.mode&&Ms.c.mode,fm=atk&&Ms.formT>0&&Ms.c.form&&Ms.c.form.splash;
-        hurtFoe(W,f,s.mul,{mi:s.mi,src:s.src,kb:s.kb,dx:s.vx/l,dy:s.vy/l,stag:s.fin&&atk,fin:s.fin&&atk,heavy:s.heavy,prc:s.prc,seal:s.seal,psn:s.psn,slow:s.slow,bleed:s.bleed||(md?Ms.c.mode.bleed:0),frz:s.frz,echo:s.echo,qi:atk?(first?3:1):1});
+        hurtFoe(W,f,s.mul,{mi:s.mi,src:s.src,kb:s.kb,dx:s.vx/l,dy:s.vy/l,stag:s.fin&&atk,fin:s.fin&&atk,heavy:s.heavy,prc:s.prc,seal:s.seal,psn:s.psn,slow:s.slow,bleed:s.bleed||(md?Ms.c.mode.bleed:0),frz:s.frz,echo:s.echo,qi:s.nq?0:atk?(first?3:1):1});
         if(fm&&first){W.ev.push({k:'ring',x:f.x,y:f.y-4,r:fm.r,c:Ms.c.c,t:.2});for(const g of foesIn(W,f.x,f.y,fm.r))if(g!==f)hurtFoe(W,g,fm.mul+dvv(Ms,'splashM'),{mi:s.mi,src:'atk',echo:1})}
-        if(first)W.stop=Math.max(W.stop,s.fin?.06:.03);if(s.fin&&first)W.ev.push({k:'shake',v:2});
+        if(first&&!s.nq)W.stop=Math.max(W.stop,s.fin?.06:.03);if(s.fin&&first)W.ev.push({k:'shake',v:2});
         if(!s.pierce){s.dead=true;break}}}}
   W.shots=W.shots.filter(s=>!s.dead)}
-function stepZones(W,dt){for(const z of W.zones){z.t+=dt;z.tick+=dt;if(z.tick>=.5){z.tick-=.5;const o=z.o;for(const f of foesIn(W,z.x,z.y,z.r))hurtFoe(W,f,o.mul,{mi:z.mi,src:z.src,psn:o.psn,ddn:o.ddn,ddnT:1.2,slow:o.slow,slowT:1.2,col:z.col})}}W.zones=W.zones.filter(z=>z.t<z.T)}
+function stepZones(W,dt){for(const z of W.zones){z.t+=dt;z.tick+=dt;if(z.tick>=.5){z.tick-=.5;const o=z.o;for(const f of foesIn(W,z.x,z.y,z.r))hurtFoe(W,f,o.mul,{mi:z.mi,src:z.src,psn:o.psn,bleed:o.bleed,ddn:o.ddn,ddnT:1.2,slow:o.slow,slowT:1.2,col:z.col})}}W.zones=W.zones.filter(z=>z.t<z.T)}
 
 function step(W,dt,I){
   if(W.freeze>0){W.freeze-=dt;return}

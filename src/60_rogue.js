@@ -203,7 +203,7 @@ for(const id in RG_OWN)if(CHARS[id])RG_PAS[rgOwnId(id)]={n:RG_OWN[id][0],tier:3,
 const rgOwnBrk=(W,cid)=>{const R=W&&W.run,o=W&&(W.own[cid]||R&&R.own0&&R.own0[cid]);return clamp(o&&o.brk||0,0,5)};
 function rgOwnMB(id,brk){const A=RG_PAS[id],k=RG_OWN_K[clamp(brk||0,0,5)],m={};for(const q in A.om)m[q]=q==='cdK'?1-(1-A.om[q])*k:A.om[q]*k;return m}
 const rgOwnM=(W,id)=>rgOwnMB(id,rgOwnBrk(W,RG_PAS[id].own));
-function rgOwnD(W,id){const C=CHARS[RG_PAS[id].own],m=rgOwnM(W,id),pc=v=>Math.round(v*100)+'%',o=[],n=v=>Math.round(v),sn=C.stk&&C.stk.name||'쌓임',dl=RG_DL[RG_PAS[id].own]||C.ult.n;
+function rgOwnD(W,id){const C=CHARS[RG_PAS[id].own],m=rgOwnM(W,id),pc=v=>Math.round(v*100)+'%',o=[],n=v=>Math.round(v),sn=C.stk&&C.stk.name||'쌓임',dl=RG_DL[RG_PAS[id].own]||C.ult.n,fx=RG_FX[RG_PAS[id].own];if(fx)o.push('검기: '+fx.d);
   if(m.stkN)o.push('「'+sn+'」 최대 +'+n(m.stkN));if(m.stk)o.push('「'+sn+'」이 한 번에 +'+m.stk.toFixed(1)+'씩 더 쌓인다');if(m.dur)o.push('「'+dl+'」 지속 +'+pc(m.dur));if(m.killQi)o.push('쓰러뜨리면 기 +'+n(m.killQi));if(m.refund)o.push('궁극기 뒤 기 +'+n(m.refund)+' 돌려받음');if(m.frz)o.push('얼리는 시간 +'+m.frz.toFixed(1)+'초');
   if(m.gritN)o.push('금강 최대 +'+n(m.gritN));if(m.chainN)o.push('번개가 +'+n(m.chainN)+'명 더 튄다');if(m.chainV)o.push('튀는 번개 피해 +'+pc(m.chainV)+'p');if(m.medicK)o.push('기본 공격 치유 +'+pc(m.medicK));if(m.focMax)o.push('집중 최대 +'+n(m.focMax));if(m.focV)o.push('집중 하나당 피해 +'+pc(m.focV)+'p');if(m.grogK)o.push('경직 쌓임 +'+pc(m.grogK));
   if(m.splashM)o.push('휩쓸기 피해 +'+pc(m.splashM)+'p');if(m.modeDmg)o.push('혈마 상태 피해 +'+pc(m.modeDmg)+'p');if(m.modeHeal)o.push('혈마 상태 처치 회복 +'+pc(m.modeHeal)+'p');if(m.openT)o.push('무방비 +'+m.openT.toFixed(1)+'초');if(m.sealR)o.push('검인 폭발 범위 +'+n(m.sealR));if(m.psnR)o.push('독이 옮겨 가는 범위 +'+n(m.psnR));
@@ -519,7 +519,62 @@ function rgCast(W){const R=W.run,M=W.party[W.act],id=R.arts[R.sel],p=W.pl;if(!id
 const rgFinCost=(W,F)=>Math.max(1,Math.round((F.tier>=3?45:35)*(W.run.mod.costK||1)));   // 제한(사용자: "합치는 것도 제한이 있어야") — 필살기는 내공을 쓴다. 모자라면 궁극기만 나간다
 function rgFinCast(W){const R=W.run,M=W.party[W.act],p=W.pl;if(!R.fin)return false;const F=RG_FIN[R.fin],c=rgFinCost(W,F);if(R.nq<c){W.ev.push({k:'text',x:p.x,y:p.y-30,s:'내공이 모자라 필살기가 이어지지 않았다',c:'#aab4c8',small:1});return false}R.nq-=c;runSkill(W,M,F.S,'art');W.ev.push({k:'text',x:p.x,y:p.y-44,s:'필살 · '+F.n,c:'#ff9ad0',big:1});W.ev.push({k:'shake',v:6});W.slow=.35;rgSecretTry(W);return true}
 const rgFg=()=>{};
-function rgPre(W,dt,I){const R=W.run,p=W.pl,m=R.mod;if(W.over)return;
+/* ── 인물 전용 비급의 검기(12/9 오후, 사용자: "검기가 특별하거나 원형으로 때리거나 탄환 모양이 달라서 나가거나 체인라이트닝처럼 퍼지거나")
+   싸우는 사람이 전용 비급을 들고 있으면, 그 인물만의 모양·움직임의 공격이 저절로 나간다. 돌파할수록 세지고 많아진다.
+   t 움직임: orbit 몸 둘레를 돈다 · nova 사방으로 · fan 앞으로 부채꼴 · home 적을 쫓는다 · chain 번개처럼 건너뛴다 · boom 부메랑 · rain 적 머리 위로 떨어진다 · trail 걸은 자리에 남는다 · pulse 둥글게 퍼진다 · spiral 소용돌이
+   a 탄 모양(orb 구슬 · petal 꽃잎 · blade 초승달 · thrust 검기 · needle 암기 · shard 얼음 조각) · c 빛깔 · cd 간격(초) · n 개수 · mul 피해 · 나머지는 t 마다 */
+const RG_FX={
+  maeseolhwa:{t:'spiral',a:'petal',c:'#ff9ab8',cd:5,n:18,mul:0.32,d:'매화 꽃잎이 소용돌이치며 퍼진다'},jong5:{t:'fan',a:'thrust',c:'#ff6050',cd:2.2,n:1,sp:0,len:230,spd:420,mul:0.89,d:'붉은 일점 검기가 멀리 꿰뚫는다'},
+  wudang5:{t:'pulse',c:'#e8e8ff',cd:4,r:66,mul:1.67,slow:.3,d:'태극 원이 둥글게 퍼진다'},shaolin5:{t:'nova',a:'orb',c:'#ffd66e',cd:4.5,n:8,mul:0.82,d:'금빛 권풍이 사방으로 퍼진다'},
+  jeonghye:{t:'pulse',c:'#ffe9a0',cd:5,r:72,mul:1.05,heal:.02,d:'불광이 퍼지며 아군을 치유한다'},kunlun5:{t:'boom',a:'blade',c:'#bfe8ff',cd:3.2,mul:1.22,d:'잔영 초승달이 날아갔다 돌아온다'},
+  cheongseong5:{t:'orbit',a:'blade',c:'#b8f0d0',cd:2,T:6,n:2,rad:30,w:4,mul:1.05,d:'청풍 검이 몸 둘레를 돈다'},jeomchang5:{t:'fan',a:'thrust',c:'#f08070',cd:2.6,n:3,sp:.2,len:200,spd:380,mul:0.19,d:'검인 검기가 세 줄로 나간다'},
+  gongdong5:{t:'rain',a:'drop',c:'#e0c060',cd:3.4,n:2,r:30,mul:0.96,stag:1,d:'적 머리 위로 주먹이 내려찍힌다'},heukryeon:{t:'home',a:'orb',c:'#a050e0',cd:2.4,n:3,mul:0.67,d:'마기 구슬이 적을 쫓아간다'},
+  blood5:{t:'orbit',a:'orb',c:'#e03040',cd:2,T:6,n:3,rad:28,w:-3.4,mul:0.24,bleed:.2,d:'핏빛 구슬이 몸 둘레를 돈다'},sado5:{t:'home',a:'needle',c:'#d0b0ff',cd:2.2,n:4,mul:0.15,d:'비수가 휘어 적을 쫓는다'},
+  ice5:{t:'orbit',a:'shard',c:'#a0e0ff',cd:2,T:6,n:4,rad:34,w:3,mul:0.09,slow:.3,d:'얼음 조각이 몸 둘레를 돈다'},beggar5:{t:'rain',a:'drop',c:'#c8a060',cd:3.4,n:2,r:32,mul:1.27,stag:1,d:'타구봉이 하늘에서 떨어진다'},
+  tang5:{t:'trail',c:'#8fe36a',cd:.45,r:24,T:3,mul:0.05,psn:.1,d:'걸은 자리에 독 안개가 남는다'},jinmugyeol:{t:'rain',a:'petal',c:'#ffb0c8',cd:3,n:3,r:28,mul:1.43,d:'꽃비가 적 위로 내린다'},
+  yukchuyeong:{t:'fan',a:'thrust',c:'#9fb8ff',cd:2,n:1,sp:0,len:300,spd:480,mul:1.15,d:'멀리까지 꿰뚫는 별빛 검기'},baegunha:{t:'pulse',c:'#c8d8ff',cd:4.5,r:70,mul:1.33,slow:.4,d:'진이 퍼져 적을 느리게 한다'},
+  seokyeon:{t:'pulse',c:'#ffd080',cd:5,r:52,mul:3.27,stun:.6,d:'금강 충격파가 퍼진다'},neungun:{t:'spiral',a:'petal',c:'#e8f4ff',cd:4.5,n:18,mul:0.7,d:'눈송이가 소용돌이친다'},
+  noeso:{t:'chain',c:'#bfe8ff',cd:2.8,n:4,r:96,mul:1.25,d:'번개가 적들 사이를 건너뛴다'},jugyeong:{t:'home',a:'petal',c:'#90e0a0',cd:2.3,n:3,mul:0.27,d:'댓잎이 적을 쫓는다'},
+  yeomha:{t:'trail',c:'#ff8040',cd:.45,r:24,T:3,mul:0.09,bleed:.2,d:'걸은 자리에 불길이 남는다'},cheolyeonhwa:{t:'rain',a:'drop',c:'#d0a070',cd:4,n:1,r:42,mul:0.96,stag:1,d:'큰 바위가 떨어진다'},
+  samuheun:{t:'orbit',a:'orb',c:'#b020a0',cd:2,T:6,n:2,rad:32,w:3.6,mul:0.57,d:'마군의 구슬이 몸 둘레를 돈다'},baeksaui:{t:'pulse',c:'#8fe0a0',cd:6,r:76,mul:1.29,heal:.03,d:'약기운이 퍼져 아군을 살린다'},
+  cheonmyeonho:{t:'fan',a:'needle',c:'#e0a0f0',cd:2.4,n:5,sp:.5,len:170,spd:320,mul:0.19,d:'표창이 부채꼴로 흩어진다'},hanwol:{t:'orbit',a:'blade',c:'#c8f0ff',cd:2,T:7,n:3,rad:26,w:2.4,mul:0.12,slow:.3,d:'얼음 날이 방패처럼 돈다'},
+  nosam:{t:'rain',a:'drop',c:'#d0b070',cd:3.2,n:2,r:30,mul:1.7,d:'술병이 떨어져 터진다'},dangsoroe:{t:'rain',a:'drop',c:'#ff9040',cd:3,n:3,r:30,mul:0.17,d:'폭뢰가 떨어져 터진다'},
+  seodohwa:{t:'spiral',a:'petal',c:'#ffa0b0',cd:4,n:14,mul:0.23,d:'도화 꽃잎이 소용돌이친다'},wicheongrang:{t:'home',a:'orb',c:'#bcd4ff',cd:2,n:2,mul:1.5,d:'별빛이 적을 쫓는다'},
+  yusoyo:{t:'pulse',c:'#a8d8ff',cd:3.5,r:58,mul:0.64,d:'강기가 출렁이며 퍼진다'},bangsohong:{t:'fan',a:'orb',c:'#ffd66e',cd:2.6,n:3,sp:.35,len:120,spd:300,mul:0.7,d:'잔상 발차기가 세 갈래로 나간다'},
+  myoeum:{t:'pulse',c:'#ffe070',cd:3,r:80,mul:0.88,d:'금빛 음파가 퍼진다'},biyeon:{t:'trail',c:'#c8f0ff',cd:.4,r:22,T:2.5,mul:0.09,slow:.3,d:'달린 자리에 바람칼이 남는다'},
+  sodam:{t:'fan',a:'needle',c:'#d8ffe0',cd:2.2,n:9,sp:.45,len:140,spd:300,mul:1.68,d:'가랑비 검기가 넓게 흩뿌려진다'},danchaeun:{t:'fan',a:'thrust',c:'#ffc080',cd:2.4,n:2,sp:.12,len:260,spd:440,mul:0.28,d:'긴 검기가 두 줄로 나간다'},
+  gwakdan:{t:'rain',a:'drop',c:'#ff9060',cd:3.6,n:1,r:38,mul:0.98,stag:1,d:'달군 망치가 떨어진다'},mukran:{t:'orbit',a:'blade',c:'#7040a0',cd:2,T:7,n:2,rad:30,w:-3,mul:0.46,d:'그림자 검이 몸 둘레를 돈다'},
+  hongra:{t:'chain',c:'#ff5070',cd:3,n:5,r:100,mul:0.23,bleed:.1,d:'붉은 비단이 적들을 잇는다'},jeoneunja:{t:'nova',a:'orb',c:'#ffd030',cd:3.6,n:6,mul:0.26,d:'엽전이 사방으로 튄다'},
+  donga:{t:'pulse',c:'#a0d8ff',cd:3,r:62,mul:0.25,slow:.4,d:'한기가 둥글게 퍼진다'},churyeong:{t:'home',a:'orb',c:'#d0a060',cd:2.2,n:4,mul:0.23,d:'타구 구슬이 적을 쫓는다'},
+  dangsua:{t:'home',a:'needle',c:'#c0f0a0',cd:2.1,n:6,mul:0.22,psn:.15,d:'독침이 적을 쫓는다'}};
+const RG_FXK={orbit:.45,nova:.5,fan:.6,home:.6,chain:.6,boom:.6,rain:.28,trail:.3,pulse:.45,spiral:.5};   // 검기는 기본 공격의 덤: 종류마다 피해 배율(뭉친 적 다섯 기준으로 맞춤)
+function fxShot(W,M,S,x,y,ang,spd,life,mul,o){const T=life;W.shots.push(Object.assign({side:'p',x,y,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,r:S.a==='orb'?5:S.a==='blade'?8:4,life,T,mul,pierce:1,kb:3,fx:S.a,col:S.c,src:'sk',echo:1,nq:1,mi:W.act,hit:[],a:ang,slow:S.slow,bleed:S.bleed,psn:S.psn},o||{}))}
+function rgFxStep(W,dt){const R=W.run,M=W.party[W.act],p=W.pl;if(!R||!M||M.dead||W.over||R.pick)return;
+  const S=RG_FX[M.id];if(!S||!R.pas||!R.pas.includes(rgOwnId(M.id)))return;
+  const brk=clamp(M.brk||0,0,5),kk=RG_OWN_K[brk],ex=(brk>=2?1:0)+(brk>=4?1:0),mul=S.mul*kk*(RG_FXK[S.t]||.5),cd=S.cd*(1-.05*brk),n=S.n+(S.t==='spiral'?ex*4:S.t==='fan'&&S.n<3?0:S.t==='trail'||S.t==='pulse'||S.t==='boom'?0:ex);
+  M.fxT=(M.fxT||0)-dt;const mi=W.act,live=W.foes.filter(f=>!f.dead&&f.st!=='spawn');
+  if(S.t==='trail'){if(!live.length||!p.mvg||M.fxT>0)return;M.fxT=cd;if(W.zones.filter(z=>z.fxo).length>=8)return;
+    W.zones.push({x:p.x,y:p.y+4,r:S.r,T:S.T,t:0,tick:0,mi,o:{mul,psn:S.psn,slow:S.slow,bleed:S.bleed},col:S.c,src:'sk',fxo:1});W.ev.push({k:'petal',x:p.x,y:p.y,r:14});return}
+  if(S.t==='orbit'){if(!live.length||M.fxT>0||W.shots.some(s=>s.orb&&s.mi===mi))return;M.fxT=S.T+cd;const a0=W.rng()*6.28;
+    for(let i=0;i<n;i++){const a=a0+i*6.2832/n;fxShot(W,M,S,p.x,p.y,a,0,S.T,mul,{orb:{r:S.rad,w:S.w},ang:a,pierce:1,r:S.a==='blade'?9:6})}return}
+  if(S.t==='spiral'&&M.spN>0){M.spT=(M.spT||0)-dt;if(M.spT<=0){M.spT=.07;M.spN--;M.spA=(M.spA||0)+.55;for(let k=0;k<2;k++)fxShot(W,M,S,p.x,p.y-5,M.spA+k*3.14,120,1,mul,{r:4})}return}
+  if(!live.length||M.fxT>0)return;
+  if(S.t==='spiral'){M.fxT=cd;M.spN=Math.round(n/2);M.spT=0;return}
+  M.fxT=cd;const t=nearestFoe(W,p.x,p.y,300),A=t?Math.atan2(t.y-4-p.y,t.x-p.x):Math.atan2(p.fy||1,p.fx||0);
+  if(S.t==='nova'){const a0=W.rng()*6.28;for(let i=0;i<n;i++)fxShot(W,M,S,p.x,p.y-5,a0+i*6.2832/n,150,.75,mul)}
+  else if(S.t==='fan'){for(let i=0;i<n;i++){const a=A+(n>1?(i/(n-1)-.5)*2*S.sp:0);fxShot(W,M,S,p.x,p.y-5,a,S.spd,S.len/S.spd,mul,{r:S.a==='thrust'?5:4})}}
+  else if(S.t==='home'){for(let i=0;i<n;i++){const a=A+(i-(n-1)/2)*.7;fxShot(W,M,S,p.x,p.y-5,a,190,2.4,mul,{home:1,pierce:0,r:S.a==='orb'?5:4})}}
+  else if(S.t==='boom'){fxShot(W,M,S,p.x,p.y-5,A,240,1.5,mul,{ret:1,r:9})}
+  else if(S.t==='pulse'){const r=S.r*(1+.05*brk);W.ev.push({k:'ring',x:p.x,y:p.y,r,c:S.c,t:.4,fill:1});W.ev.push({k:'ring',x:p.x,y:p.y,r:r*.6,c:'#ffffff',t:.3});
+    for(const f of foesIn(W,p.x,p.y,r))hurtFoe(W,f,mul,{mi,src:'sk',echo:1,slow:S.slow,slowT:2,stun:S.stun,kb:S.stun?8:0,dx:(f.x-p.x)/(hyp(f.x-p.x,f.y-p.y)||1),dy:(f.y-p.y)/(hyp(f.x-p.x,f.y-p.y)||1)});
+    if(S.heal)for(const m of W.party)if(!m.dead)healM(W,m,m.max*S.heal*kk,true)}
+  else if(S.t==='rain'){const pool=live.slice();for(let i=0;i<n&&pool.length;i++){const f=pool.splice(Math.floor(W.rng()*pool.length),1)[0],x=f.x,y=f.y,r=S.r;
+      W.ev.push({k:'ring',x,y,r,c:S.c,t:.5});W.later.push({t:.5,f:()=>{if(W.over||W.party[mi]!==M)return;W.ev.push({k:'ring',x,y,r,c:S.c,t:.25,fill:1});W.ev.push({k:'shake',v:2});if(S.a==='petal')W.ev.push({k:'petal',x,y,r});else for(let q=0;q<3;q++)W.ev.push({k:'cut',x,y:y-6,a:q*2.1+.5,c:S.c});
+        for(const g of foesIn(W,x,y,r))hurtFoe(W,g,mul,{mi,src:'sk',echo:1,stag:S.stag})}})}}
+  else if(S.t==='chain'){let cur=t&&hyp(t.x-p.x,t.y-p.y)<220?t:null,px=p.x,py=p.y-6,m2=mul;const done=new Set();
+    for(let i=0;i<=n&&cur;i++){done.add(cur);W.ev.push({k:'line',x:px,y:py,x2:cur.x,y2:cur.y-6,c:S.c,w:4});W.ev.push({k:'line',x:px,y:py,x2:cur.x,y2:cur.y-6,c:'#ffffff',w:2});W.ev.push({k:'ring',x:cur.x,y:cur.y-4,r:16,c:S.c,t:.25});W.ev.push({k:'cut',x:cur.x,y:cur.y-6,a:W.rng()*6.28,c:S.c});hurtFoe(W,cur,m2,{mi,src:'sk',echo:1,bleed:S.bleed});
+      px=cur.x;py=cur.y-6;m2*=.85;let nx=null,bd=S.r;for(const g of live)if(!g.dead&&!done.has(g)){const d=hyp(g.x-px,g.y-py);if(d<bd){bd=d;nx=g}}cur=nx}}}
+function rgPre(W,dt,I){const R=W.run,p=W.pl,m=R.mod;if(W.over)return;rgFxStep(W,dt);
   {const tr=W.map.traps;if(tr&&tr.length&&W.locked&&W.waveT<=0&&!R.pick){const lv=W.map.lv||1,D=24*FOE_ATK*(1+.07*(lv-1))*(RG_FOE_ATK[R.floor-1]||1);W.haz=W.haz||[];
     for(const t of tr){t.cd-=dt;if(t.cd>0)continue;t.cd=t.per;
       if(t.k==='spike')W.haz.push({k:'c',x:t.x,y:t.y,r:13,w:.9,t:0,dmg:D*.8,elem:null,lv,col:'#c8a070'});

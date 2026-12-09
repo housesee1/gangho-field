@@ -80,4 +80,10 @@ for(const ev in A.RG_NEV)for(const i of [0,1]){const {W}=run(4,{rogue:'maeseolhw
  ok(n===45,'장치 수치 45명 시험');
  const ft=b=>{const {W}=run(5,{rogue:'heukryeon',own:['heukryeon','jeonghye','maeseolhwa'],mins:.01}),M=W.own.heukryeon;M.brk=b;A.rgRecalc(W);W.team=['heukryeon'];W.party=[M];W.act=0;M.qi=100;W.foes.length=0;A.step(W,1/60,{mx:0,my:0,ult:true});for(let i=0;i<150;i++){A.step(W,1/60,{mx:0,my:0});W.ev.length=0}return M.formT};
  ok(ft(5)>ft(0)+5,'천마강림이 비급을 따라 길어진다')}
+// 인물 전용 비급의 검기: 45명 모두 저절로 나가고(적이 있을 때), 오류 없이 적을 친다. 기본 공격 없이도 피해를 준다
+{let n=0;for(const id of Object.keys(A.RG_FX)){const {W}=run(5,{rogue:id,own:[id,'jeonghye','heukryeon'],mins:.01}),M=W.own[id];M.brk=5;A.rgRecalc(W);W.team=[id];W.party=[M];W.act=0;W.foes.length=0;W.run.pick=null;
+  const p=W.pl,ek=Object.keys(A.ENEMY)[0],fs=[];for(let i=0;i<5;i++){const f=A.addFoe(W,ek,p.x+50+i*16,p.y+(i-2)*22,1);f.hp=f.max=1e7;f.st='idle';f.aggro=true;fs.push(f)}
+  let err=null;try{for(let i=0;i<60*10;i++){A.step(W,1/60,{mx:i%90<45?1:-1,my:0});W.ev.length=0;for(const f of fs){f.st='idle';f.t=0}}}catch(e){err=e.message}
+  const d=fs.reduce((a,f)=>a+(f.max-f.hp),0);ok(!err&&(d>0||id==='baeksaui'||id==='jeonghye'),id+': 검기 '+A.RG_FX[id].t+(err?' 오류 '+err:' 피해 '+Math.round(d)));n++}
+ ok(n===45,'검기 45명 시험')}
 console.log(bad?'로그라이크 시험 실패 '+bad:'로그라이크 시험 모두 통과');process.exit(bad?1:0);

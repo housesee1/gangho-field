@@ -55,7 +55,10 @@ function hdDraw(W,dt){if(!hc)return;hx.setTransform(1,0,0,1,0,0);hx.clearRect(0,
   if(on&&W.party[W.act].brk>=BRK_MAX&&!p.hide&&!W.over){const a=.35+Math.sin(tick*5)*.15;hGlow(p.x,p.y-2,26,'#ffe45a',a);hGlow(p.x,p.y-10,16,C,a*.8);if(dt>0&&Math.random()<.12&&HP.length<560)HP.push({k:'em',x:p.x+(Math.random()-.5)*18,y:p.y+2,vx:0,vy:-14,t:0,T:.9,s:1.2,c:'#ffe45a',g:-30,d:.6})}   // 풀돌: 금빛 기운이 피어오른다
   if(on){ // 날아가는 것들: 검기·찌르기·얼음 조각·암기·장풍 / 적의 탄에는 붉은 빛
     for(const s of W.shots){if(s.side==='e'){hGlow(s.x,s.y,s.r*3.2,'#ff5040',.55);continue}const M=W.party[s.mi]||W.party[W.act],C2=M.c.c,q=Math.max(0,s.life/s.T),al=.4+q*.6,ca=Math.cos(s.a),sa=Math.sin(s.a);
-      if(s.fx==='thrust'){hBlade(s.x-ca*6,s.y-sa*6,s.a,13,2.2,C2,al);hGlow(s.x,s.y,7,C2,.5*al)}
+      if(s.fx==='orb'){hGlow(s.x,s.y,s.r*2.8,s.col||C2,.8*al);hGlow(s.x,s.y,s.r*1.1,'#ffffff',.7*al)}
+      else if(s.fx==='petal'){hBlade(s.x,s.y,s.a,6,2.8,s.col||C2,al);hGlow(s.x,s.y,5,s.col||C2,.35*al)}
+      else if(s.fx==='blade'){hGlow(s.x,s.y,s.r*2.2,s.col||C2,.4*al);hCres(s.x,s.y,s.a,s.r*1.5,s.r*.42,1,s.col||C2,al)}
+      else if(s.fx==='thrust'){hBlade(s.x-ca*6,s.y-sa*6,s.a,13,2.2,s.col||C2,al);hGlow(s.x,s.y,7,C2,.5*al)}
       else if(s.fx==='shard'){hBlade(s.x,s.y,s.a,7,2.4,'#a0e0ff',al);hGlow(s.x,s.y,8,'#a0e0ff',.6*al)}
       else if(s.fx==='needle'){hBlade(s.x-ca*3,s.y-sa*3,s.a,7,.9,C2,al);hGlow(s.x,s.y,4,C2,.5*al)}
       else if(s.fx==='palm'){hGlow(s.x,s.y,s.r*2.4,'#ffd66e',.75*al);hGlow(s.x,s.y,s.r*1.1,'#ffffff',.8*al);hCres(s.x-ca*s.r*.9,s.y-sa*s.r*.9,s.a,s.r*1.7,s.r*.4,1,'#ffe9a0',al)}

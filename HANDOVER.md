@@ -509,3 +509,9 @@
   - 설명 문구: rgOwnD 가 장치 항목을 앞에 둔다. 인물별 이름은 RG_DL(지속 이름)·C.stk.name.
   - 시험: t_rogue.js 에 45명 장치 수치·천마강림 길이 검사 추가. bot.js NAMES 에 RG_DEV·RG_BKK·RG_OWN_K.
   - 모르는 점: 값은 초안(사람 손으로 판 난이도 확인 안 됨). 운소·정혜·청아 등은 dur 하나뿐이라 "장치가 바뀐다"는 느낌이 약할 수 있음. 설연·죽영은 처치 시 기 +n(재사용 초기화는 이미 있음).
+
+- 12/9 (16:30) 인물 전용 비급의 **검기**: 사용자 "검기가 특별하거나 원형으로 때리거나 탄환 모양이 달라서 나가거나 체인라이트닝처럼 퍼지거나".
+  - 60_rogue.js `RG_FX`(45명): 움직임 t(orbit·nova·fan·home·chain·boom·rain·trail·pulse·spiral) + 탄 모양 a(orb·petal·blade·thrust·needle·shard) + 빛깔 c + 간격 cd·개수 n·피해 mul. `rgFxStep`(rgPre 맨 앞)가 싸우는 사람이 전용 비급을 들었고 적이 있을 때 저절로 쏜다. 돌파 brk 로 mul(RG_OWN_K)·개수(+0/+0/+1/+1/+2/+2)·간격(-5%/단계)이 오른다. `RG_FXK`는 종류별 피해 배율.
+  - 30_world.js: 탄 필드 orb(몸 둘레를 돈다)·home(쫓는다)·ret(돌아온다)·nq(기·멈춤 없음) → `fxShotMove`, stepShots 의 벽 판정은 orb 면 건너뛴다. 40_view.js/42_hd.js: 탄 모양 orb·petal·blade(+ s.col 빛깔). 구역(zone)에 bleed 전달.
+  - 피해는 뭉친 적 다섯 기준으로 기본 공격 대비 약 30%(정혜·백사의는 17%)에 맞췄다(/tmp 측정 스크립트: 기본 공격만 vs 검기만). 실제 사람이 하면 다를 수 있음.
+  - 시험: t_rogue.js 에 45명 검기 시험. 화면은 playwright 로 청아(orbit)·흑련(home)·뇌소(chain)·금아(rain)·매설화(spiral) 확인.
