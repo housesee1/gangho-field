@@ -444,14 +444,14 @@ function stepPlayer(W,dt,I){
       return}}
     if(p.qSk>0){p.qSk=0;const emp=C.sk2&&C.stk&&M.stk>=C.stk.n;if(emp){M.stk=0;W.ev.push({k:'text',x:p.x,y:p.y-34,s:C.sk2.n,c:C.c,big:1});runSkill(W,M,C.sk2,'sk');return}if(M.skCd<=0){M.skCd=C.sk.cd*(M.bk.cd||1)*(1-((W.tp&&W.tp.cd)||0));runSkill(W,M,C.sk,'sk');return}}
     if(I.dodge&&dodge())return;
-    if(I.atkP||I.atk||p.buf||(W.autoAtk&&!moving&&autoFoe(W,C))){I.atkP=false;p.buf=0;const h=C.combo[p.combo%C.combo.length];face(W,C.aim);
+    if(I.atkP||I.atk||p.buf||(W.autoAtk&&!moving&&autoFoe(W,C))){I.atkP=false;p.buf=0;const h=rgBasicH(W,M,C.combo[p.combo%C.combo.length]);face(W,C.aim);
       p.st='atk';p.t=0;p.h=h;p.hitDone=false;return}
     if(moving){p.fx=mx;p.fy=my;moveEnt(W,p,mx*(M.spd||C.spd)*amt*dt,my*(M.spd||C.spd)*amt*dt,5);p.mv=true}else p.mv=false}
   else if(p.st==='atk'){const h=p.h;p.t+=dt*(M.bHasteT>0?1+M.bHaste:1);p.mv=false;
     if(moving)moveEnt(W,p,mx*(M.spd||C.spd)*.35*dt,my*(M.spd||C.spd)*.35*dt,5);
     if(I.atkP){p.buf=1;I.atkP=false}
     if(I.dodge&&dodge())return;
-    if(!p.hitDone&&p.t>=h.w){p.hitDone=true;const A=Math.atan2(p.fy,p.fx);let fan=h.fan||[0];if(M.formT>0&&C.form&&C.form.twin)fan=[].concat(...fan.map(a=>[a-.13,a+.13]));for(const a of fan)pShot(W,h,A+a,W.act,'atk');W.ev.push({k:'swing',fx:h.fx,a:A,fin:h.fin,c:C.c})}
+    if(!p.hitDone&&p.t>=h.w){p.hitDone=true;const A=Math.atan2(p.fy,p.fx);let fan=h.fan||[0];if(M.formT>0&&C.form&&C.form.twin)fan=[].concat(...fan.map(a=>[a-.13,a+.13]));if(h.rb)rgBasicFire(W,M,h,A);else{for(const a of fan)pShot(W,h,A+a,W.act,'atk');W.ev.push({k:'swing',fx:h.fx,a:A,fin:h.fin,c:C.c})}}
     if(p.t>=h.d){p.st='idle';p.combo++;p.comboT=.55;if(p.combo>=C.combo.length){p.combo=0}}}
   else if(p.st==='dodge'){p.t+=dt;moveEnt(W,p,p.vx*dt,p.vy*dt,5);p.mv=true;if(p.t>=.21){p.st='idle';p.vx=p.vy=0}}
   else if(p.st==='cast'){p.t+=dt;p.mv=false;if(p.vx||p.vy)moveEnt(W,p,p.vx*dt,p.vy*dt,5);

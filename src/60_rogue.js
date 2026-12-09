@@ -203,7 +203,7 @@ for(const id in RG_OWN)if(CHARS[id])RG_PAS[rgOwnId(id)]={n:RG_OWN[id][0],tier:3,
 const rgOwnBrk=(W,cid)=>{const R=W&&W.run,o=W&&(W.own[cid]||R&&R.own0&&R.own0[cid]);return clamp(o&&o.brk||0,0,5)};
 function rgOwnMB(id,brk){const A=RG_PAS[id],k=RG_OWN_K[clamp(brk||0,0,5)],m={};for(const q in A.om)m[q]=q==='cdK'?1-(1-A.om[q])*k:A.om[q]*k;return m}
 const rgOwnM=(W,id)=>rgOwnMB(id,rgOwnBrk(W,RG_PAS[id].own));
-function rgOwnD(W,id){const C=CHARS[RG_PAS[id].own],m=rgOwnM(W,id),pc=v=>Math.round(v*100)+'%',o=[],n=v=>Math.round(v),sn=C.stk&&C.stk.name||'쌓임',dl=RG_DL[RG_PAS[id].own]||C.ult.n,fx=RG_FX[RG_PAS[id].own];if(fx)o.push('검기: '+fx.d);
+function rgOwnD(W,id){const C=CHARS[RG_PAS[id].own],m=rgOwnM(W,id),pc=v=>Math.round(v*100)+'%',o=[],n=v=>Math.round(v),sn=C.stk&&C.stk.name||'쌓임',dl=RG_DL[RG_PAS[id].own]||C.ult.n,fx=RG_FX[RG_PAS[id].own];if(fx)o.push((RG_BASIC[fx.t]?'기본 공격이 바뀐다: ':'검기: ')+fx.d);
   if(m.stkN)o.push('「'+sn+'」 최대 +'+n(m.stkN));if(m.stk)o.push('「'+sn+'」이 한 번에 +'+m.stk.toFixed(1)+'씩 더 쌓인다');if(m.dur)o.push('「'+dl+'」 지속 +'+pc(m.dur));if(m.killQi)o.push('쓰러뜨리면 기 +'+n(m.killQi));if(m.refund)o.push('궁극기 뒤 기 +'+n(m.refund)+' 돌려받음');if(m.frz)o.push('얼리는 시간 +'+m.frz.toFixed(1)+'초');
   if(m.gritN)o.push('금강 최대 +'+n(m.gritN));if(m.chainN)o.push('번개가 +'+n(m.chainN)+'명 더 튄다');if(m.chainV)o.push('튀는 번개 피해 +'+pc(m.chainV)+'p');if(m.medicK)o.push('기본 공격 치유 +'+pc(m.medicK));if(m.focMax)o.push('집중 최대 +'+n(m.focMax));if(m.focV)o.push('집중 하나당 피해 +'+pc(m.focV)+'p');if(m.grogK)o.push('경직 쌓임 +'+pc(m.grogK));
   if(m.splashM)o.push('휩쓸기 피해 +'+pc(m.splashM)+'p');if(m.modeDmg)o.push('혈마 상태 피해 +'+pc(m.modeDmg)+'p');if(m.modeHeal)o.push('혈마 상태 처치 회복 +'+pc(m.modeHeal)+'p');if(m.openT)o.push('무방비 +'+m.openT.toFixed(1)+'초');if(m.sealR)o.push('검인 폭발 범위 +'+n(m.sealR));if(m.psnR)o.push('독이 옮겨 가는 범위 +'+n(m.psnR));
@@ -549,8 +549,32 @@ const RG_FX={
   dangsua:{t:'home',a:'needle',c:'#c0f0a0',cd:2.1,n:6,mul:0.22,psn:.15,d:'독침이 적을 쫓는다'}};
 const RG_FXK={orbit:.45,nova:.5,fan:.6,home:.6,chain:.6,boom:.6,rain:.28,trail:.3,pulse:.45,spiral:.5};   // 검기는 기본 공격의 덤: 종류마다 피해 배율(뭉친 적 다섯 기준으로 맞춤)
 function fxShot(W,M,S,x,y,ang,spd,life,mul,o){const T=life;W.shots.push(Object.assign({side:'p',x,y,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,r:S.a==='orb'?5:S.a==='blade'?8:4,life,T,mul,pierce:1,kb:3,fx:S.a,col:S.c,src:'sk',echo:1,nq:1,mi:W.act,hit:[],a:ang,slow:S.slow,bleed:S.bleed,psn:S.psn},o||{}))}
+/* ── 기본 공격이 곧 그 인물의 검기(12/9 오후, 사용자: "자동공격인 걸 기본공격으로 · 3타 효과를 넣으면") ──
+   소용돌이·부채꼴·쫓는 구슬·번개·부메랑·내려찍기·사방은 자동으로 나가지 않고 기본 공격 버튼이 이것으로 바뀐다. 한 번 누르면 한 번 나가고, 세 번에 한 번은 마무리(강타·마무리 장치가 터짐).
+   한 번의 피해 = 원래 3타 콤보의 평균, 박자 = 원래 콤보의 평균. 그래서 초당 피해는 비슷하다. 몸 둘레 회전·남는 자국·둥근 파동은 그대로 저절로 나간다 */
+const RG_BASIC={spiral:1,fan:1,home:1,chain:1,boom:1,rain:1,nova:1};
+const RG_BTI={maeseolhwa:1.29,jong5:1.05,shaolin5:2.71,kunlun5:0.96,jeomchang5:0.53,gongdong5:0.54,heukryeon:1.01,sado5:0.59,beggar5:0.62,jinmugyeol:0.51,yukchuyeong:1.04,neungun:1.41,noeso:0.97,jugyeong:0.76,cheolyeonhwa:0.72,cheonmyeonho:0.4,nosam:0.62,dangsoroe:0.32,seodohwa:1.08,wicheongrang:2.29,bangsohong:1.05,sodam:1.06,danchaeun:0.73,gwakdan:0.52,hongra:0.43,jeoneunja:1.29,churyeong:1.5,dangsua:0.54};   // 인물마다 기본 공격 피해 보정(뭉친 적·한 마리 양쪽에서 원래 콤보와 비슷하게 재서 맞춤)
+function rgBasicOn(W,M){const R=W.run,S=R&&R.rogue&&R.pas&&RG_FX[M.id];return S&&RG_BASIC[S.t]&&R.pas.includes(rgOwnId(M.id))?S:null}
+function rgBasicH(W,M,h){if(!W.run||!W.run.rogue||!rgBasicOn(W,M))return h;const cb=M.c.combo,L=cb.length;let tw=0,td=0,tm=0;for(const e of cb){tw+=e.w;td+=e.d;tm+=e.mul*(e.fan?e.fan.length:1)}
+  M.rbN=(M.rbN||0)+1;const fin=M.rbN%3===0;return Object.assign({},cb[L-1],{w:tw/L,d:td/L,fin:fin?1:0,rb:1,mul:tm/L*(fin?1.4:.8),fan:null,heavy:fin?cb[L-1].heavy:0})}
+function rgBasicFire(W,M,h,A){const S=RG_FX[M.id],p=W.pl,mi=W.act,brk=clamp(M.brk||0,0,5),ex=(brk>=2?1:0)+(brk>=4?1:0),n=S.n+(S.t==='spiral'?ex*4:S.t==='fan'&&S.n<3?0:ex),fin=h.fin?1:0,tot=h.mul*(RG_BTI[M.id]||1),
+  so=i=>({src:'atk',echo:i?1:0,nq:i?1:0,fin:i?0:fin,heavy:!i&&fin?h.heavy:0,prc:h.prc,kb:fin&&!i?8:3}),live=W.foes.filter(f=>!f.dead&&f.st!=='spawn');
+  if(fin)W.ev.push({k:'shake',v:1.5});
+  if(S.t==='fan'){const e=tot/Math.sqrt(n);for(let i=0;i<n;i++){const a=A+(n>1?(i/(n-1)-.5)*2*S.sp:0);fxShot(W,M,S,p.x,p.y-5,a,S.spd,S.len/S.spd,e,Object.assign(so(i),{r:S.a==='thrust'?5:4}))}}
+  else if(S.t==='nova'){const e=tot/Math.sqrt(n),a0=A;for(let i=0;i<n;i++)fxShot(W,M,S,p.x,p.y-5,a0+i*6.2832/n,170,.7,e,so(i))}
+  else if(S.t==='home'){const e=tot/Math.sqrt(n);for(let i=0;i<n;i++)fxShot(W,M,S,p.x,p.y-5,A+(i-(n-1)/2)*.7,200,2.2,e,Object.assign(so(i),{home:1,pierce:0,r:S.a==='orb'?5:4}))}
+  else if(S.t==='boom'){fxShot(W,M,S,p.x,p.y-5,A,250,1.4,tot,Object.assign(so(0),{ret:1,r:9}))}
+  else if(S.t==='spiral'){M.spN=Math.round(n*.45);M.spT=0;M.spS=0;M.spM=tot/Math.sqrt(n*.9);M.spO=so(0);M.spA=A;M.spFirst=1}
+  else if(S.t==='chain'){const t=nearestFoe(W,p.x,p.y,230);if(!t)return;let cur=t,px=p.x,py=p.y-6,m2=tot;const done=new Set();
+    for(let i=0;i<=n&&cur;i++){done.add(cur);W.ev.push({k:'line',x:px,y:py,x2:cur.x,y2:cur.y-6,c:S.c,w:4});W.ev.push({k:'line',x:px,y:py,x2:cur.x,y2:cur.y-6,c:'#ffffff',w:2});W.ev.push({k:'ring',x:cur.x,y:cur.y-4,r:16,c:S.c,t:.25});
+      hurtFoe(W,cur,m2,{mi,src:'atk',echo:i?1:0,fin,qi:i?0:2,bleed:S.bleed,stag:fin&&!i});px=cur.x;py=cur.y-6;m2*=.85;let nx=null,bd=S.r;for(const g of live)if(!g.dead&&!done.has(g)){const d=hyp(g.x-px,g.y-py);if(d<bd){bd=d;nx=g}}cur=nx}}
+  else if(S.t==='rain'){const pool=live.filter(f=>hyp(f.x-p.x,f.y-p.y)<230).sort((a,b)=>hyp(a.x-p.x,a.y-p.y)-hyp(b.x-p.x,b.y-p.y)).slice(0,n);
+    pool.forEach((f,i)=>{const x=f.x,y=f.y,r=S.r;W.ev.push({k:'ring',x,y,r,c:S.c,t:.3});W.later.push({t:.28,f:()=>{if(W.over||W.party[mi]!==M)return;W.ev.push({k:'ring',x,y,r,c:S.c,t:.25,fill:1});if(S.a==='petal')W.ev.push({k:'petal',x,y,r});else for(let q=0;q<3;q++)W.ev.push({k:'cut',x,y:y-6,a:q*2.1+.5,c:S.c});
+        let first=1;for(const g of foesIn(W,x,y,r)){hurtFoe(W,g,tot/Math.sqrt(pool.length),{mi,src:'atk',echo:(i||!first)?1:0,fin,qi:(i||!first)?0:2,stag:fin});first=0}}})})}}
+function rgSpiralTick(W,M,S,dt){if(!(M.spN>0))return;M.spT=(M.spT||0)-dt;if(M.spT>0)return;M.spT=.07;M.spN--;M.spS=(M.spS||0)+1;const p=W.pl,off=M.spS*.13;
+  for(let k=0;k<2;k++){const o=Object.assign({},M.spO,k||!M.spFirst?{echo:1,nq:1,fin:0,heavy:0}:{});fxShot(W,M,S,p.x,p.y-5,M.spA+(k?off:-off),135,1,M.spM,Object.assign(o,{r:5}))}M.spFirst=0}   // 앞쪽에서 양쪽으로 점점 벌어지는 꽃잎
 function rgFxStep(W,dt){const R=W.run,M=W.party[W.act],p=W.pl;if(!R||!M||M.dead||W.over||R.pick)return;
-  const S=RG_FX[M.id];if(!S||!R.pas||!R.pas.includes(rgOwnId(M.id)))return;
+  const S=RG_FX[M.id];if(!S||!R.pas||!R.pas.includes(rgOwnId(M.id)))return;if(RG_BASIC[S.t]){rgSpiralTick(W,M,S,dt);return}
   const brk=clamp(M.brk||0,0,5),kk=RG_OWN_K[brk],ex=(brk>=2?1:0)+(brk>=4?1:0),mul=S.mul*kk*(RG_FXK[S.t]||.5),cd=S.cd*(1-.05*brk),n=S.n+(S.t==='spiral'?ex*4:S.t==='fan'&&S.n<3?0:S.t==='trail'||S.t==='pulse'||S.t==='boom'?0:ex);
   M.fxT=(M.fxT||0)-dt;const mi=W.act,live=W.foes.filter(f=>!f.dead&&f.st!=='spawn');
   if(S.t==='trail'){if(!live.length||!p.mvg||M.fxT>0)return;M.fxT=cd;if(W.zones.filter(z=>z.fxo).length>=8)return;

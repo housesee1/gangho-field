@@ -515,3 +515,5 @@
   - 30_world.js: 탄 필드 orb(몸 둘레를 돈다)·home(쫓는다)·ret(돌아온다)·nq(기·멈춤 없음) → `fxShotMove`, stepShots 의 벽 판정은 orb 면 건너뛴다. 40_view.js/42_hd.js: 탄 모양 orb·petal·blade(+ s.col 빛깔). 구역(zone)에 bleed 전달.
   - 피해는 뭉친 적 다섯 기준으로 기본 공격 대비 약 30%(정혜·백사의는 17%)에 맞췄다(/tmp 측정 스크립트: 기본 공격만 vs 검기만). 실제 사람이 하면 다를 수 있음.
   - 시험: t_rogue.js 에 45명 검기 시험. 화면은 playwright 로 청아(orbit)·흑련(home)·뇌소(chain)·금아(rain)·매설화(spiral) 확인.
+
+- 12/9 (17:10) 전용 검기를 **기본 공격**으로: 사용자 "자동공격인 걸 기본공격으로 바꾸고 3타 효과를 넣으면". `RG_BASIC`(spiral·fan·home·chain·boom·rain·nova)인 인물은 전용 비급을 들고 있으면 기본 공격 버튼이 그 검기로 바뀐다(30_world 공격 시작 `rgBasicH`, 맞는 순간 `rgBasicFire`). 한 번 누르면 한 번 나가고 세 번에 한 번(M.rbN%3)이 마무리(fin: 강타·마무리 장치, 첫 탄만 fin). 박자·피해는 원래 콤보 평균(= 초당 피해 비슷). `RG_BTI`(인물별 보정)는 뭉친 적·한 마리 양쪽 비율의 기하평균이 ~100%가 되게 자동으로 맞춘 값(/tmp/cal.py, chk6.js 방식). 소용돌이는 앞쪽에서 양쪽으로 벌어지는 꽃잎(rgSpiralTick). 첫 탄만 일반 기본 공격(기·매화 쌓임), 나머지는 echo·nq. 도는 검(orbit)·남는 자국(trail)·둥근 파동(pulse)은 기존대로 저절로(덤). 비율은 brk5(12성) 기준으로 맞췄고 낮은 돌파에서는 개수가 적어 약간 약할 수 있음.
