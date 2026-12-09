@@ -14,10 +14,11 @@ function rgSave(){if(!W||!W.rgm)return;try{localStorage.setItem(RG_SAVE,JSON.str
 const rgEl=(tag,id,cls,html)=>{const e=document.createElement(tag);if(id)e.id=id;if(cls)e.className=cls;if(html)e.innerHTML=html;return e};
 /* ── 화면: 자동/폰/PC (12/9). PC 화면에서 판을 시작하면 PC판(넓은 방·많은 적·촘촘한 탄) ── */
 let viewMode='auto',wheelT=0;
-const pcAuto=()=>{try{return matchMedia('(pointer:fine)').matches&&!matchMedia('(pointer:coarse)').matches&&innerWidth>=900}catch(e){return false}};
-function setView(k){if(!['auto','phone','pc'].includes(k))k='auto';viewMode=k;try{localStorage.setItem('gf_view',k)}catch(e){}const on=k==='pc'||k==='auto'&&pcAuto();
-  document.body.classList.toggle('pcv',on);W.pcMode=on;for(const b of document.querySelectorAll('#viewBox button'))b.classList.toggle('pri',b.dataset.k===k);
-  const d=$('viewD');if(d)d.textContent=(k==='auto'?'넓은 창에 마우스가 있으면 PC 화면. ':'')+(on?'지금 PC 화면 — 새로 나서는 판은 PC판(방이 넓고, 적이 많고, 탄이 촘촘하다)':'지금 폰 화면 — 보통 판')+(W.run&&!!W.run.pc!==on?' · 지금 하는 판은 끝날 때까지 그대로':'');
+const mouseDev=()=>{try{return matchMedia('(pointer:fine)').matches&&!matchMedia('(pointer:coarse)').matches}catch(e){return false}};
+const pcAuto=()=>mouseDev()&&innerWidth>=900,landAuto=()=>innerWidth>innerHeight&&innerWidth>=560;   // 12/9 사용자: "핸드폰도 가로로 보면서 하면 되잖아" → 폰을 가로로 돌려도 넓은 판(PC판 난이도)
+function setView(k){if(!['auto','phone','pc'].includes(k))k='auto';viewMode=k;try{localStorage.setItem('gf_view',k)}catch(e){}const on=k==='pc'||k==='auto'&&(pcAuto()||landAuto()),pcv=on&&mouseDev();
+  document.body.classList.toggle('wv',on);document.body.classList.toggle('pcv',pcv);W.pcMode=on;for(const b of document.querySelectorAll('#viewBox button'))b.classList.toggle('pri',b.dataset.k===k);
+  const d=$('viewD');if(d)d.textContent=(k==='auto'?'컴퓨터 넓은 창이거나 폰을 가로로 돌리면 넓은 화면. ':'')+(on?'지금 넓은 화면 — 새로 나서는 판은 PC판(방이 넓고, 적이 많고, 탄이 촘촘하다)':'지금 세로 화면 — 보통 판')+(W.run&&!!W.run.pc!==on?' · 지금 하는 판은 끝날 때까지 그대로':'');
   if(on&&!W.aimMode)W.aimMode='dir';try{resize()}catch(e){}}
 function rgBoot(){{let v='auto';try{v=localStorage.getItem('gf_view')||'auto'}catch(e){}for(const b of document.querySelectorAll('#viewBox button'))b.addEventListener('click',()=>setView(b.dataset.k));
     const K={bAtk:'좌클릭 · J',bDodge:'우클릭 · Space',bSk:'E',bUlt:'Q',bArt:'F',bArtSel:'G · 휠'};for(const id in K){const e=$(id);if(e)e.dataset.key=K[id]}

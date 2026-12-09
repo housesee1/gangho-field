@@ -4,7 +4,7 @@ const ART=2,IM={},WH={},GROUND={};
 let cv,cx,VW=195,VH=400,SC=2,camX=0,camY=0,tick=0,shake=0,redT=0,justT=0,FX=[],cutin=null,ultShow=null,SKS=[],jcut=null;
 function loadImages(){return Promise.all(Object.keys(IMG).map(k=>new Promise(res=>{const im=new Image();im.onload=()=>{IM[k]=im;res()};im.onerror=()=>res();im.src=IMG[k]})))}
 function white(k){if(WH[k])return WH[k];const im=IM[k],c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);return WH[k]=c}
-function resize(){const box=cv.parentNode,w=box.clientWidth,h=box.clientHeight;SC=document.body.classList.contains('pcv')?clamp(Math.floor(Math.min(w/500,h/290)),2,6):clamp(Math.round(w/195),2,5);   // PC 화면(12/9): 넓은 방이 거의 다 보이게
+function resize(){const box=cv.parentNode,w=box.clientWidth,h=box.clientHeight;SC=document.body.classList.contains('wv')?clamp(Math.floor(Math.min(w/500,h/290)),2,6):clamp(Math.round(w/195),2,5);   // PC 화면(12/9): 넓은 방이 거의 다 보이게
   VW=Math.ceil(w/SC);VH=Math.ceil(h/SC);
   if(typeof W!=='undefined'&&W)W.pcView=[VW,VH];cv.width=VW*ART;cv.height=VH*ART;cv.style.width=VW*SC+'px';cv.style.height=VH*SC+'px';cx.setTransform(ART,0,0,ART,0,0);cx.imageSmoothingEnabled=false}
 const GROUND_RG=[];   // 로그라이크 방은 판·층·방·문마다 바닥이 다르다(m.gid). 예전에는 방 틀 이름(m.key)으로만 구워 둬서 문 위치가 다른 방이 같은 그림을 썼다 → 문이 벽으로 보였다(12/8 사용자 신고의 원인). 최근 8개만 남긴다
@@ -363,7 +363,7 @@ function drawWorld(W,dt){
   const m=W.map,p=W.pl,MW=m.w*TS,MH=m.h*TS;tick+=dt;
   // 카메라
   // 아래쪽 4할은 조작 단추가 덮으므로, 인물이 늘 화면 위쪽 4할쯤에 오게 잡는다 (지도 아래로 더 내려가 빈 곳이 보여도 된다)
-  let tx=p.x-VW/2,ty=p.y-VH*.42;tx=MW<=VW?(MW-VW)/2:clamp(tx,0,MW-VW);ty=MH<=VH-16&&document.body.classList.contains('pcv')?(MH-VH)/2-8:clamp(ty,-24,Math.max(-24,MH-VH*.6));if(camX>1e8){camX=tx;camY=ty}camX+=(tx-camX)*Math.min(1,dt*12||1);camY+=(ty-camY)*Math.min(1,dt*12||1);
+  let tx=p.x-VW/2,ty=p.y-VH*.42;tx=MW<=VW?(MW-VW)/2:clamp(tx,0,MW-VW);ty=MH<=VH-16&&document.body.classList.contains('wv')?(MH-VH)/2-8:clamp(ty,-24,Math.max(-24,MH-VH*.6));if(camX>1e8){camX=tx;camY=ty}camX+=(tx-camX)*Math.min(1,dt*12||1);camY+=(ty-camY)*Math.min(1,dt*12||1);
   let ox=Math.round(camX),oy=Math.round(camY);if(shake>0){ox+=Math.round((Math.random()-.5)*shake);oy+=Math.round((Math.random()-.5)*shake);shake=Math.max(0,shake-dt*22)}if(typeof HOX!=='undefined'){HOX=ox;HOY=oy}
   cx.fillStyle='#14161a';cx.fillRect(0,0,VW,VH);
   cx.drawImage(ground(m)[Math.floor(tick*1.6)%2],-ox,-oy);

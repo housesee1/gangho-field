@@ -215,8 +215,8 @@ const RG_PC_MELEE=[{k:'slam',w:.7,r:36,mul:1.1,rec:.6,cd:2.2,ring:8,rspd:84,col:
 const RG_PC_RANGED=[{k:'spiral',w:.5,dur:1.6,arms:2,rate:.1,spd:86,mul:.7,rec:.7,cd:2.6,col:'#ffd06a'},{k:'ring',w:.55,n:14,spd:80,mul:.7,rec:.5,cd:2.2,col:'#c8a0ff'}];
 function rgPcPats(e,floor){if(e.boss)return[];const far=(e.range||0)>=60||e.keep,A=far?RG_PC_RANGED:RG_PC_MELEE,B=far?RG_PC_MELEE:RG_PC_RANGED,out=[A[(e.hp|0)%A.length]];if(floor>=3)out.push(far?A[((e.hp|0)+1)%A.length]:B[(e.hp|0)%B.length]);return e.pats.concat(out)}
 /* 12/9 "와이드가 너무 좁다": PC판 방은 판을 시작할 때의 화면 크기(R.pcSz, 게임 화소)에 맞춰 짓는다 → 어느 모니터에서나 가로를 꽉 채운다 */
-function rgPcShape(R){const z=R.pcSz;if(!z)return RG_SHAPE_PC;const S=clamp(Math.floor(z[0]/TS),25,64),H=clamp(Math.floor((z[1]-22)/TS),15,34);
-  return{big:[S,H],wide:[S,Math.max(15,H-2)],hall:[Math.max(25,S-4),H],square:[Math.max(23,Math.round(S*.78)),Math.max(15,H-2)],small:[Math.max(19,Math.round(S*.55)),Math.max(13,Math.round(H*.75))]}}
+function rgPcShape(R){const z=R.pcSz;if(!z)return RG_SHAPE_PC;const S=clamp(Math.floor(z[0]/TS),25,64),H=clamp(Math.floor((z[1]-22)/TS),13,34);
+  return{big:[S,H],wide:[S,Math.max(13,H-2)],hall:[Math.max(25,S-4),H],square:[Math.max(23,Math.round(S*.78)),Math.max(13,H-2)],small:[Math.max(19,Math.round(S*.55)),Math.max(13,Math.round(H*.75))]}}
 const RG_PC_AMP=new Map();
 function rgPcAmp(p,floor){const key=floor>=3?3:1,M=RG_PC_AMP.get(p)||{};if(M[key])return M[key];const q=Object.assign({},p),v=1.1;
   if(q.k==='shot'){q.n=q.n+(q.n>1?2:2);q.fan=q.fan||.16;if(q.n>3)q.fan=Math.min(q.fan,.5/(q.n-1)*2);q.spd*=v}
