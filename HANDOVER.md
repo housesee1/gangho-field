@@ -523,3 +523,5 @@
 - 12/9 (17:40) 난이도 조정(사용자): RG_LV_MORE .08→.04(10단계 적 수 +40%), 저주받은 적 HP×2·공격×2·이동 1.35·공격 간격 RG_CURSE_CD=.6·탄속 RG_CURSE_SHOT=1.3(eShot). 진엔딩 볼 때마다 인물 선택권 +1(G.pick). 뉴스 2026-12-09f.
 
 - 12/9 (18:20) **저주받은 템**: 60_rogue RG_PAS에 cur:1 8개(cur_*), 모두 패시브 칸(무기·무공 칸은 안 씀). 공통 대가 받는 피해 +15%×min(3,개수)(rgHurt m.curPen). 3개↑ 낙인: rgHurt에서 R.curN>=3 && M.hp>1 이면 일행 모두 hp 1, 맞은 사람 hp 1, R.invNext=1.5(hurtPlayer가 p.inv에 반영), 공격 +50%(RG_MARK_ATK, rgRecalc), 3개째 얻는 순간 내공 가득. 피의 서약 m.pledge(공격 +12%×R.curN), 원혼 m.soulK(R.soul 최대 20, RG_SNAP), healK는 healM, aspd는 공격 상태 p.t, guiInv는 간발 회피, roomTix는 rgClear. 출현: rgOffer가 rgCurP(R,kind)(3단계 8%, +4%/단계, boss·chest ×1.5, secret 0)로 마지막 선택지를 바꿔 넣음. 보통 rgRoll·상점에는 안 나옴(!src[id].cur). 씻기: rgRest 'purge'. 시험: t_rogue.js '저주받은 템' 블록.
+
+- 12/9 (18:40) 저주 씻기: 사용자 "A만" → 쉼터에서 하나만 골라 버림(rgRest 'purge:<id>', 쉼터당 한 번). 세트 반지는 사용자 답 기다리는 중.

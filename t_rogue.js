@@ -109,7 +109,7 @@ for(const ev in A.RG_NEV)for(const i of [0,1]){const {W}=run(4,{rogue:'maeseolhw
  W.pl.inv=0;const n0=W.party.filter(M=>!M.dead).length;A.hurtPlayer(W,30,'sword',W.pl.x+10,W.pl.y,1);ok(W.party.filter(M=>!M.dead).length===n0-1,'두 대째는 쓰러진다');
  // 쉼터에서 씻기
  const s0=run(5,{rogue:'maeseolhwa',own:['maeseolhwa','jeonghye','heukryeon'],mins:.01}).W,R0=s0.run;for(const id of ['cur_heugyo','cur_pidae','cur_maein'])A.rgGain(s0,id);
- const rm=R0.rooms.findIndex(r=>r.type==='rest');R0.cur=rm;A.rgEnter(s0,rm,null);ok(A.rgRest(s0,'purge')&&R0.curN===0&&R0.mod.curPen===0&&!R0.pas.some(id=>A.RG_PAS[id].cur),'쉼터에서 씻으면 저주받은 템과 효과가 모두 사라진다');
+ const rm=R0.rooms.findIndex(r=>r.type==='rest');R0.cur=rm;A.rgEnter(s0,rm,null);ok(A.rgRest(s0,'purge:cur_heugyo')&&R0.curN===2&&R0.mod.curPen===2&&!R0.pas.includes('cur_heugyo')&&R0.pas.includes('cur_pidae')&&R0.mod.costK===1,'쉼터에서 하나만 골라 씻는다(나머지는 그대로, 낙인 풀림)');
  // 회복량 절반
  const h=run(5,{rogue:'maeseolhwa',own:['maeseolhwa','jeonghye','heukryeon'],mins:.01}).W;A.rgGain(h,'cur_hyeolgeom');const M=h.party[0];M.hp=1;A.healM(h,M,100,true);ok(M.hp>=45&&M.hp<=52,'혈검: 회복량이 절반 ('+M.hp+')')}
 console.log(bad?'로그라이크 시험 실패 '+bad:'로그라이크 시험 모두 통과');process.exit(bad?1:0);

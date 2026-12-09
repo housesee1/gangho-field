@@ -519,11 +519,11 @@ function rgSpot(W){const m=W.map,p=W.pl;if(!m.spots||W.locked||W.over||(W.run?W.
 function rgAllies(W){const R=W.run,rm=R.rooms[R.cur];if(rm.allies)return rm.allies;const c=Object.keys(R.own0).filter(id=>!R.ids.includes(id)&&rgPlayable(id));for(let i=c.length-1;i>0;i--){const j=Math.floor(R.rng()*(i+1));[c[i],c[j]]=[c[j],c[i]]}
   // 인연이 있는 사람이 있으면 하나는 꼭 낀다
   const b=c.find(id=>R.ids.some(o=>bondOf(o,id)));const a=c.slice(0,2);if(b&&!a.includes(b))a[0]=b;return rm.allies=R.ids.length<RG_PARTY?a:[]}
-function rgRest(W,opt){const R=W.run,rm=R.rooms[R.cur],s=W.map.spots.find(q=>q.k==='rest');if(!s||rm.used||(rm.took||[]).includes(opt))return false;
+function rgRest(W,opt){const R=W.run,rm=R.rooms[R.cur],s=W.map.spots.find(q=>q.k==='rest');if(!s||rm.used||(rm.took||[]).includes(opt)||String(opt).startsWith('purge')&&(rm.took||[]).some(t=>String(t).startsWith('purge')))return false;
   if(opt==='boon'){if(!rm.npc)return false;rgBoon(W)}
   else if(opt==='heal'){const hk=RG_REST_HEAL*rgConK(R,'heal');R.curseT=0;for(const M of W.party){if(M.dead){M.dead=false;M.hp=Math.round(M.max*hk)}else healM(W,M,M.max*hk,true)}}
   else if(opt==='train')rgLevel(W,1);
-  else if(opt==='purge'){if(!(R.curN>0))return false;R.pas=R.pas.filter(id=>!RG_PAS[id].cur);R.soul=0;rgRecalc(W);W.ev.push({k:'text',x:W.pl.x,y:W.pl.y-40,s:'저주를 씻어냈다',c:'#9fe89a',big:1})}
+  else if(String(opt).startsWith('purge:')){const id=opt.slice(6);if(!RG_PAS[id]||!RG_PAS[id].cur||!R.pas.includes(id))return false;R.pas=R.pas.filter(x=>x!==id);if(id==='cur_wonhon')R.soul=0;rgRecalc(W);W.ev.push({k:'text',x:W.pl.x,y:W.pl.y-40,s:RG_PAS[id].n+' — 저주를 씻어냈다',c:'#9fe89a',big:1})}   // 12/9 사용자: 하나만 골라 씻는다
   else{if(R.ids.length>=RG_PARTY||!rgAllies(W).includes(opt))return false;R.ids.push(opt);W.own[opt]=rgMember(W,opt,W.party[0].lv);if(RG_PAS[rgOwnId(opt)]&&!R.pas.includes(rgOwnId(opt))){R.pas.push(rgOwnId(opt));W.rgm.seen[rgOwnId(opt)]=1}rgTeam(W);rgRecalc(W);W.ev.push({k:'text',x:W.pl.x,y:W.pl.y-40,s:CHARS[opt].n+' 합류!',c:CHARS[opt].c,big:1})}
   rm.usedN=(rm.usedN||0)+1;(rm.took||(rm.took=[])).push(opt);if(rm.usedN>(R.up.rest||0)){rm.used=1;W.map.spots=W.map.spots.filter(q=>q!==s)}W.ev.push({k:'rgRoom'});return true}
 function rgUse(W){const s=rgSpot(W);if(!s)return null;const R=W.run,rm=R.rooms[R.cur];
