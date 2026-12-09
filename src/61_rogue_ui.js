@@ -41,7 +41,7 @@ function rgBoot(){try{localStorage.removeItem('gf_save_v2');localStorage.removeI
   {const g=$('guide');if(g)g.innerHTML=`<summary>놀이 방법</summary>
     <p><b>마을</b>: 객잔에서 인물을 정하고 초빙을 한다. 대장간에서 단련, 서고에서 도감을 본다. 마을 사람에게 말을 걸 수도 있다. 북쪽 문이 던전이다.</p>
     <p><b>한 판</b>: 인물 한 명으로 던전에 들어간다. 다섯 층이고, 층마다 방 열 개가 판마다 다르게 이어진다. 문으로 나가면 옆 방이다. 오른쪽 위 작은 지도에 가 본 방이 그려진다. 우두머리를 잡고 비석을 살피면 다음 층.</p>
-    <p><b>방</b>: 싸움터를 깨면 레벨이 오르고 셋 중 하나를 고른다. <span style="color:#8fd0ff">상점</span>(은자로 산다) · <span style="color:#f0c040">보물 방</span> · <span style="color:#9fe89a">쉼터</span>(쉬기·수련·동료 맞기 중 하나) · <span style="color:#ff8a4a">연무장</span>(문파 사범, 2층부터).</p>
+    <p><b>방</b>: 싸움터를 깨면 레벨이 오르고, 가끔(열에 셋쯤) 셋 중 하나를 고른다. 보물 방·연무장·우두머리는 늘 고른다. <span style="color:#8fd0ff">상점</span>(은자로 산다) · <span style="color:#f0c040">보물 방</span> · <span style="color:#9fe89a">쉼터</span>(쉬기·수련·동료 맞기 중 하나) · <span style="color:#ff8a4a">연무장</span>(문파 사범, 2층부터).</p>
     <p><b>줍는 것</b>(그 판에서만): <span style="color:#6ab8ff">쓰는 무공</span> 둘(내공을 쓴다) · <span style="color:#8fe0d0">경공</span> 둘(회피가 바뀐다. 둘 다 걸린다) · <span style="color:#f0d870">심법</span> 하나(내공이 차는 방식) · <span style="color:#ff9ad0">필살기</span> 하나(궁극기를 쓰면 이어서 나간다. 내공을 쓴다) · 비급 여럿.</p>
     <p><b>시너지</b>: 같은 꼬리표가 2개·4개 모이면 효과가 열린다. 정해진 둘을 함께 지니면 <b style="color:#ff9ad0">특별 조합</b>, 그 문파 인물이 일행에 있으면 <b style="color:#ff9ad0">궁합</b>이 열린다. 목록은 객잔의 도감과 인물 창에 있다.</p>
     <p><b>끝나면</b>: 간 만큼 초빙패와 심득을 받는다. 초빙으로 인물(귀함)을 얻거나 새 무공·비급을 연다. 심득으로는 단련(계속 남는 강화)을 한다. 쓰러져도 번 것은 받는다.</p>

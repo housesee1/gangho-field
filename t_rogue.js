@@ -49,4 +49,8 @@ for(const c of A.RG_COMBO)ok(A.rgItem(c[0])&&A.rgItem(c[1]),'조합 '+c[2]);for(
 for(const sk in A.SECT)ok(A.RG_HI[sk]&&A.RG_BOON[sk],'문파 말·제안 '+sk);
 for(const sk in A.SECT){const {W}=run(4,{rogue:'maeseolhwa',mins:.01}),R=W.run,rm=R.rooms.find(r=>r.type==='rest');rm.npc=sk+'3';R.cur=rm.i;const a0=W.party[0].atk,g0=R.gold;A.rgBoon(W);ok(isFinite(W.party[0].atk)&&isFinite(R.gold)&&R.nqMax>0,'제안 '+sk)}
 for(const ev in A.RG_NEV)for(const i of [0,1]){const {W}=run(4,{rogue:'maeseolhwa',mins:.01}),R=W.run;R.rooms[0].ev=ev;R.rooms[0].used=0;if(!W.map.spots.some(q=>q.k==='npc'))W.map.spots.push({k:'npc',x:0,y:0});const m=A.rgNpcDo(W,i);ok(typeof m==='string'&&R.rooms[0].used===1,'길손의 일 '+ev+' '+i)}
+// 12/9 싸움 방 고르기는 확률(RG_ROOM_PICK) + 세 번 빈손이면 반드시
+{let got=0,n=0,maxDry=0;for(let s=1;s<=60;s++){const {W}=run(400+s,{rogue:'maeseolhwa',mins:.01}),R=W.run;for(let k=0;k<20;k++){const rm=R.rooms.find(r=>r.type==='fight');R.cur=rm.i;R.pick=null;A.rgClear(W);n++;if(R.pick){got++;R.pick=null}else maxDry=Math.max(maxDry,R.dry);rm.clr=0}}
+ const r=got/n;ok(r>.33&&r<.5,'싸움 방에서 고르기가 나오는 비율 '+(r*100).toFixed(0)+'% (보장 포함)');ok(maxDry<=3,'빈손은 세 번까지')}
+{const {W}=run(9,{rogue:'maeseolhwa',mins:.01}),R=W.run;R.dry=2;const S=A.rgSnap(W);ok(S&&S.dry===2,'빈손 횟수도 이어 하기에 적힌다')}
 console.log(bad?'로그라이크 시험 실패 '+bad:'로그라이크 시험 모두 통과');process.exit(bad?1:0);

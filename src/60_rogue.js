@@ -4,7 +4,7 @@
    한 명으로 시작(레벨 1) → 싸움 방을 깰 때마다 레벨 +1, 비급 셋 중 하나 → 쉼터에서 동료 합류(최대 셋) → 3층 우두머리를 잡으면 끝.
    주운 무공(쓰는 것, 내공 소모, 둘까지) · 비급(지니는 것) · 꼬리표 시너지 · 특별 조합. 수치는 전부 추정(봇으로만 재 봄).
    30_world.js 에는 한 줄짜리 갈고리만: rgStats·rgMul·rgHit·rgKill·rgJust·rgHurt·rgPre·rgClear·rgGo */
-const RG_FOE_HP=[1,1.5,2.0,2.6,3.2,3.6],RG_FOE_ATK=[1.7,2.8,4.0,5.2,6.4,7.4],RG_ELITE=[0,.3,.6,1,1,1],RG_TOKEN=3,RG_FLOOR_HEAL=.15,RG_REST_HEAL=.3;   // 층마다 적 체력·공격 배율(레벨과 따로). 12/8 밤 사용자: "5층까지" — 다섯 층 + 숨은 층(여섯째 칸). 2층부터 무리에 정예가 섞인다
+const RG_FOE_HP=[1,1.5,2.0,2.6,3.2,3.6],RG_FOE_ATK=[1.7,2.8,4.0,5.2,6.4,7.4],RG_ELITE=[0,.3,.6,1,1,1],RG_TOKEN=3,RG_FLOOR_HEAL=.15,RG_REST_HEAL=.3,RG_ROOM_PICK=.3,RG_ROOM_DRY=3;   // 층마다 적 체력·공격 배율(레벨과 따로). 12/8 밤 사용자: "5층까지" — 다섯 층 + 숨은 층(여섯째 칸). 2층부터 무리에 정예가 섞인다
 const RG_FLOORS=5,RG_BRK=.05,RG_STAR={5:1,4:1.05,3:1.1},RG_SLOT=2,RG_PARTY=3;
 const RG_NQ={hua:90,jong:90,wudang:130,shaolin:110,emei:130,kunlun:100,cheongseong:90,jeomchang:80,gongdong:100,demon:100,blood:90,sado:70,ice:110,beggar:60,tang:70};
 const RG_NQR={tang:25,sado:25,beggar:12};
@@ -298,7 +298,7 @@ function rgStart(W,id,seed){if(W.run||!W.own[id])return false;seed=seed||Math.fl
 /* ── 하던 판 이어 하기(12/8 밤 사용자: "새로 고침하면 … 돌아가게는 안 되나") ──
    안전한 때(싸우는 중이 아닐 때)의 판을 통째로 적어 둔다(rgSnap). 다시 열면 그 방에서 이어 한다(rgResume). 방 생김새는 씨앗으로 다시 지으니 같다.
    싸우다가 새로 고치면 그 방에 들어오기 전으로 돌아간다. 쓰러지면 적어 둔 것을 지운다(되살아나지 못하게) */
-const RG_SNAP=['floor','seed','gold','nq','arts','sel','pas','boons','gg','sim','fin','rooms','cur','cleared','kills','bossK','reroll','up','ids','tokens','revived','reg','pick'];
+const RG_SNAP=['floor','seed','gold','nq','arts','sel','pas','boons','gg','sim','fin','rooms','cur','cleared','kills','bossK','reroll','up','ids','tokens','revived','reg','pick','dry'];
 function rgSnap(W){const R=W.run;if(!R||!R.rogue||W.over||W.locked)return null;const o={sv:1};for(const k of RG_SNAP)o[k]=R[k];o.party=R.ids.map(id=>{const M=W.own[id];return{id,lv:M.lv,hp:Math.round(M.hp),dead:!!M.dead,qi:Math.round(M.qi||0)}});o.act=W.act;o.time=W.stats.time;return JSON.parse(JSON.stringify(o))}
 function rgResume(W,S){if(W.run||!S||S.sv!==1||!Array.isArray(S.rooms)||!S.rooms[S.cur]||!Array.isArray(S.party)||!S.party.length)return false;
   if(!S.ids.every(id=>W.own[id]&&rgPlayable(id))||![].concat(S.arts,S.pas,S.gg,[S.sim,S.fin].filter(Boolean)).every(rgItem))return false;
@@ -361,7 +361,9 @@ function rgClear(W){const R=W.run,rm=R.rooms[R.cur],p=W.pl,boss=rm.type==='boss'
   if(R.mod.roomHeal)for(const M of W.party)healM(W,M,M.max*R.mod.roomHeal,true);
   W.ev.push({k:'text',x:p.x,y:p.y-40,s:'레벨 업! Lv.'+W.party[W.act].lv,c:'#ffe45a',big:1});W.ev.push({k:'ring',x:p.x,y:p.y,r:40,c:'#ffe45a',t:.5});
   if(boss){R.bossK++;const m=W.map,o={k:'stele',x:m.cx,y:m.cy+7,hw:5,dp:5};m.objs.push(o);m.spots.push({k:'stairs',x:o.x,y:o.y,o});for(const M of W.party)if(M.dead){M.dead=false;M.hp=Math.round(M.max*.3)}rgOffer(W,'boss',{min:2,art:.3,fin:.2})}
-  else rgOffer(W,el?'elite':'room',el?{min:2,art:.3,fin:.1}:null);
+  else if(el)rgOffer(W,'elite',{min:2,art:.3,fin:.1});
+  else if(R.rng()<RG_ROOM_PICK||(R.dry||0)>=RG_ROOM_DRY){R.dry=0;rgOffer(W,'room')}   // 12/9 사용자: 싸움 방은 깰 때마다가 아니라 일정 확률로. 세 번 연달아 못 얻으면 다음은 반드시
+  else{R.dry=(R.dry||0)+1;rgGold(W,10+R.floor*4,p.x,p.y);W.ev.push({k:'text',x:p.x,y:p.y-58,s:'비급은 없었다 · 은자를 더 줍는다',c:'#c8c0a8'})}
   W.ev.push({k:'open'});W.ev.push({k:'rgRoom'})}
 function rgTake(W,i,slot){const R=W.run,P=R.pick;if(!P)return false;const id=P.opts[i];R.pick=null;if(id==null){rgGold(W,12,W.pl.x,W.pl.y);return true}
   rgGain(W,id,slot);return true}

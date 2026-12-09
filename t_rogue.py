@@ -34,6 +34,7 @@ with sync_playwright() as p:
         if not pg.evaluate("!!document.querySelector('#pRgPickB [data-s]')"):pg.click('#pRgPickB [data-i="0"]');pg.wait_for_timeout(250)
         if pg.evaluate("!!document.querySelector('#pRgPickB [data-s]')"):pg.click('#pRgPickB [data-s="0"]');pg.wait_for_timeout(250)
     def clear_room():
+        pg.evaluate("__W.run&&(__W.run.dry=9)")   # 싸움 방 고르기는 확률이라(12/9) 시험에서는 반드시 나오게
         for _ in range(12):
             if not pg.evaluate("__W.locked"):break
             pg.evaluate("for(const f of __W.foes)if(!f.dead&&f.st!=='spawn'){f.hp=1;hurtFoe(__W,f,5,{})}");pg.wait_for_timeout(900)
