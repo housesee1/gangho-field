@@ -134,7 +134,7 @@ function dotMul(M){const P=M.c.pas;return (1+(M.fx.dotB||0))*(P.k==='psnSpread'?
 /* 편성에 있기만 해도 걸리는 ★4의 지원 능력 */
 function teamAura(W,f){let k=1;for(const m of W.party){const q=m.c.pas.k;if((q==='teamVsBleed'&&f.bldT>0)||(q==='teamVsSlow'&&(f.slowT>0||f.frzT>0))||(q==='teamVsPsn'&&f.psnT>0)||(q==='teamExecute'&&f.hp<f.max*.3))k*=1+m.pv}return k}
 function healM(W,M,n,quiet){if(M.dead||n<=0)return;if(typeof rgCursed==='function'&&rgCursed(W))return;   // 저주: 회복 불가
-  const b=M.hp;M.hp=Math.min(M.max,M.hp+Math.round(n));if(!quiet&&M.hp>b&&M===W.party[W.act])W.ev.push({k:'text',x:W.pl.x+8,y:W.pl.y-22,s:'+'+(M.hp-b),c:'#9fe89a',small:1})}
+  if(W.run&&W.run.mod&&W.run.mod.healK!=null)n*=W.run.mod.healK;const b=M.hp;M.hp=Math.min(M.max,M.hp+Math.round(n));if(!quiet&&M.hp>b&&M===W.party[W.act])W.ev.push({k:'text',x:W.pl.x+8,y:W.pl.y-22,s:'+'+(M.hp-b),c:'#9fe89a',small:1})}
 /* 연계가 터질 때의 추가 피해 (hurtFoe를 다시 부르지 않는다). o.pierce 방어 무시 · o.flat 정해진 피해 */
 function burst(W,f,M,name,mul,col,o){if(f.dead)return;o=o||{};const C=M.c,def=o.pierce?0:f.e.def*(1-(f.ddnT>0?f.ddn:0));
   const dmg=Math.max(1,Math.round((o.flat!=null?o.flat:M.atk*C.dm*M.dmB*mul*100/(100+def)*elemMul(C.elem,f.e.elem))*(f.openT>0?1.4:1)));
@@ -331,12 +331,12 @@ function hurtPlayer(W,raw,elem,sx,sy,lv){
   if(M.c.sk0==='beggar'&&smLv(W,'beggar')>=1){let n=0;for(const g of W.foes)if(!g.dead&&hyp(g.x-p.x,g.y-p.y)<64)n++;raw*=1-smv(W,'beggar')*Math.min(5,n)}
   if(n3Guard(W,M))return false;
   if(p.parryT>0){const o=p.parry;p.parryT=0;p.inv=.6;justOk(W,M,'받아넘김!');PRIM.ring(W,M,o,'sk');return false}
-  if(p.inv>0){if(p.st==='dodge'&&!p.just){p.just=true;justOk(W,M,'간발!')}return false}
+  if(p.inv>0){if(p.st==='dodge'&&!p.just){p.just=true;justOk(W,M,'간발!');if(M.rg&&M.rg.mod&&M.rg.mod.guiInv)p.inv=Math.max(p.inv,1)}return false}
   let dmg=Math.max(1,Math.round(raw*100/(100+M.def)*elemMul(elem,M.c.elem)*(1-(M.fx.dr||0))*(M.c.pas.k==='dr'?1-M.pv:1)*(M.bDrT>0?1-M.bDr:1)*(1-((M.bk&&M.bk.dr)||0))*(1-((W.tp&&W.tp.dr)||0))));
   if(p.shield>0){const a=Math.min(p.shield,dmg);p.shield-=a;dmg-=a;W.ev.push({k:'text',x:p.x,y:p.y-26,s:'막음',c:'#f0c040'});if(p.shield<=0)n3Hurt(W,M,0,1)}
   if(dmg>0&&M.c.grit)M.grit=Math.min(5+dvn(M,'gritN'),(M.grit||0)+1);if(M.rg)dmg=rgHurt(W,M,dmg,sx,sy);n3Hurt(W,M,dmg,0);
   if(dmg>0){M.hp-=dmg;if(M.hp<=0&&M.formT>0&&M.c.form&&M.c.form.undying)M.hp=1;W.stats.taken+=dmg;W.ev.push({k:'phit',x:p.x,y:p.y-20,n:dmg});W.ev.push({k:'shake',v:3})}
-  p.inv=.45;const d=hyp(p.x-sx,p.y-sy)||1;moveEnt(W,p,(p.x-sx)/d*6,(p.y-sy)/d*6,5);
+  p.inv=Math.max(.45,M.rg&&M.rg.invNext||0);if(M.rg)M.rg.invNext=0;const d=hyp(p.x-sx,p.y-sy)||1;moveEnt(W,p,(p.x-sx)/d*6,(p.y-sy)/d*6,5);
   if(M.hp<=0){
     const R=W.party.find(m=>m.c.pas.k==='revive');
     if(W.revive>0&&R){W.revive=0;M.hp=Math.round(M.max*.35);p.inv=1.4;W.ev.push({k:'ring',x:p.x,y:p.y,r:44,c:'#f0c040',t:.5});W.ev.push({k:'text',x:p.x,y:p.y-32,s:R.c.pas.n+' — 되살아났다',c:'#f0c040',big:1})}
@@ -447,7 +447,7 @@ function stepPlayer(W,dt,I){
     if(I.atkP||I.atk||p.buf||(W.autoAtk&&!moving&&autoFoe(W,C))){I.atkP=false;p.buf=0;const h=rgBasicH(W,M,C.combo[p.combo%C.combo.length]);face(W,C.aim);
       p.st='atk';p.t=0;p.h=h;p.hitDone=false;return}
     if(moving){p.fx=mx;p.fy=my;moveEnt(W,p,mx*(M.spd||C.spd)*amt*dt,my*(M.spd||C.spd)*amt*dt,5);p.mv=true}else p.mv=false}
-  else if(p.st==='atk'){const h=p.h;p.t+=dt*(M.bHasteT>0?1+M.bHaste:1);p.mv=false;
+  else if(p.st==='atk'){const h=p.h;p.t+=dt*(M.bHasteT>0?1+M.bHaste:1)*(1+(M.rg&&M.rg.mod&&M.rg.mod.aspd||0));p.mv=false;
     if(moving)moveEnt(W,p,mx*(M.spd||C.spd)*.35*dt,my*(M.spd||C.spd)*.35*dt,5);
     if(I.atkP){p.buf=1;I.atkP=false}
     if(I.dodge&&dodge())return;

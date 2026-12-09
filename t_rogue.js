@@ -95,4 +95,21 @@ for(const ev in A.RG_NEV)for(const i of [0,1]){const {W}=run(4,{rogue:'maeseolhw
  A.rgEnter(W,1,'w');W.foes.length=0;const k0=R.bossK;A.rgClear(W);ok(!R.pick,'진엔딩 우두머리는 비급을 주지 않는다');
  const pk0=W.rgm.pick||0,o=A.rgEnd(W,true);ok(o.tru&&W.rgm.tru===1&&(W.rgm.pick||0)===pk0+1&&o.first.some(x=>x.includes('진엔딩')),'진엔딩 기록');
  W=mk(10);R=W.run;R.floor=6;A.rgNextFloor(W,false);ok(W.rgLast&&W.rgLast.win&&!W.rgLast.tru,'문을 안 열고 나서면 지금처럼 끝')}
+// 저주받은 템
+{const cur=Object.keys(A.RG_PAS).filter(id=>A.RG_PAS[id].cur);ok(cur.length===8,'저주받은 템 8개');
+ const {W}=run(5,{rogue:'maeseolhwa',own:['maeseolhwa','jeonghye','heukryeon'],meta:{heat:10},rgOpt:{lv:10},mins:.01}),R=W.run;
+ let any=0;for(let i=0;i<300;i++)for(const id of A.rgRoll(W,3,{}))if(A.rgItem(id).cur)any++;ok(any===0,'저주받은 템은 보통 선택지에 나오지 않는다');
+ ok(A.rgCurP({lv:2},'boss')===0&&Math.abs(A.rgCurP({lv:3},'room')-.08)<1e-9&&Math.abs(A.rgCurP({lv:10},'room')-.36)<1e-9&&A.rgCurP({lv:10},'boss')>A.rgCurP({lv:10},'room')&&A.rgCurP({lv:10},'secret')===0,'저주받은 템 나올 확률 3단계 8% → 10단계 36%');
+ const M0=W.party[0],a0=M0.atk;A.rgGain(W,'cur_heugyo');ok(R.curN===1&&R.mod.curPen===1&&Math.abs(R.mod.costK-.5)<1e-9,'저주 하나: 효과와 받는 피해 +15%');
+ A.rgGain(W,'cur_pidae');ok(M0.atk>a0*1.2,'피의 서약은 저주받은 템 수만큼 공격');const a2=M0.atk;
+ R.nq=1;A.rgGain(W,'cur_maein');ok(R.curN===3&&R.nq===R.nqMax&&M0.atk>a2*1.3,'셋이면 낙인: 내공이 가득 차고 공격이 오른다');
+ A.rgGain(W,'cur_gwanggi');ok(R.curN===4&&R.mod.curPen===3,'넷째부터는 받는 피해가 더 늘지 않는다');
+ for(const M of W.party){M.hp=M.max;M.dead=false}W.pl.inv=0;A.hurtPlayer(W,30,'sword',W.pl.x+10,W.pl.y,1);
+ ok(W.party.every(M=>M.hp===1)&&W.pl.inv>=1.4&&!W.over,'낙인: 한 대 맞으면 일행 모두 체력 1 + 긴 무적');
+ W.pl.inv=0;const n0=W.party.filter(M=>!M.dead).length;A.hurtPlayer(W,30,'sword',W.pl.x+10,W.pl.y,1);ok(W.party.filter(M=>!M.dead).length===n0-1,'두 대째는 쓰러진다');
+ // 쉼터에서 씻기
+ const s0=run(5,{rogue:'maeseolhwa',own:['maeseolhwa','jeonghye','heukryeon'],mins:.01}).W,R0=s0.run;for(const id of ['cur_heugyo','cur_pidae','cur_maein'])A.rgGain(s0,id);
+ const rm=R0.rooms.findIndex(r=>r.type==='rest');R0.cur=rm;A.rgEnter(s0,rm,null);ok(A.rgRest(s0,'purge')&&R0.curN===0&&R0.mod.curPen===0&&!R0.pas.some(id=>A.RG_PAS[id].cur),'쉼터에서 씻으면 저주받은 템과 효과가 모두 사라진다');
+ // 회복량 절반
+ const h=run(5,{rogue:'maeseolhwa',own:['maeseolhwa','jeonghye','heukryeon'],mins:.01}).W;A.rgGain(h,'cur_hyeolgeom');const M=h.party[0];M.hp=1;A.healM(h,M,100,true);ok(M.hp>=45&&M.hp<=52,'혈검: 회복량이 절반 ('+M.hp+')')}
 console.log(bad?'로그라이크 시험 실패 '+bad:'로그라이크 시험 모두 통과');process.exit(bad?1:0);
