@@ -44,7 +44,7 @@ with sync_playwright() as p:
         ok(pg.evaluate("document.getElementById('pRgPick').classList.contains('on')"),'방을 깨면 고르는 창')
         ok(pg.evaluate("__W.party[0].lv")>=2,'방을 깨면 레벨이 오른다')
         pick();pg.wait_for_timeout(300)
-        ok(pg.evaluate("rgHeld(__W.run).length")==1,'고른 것이 들어온다')
+        ok(pg.evaluate("rgHeld(__W.run).length")==2,'고른 것이 들어온다')
     # 특별한 방들을 차례로 가 본다
     for want in ['shop','rest','chest']:
         pg.evaluate("(w=>{const R=__W.run,i=R.rooms.findIndex(r=>r.type===w);R.rooms.forEach(r=>{if(r.type==='fight')r.clr=1});rgEnter(__W,i,null)})('%s')"%want);pg.wait_for_timeout(500)
