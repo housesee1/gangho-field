@@ -111,14 +111,14 @@ function revive(W){W.over=false;W.timeUp=0;W.run=null;healAll(W);W.act=0;enterMa
 /* ── 적 ── */
 const TOMB_HP=5,TOMB_ATK=1.4;   // 신병총의 망령: 숨겨진 우두머리라 체력 다섯 배·공격 1.4배(추정)
 const FOE_HP=2.1,FOE_ATK=2.2,FOE_CD=.75; // 적 전체 배율 (난이도 손잡이)
-function addFoe(W,k,x,y,fx,lv,elite){lv=lv||1;const e=ENEMY[k],H=Math.round(e.hp*FOE_HP*(1+.12*(lv-1))*(W.run&&W.run.hard?1.4:1)*(W.run&&W.run.tomb!=null?TOMB_HP:1)*(W.run&&W.run.tower?towerHp(W.run.floor):1)*(elite?3:1)*(W.run&&W.run.rogue?RG_FOE_HP[W.run.floor-1]||1:1));   // 정예: 체력 세 배, 하루 한 번 초빙패
-  const f={k,e,lv,elite:!!elite,am:FOE_ATK*(1+.07*(lv-1))*(elite?1.15:1)*(W.run&&W.run.rogue?RG_FOE_ATK[W.run.floor-1]||1:1)*(W.run&&W.run.pc?RG_PC_ATK:1)*(W.run&&W.run.tomb!=null?TOMB_ATK:1),x,y,hx:x,hy:y,hp:H,max:H,st:fx?'spawn':'idle',t:0,ax:0,ay:1,dx:0,dy:1,aggro:!!fx,cd:.5+W.rng()*.9,kx:0,ky:0,flash:0,
+function addFoe(W,k,x,y,fx,lv,elite){lv=lv||1;const e=ENEMY[k],H=Math.round(e.hp*FOE_HP*(1+.12*(lv-1))*(W.run&&W.run.hard?1.4:1)*(W.run&&W.run.tomb!=null?TOMB_HP:1)*(W.run&&W.run.tower?towerHp(W.run.floor):1)*(elite?3:1)*(W.run&&W.run.rogue?(RG_FOE_HP[W.run.floor-1]||1)*rgConK(W.run,'hp'):1));   // 정예: 체력 세 배, 하루 한 번 초빙패
+  const f={k,e,lv,elite:!!elite,am:FOE_ATK*(1+.07*(lv-1))*(elite?1.15:1)*(W.run&&W.run.rogue?RG_FOE_ATK[W.run.floor-1]||1:1)*(W.run&&W.run.pc?RG_PC_ATK:1)*(W.run&&W.run.rogue?rgConK(W.run,'atk'):1)*(W.run&&W.run.tomb!=null?TOMB_ATK:1),x,y,hx:x,hy:y,hp:H,max:H,st:fx?'spawn':'idle',t:0,ax:0,ay:1,dx:0,dy:1,aggro:!!fx,cd:.5+W.rng()*.9,kx:0,ky:0,flash:0,
     psnT:0,psnD:0,psnTick:0,bldT:0,bldD:0,bldTick:0,ddn:0,ddnT:0,stunT:0,frzT:0,slow:0,slowT:0,grog:0,lightT:0,unbT:0,plum:0,plumT:0,cutId:null,cutT:0,sealT:0,markT:0,openT:0,ccd:0,hapCd:0,touched:false,dead:false,deadT:0,pat:null,w:0,rep:0,ph:0,wt:W.rng()*2,wx:0,wy:0,mv:false,last:-1,hit:false,sa:0,se:0,tx:0,ty:0,z:0};
   if(W.run&&W.run.pc&&typeof rgPcPats==='function')f.pcP=rgPcPats(e,W.run.floor);   // PC판: 적마다 기술이 더 있다
   W.foes.push(f);return f}
 function nearestFoe(W,x,y,r){let b=null,bd=r;for(const f of W.foes){if(f.dead||f.st==='spawn')continue;const d=hyp(f.x-x,f.y-y)-f.e.r;if(d<bd){bd=d;b=f}}return b}
 function foesIn(W,x,y,r){return W.foes.filter(f=>!f.dead&&f.st!=='spawn'&&hyp(f.x-x,f.y-y)<=r+f.e.r)}
-function eShot(W,f,ang,spd,mul,col){W.shots.push({side:'e',x:f.x+Math.cos(ang)*(f.e.r+2),y:f.y-4+Math.sin(ang)*(f.e.r+2),vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,r:3,life:4.5,dmg:f.e.atk*f.am*mul,elem:f.e.elem,lv:f.lv,col:col||'#ffb080'})}
+function eShot(W,f,ang,spd,mul,col){if(W.run&&W.run.rogue)spd*=rgConK(W.run,'fast');W.shots.push({cur:f.curse?1:0,side:'e',x:f.x+Math.cos(ang)*(f.e.r+2),y:f.y-4+Math.sin(ang)*(f.e.r+2),vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,r:3,life:4.5,dmg:f.e.atk*f.am*mul,elem:f.e.elem,lv:f.lv,col:col||'#ffb080'})}
 function wake(W,f){if(f.aggro)return;f.aggro=true;for(const g of W.foes)if(!g.dead&&!g.aggro&&hyp(g.x-f.x,g.y-f.y)<80)g.aggro=true}
 
 /* 고유 능력이 피해에 곱하는 값 */
@@ -132,7 +132,8 @@ function pasMul(W,M,f,o,src){const P=M.c.pas,p=W.pl,v=M.pv;switch(P.k){
 function dotMul(M){const P=M.c.pas;return (1+(M.fx.dotB||0))*(P.k==='psnSpread'?M.pv:1)}
 /* 편성에 있기만 해도 걸리는 ★4의 지원 능력 */
 function teamAura(W,f){let k=1;for(const m of W.party){const q=m.c.pas.k;if((q==='teamVsBleed'&&f.bldT>0)||(q==='teamVsSlow'&&(f.slowT>0||f.frzT>0))||(q==='teamVsPsn'&&f.psnT>0)||(q==='teamExecute'&&f.hp<f.max*.3))k*=1+m.pv}return k}
-function healM(W,M,n,quiet){if(M.dead||n<=0)return;const b=M.hp;M.hp=Math.min(M.max,M.hp+Math.round(n));if(!quiet&&M.hp>b&&M===W.party[W.act])W.ev.push({k:'text',x:W.pl.x+8,y:W.pl.y-22,s:'+'+(M.hp-b),c:'#9fe89a',small:1})}
+function healM(W,M,n,quiet){if(M.dead||n<=0)return;if(typeof rgCursed==='function'&&rgCursed(W))return;   // 저주: 회복 불가
+  const b=M.hp;M.hp=Math.min(M.max,M.hp+Math.round(n));if(!quiet&&M.hp>b&&M===W.party[W.act])W.ev.push({k:'text',x:W.pl.x+8,y:W.pl.y-22,s:'+'+(M.hp-b),c:'#9fe89a',small:1})}
 /* 연계가 터질 때의 추가 피해 (hurtFoe를 다시 부르지 않는다). o.pierce 방어 무시 · o.flat 정해진 피해 */
 function burst(W,f,M,name,mul,col,o){if(f.dead)return;o=o||{};const C=M.c,def=o.pierce?0:f.e.def*(1-(f.ddnT>0?f.ddn:0));
   const dmg=Math.max(1,Math.round((o.flat!=null?o.flat:M.atk*C.dm*M.dmB*mul*100/(100+def)*elemMul(C.elem,f.e.elem))*(f.openT>0?1.4:1)));
@@ -155,7 +156,7 @@ function hurtFoe(W,f,mul,o){
     if(Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))<G.arc/2){gm=G.mul;f.gh=(f.gh||0)+1;if(!f.gtip){f.gtip=1;W.ev.push({k:'text',x:f.x,y:f.y-46,s:'앞은 막힌다 — 뒤를 치거나 공격이 끝난 틈을 노려라',c:'#ffe08a'})}else if(f.gh%3===1)W.ev.push({k:'text',x:f.x,y:f.y-f.e.r-22,s:'막힘',c:'#aab4c8',small:1});
       if(f.gh>=G.hits){f.gh=0;f.gbT=G.open;f.stunT=Math.max(f.stunT,1.5);f.openT=Math.max(f.openT,G.open);f.pat=null;f.st='idle';W.ev.push({k:'text',x:f.x,y:f.y-36,s:'방패가 깨졌다!',c:'#ffe08a',big:1});W.ev.push({k:'shake',v:4})}}}
   const dmg=Math.max(1,Math.round(M.atk*mul*k*100/(100+def)*em*(crit?cm:1)*(.95+W.rng()*.1)*gm*wm));
-  f.hp-=dmg;f.flash=.12;f.touched=true;W.stats.dealt+=dmg;wake(W,f);if((B.ls||TP.ls)&&!M.dead)M.hp=Math.min(M.max,M.hp+dmg*((B.ls||0)+(TP.ls||0)));
+  f.hp-=dmg;f.flash=.12;f.touched=true;W.stats.dealt+=dmg;wake(W,f);if((B.ls||TP.ls)&&!M.dead&&!(typeof rgCursed==='function'&&rgCursed(W)))M.hp=Math.min(M.max,M.hp+dmg*((B.ls||0)+(TP.ls||0)));
   W.ev.push({k:'hit',x:f.x,y:f.y-f.e.r-6,n:dmg,crit,em,c:o.col||C.c,sb:FX.sure?1:0,fin:o.fin?1:0});
   if(tag&&f.ccd<=0){f.ccd=1.5;W.stats.combo=(W.stats.combo||0)+1;W.ev.push({k:'combo',x:f.x,y:f.y-f.e.r-27,s:tag,c:'#9fe0a0'})}
   if(o.kb&&!f.e.armor){f.kx+=(o.dx||0)*o.kb;f.ky+=(o.dy||0)*o.kb}
@@ -258,7 +259,7 @@ function doPat(W,f){
   const p=f.pat,P=W.pl,d=hyp(P.x-f.x,P.y-f.y),A=Math.atan2(f.ay,f.ax);
   if(p.k==='arc'){
     W.ev.push({k:'arc',x:f.x,y:f.y-3,a:A,r:p.r,w:p.a,c:'#ff6a5a'});
-    if(d<=p.r+5){let da=Math.atan2(P.y-f.y,P.x-f.x)-A;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)<=p.a/2)hurtPlayer(W,f.e.atk*f.am*p.mul,f.e.elem,f.x,f.y,f.lv)}
+    if(d<=p.r+5){let da=Math.atan2(P.y-f.y,P.x-f.x)-A;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)<=p.a/2&&hurtPlayer(W,f.e.atk*f.am*p.mul,f.e.elem,f.x,f.y,f.lv)&&f.curse)rgCurse(W)}
     if(p.fanN)for(let i=0;i<p.fanN;i++)eShot(W,f,A+(i-(p.fanN-1)/2)*(p.a/p.fanN),p.fanSpd,.7,p.col);
     if(f.pat===p&&p.reps&&++f.rep<p.reps){f.st='wind';f.t=0;f.w=p.w2||p.w;aim(W,f);moveEnt(W,f,f.ax*10,f.ay*10,f.e.r);return}
     toRec(f,p)}
@@ -275,7 +276,7 @@ function doPat(W,f){
   else if(p.k==='slam'||p.k==='leap'){
     if(p.k==='leap'&&!solid(W,f.tx,f.ty,f.e.r)){f.x=f.tx;f.y=f.ty}
     W.ev.push({k:'ring',x:f.x,y:f.y,r:p.r,c:'#ff6a5a',t:.3,fill:1});W.ev.push({k:'shake',v:p.k==='leap'?5:3});
-    if(hyp(P.x-f.x,P.y-f.y)<=p.r+4)hurtPlayer(W,f.e.atk*f.am*p.mul,f.e.elem,f.x,f.y,f.lv);
+    if(hyp(P.x-f.x,P.y-f.y)<=p.r+4&&hurtPlayer(W,f.e.atk*f.am*p.mul,f.e.elem,f.x,f.y,f.lv)&&f.curse)rgCurse(W);
     if(p.ring)ringShots(W,f,p.ring,p.rspd,.7,p.col,W.rng()*6.28);toRec(f,p)}
   else if(p.k==='spiral'){f.st='act';f.t=0;f.se=0;f.sa=W.rng()*6.28}}
 function dotTick(W,f,dt,T,D,K,col){if(f[T]<=0)return false;f[T]-=dt;f[K]+=dt;if(f[K]>=.5){f[K]-=.5;const cor=T==='psnT'&&f.ddnT>0;if(cor&&f.ccd<=0){f.ccd=2.5;W.stats.combo=(W.stats.combo||0)+1;W.ev.push({k:'combo',x:f.x,y:f.y-f.e.r-27,s:'부식',c:'#8fe36a'})}const n=Math.max(1,Math.round(f[D]*.5*(cor?2:1)*(f.openT>0?1.4:1)));f.hp-=n;W.stats.dealt+=n;W.ev.push({k:'hit',x:f.x+(col==='#e04050'?-5:5),y:f.y-f.e.r-2,n,c:col,small:1});if(f.hp<=0){killFoe(W,f);return true}}return false}
@@ -299,7 +300,7 @@ function stepFoe(W,f,dt){
     const wx=f.wx-f.x,wy=f.wy-f.y,wd=hyp(wx,wy);if(f.wx&&wd>3){f.dx=wx/wd;f.dy=wy/wd;moveEnt(W,f,f.dx*e.spd*.35*dt,f.dy*e.spd*.35*dt,e.r);f.mv=true}
     return}
   if(!W.map.room&&hyp(f.x-f.hx,f.y-f.hy)>230&&d>110&&f.st==='idle'){f.aggro=false;f.hp=f.max;f.wx=f.hx;f.wy=f.hy;return}
-  const sp=e.spd*(f.ph?(e.rageSpd||1.2):1);
+  const sp=e.spd*(f.ph?(e.rageSpd||1.2):1)*(f.spK||1);
   if(e.clone){f.clT=(f.clT==null?4:f.clT)-dt;if(f.clT<=0&&f.st==='idle'){f.clT=e.clone.every;cloneOut(W,f);return}}
   const rgx=W.run&&W.run.rogue&&!e.boss;
   if(rgx&&f.st!=='act'){let sx=0,sy=0;for(const g of W.foes){if(g===f||g.dead||g.e.boss)continue;const ex=f.x-g.x,ey=f.y-g.y,q=ex*ex+ey*ey;if(q>0&&q<676){const l=Math.sqrt(q);sx+=ex/l*(26-l)/26;sy+=ey/l*(26-l)/26}}if(sx||sy)moveEnt(W,f,sx*55*dt,sy*55*dt,e.r)}   // 12/9 로그라이크: 적끼리 붙지 않게 서로 민다
@@ -313,11 +314,11 @@ function stepFoe(W,f,dt){
   else if(f.st==='wind'){if(!f.pat){f.st='idle';return}f.t+=dt;if(f.pat.k==='leap')f.z=Math.sin(Math.min(1,f.t/f.w)*3.1416)*26;if(f.t>=f.w){f.z=0;doPat(W,f)}}
   else if(f.st==='act'){const p=f.pat;if(!p){f.st='idle';return}f.t+=dt;
     if(p.k==='dash'){const ok=moveEnt(W,f,f.ax*p.spd*dt,f.ay*p.spd*dt,e.r);f.mv=true;
-      if(!f.hit&&hyp(P.x-f.x,P.y-f.y)<e.r+8){if(hurtPlayer(W,e.atk*f.am*p.mul,e.elem,f.x,f.y,f.lv))f.hit=true}
+      if(!f.hit&&hyp(P.x-f.x,P.y-f.y)<e.r+8){if(hurtPlayer(W,e.atk*f.am*p.mul,e.elem,f.x,f.y,f.lv)){f.hit=true;if(f.curse)rgCurse(W)}}
       if(f.pat===p&&(!ok||f.t>=p.len/p.spd)){f.st='rec';f.t=0;if(!ok)W.ev.push({k:'shake',v:2})}}
     else if(p.k==='spiral'){f.se-=dt;while(f.se<=0){f.se+=p.rate;for(let i=0;i<p.arms;i++)eShot(W,f,f.sa+i/p.arms*6.2832,p.spd,p.mul,p.col);f.sa+=.34}
       if(f.t>=p.dur){f.st='rec';f.t=0}}}
-  else if(f.st==='rec'){if(!f.pat){f.st='idle';return}f.t+=dt;if(f.t>=f.pat.rec){f.st='idle';f.cd=f.pat.cd*FOE_CD*(.8+W.rng()*.4);f.pat=null}}
+  else if(f.st==='rec'){if(!f.pat){f.st='idle';return}f.t+=dt;if(f.t>=f.pat.rec){f.st='idle';f.cd=f.pat.cd*FOE_CD*(.8+W.rng()*.4)*(f.curse?.75:1);f.pat=null}}
   else if(f.st==='stag'){f.t-=dt;if(f.t<=0){f.st='idle';f.cd=Math.max(f.cd,.35)}}}
 
 /* ── 플레이어 ── */
@@ -472,7 +473,7 @@ function stepShots(W,dt){
     s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt;
     if(s.life<=0){s.dead=true;continue}
     if(tileBlock(m,s.x,s.y,true)||objAt(m,s.x,s.y+4,1)||doorBlock(W,s.x,s.y,1)){s.dead=true;W.ev.push({k:'puff',x:s.x,y:s.y,c:s.side==='e'?s.col:'#fff'});continue}
-    if(s.side==='e'){if(hyp(s.x-p.x,s.y-(p.y-5))<s.r+4){if(hurtPlayer(W,s.dmg,s.elem,s.x-s.vx,s.y-s.vy,s.lv)){s.dead=true}}}
+    if(s.side==='e'){if(hyp(s.x-p.x,s.y-(p.y-5))<s.r+4){if(hurtPlayer(W,s.dmg,s.elem,s.x-s.vx,s.y-s.vy,s.lv)){s.dead=true;if(s.cur)rgCurse(W)}}}
     else for(const f of W.foes){if(f.dead||f.st==='spawn'||s.hit.indexOf(f)>=0)continue;
       if(hyp(s.x-f.x,s.y-(f.y-4))<s.r+f.e.r+2){s.hit.push(f);const l=hyp(s.vx,s.vy)||1,first=s.hit.length===1,atk=s.src==='atk';
         const Ms=W.party[s.mi]||W.party[W.act],md=atk&&Ms.mode&&Ms.c.mode,fm=atk&&Ms.formT>0&&Ms.c.form&&Ms.c.form.splash;
@@ -503,7 +504,7 @@ function step(W,dt,I){
     W.shots.push({side:'p',x:t.x,y:t.y-8,vx:Math.cos(a)*250,vy:Math.sin(a)*250,r:4,life:t.o.rng/250+.1,T:t.o.rng/250+.1,mul:t.o.mul,pierce:0,kb:2,fx:'needle',psn:t.o.psn,src:'sk',echo:1,mi:t.mi,hit:[],a})}else t.cd=.2}}W.turrets=W.turrets.filter(t=>t.T>0);if(W.mines&&W.mines.length)stepMines(W,dt);
   W.foes=W.foes.filter(f=>!f.dead||f.deadT>0);
   if(W.map.room&&W.locked&&!W.over){
-    if(W.waveT>0){W.waveT-=dt;if(W.waveT<=0){for(const s of W.map.waves[W.wave]){addFoe(W,s[0],s[1]*TS+8,s[2]*TS+8,true,s[3],s[4]);if(ENEMY[s[0]].boss){W.met[s[0]]=(W.met[s[0]]||0)+1;W.ev.push({k:'bossIn',key:s[0],n:W.met[s[0]]})}}W.wave++;W.ev.push({k:'wave',n:W.wave,of:W.map.waves.length})}}
+    if(W.waveT>0){W.waveT-=dt;if(W.waveT<=0){for(const s of W.map.waves[W.wave]){const nf=addFoe(W,s[0],s[1]*TS+8,s[2]*TS+8,true,s[3],s[4]);if(s[5]&&W.run&&W.run.rogue)rgCurseFoe(W,nf);if(ENEMY[s[0]].boss){W.met[s[0]]=(W.met[s[0]]||0)+1;W.ev.push({k:'bossIn',key:s[0],n:W.met[s[0]]})}}W.wave++;W.ev.push({k:'wave',n:W.wave,of:W.map.waves.length})}}
     else if(!W.foes.some(f=>!f.dead)){
       if(W.wave<W.map.waves.length)W.waveT=.7;
       else if(W.run&&W.run.rogue){W.locked=false;rgClear(W)}

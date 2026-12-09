@@ -59,4 +59,16 @@ for(const ev in A.RG_NEV)for(const i of [0,1]){const {W}=run(4,{rogue:'maeseolhw
  ok(wb>wa*1.5,'PC판 방이 가로로 넓다 ('+wa+'→'+wb+')');ok(nb>na*1.3,'PC판 적이 더 많다 ('+na+'→'+nb+')');
  const e=A.ENEMY.thug;ok(A.rgPcPats(e,1).length===e.pats.length+1&&A.rgPcPats(e,3).length===e.pats.length+2,'PC판 적 기술: 1층 하나, 3층 둘 더');
  const sp=A.rgPcAmp({k:'shot',n:1,fan:0,spd:100},1);ok(sp.n===3&&sp.spd>100,'PC판 탄이 촘촘하고 빠르다');A.rgEnter(b,0,null);b.locked=false;ok((A.rgSnap(b)||{}).pc===true,'PC판도 이어 하기에 적힌다')}
+// 12/9 단계·저주·제약·무기·전용 비급·우두머리 무공
+{const cnt=(lv,meta)=>{const {W}=run(77,{rogue:'maeseolhwa',mins:.01,meta:Object.assign({heat:10},meta),rgOpt:{lv}}),R=W.run;let n=0,c=0;for(let f=1;f<=3;f++){R.floor=f;A.rgFloor(W);for(let i=0;i<R.rooms.length;i++){if(R.rooms[i].type!=='fight')continue;A.rgEnter(W,i,null);for(const w of W.map.waves)for(const q of w){n++;if(q[5])c++}}}return[n,c,R.lv]};
+ const a=cnt(0),b=cnt(10);ok(a[2]===0&&b[2]===10,'단계를 골라 나선다');ok(b[0]>a[0]*1.4,'10단계는 적이 많다 ('+a[0]+'→'+b[0]+')');ok(a[1]===0&&b[1]>b[0]*.2,'단계가 오르면 저주받은 적이 섞인다 ('+b[1]+'/'+b[0]+')');
+ const z=run(77,{rogue:'maeseolhwa',mins:.01,rgOpt:{lv:5}}).W;ok(z.run.lv===0,'안 열린 단계는 못 고른다')}
+{const {W}=run(78,{rogue:'maeseolhwa',mins:.01,meta:{heat:2},rgOpt:{lv:2,cons:['hp','nq','pick','gold']}}),R=W.run;const f=A.addFoe(W,'thug',50,50,true,1),g=(()=>{const R2=run(78,{rogue:'maeseolhwa',mins:.01}).W;return[A.addFoe(R2,'thug',50,50,true,1).max,R2.run.nqMax]})();
+ ok(Math.abs(f.max/g[0]-1.4)<.02,'제약 철갑: 적 체력 +40%');ok(Math.abs(R.nqMax/g[1]-.6)<.02,'제약 고갈: 내공 -40%');A.rgOffer(W,'room');ok(R.pick&&R.pick.opts.length===2,'제약 박복: 선택지 둘');R.pick=null;
+ const g0=R.gold;A.rgCurseFoe(W,f);ok(f.curse&&f.max>g[0]*2,'저주받은 적은 체력이 많다');A.rgCurse(W);const M=W.party[0];M.hp=10;A.healM(W,M,500,true);ok(M.hp===10,'저주 중에는 회복이 안 된다');R.curseT=0;A.healM(W,M,500,true);ok(M.hp>10,'저주가 풀리면 회복된다');
+ A.killFoe(W,f,M);ok(R.gold>g0,'저주받은 적을 잡으면 은자');
+ A.rgGain(W,'cheonggang');ok(R.wpn==='cheonggang'&&R.mod.atkB>=.2,'무기를 든다');A.rgGain(W,'bisu');ok(R.wpn==='bisu'&&!(R.mod.atkB>=.2),'무기는 한 자루');W.locked=false;ok((A.rgSnap(W)||{}).wpn==='bisu'&&A.rgSnap(W).lv===2,'무기·단계도 이어 하기에 적힌다');
+ R.cleared=9;R.bossK=1;const L=A.rgEnd(W,true);ok(L.tix>=Math.round((3+2+4)*(1+.2+.4))+5&&L.tix<=Math.round((3+2+4)*(1+.2+.4))+6&&L.heatUp===3,'단계·제약만큼 초빙패가 늘고 다음 단계가 열린다 ('+L.tix+')')}
+{const {W}=run(79,{rogue:'maeseolhwa',mins:.01}),R=W.run,own=A.rgOwnId('maeseolhwa');let seen=0,other=0;for(let i=0;i<300;i++){for(const id of A.rgRoll(W,3,{min:3})){if(id===own)seen++;else if(A.RG_PAS[id]&&A.RG_PAS[id].own)other++}}ok(seen>0&&other===0,'전용 비급은 그 인물이 일행일 때만 나온다 ('+seen+')');
+ ok(!A.rgOpen(W,'nokrim'),'우두머리 무공은 잠겨 있다');const b=R.rooms.find(r=>r.type==='boss');R.cur=b.i;A.rgEnter(W,b.i,null);W.foes.length=0;A.rgClear(W);ok(W.rgm.bk.b1&&A.rgOpen(W,'nokrim')&&R.pick.opts[0]==='nokrim','1층 우두머리를 잡으면 무공이 열리고 선택지에 나온다');ok(R.pick.opts.includes(own),'첫 우두머리는 이끄는 인물의 전용 비급을 내놓는다');ok(!A.rgLocked(W).some(id=>A.rgItem(id).lock),'우두머리 무공은 초빙에 안 나온다')}
 console.log(bad?'로그라이크 시험 실패 '+bad:'로그라이크 시험 모두 통과');process.exit(bad?1:0);

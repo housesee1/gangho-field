@@ -414,9 +414,10 @@ function drawWorld(W,dt){
       if(f.dead){cx.globalAlpha=Math.max(0,f.deadT/.45);sprite(art,dirOf(f.dx,f.dy),1,x,y,{flash:1});cx.globalAlpha=1;continue}
       if(e.boss&&f.st!=='spawn'){cx.globalAlpha=.16+Math.sin(tick*4)*.05;disc(x,y-1,e.r+9+Math.sin(tick*4)*2,f.ph?'#ff5a4a':(e.elem?ELEM[e.elem].c:'#d8dce4'));cx.globalAlpha=1}
       if(f.st==='spawn'){const q=f.t/.7;disc(x,y-4,10*(1-q)+3,'rgba(255,255,255,'+(.5*(1-q))+')');cx.globalAlpha=q}
+      if(f.curse&&f.st!=='spawn'){const pu=Math.sin(tick*7);cx.globalAlpha=.34+pu*.1;disc(x,y-1,e.r+8+pu*1.5,'#ff2020');cx.globalAlpha=1;cx.strokeStyle='rgba(255,70,70,.9)';cx.lineWidth=1;cx.beginPath();cx.arc(x,y-1,e.r+9+pu*1.5,0,6.2832);cx.stroke()}   // 저주받은 적: 붉은 기운
       shadow(x,y,e.r);
       const fr=f.mv?[0,1,2,1][Math.floor(tick*8+f.hx)%4]:1,wob=f.st==='wind'?Math.round(Math.sin(tick*40)*1):0;
-      sprite(art,dirOf(f.dx,f.dy),fr,x+wob,y,{flash:f.flash>0,z:f.z});cx.globalAlpha=1;
+      sprite(art,dirOf(f.dx,f.dy),fr,x+wob,y,{flash:f.flash>0,z:f.z});cx.globalAlpha=1;if(f.curse&&f.st!=='spawn'){cx.globalCompositeOperation='source-atop';cx.globalCompositeOperation='source-over';cx.fillStyle='rgba(255,40,40,.9)';cx.font='7px G9,monospace';cx.textAlign='center';cx.fillText('저주',x,y-e.r-22)}
       if(e.guard&&guardUp(f)){const a=Math.atan2(f.dy,f.dx),G=e.guard;cx.strokeStyle='rgba(200,214,240,.9)';cx.lineWidth=3;cx.beginPath();cx.arc(x,y-7,e.r+10,a-G.arc/2,a+G.arc/2);cx.stroke();cx.strokeStyle='rgba(120,136,170,.9)';cx.lineWidth=1;cx.beginPath();cx.arc(x,y-7,e.r+12,a-G.arc/2,a+G.arc/2);cx.stroke()}
       if(f.stunT>0){cx.fillStyle='#ffe45a';for(let i=0;i<3;i++)cx.fillRect(Math.round(x+Math.cos(tick*7+i*2.1)*7),Math.round(y-e.r*2-16+Math.sin(tick*7+i*2.1)*2),2,2)}
       {let n=0;const dot=(c)=>{cx.fillStyle='#1a1420';cx.fillRect(Math.round(x-9+n*5),Math.round(y+4),4,4);cx.fillStyle=c;cx.fillRect(Math.round(x-8+n*5),Math.round(y+5),2,2);n++};if(f.psnT>0)dot('#8fe36a');if(f.bldT>0)dot('#e04050');if(f.frzT>0||f.slowT>0)dot('#a0d8ff');if(f.ddnT>0)dot('#e0c060');if(f.lightT>0)dot('#fff3a0');if(f.unbT>0)dot('#b8d8f0');if(f.sealT>0)dot('#f08070');if(f.plum>=3)dot('#f29ab8')}
