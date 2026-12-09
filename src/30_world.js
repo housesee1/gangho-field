@@ -119,7 +119,7 @@ function addFoe(W,k,x,y,fx,lv,elite){lv=lv||1;const e=ENEMY[k],H=Math.round(e.hp
 function nearestFoe(W,x,y,r){let b=null,bd=r;for(const f of W.foes){if(f.dead||f.st==='spawn')continue;const d=hyp(f.x-x,f.y-y)-f.e.r;if(d<bd){bd=d;b=f}}return b}
 function foesIn(W,x,y,r){return W.foes.filter(f=>!f.dead&&f.st!=='spawn'&&hyp(f.x-x,f.y-y)<=r+f.e.r)}
 const dvv=(M,k)=>(M&&M.dv&&M.dv[k])||0,dvn=(M,k)=>Math.round(dvv(M,k));   // 로그라이크 인물 전용 비급: 인물 장치의 수치를 키운다(M.dv)
-function eShot(W,f,ang,spd,mul,col){if(W.run&&W.run.rogue)spd*=rgConK(W.run,'fast');W.shots.push({cur:f.curse?1:0,side:'e',x:f.x+Math.cos(ang)*(f.e.r+2),y:f.y-4+Math.sin(ang)*(f.e.r+2),vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,r:3,life:4.5,dmg:f.e.atk*f.am*mul,elem:f.e.elem,lv:f.lv,col:col||'#ffb080'})}
+function eShot(W,f,ang,spd,mul,col){if(W.run&&W.run.rogue){spd*=rgConK(W.run,'fast');if(f.curse)spd*=RG_CURSE_SHOT}W.shots.push({cur:f.curse?1:0,side:'e',x:f.x+Math.cos(ang)*(f.e.r+2),y:f.y-4+Math.sin(ang)*(f.e.r+2),vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,r:3,life:4.5,dmg:f.e.atk*f.am*mul,elem:f.e.elem,lv:f.lv,col:col||'#ffb080'})}
 function wake(W,f){if(f.aggro)return;f.aggro=true;for(const g of W.foes)if(!g.dead&&!g.aggro&&hyp(g.x-f.x,g.y-f.y)<80)g.aggro=true}
 
 /* 고유 능력이 피해에 곱하는 값 */
@@ -319,7 +319,7 @@ function stepFoe(W,f,dt){
       if(f.pat===p&&(!ok||f.t>=p.len/p.spd)){f.st='rec';f.t=0;if(!ok)W.ev.push({k:'shake',v:2})}}
     else if(p.k==='spiral'){f.se-=dt;while(f.se<=0){f.se+=p.rate;for(let i=0;i<p.arms;i++)eShot(W,f,f.sa+i/p.arms*6.2832,p.spd,p.mul,p.col);f.sa+=.34}
       if(f.t>=p.dur){f.st='rec';f.t=0}}}
-  else if(f.st==='rec'){if(!f.pat){f.st='idle';return}f.t+=dt;if(f.t>=f.pat.rec){f.st='idle';f.cd=f.pat.cd*FOE_CD*(.8+W.rng()*.4)*(f.curse?.75:1);f.pat=null}}
+  else if(f.st==='rec'){if(!f.pat){f.st='idle';return}f.t+=dt;if(f.t>=f.pat.rec){f.st='idle';f.cd=f.pat.cd*FOE_CD*(.8+W.rng()*.4)*(f.curse?RG_CURSE_CD:1);f.pat=null}}
   else if(f.st==='stag'){f.t-=dt;if(f.t<=0){f.st='idle';f.cd=Math.max(f.cd,.35)}}}
 
 /* ── 플레이어 ── */

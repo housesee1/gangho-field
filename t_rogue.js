@@ -61,7 +61,7 @@ for(const ev in A.RG_NEV)for(const i of [0,1]){const {W}=run(4,{rogue:'maeseolhw
  const sp=A.rgPcAmp({k:'shot',n:1,fan:0,spd:100},1);ok(sp.n===3&&sp.spd>100,'PC판 탄이 촘촘하고 빠르다');A.rgEnter(b,0,null);b.locked=false;ok((A.rgSnap(b)||{}).pc===true,'PC판도 이어 하기에 적힌다')}
 // 12/9 단계·저주·제약·무기·전용 비급·우두머리 무공
 {const cnt=(lv,meta)=>{const {W}=run(77,{rogue:'maeseolhwa',mins:.01,meta:Object.assign({heat:10},meta),rgOpt:{lv}}),R=W.run;let n=0,c=0;for(let f=1;f<=3;f++){R.floor=f;A.rgFloor(W);for(let i=0;i<R.rooms.length;i++){if(R.rooms[i].type!=='fight')continue;A.rgEnter(W,i,null);for(const w of W.map.waves)for(const q of w){n++;if(q[5])c++}}}return[n,c,R.lv]};
- const a=cnt(0),b=cnt(10);ok(a[2]===0&&b[2]===10,'단계를 골라 나선다');ok(b[0]>a[0]*1.4,'10단계는 적이 많다 ('+a[0]+'→'+b[0]+')');ok(a[1]===0&&b[1]>b[0]*.2,'단계가 오르면 저주받은 적이 섞인다 ('+b[1]+'/'+b[0]+')');
+ const a=cnt(0),b=cnt(10);ok(a[2]===0&&b[2]===10,'단계를 골라 나선다');ok(b[0]>a[0]*1.25,'10단계는 적이 많다 ('+a[0]+'→'+b[0]+')');ok(a[1]===0&&b[1]>b[0]*.2,'단계가 오르면 저주받은 적이 섞인다 ('+b[1]+'/'+b[0]+')');
  const z=run(77,{rogue:'maeseolhwa',mins:.01,rgOpt:{lv:5}}).W;ok(z.run.lv===0,'안 열린 단계는 못 고른다')}
 {const {W}=run(78,{rogue:'maeseolhwa',mins:.01,meta:{heat:2},rgOpt:{lv:2,cons:['hp','nq','pick','gold']}}),R=W.run;const f=A.addFoe(W,'thug',50,50,true,1),g=(()=>{const R2=run(78,{rogue:'maeseolhwa',mins:.01}).W;return[A.addFoe(R2,'thug',50,50,true,1).max,R2.run.nqMax]})();
  ok(Math.abs(f.max/g[0]-1.4)<.02,'제약 철갑: 적 체력 +40%');ok(Math.abs(R.nqMax/g[1]-.6)<.02,'제약 고갈: 내공 -40%');A.rgOffer(W,'room');ok(R.pick&&R.pick.opts.length===2,'제약 박복: 선택지 둘');R.pick=null;

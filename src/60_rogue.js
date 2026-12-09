@@ -105,7 +105,7 @@ const RG_WPN={
   cheonmado:{n:'천마도',tier:3,open:1,tags:['혈','검'],d:'공격 +20% · 체력이 낮을수록 피해가 오른다(최대 +40%)',m:{atk:.2,lowHp:.4}},
   taeguk:{n:'태극검',tier:3,open:1,tags:['검','기공'],d:'기본 공격 +25% · 최대 내공 +40 · 방을 깰 때 내공 +8',m:{atkB:.25,nq:40,roomNq:8}}};
 /* 난이도 단계(0~10): 끝까지 깨면 다음 단계가 열린다. 단계마다 적 +8%, 저주받은 적 +5%(최대 40%), 초빙패 +10% */
-const RG_LV_MAX=10,RG_LV_MORE=.08,RG_LV_CURSE=.05,RG_LV_TIX=.1,RG_BASE_CUT=.2,RG_CURSE_T=5,RG_CURSE_HP=1.6,RG_CURSE_ATK=1.3,RG_CURSE_SPD=1.25,RG_CURSE_TIX=.2;
+const RG_LV_MAX=10,RG_LV_MORE=.04,RG_LV_CURSE=.05,RG_LV_TIX=.1,RG_BASE_CUT=.2,RG_CURSE_T=5,RG_CURSE_HP=2,RG_CURSE_ATK=2,RG_CURSE_SPD=1.35,RG_CURSE_CD=.6,RG_CURSE_SHOT=1.3,RG_CURSE_TIX=.2;
 /* 제약: 나설 때 켠다. 하나에 초빙패 +10% */
 const RG_CONS={hp:{n:'철갑',d:'적 체력 +40%',v:1.4},atk:{n:'흉폭',d:'적 공격 +30%',v:1.3},fast:{n:'질풍',d:'적의 탄이 25% 빠르다',v:1.25},pick:{n:'박복',d:'고를 때 선택지가 하나 적다'},nq:{n:'고갈',d:'최대 내공 -40%',v:.6},heal:{n:'무휴',d:'쉼터와 층 사이 회복이 절반',v:.5},gold:{n:'빈손',d:'은자를 40% 덜 번다',v:.6}},RG_CON_TIX=.1;
 const rgCon=(R,k)=>!!(R&&R.cons&&R.cons.includes(k)),rgConK=(R,k)=>rgCon(R,k)?RG_CONS[k].v:1;
