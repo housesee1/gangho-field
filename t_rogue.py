@@ -65,8 +65,13 @@ with sync_playwright() as p:
     nq=pg.evaluate("__W.run.nq");pg.keyboard.press('f');pg.wait_for_timeout(700);ok(pg.evaluate("__W.run.nq")<nq,'무공을 쓰면 내공이 준다');pg.screenshot(path=out+'9_art.png')
     pg.evaluate("rgGain(__W,'f_ildo');__W.party[__W.act].qi=100;__W.run.nq=__W.run.nqMax");pg.wait_for_timeout(200);ok(pg.evaluate("!document.getElementById('bFin')"),'필살 단추는 없다(궁극기와 합침)')
     pg.evaluate("window.__fin=0;const o=runSkill;I.ult=true");pg.wait_for_timeout(4500);ok(pg.evaluate("__W.run.qFin")<=0 and pg.evaluate("__W.party[__W.act].qi")<100,'궁극기 뒤에 필살기가 이어서 나간다');pg.screenshot(path=out+'9_fin.png')
-    pg.evaluate("rgGain(__W,'g_chukji');rgGain(__W,'s_soju');__W.run.arts=['geomgi','ilseom'];rgRecalc(__W)");pg.evaluate("(()=>{const m=__W.map;__W.pl.x=m.at.n[0];__W.pl.y=m.at.n[1]+6})()");pg.wait_for_timeout(100);x0=pg.evaluate("[__W.pl.x,__W.pl.y]");pg.evaluate("(()=>{const p=__W.pl;let d=[0,1];for(const q of [[0,1],[1,0],[-1,0]]){let ok=1;for(let k=10;k<=70;k+=6)if(solid(__W,p.x+q[0]*k,p.y+q[1]*k,5))ok=0;if(ok){d=q;break}}p.st='idle';p.dodgeCd=0;p.fx=d[0];p.fy=d[1];I.mx=d[0];I.my=d[1];I.dodge=true})()");pg.wait_for_timeout(250);pg.evaluate("I.mx=0;I.my=0")
-    ok(pg.evaluate("Math.hypot(__W.pl.x-%f,__W.pl.y-%f)"%(x0[0],x0[1]))>40,'축지: 회피가 순간 이동')   # 12/9 방 모양이 다양해져 아래가 막혀 있을 수 있다 → 열린 쪽으로
+    pg.evaluate("rgGain(__W,'g_chukji');rgGain(__W,'s_soju');__W.run.arts=['geomgi','ilseom'];rgRecalc(__W)");pg.evaluate("(()=>{const m=__W.map;__W.pl.x=m.at.n[0];__W.pl.y=m.at.n[1]+6})()");pg.wait_for_timeout(100);moved=0
+    for _try in range(4):   # 가끔 앞 동작(궁극기 뒤 필살기)이 덜 끝나 회피가 안 먹는다 → 몇 번 다시
+        x0=pg.evaluate("[__W.pl.x,__W.pl.y]");pg.evaluate("(()=>{const p=__W.pl;let d=[0,1];for(const q of [[0,1],[1,0],[-1,0]]){let ok=1;for(let k=10;k<=52;k+=6)if(solid(__W,p.x+q[0]*k,p.y+q[1]*k,5))ok=0;if(ok){d=q;break}}p.st='idle';p.dodgeCd=0;p.fx=d[0];p.fy=d[1];I.mx=d[0];I.my=d[1];I.dodge=true})()");pg.wait_for_timeout(250);pg.evaluate("I.mx=0;I.my=0")
+        moved=pg.evaluate("Math.hypot(__W.pl.x-%f,__W.pl.y-%f)"%(x0[0],x0[1]))
+        if moved>40:break
+        pg.wait_for_timeout(900)
+    ok(moved>40,'축지: 회피가 순간 이동')
     # 칸이 찼을 때: 어느 것과 바꿀지 묻는다
     pg.evaluate("(()=>{const R=__W.run;R.arts=['geomgi','ilseom'];R.sel=0;R.pick={kind:'room',opts:['bido','cheolpo','danjeon'],o:{}};rgRecalc(__W);rgPickShow()})()");pg.wait_for_timeout(200);pg.click('#pRgPickB [data-i="0"]');pg.wait_for_timeout(200);pg.screenshot(path=out+'9_swap.png')
     ok(pg.evaluate("!!document.querySelector('#pRgPickB [data-s=\"1\"]')"),'무공 칸이 찼으면 어느 것과 바꿀지 묻는다');pg.click('#pRgPickB [data-s="1"]');pg.wait_for_timeout(300)

@@ -173,19 +173,34 @@ Object.assign(RG_UP,{art:{n:'비전',d:'흔한 무공 하나를 들고 시작한
 const rgUpCost=(k,l)=>(RG_UP[k].c||RG_UP_COST)[l];
 /* 선택권: 인물 조각 RG_PICK_N개마다 한 장. 고른 ★5를 받는다(가졌으면 돌파, 다 찼으면 심득) */
 function rgPickChar(W,id){const G=W.rgm;if(W.run||!(G.pick>0)||!rgPlayable(id))return null;G.pick--;const o=W.own[id];let r;if(!o){W.own[id]=mkMember(id);r={t:'char',id,star:5,res:'new'}}else if(o.brk<BRK_MAX){o.brk++;refit(o);r={t:'char',id,star:5,res:'brk',brk:o.brk}}else{G.ins+=RG_DUP_INS;r={t:'char',id,star:5,res:'ins',n:RG_DUP_INS}}W.ev.push({k:'save'});return r}
-const RG_OWN_SECT={hua:[{atkB:.25},'기본 공격 +25%'],jong:[{crit:.12,cdm:.2},'치명 +12% · 치명 피해 +20%'],wudang:[{dr:.12},'받는 피해 -12%'],shaolin:[{vsStun:.4,def:10},'기절한 적에게 +40% · 방어 +10'],emei:[{hp:.15,roomHeal:.04},'체력 +15% · 방을 깰 때 4% 회복'],
-  kunlun:[{spd:.12,dgCd:.85},'이동 +12% · 회피 재사용 -15%'],cheongseong:[{cdK:.82},'기술 재사용 -18%'],jeomchang:[{first:.5},'처음 때리는 적에게 +50%'],gongdong:[{boss:.25},'우두머리에게 +25%'],demon:[{lowHp:.4},'체력이 낮을수록 피해가 오른다(최대 +40%)'],
-  blood:[{vsBleed:.3,ls:.02},'출혈 중인 적에게 +30% · 입힌 피해의 2% 회복'],sado:[{afterDodge:.3},'회피한 뒤 2초 동안 +30%'],ice:[{vsCold:.3,slowHit:.2},'느려지거나 언 적에게 +30% · 때릴 때 20%로 느려지게'],beggar:[{killNq:5,gold:.3},'적을 쓰러뜨리면 내공 +5 · 은자 +30%'],tang:[{vsPsn:.3,psnHit:.25},'중독된 적에게 +30% · 때릴 때 25%로 중독']};
-const RG_OWN_GEN=[[{skB:.3},'기술 피해 +30%','진전'],[{ultB:.35,qi:.2},'궁극기 피해 +35% · 궁극기 기 +20%','비전'],[{atk:.12,artB:.25},'공격 +12% · 주운 무공 피해 +25%','심결']];
-const rgOwnId=id=>'c_'+id;
-/* 12/9 사용자: "가지고 시작하는 걸로 하고 돌파함에 따라서 3성 5성 10성 12성 대성" → 전용 비급은 그 인물이 들고 시작하고(동료도 합류할 때 들고 온다), 돌파 0~5에 따라 성취가 오른다 */
-const RG_OWN_STAR=[3,5,7,9,10,12],RG_OWN_K=[.5,.65,.8,.95,1.1,1.4];
-const RG_OWN_L={atkB:['기본 공격 +',1],crit:['치명 +',1],cdm:['치명 피해 +',1],dr:['받는 피해 -',1],vsStun:['기절한 적에게 +',1],def:['방어 +',0],hp:['체력 +',1],roomHeal:['방을 깰 때 회복 ',1],spd:['이동 +',1],dgCd:['회피 재사용 -',2],cdK:['기술 재사용 -',2],first:['처음 때리는 적에게 +',1],boss:['우두머리에게 +',1],lowHp:['체력이 낮을수록 피해 최대 +',1],vsBleed:['출혈 중인 적에게 +',1],ls:['입힌 피해 회복 ',1],afterDodge:['회피 뒤 2초 동안 +',1],vsCold:['느려지거나 언 적에게 +',1],slowHit:['때릴 때 느려지게 ',1],killNq:['적을 쓰러뜨리면 내공 +',0],gold:['은자 +',1],vsPsn:['중독된 적에게 +',1],psnHit:['때릴 때 중독 ',1],skB:['기술 피해 +',1],ultB:['궁극기 피해 +',1],qi:['궁극기 기 +',1],atk:['공격 +',1],artB:['주운 무공 피해 +',1]};
+/* ── 인물 전용 비급(12/9 사용자: "그 특색에 따라서 강해지는 게 맞다 · 아 이 캐릭은 이런 게 강하구나 티 나게") ──
+   그 인물에게만 걸린다(rgStats). pv = 그 인물의 고유 능력 값을 키우는 정도(대성 전 기준, 성취 배율 RG_OWN_K를 곱한다), 나머지는 그 인물의 기술·궁극기·기본 공격 등.
+   들고 시작하고(동료도 들고 온다), 돌파 0~5에 따라 3·5·7·9·10·12성(대성) */
+const RG_OWN={
+  maeseolhwa:['이십사수매화검보',{pv:1,ultB:.5,qi:.2}],jong5:['종남 일점홍결',{pv:1,crit:.1,skB:.3}],wudang5:['태극 유운결',{pv:1,cdK:.75,dr:.1}],shaolin5:['나한 항마공',{pv:1,skB:.4,hp:.15}],jeonghye:['금정 불광경',{ultB:.3,qi:.35,hp:.2,cdK:.8}],
+  kunlun5:['운룡 잔영보',{skB:.6,spd:.1,atkB:.15}],cheongseong5:['청풍 쾌검결',{pv:1.2,atkB:.25,qi:.25}],jeomchang5:['사일 검인결',{pv:1,cdK:.75,skB:.2}],gongdong5:['칠상 파쇄결',{pv:.8,skB:.3,hp:.1}],heukryeon:['천마 흡성대법',{pv:1.4,ultB:.3,qi:.3}],
+  blood5:['혈마 광혈공',{pv:1.2,ls:.04,atk:.15}],sado5:['암영 배후술',{pv:1,skB:.4,crit:.1}],ice5:['빙백 빙심결',{pv:1,ultB:.3,cdK:.75}],beggar5:['타구 난전결',{pv:1.2,dr:.12,ultB:.3}],tang5:['만독 연독경',{pv:.4,dot:.4,cdK:.75}],
+  jinmugyeol:['낙화 만개결',{pv:1,ultB:.5}],yukchuyeong:['원시 추성결',{pv:1,crit:.12,skB:.3}],baegunha:['양의 포진도',{pv:1,cdK:.7,dr:.1}],seokyeon:['불괴 금강공',{pv:1,hp:.25,dr:.12}],neungun:['표설 연환장',{pv:1.2,ultB:.4,qi:.2}],
+  noeso:['구천 뇌정결',{pv:1,cdm:.4,skB:.25}],jugyeong:['엽하 그늘보',{pv:1,skB:.4,spd:.1}],yeomha:['낙일 잔불결',{pv:1,dot:.5,ultB:.3}],cheolyeonhwa:['붕산 축경결',{pv:1,skB:.5,hp:.1}],samuheun:['마군 광전결',{pv:1.2,ls:.04,ultB:.3}],
+  baeksaui:['환혈 의경',{pv:1.5,hp:.2,cdK:.75}],cheonmyeonho:['천면 기습술',{pv:1,ultB:.5,crit:.1}],hanwol:['만년 빙갑공',{pv:.6,hp:.2,skB:.3}],nosam:['취권 취보결',{pv:1,cdK:.75,atkB:.2}],dangsoroe:['벽력 연쇄뢰',{pv:1,skB:.4,cdK:.8}],
+  seodohwa:['도화 낙영결',{pv:1,skB:.4,spd:.1}],wicheongrang:['추성 일관결',{pv:1,atkB:.25,crit:.1}],yusoyo:['혼원 면장공',{pv:.6,skB:.3,hp:.2}],bangsohong:['나한 연환각',{pv:1,cdK:.75,atkB:.2}],myoeum:['범음 해조경',{pv:1,qi:.4,ultB:.2}],
+  biyeon:['천리 질주보',{pv:.6,spd:.12,skB:.4}],sodam:['세우 난도결',{pv:1.2,atkB:.25,crit:.1}],danchaeun:['사일 귀골결',{pv:1,crit:.12,skB:.3}],gwakdan:['천단 담금질',{pv:.8,skB:.4,atk:.1}],mukran:['묵영 시립결',{pv:1.2,cdK:.7,ultB:.4}],
+  hongra:['혈릉 혈무결',{pv:1,dot:.4,skB:.3}],jeoneunja:['삼육 판돈결',{pv:1,skB:.4,crit:.1}],donga:['북명 오한결',{pv:1,hp:.15,ultB:.4}],churyeong:['타구 떼창결',{pv:1.2,skB:.4,dr:.1}],dangsua:['만천 자수결',{pv:1,dot:.4,cdK:.75}]};
+const rgOwnId=id=>'c_'+id,RG_OWN_STAR=[3,5,7,9,10,12],RG_OWN_K=[.5,.65,.8,.95,1.1,1.4];
+for(const id in RG_OWN)if(CHARS[id])RG_PAS[rgOwnId(id)]={n:RG_OWN[id][0],tier:3,own:id,tags:[],d:CHARS[id].n+' 전용',m:{},om:RG_OWN[id][1]};
 const rgOwnBrk=(W,cid)=>{const R=W&&W.run,o=W&&(W.own[cid]||R&&R.own0&&R.own0[cid]);return clamp(o&&o.brk||0,0,5)};
-function rgOwnM(W,id){const A=RG_PAS[id],k=RG_OWN_K[rgOwnBrk(W,A.own)],m={};for(const q in A.m)m[q]=q in RG_MULK?1-(1-A.m[q])*k:A.m[q]*k;return m}
-function rgOwnD(W,id){const m=rgOwnM(W,id),out=[];for(const q in m){const L=RG_OWN_L[q];if(!L)continue;out.push(L[0]+(L[1]===1?Math.round(m[q]*100)+'%':L[1]===2?Math.round((1-m[q])*100)+'%':Math.round(m[q])))}return out.join(' · ')}
+function rgOwnMB(id,brk){const A=RG_PAS[id],k=RG_OWN_K[clamp(brk||0,0,5)],m={};for(const q in A.om)m[q]=q==='cdK'?1-(1-A.om[q])*k:A.om[q]*k;return m}
+const rgOwnM=(W,id)=>rgOwnMB(id,rgOwnBrk(W,RG_PAS[id].own));
+function rgOwnD(W,id){const C=CHARS[RG_PAS[id].own],m=rgOwnM(W,id),pc=v=>Math.round(v*100)+'%',o=[];
+  if(m.pv)o.push('고유 「'+C.pas.n+'」 효과 +'+pc(m.pv));if(m.skB)o.push('「'+C.sk.n+'」 피해 +'+pc(m.skB));if(m.cdK)o.push('「'+C.sk.n+'」 재사용 -'+pc(1-m.cdK));if(m.ultB)o.push('「'+C.ult.n+'」 피해 +'+pc(m.ultB));if(m.qi)o.push('궁극기 기 +'+pc(m.qi));
+  if(m.atkB)o.push('기본 공격 +'+pc(m.atkB));if(m.atk)o.push('공격 +'+pc(m.atk));if(m.crit)o.push('치명 +'+pc(m.crit));if(m.cdm)o.push('치명 피해 +'+pc(m.cdm));if(m.dot)o.push('독·출혈·화상 피해 +'+pc(m.dot));if(m.ls)o.push('입힌 피해의 '+pc(m.ls)+' 회복');if(m.hp)o.push('체력 +'+pc(m.hp));if(m.dr)o.push('받는 피해 -'+pc(m.dr));if(m.spd)o.push('이동 +'+pc(m.spd));
+  return o.join(' · ')+' — '+C.n+'에게만 걸린다'}
 const rgOwnName=(W,id)=>{const b=rgOwnBrk(W,RG_PAS[id].own);return RG_PAS[id].n+' '+RG_OWN_STAR[b]+'성'+(b>=5?' 대성':'')};
-{const five=CHAR_IDS.filter(id=>CHARS[id].star===5),seen={};for(const id of five){const C=CHARS[id],g=seen[C.sk0]=(seen[C.sk0]||0)+1,S=RG_OWN_SECT[C.sk0],G=RG_OWN_GEN[Math.min(2,g-1)];if(!S)continue;RG_PAS[rgOwnId(id)]={n:C.n+' '+G[2],tier:3,own:id,tags:[],d:S[1]+' · '+G[1]+' — '+C.n+' 전용',m:Object.assign({},S[0],G[0])}}}
+/* 그 인물의 능력치에 전용 비급을 건다(rgStats 끝에서) */
+function rgOwnApply(M){const R=M.rg,id=rgOwnId(M.id);if(!R||!R.pas||!R.pas.includes(id)||!RG_PAS[id])return;const m=rgOwnMB(id,M.brk),F=M.fx,B=M.bk;
+  if(m.pv)M.pv*=1+m.pv;if(m.hp){const o=M.max;M.max=Math.round(M.max*(1+m.hp))}if(m.atk)M.atk*=1+m.atk;if(m.spd)M.spd*=1+m.spd;
+  F.crit+=m.crit||0;F.cd+=m.cdm||0;F.dr=Math.min(.6,F.dr+(m.dr||0));F.atkB+=m.atkB||0;F.skB+=m.skB||0;F.ultB+=m.ultB||0;F.dotB=(F.dotB||0)+(m.dot||0);
+  B.qi=(B.qi||0)+(m.qi||0);if(m.cdK)B.cd=(B.cd||1)*m.cdK;B.ls=(B.ls||0)+(m.ls||0)}
 const rgItem=id=>RG_PAS[id]||RG_ART[id]||RG_GG[id]||RG_SIM[id]||RG_FIN[id]||RG_WPN[id],rgIsArt=id=>!!RG_ART[id],rgKind=id=>RG_ART[id]?'art':RG_GG[id]?'gg':RG_SIM[id]?'sim':RG_FIN[id]?'fin':RG_WPN[id]?'wpn':'pas';
 const RG_ALL=()=>Object.keys(RG_ART).concat(Object.keys(RG_PAS),Object.keys(RG_GG),Object.keys(RG_SIM),Object.keys(RG_FIN),Object.keys(RG_WPN)),RG_KN={art:'쓰는 무공',pas:'비급',gg:'경공',sim:'심법',fin:'필살기',wpn:'무기'},RG_FG=100;
 function rgMeta(W,sv){W.rgm=Object.assign({best:0,runs:0,wins:0,ins:0,seen:{},first:{},unl:{},bk:{},heat:0},sv);if(!W.rgm.bk)W.rgm.bk={};W.rgm.up=Object.assign({hp:0,gold:0,nq:0,reroll:0,art:0,shop:0,rest:0,pick:0,heal:0},sv&&sv.up);rgFix(W);return W.rgm}
@@ -343,7 +358,7 @@ const rgHeld=R=>R.pas.concat(R.arts,R.gg,[R.sim,R.fin,R.wpn].filter(Boolean));
 const rgFull=(R,id)=>{const k=rgKind(id);return k==='art'?(R.arts.length>=RG_SLOT?R.arts:null):k==='gg'?(R.gg.length>=RG_GSLOT?R.gg:null):k==='sim'?(R.sim?[R.sim]:null):k==='fin'?(R.fin?[R.fin]:null):k==='wpn'?(R.wpn?[R.wpn]:null):null};
 function rgTags(R){const t={};for(const id of rgHeld(R))for(const g of rgItem(id).tags)t[g]=(t[g]||0)+1;return t}
 function rgRecalc(W){const R=W.run,m={},add=o=>{for(const k in o){if(k in RG_MULK)m[k]=(m[k]==null?1:m[k])*o[k];else m[k]=(m[k]||0)+o[k]}};
-  for(const id of R.pas)add(RG_PAS[id].own?rgOwnM(W,id):RG_PAS[id].m);for(const b of R.boons)add(b);for(const g of R.gg)add(RG_GG[g].m);if(R.sim)add(RG_SIM[R.sim].m);if(R.wpn)add(RG_WPN[R.wpn].m);const T=R.tags=rgTags(R);R.syn=[];for(const g in T)for(const s of RG_SYN[g]||[])if(T[g]>=s[0]){add(s[2]);R.syn.push(g+' '+s[0])}
+  for(const id of R.pas)add(RG_PAS[id].m);for(const b of R.boons)add(b);for(const g of R.gg)add(RG_GG[g].m);if(R.sim)add(RG_SIM[R.sim].m);if(R.wpn)add(RG_WPN[R.wpn].m);const T=R.tags=rgTags(R);R.syn=[];for(const g in T)for(const s of RG_SYN[g]||[])if(T[g]>=s[0]){add(s[2]);R.syn.push(g+' '+s[0])}
   const held=rgHeld(R),has=id=>held.includes(id);R.combos=[];for(const c of RG_COMBO)if(has(c[0])&&has(c[1])){add(c[4]);R.combos.push(c[2])}
   R.csyn=[];for(const e of RG_CSYN)if(has(e[1])&&R.ids.some(id=>rgCsynOn(CHARS[id],e))){add(e[4]);R.csyn.push(e[2])}
   for(const k in RG_MULK)if(m[k]==null)m[k]=1;R.mod=m;const lead=W.party[0]||{c:CHARS[R.ids[0]]};R.nqMax=Math.round((rgNq0(lead.c)+(m.nq||0)+10*(W.rgm.up.nq||0))*(m.nqK||1)*rgConK(R,'nq'));R.nq=Math.min(R.nq==null?R.nqMax:R.nq,R.nqMax);
@@ -351,7 +366,7 @@ function rgRecalc(W){const R=W.run,m={},add=o=>{for(const k in o){if(k in RG_MUL
 function rgStats(M){const R=M.rg,c=M.c,m=R.mod||{},k=1+.08*(M.lv-1),S=RG_STAR[c.star]||1;
   M.max=Math.round(c.hp*S*k*(1+.02*M.brk)*(1+(m.hp||0)+.04*(R.up.hp||0))*(1+(M.tpHp||0)));M.atk=c.atk*S*k*(1+(m.atk||0));M.def=c.def+2*(M.lv-1)+(m.def||0);M.dmB=1+RG_BRK*M.brk;M.spd=c.spd*(1+(m.spd||0));
   M.fx={crit:m.crit||0,cd:m.cdm||0,dr:Math.min(.5,m.dr||0),atkB:m.atkB||0,skB:m.skB||0,ultB:m.ultB||0};
-  const B=M.bk;B.qi=(B.qi||0)+(m.qi||0);B.cd=(B.cd||1)*(m.cdK||1);B.ls=(B.ls||0)+(m.ls||0)}
+  const B=M.bk;B.qi=(B.qi||0)+(m.qi||0);B.cd=(B.cd||1)*(m.cdK||1);B.ls=(B.ls||0)+(m.ls||0);rgOwnApply(M)}
 function rgMember(W,id,lv){const R=W.run,own=R.own0[id],M=mkMember(id,{lv:lv||1,brk:own?own.brk:0});M.rg=R;calcStats(M);M.hp=M.max;return M}
 function rgTeam(W){const R=W.run;W.team=R.ids.slice();W.party=R.ids.map(id=>W.own[id]);applyBonds(W);if(W.act>=W.party.length||W.party[W.act].dead)W.act=Math.max(0,W.party.findIndex(m=>!m.dead));W.ev.push({k:'team'})}
 const rgCost=(W,A)=>Math.max(1,Math.round(A.cost*(W.run.mod.costK||1)*(A.el===W.party[W.act].c.elem?.7:1)));
