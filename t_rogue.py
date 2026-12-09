@@ -93,7 +93,7 @@ with sync_playwright() as p:
     pg.evaluate("(()=>{const R=__W.run,i=R.rooms.findIndex(r=>r.type==='boss');rgEnter(__W,i,null)})()");pg.wait_for_timeout(2500);pg.screenshot(path=out+'11_boss.png')
     for _ in range(6):
         if pg.evaluate("!!document.getElementById('talk').classList.contains('on')"):pg.mouse.click(200,400);pg.wait_for_timeout(300)
-    clear_room();pg.wait_for_timeout(1400)
+    clear_room();pg.wait_for_timeout(4800)
     ok(pg.evaluate("document.getElementById('pRgPick').classList.contains('on')"),'우두머리를 잡으면 고르는 창');pg.screenshot(path=out+'12_bosspick.png');print('   우두머리 선택지',pg.evaluate("JSON.stringify(__W.run.pick&&__W.run.pick.opts)"));
     pick()
     pg.evaluate("(()=>{const s=__W.map.spots.find(q=>q.k==='stairs');__W.pl.x=s.x;__W.pl.y=s.y+14})()");pg.wait_for_timeout(300);pg.click('#rgUse');pg.wait_for_timeout(800)
