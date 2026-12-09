@@ -325,7 +325,7 @@ const RG_SHAPE={hall:[15,22],square:[15,16],wide:[21,16],big:[19,24],small:[13,1
 const RG_SHAPE_PC={hall:[31,17],square:[25,17],wide:[33,19],big:[35,21],small:[19,13]},RG_PC_MORE=.5,RG_PC_BURST=.35,RG_PC_ATK=1.2;
 const RG_PC_MELEE=[{k:'slam',w:.7,r:36,mul:1.1,rec:.6,cd:2.2,ring:8,rspd:84,col:'#ff9a6a'},{k:'arc',w:.45,r:32,a:2.2,mul:1,rec:.4,cd:1.8,fanN:5,fanSpd:105,col:'#ffb070',reps:2,w2:.3}];
 const RG_PC_RANGED=[{k:'spiral',w:.5,dur:1.6,arms:2,rate:.1,spd:86,mul:.7,rec:.7,cd:2.6,col:'#ffd06a'},{k:'ring',w:.55,n:14,spd:80,mul:.7,rec:.5,cd:2.2,col:'#c8a0ff'}];
-function rgPcPats(e,floor){if(e.boss)return[];const far=(e.range||0)>=60||e.keep,A=far?RG_PC_RANGED:RG_PC_MELEE,B=far?RG_PC_MELEE:RG_PC_RANGED,out=[A[(e.hp|0)%A.length]];if(floor>=3)out.push(far?A[((e.hp|0)+1)%A.length]:B[(e.hp|0)%B.length]);return e.pats.concat(out)}
+function rgPcPats(e,floor){if(e.boss)return null;const far=(e.range||0)>=60||e.keep,A=far?RG_PC_RANGED:RG_PC_MELEE,B=far?RG_PC_MELEE:RG_PC_RANGED,out=[A[(e.hp|0)%A.length]];if(floor>=3)out.push(far?A[((e.hp|0)+1)%A.length]:B[(e.hp|0)%B.length]);return e.pats.concat(out)}
 /* 12/9 "와이드가 너무 좁다": PC판 방은 판을 시작할 때의 화면 크기(R.pcSz, 게임 화소)에 맞춰 짓는다 → 어느 모니터에서나 가로를 꽉 채운다 */
 function rgPcShape(R){const z=R.pcSz;if(!z)return RG_SHAPE_PC;const S=clamp(Math.floor(z[0]/TS),25,64),H=clamp(Math.floor((z[1]-22)/TS),13,34);
   return{big:[S,H],wide:[S,Math.max(13,H-2)],hall:[Math.max(25,S-4),H],square:[Math.max(23,Math.round(S*.78)),Math.max(13,H-2)],small:[Math.max(19,Math.round(S*.55)),Math.max(13,Math.round(H*.75))]}}
@@ -708,4 +708,12 @@ function rgPath(W,gx,gy){const m=W.map,p=W.pl,w=m.w,h=m.h,cl=(v,n)=>Math.max(0,M
   const blk=k=>{const t=m.gt[k];return t===6||t===3},prev=new Int32Array(w*h).fill(-1),q=[ty*w+tx];prev[q[0]]=q[0];
   for(let i=0;i<q.length;i++){const c=q[i],x=c%w,y=(c/w)|0;if(x===sx&&y===sy)break;for(const e of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+e[0],ny=y+e[1];if(nx<0||ny<0||nx>=w||ny>=h)continue;const k=ny*w+nx;if(prev[k]>=0||blk(k))continue;prev[k]=c;q.push(k)}}
   const n=prev[sy*w+sx];if(n<0)return[gx,gy];return n===ty*w+tx?[gx,gy]:[(n%w)*TS+8,((n/w)|0)*TS+8]}
+/* 12/9 사용자: "사범이랑 보스가 고장" → 벽·엄폐물 너머에 있으면 곧장 다가오다 벽에 막혀 서 있었다. 내 자리에서 퍼지는 거리 지도(0.25초마다)를 따라 돌아서 온다 */
+function rgFlow(W){const m=W.map,p=W.pl,w=m.w,h=m.h,pk=Math.floor(p.y/TS)*w+Math.floor(p.x/TS);if(W.flow&&W.flow.m===m&&(W.flow.k===pk||W.flow.t>W.t))return W.flow.d;
+  const d=new Int16Array(w*h).fill(-1),q=[pk];if(pk>=0&&pk<w*h)d[pk]=0;for(let i=0;i<q.length;i++){const c=q[i],x=c%w,y=(c/w)|0;for(const e of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+e[0],ny=y+e[1];if(nx<0||ny<0||nx>=w||ny>=h)continue;const k=ny*w+nx,t=m.gt[k];if(d[k]>=0||t===6||t===3)continue;d[k]=d[c]+1;q.push(k)}}
+  W.flow={m,k:pk,t:W.t+.25,d};return d}
+function rgSteer(W,f){const p=W.pl,dx=p.x-f.x,dy=p.y-f.y,L=hyp(dx,dy)||1,r=f.e.r||8;let clear=true;for(let s=10;s<L;s+=10){if(solid(W,f.x+dx/L*s,f.y+dy/L*s,Math.min(r,6))){clear=false;break}}if(clear)return null;
+  const m=W.map,w=m.w,D=rgFlow(W),fx=Math.floor(f.x/TS),fy=Math.floor(f.y/TS);let best=null,bv=D[fy*w+fx]>=0?D[fy*w+fx]:1e9;
+  for(const e of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const nx=fx+e[0],ny=fy+e[1];if(nx<0||ny<0||nx>=w||ny>=m.h)continue;const v=D[ny*w+nx];if(v<0)continue;if(e[0]&&e[1]&&(D[fy*w+nx]<0||D[ny*w+fx]<0))continue;if(v<bv){bv=v;best=[nx*TS+8,ny*TS+8]}}
+  if(!best)return null;const ux=best[0]-f.x,uy=best[1]-f.y,ul=hyp(ux,uy)||1;return[ux/ul,uy/ul]}
 const rgMemberT=rgMember,rgTeamT=rgTeam;

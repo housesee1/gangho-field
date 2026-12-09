@@ -527,3 +527,5 @@
 - 12/9 (18:40) 저주 씻기: 사용자 "A만" → 쉼터에서 하나만 골라 버림(rgRest 'purge:<id>', 쉼터당 한 번). 세트 반지는 사용자 답 기다리는 중.
 
 - 12/9 (19:00) **세트 반지**: RG_RSET(cp 청풍·cb 철벽·gg 기공·hw 혈월=저주) + RG_PAS r_*(12개, set 필드, 패시브 칸). rgOpen은 set·cur 늘 열림. rgRoll: set 반지는 2층부터, 지닌 세트는 가중치 2배. rgRecalc R.sets(셋이면 RG_RSET.m 더함). 효과: setCp(30_world 간발 시 R.jsT=W.t+2 → rgMul), setCb(rgEnter 안 깬 방 들어설 때 보호막), setGg(rgCast 뒤 R.artN=3 → 공격 시작 때 p.dbl → rgMul src 'atk' ×2), justW(회피 무적 +.14), hw는 lowHp:1 기존 장치. 시험 '세트 반지' 블록.
+
+- 12/9 (19:20) 고장 고침: ① rgPcPats가 우두머리(boss:1, 사범 포함)에 빈 배열 []을 돌려줘 startPat의 `pc&&f.pcP||f.e.pats`가 [] → PC판 사범·우두머리가 기술 0개로 서 있었다(9f5dd89부터). null로 고침. ② 로그라이크 방에서 적이 플레이어와 사이에 벽이 있으면 rgSteer(rgFlow 거리 지도, 0.25초마다)를 따라 돌아온다(30_world idle 이동). 시험 추가.

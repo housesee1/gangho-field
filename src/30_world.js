@@ -307,7 +307,7 @@ function stepFoe(W,f,dt){
   if(rgx&&f.st!=='act'){let sx=0,sy=0;for(const g of W.foes){if(g===f||g.dead||g.e.boss)continue;const ex=f.x-g.x,ey=f.y-g.y,q=ex*ex+ey*ey;if(q>0&&q<676){const l=Math.sqrt(q);sx+=ex/l*(26-l)/26;sy+=ey/l*(26-l)/26}}if(sx||sy)moveEnt(W,f,sx*55*dt,sy*55*dt,e.r)}   // 12/9 로그라이크: 적끼리 붙지 않게 서로 민다
   if(f.st==='idle'){
     f.cd-=dt*(f.ph?1.5:1);f.dx=dx/d;f.dy=dy/d;
-    if(d>e.range){let ux=f.dx,uy=f.dy;if(rgx){if(f.fa==null)f.fa=(hash(f.hx|0,f.hy|0,5)-.5)*1.8;const a=f.fa*Math.min(1,Math.max(0,(d-34)/110)),ca=Math.cos(a),sa=Math.sin(a);ux=f.dx*ca-f.dy*sa;uy=f.dx*sa+f.dy*ca}   // 로그라이크: 저마다 다른 쪽으로 돌아 들어온다(에워싸기)
+    if(d>e.range){let ux=f.dx,uy=f.dy;const st=W.run&&W.run.rogue&&W.map.room?rgSteer(W,f):null;if(st){ux=st[0];uy=st[1]}else if(rgx){if(f.fa==null)f.fa=(hash(f.hx|0,f.hy|0,5)-.5)*1.8;const a=f.fa*Math.min(1,Math.max(0,(d-34)/110)),ca=Math.cos(a),sa=Math.sin(a);ux=f.dx*ca-f.dy*sa;uy=f.dx*sa+f.dy*ca}   // 로그라이크: 저마다 다른 쪽으로 돌아 들어온다(에워싸기)
       moveEnt(W,f,ux*sp*dt,uy*sp*dt,e.r);f.mv=true}
     else if(e.keep&&d<e.keep){moveEnt(W,f,-f.dx*sp*.8*dt,-f.dy*sp*.8*dt,e.r);f.mv=true}
     else if(e.keep){const s=Math.floor(f.hx+f.hy)%2?1:-1;moveEnt(W,f,-f.dy*s*sp*.4*dt,f.dx*s*sp*.4*dt,e.r);f.mv=true}

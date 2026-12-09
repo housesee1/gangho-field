@@ -124,4 +124,9 @@ for(const ev in A.RG_NEV)for(const i of [0,1]){const {W}=run(4,{rogue:'maeseolhw
  const f={e:{boss:0},x:0,y:0};W.pl.dbl=1;const kd=A.rgMul(W,W.party[0],f,{},'atk');W.pl.dbl=0;const k0=A.rgMul(W,W.party[0],f,{},'atk');ok(Math.abs(kd/k0-2)<1e-9,'기공: 강화된 기본 공격은 2배');
  A.rgGain(W,'r_cp1');A.rgGain(W,'r_cp2');A.rgGain(W,'r_cp3');R.jsT=W.t+2;ok(Math.abs(A.rgMul(W,W.party[0],f,{},'art')/A.rgMul(W,W.party[0],f,{},'art')-1)<1e-9&&R.sets.includes('cp')&&R.mod.setCp===.3,'청풍 세트 완성');
  const h=run(5,{rogue:'maeseolhwa',own:['maeseolhwa','jeonghye','heukryeon'],mins:.01}).W,H=h.run;for(const id of ['r_hw1','r_hw2','r_hw3'])A.rgGain(h,id);ok(H.curN===3&&H.sets.includes('hw')&&H.mod.lowHp===1,'혈월 세트: 저주 셋으로 세고 낙인까지')}
+// 12/9 고침: PC판 사범·우두머리가 기술이 없어 서 있기만 했다 · 벽 너머 적이 막혀 서 있었다
+{const {W}=run(9,{rogue:'maeseolhwa',own:['maeseolhwa','jeonghye','heukryeon'],pcMode:1,mins:.01}),R=W.run;ok(R.pc,'PC판');R.floor=2;A.rgFloor(W);
+ for(const T of ['elite','boss']){const i=R.rooms.findIndex(r=>r.type===T);A.rgEnter(W,i,'n');for(let n=0;n<60;n++){A.step(W,1/60,{});W.ev.length=0}const f=W.foes.find(g=>g.e.boss);ok(f&&A.startPat(W,f,40),'PC판 '+T+'도 기술을 쓴다')}
+ const {W:W2}=run(9,{rogue:'maeseolhwa',own:['maeseolhwa','jeonghye','heukryeon'],mins:.01}),R2=W2.run;R2.floor=2;A.rgFloor(W2);const i=R2.rooms.findIndex(r=>r.type==='elite');A.rgEnter(W2,i,'n');for(const M of W2.party)M.hp=M.max*1000;
+ let near=1e9;for(let n=0;n<60*8;n++){A.step(W2,1/60,{});W2.ev.length=0;const f=W2.foes.find(g=>g.e.boss&&!g.dead);if(f)near=Math.min(near,A.hyp(f.x-W2.pl.x,f.y-W2.pl.y))}ok(near<70,'벽 너머 사범이 돌아서 다가온다 ('+Math.round(near)+')')}
 console.log(bad?'로그라이크 시험 실패 '+bad:'로그라이크 시험 모두 통과');process.exit(bad?1:0);
