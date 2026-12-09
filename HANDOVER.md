@@ -525,3 +525,5 @@
 - 12/9 (18:20) **저주받은 템**: 60_rogue RG_PAS에 cur:1 8개(cur_*), 모두 패시브 칸(무기·무공 칸은 안 씀). 공통 대가 받는 피해 +15%×min(3,개수)(rgHurt m.curPen). 3개↑ 낙인: rgHurt에서 R.curN>=3 && M.hp>1 이면 일행 모두 hp 1, 맞은 사람 hp 1, R.invNext=1.5(hurtPlayer가 p.inv에 반영), 공격 +50%(RG_MARK_ATK, rgRecalc), 3개째 얻는 순간 내공 가득. 피의 서약 m.pledge(공격 +12%×R.curN), 원혼 m.soulK(R.soul 최대 20, RG_SNAP), healK는 healM, aspd는 공격 상태 p.t, guiInv는 간발 회피, roomTix는 rgClear. 출현: rgOffer가 rgCurP(R,kind)(3단계 8%, +4%/단계, boss·chest ×1.5, secret 0)로 마지막 선택지를 바꿔 넣음. 보통 rgRoll·상점에는 안 나옴(!src[id].cur). 씻기: rgRest 'purge'. 시험: t_rogue.js '저주받은 템' 블록.
 
 - 12/9 (18:40) 저주 씻기: 사용자 "A만" → 쉼터에서 하나만 골라 버림(rgRest 'purge:<id>', 쉼터당 한 번). 세트 반지는 사용자 답 기다리는 중.
+
+- 12/9 (19:00) **세트 반지**: RG_RSET(cp 청풍·cb 철벽·gg 기공·hw 혈월=저주) + RG_PAS r_*(12개, set 필드, 패시브 칸). rgOpen은 set·cur 늘 열림. rgRoll: set 반지는 2층부터, 지닌 세트는 가중치 2배. rgRecalc R.sets(셋이면 RG_RSET.m 더함). 효과: setCp(30_world 간발 시 R.jsT=W.t+2 → rgMul), setCb(rgEnter 안 깬 방 들어설 때 보호막), setGg(rgCast 뒤 R.artN=3 → 공격 시작 때 p.dbl → rgMul src 'atk' ×2), justW(회피 무적 +.14), hw는 lowHp:1 기존 장치. 시험 '세트 반지' 블록.

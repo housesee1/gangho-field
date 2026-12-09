@@ -96,7 +96,7 @@ for(const ev in A.RG_NEV)for(const i of [0,1]){const {W}=run(4,{rogue:'maeseolhw
  const pk0=W.rgm.pick||0,o=A.rgEnd(W,true);ok(o.tru&&W.rgm.tru===1&&(W.rgm.pick||0)===pk0+1&&o.first.some(x=>x.includes('진엔딩')),'진엔딩 기록');
  W=mk(10);R=W.run;R.floor=6;A.rgNextFloor(W,false);ok(W.rgLast&&W.rgLast.win&&!W.rgLast.tru,'문을 안 열고 나서면 지금처럼 끝')}
 // 저주받은 템
-{const cur=Object.keys(A.RG_PAS).filter(id=>A.RG_PAS[id].cur);ok(cur.length===8,'저주받은 템 8개');
+{const cur=Object.keys(A.RG_PAS).filter(id=>A.RG_PAS[id].cur&&!A.RG_PAS[id].set);ok(cur.length===8,'저주받은 템 8개');
  const {W}=run(5,{rogue:'maeseolhwa',own:['maeseolhwa','jeonghye','heukryeon'],meta:{heat:10},rgOpt:{lv:10},mins:.01}),R=W.run;
  let any=0;for(let i=0;i<300;i++)for(const id of A.rgRoll(W,3,{}))if(A.rgItem(id).cur)any++;ok(any===0,'저주받은 템은 보통 선택지에 나오지 않는다');
  ok(A.rgCurP({lv:2},'boss')===0&&Math.abs(A.rgCurP({lv:3},'room')-.08)<1e-9&&Math.abs(A.rgCurP({lv:10},'room')-.36)<1e-9&&A.rgCurP({lv:10},'boss')>A.rgCurP({lv:10},'room')&&A.rgCurP({lv:10},'secret')===0,'저주받은 템 나올 확률 3단계 8% → 10단계 36%');
@@ -112,4 +112,16 @@ for(const ev in A.RG_NEV)for(const i of [0,1]){const {W}=run(4,{rogue:'maeseolhw
  const rm=R0.rooms.findIndex(r=>r.type==='rest');R0.cur=rm;A.rgEnter(s0,rm,null);ok(A.rgRest(s0,'purge:cur_heugyo')&&R0.curN===2&&R0.mod.curPen===2&&!R0.pas.includes('cur_heugyo')&&R0.pas.includes('cur_pidae')&&R0.mod.costK===1,'쉼터에서 하나만 골라 씻는다(나머지는 그대로, 낙인 풀림)');
  // 회복량 절반
  const h=run(5,{rogue:'maeseolhwa',own:['maeseolhwa','jeonghye','heukryeon'],mins:.01}).W;A.rgGain(h,'cur_hyeolgeom');const M=h.party[0];M.hp=1;A.healM(h,M,100,true);ok(M.hp>=45&&M.hp<=52,'혈검: 회복량이 절반 ('+M.hp+')')}
+// 세트 반지
+{const rs=Object.keys(A.RG_PAS).filter(id=>A.RG_PAS[id].set);ok(rs.length===12&&Object.keys(A.RG_RSET).length===4,'세트 반지 4세트 12개');
+ ok(rs.filter(id=>A.RG_PAS[id].cur).every(id=>A.RG_PAS[id].set==='hw')&&rs.filter(id=>A.RG_PAS[id].set==='hw').length===3,'혈월 세트만 저주');
+ const {W}=run(5,{rogue:'maeseolhwa',own:['maeseolhwa','jeonghye','heukryeon'],mins:.01}),R=W.run;
+ let n1=0;for(let i=0;i<300;i++)for(const id of A.rgRoll(W,3,{}))if(A.rgItem(id).set)n1++;ok(n1===0,'1층에는 반지가 안 나온다');
+ R.floor=2;let n2=0;for(let i=0;i<300;i++)for(const id of A.rgRoll(W,3,{}))if(A.rgItem(id).set)n2++;ok(n2>0,'2층부터 반지가 나온다 ('+n2+')');
+ A.rgGain(W,'r_cb1');A.rgGain(W,'r_cb2');ok(!R.sets.includes('cb'),'둘로는 세트가 안 켜진다');A.rgGain(W,'r_cb3');ok(R.sets.includes('cb')&&R.mod.setCb===.15,'철벽 세트 완성');
+ const i=R.rooms.findIndex(r=>r.type==='fight');W.pl.shield=0;A.rgEnter(W,i,'n');ok(W.pl.shield>0,'철벽: 방에 들어서면 보호막');
+ A.rgGain(W,'r_gg1');A.rgGain(W,'r_gg2');A.rgGain(W,'r_gg3');ok(R.sets.includes('gg'),'기공 세트 완성');R.arts=['geomgi'];R.sel=0;R.nq=R.nqMax;A.rgCast(W);ok(R.artN===3,'기공: 무공 뒤 기본 공격 세 번 강화');
+ const f={e:{boss:0},x:0,y:0};W.pl.dbl=1;const kd=A.rgMul(W,W.party[0],f,{},'atk');W.pl.dbl=0;const k0=A.rgMul(W,W.party[0],f,{},'atk');ok(Math.abs(kd/k0-2)<1e-9,'기공: 강화된 기본 공격은 2배');
+ A.rgGain(W,'r_cp1');A.rgGain(W,'r_cp2');A.rgGain(W,'r_cp3');R.jsT=W.t+2;ok(Math.abs(A.rgMul(W,W.party[0],f,{},'art')/A.rgMul(W,W.party[0],f,{},'art')-1)<1e-9&&R.sets.includes('cp')&&R.mod.setCp===.3,'청풍 세트 완성');
+ const h=run(5,{rogue:'maeseolhwa',own:['maeseolhwa','jeonghye','heukryeon'],mins:.01}).W,H=h.run;for(const id of ['r_hw1','r_hw2','r_hw3'])A.rgGain(h,id);ok(H.curN===3&&H.sets.includes('hw')&&H.mod.lowHp===1,'혈월 세트: 저주 셋으로 세고 낙인까지')}
 console.log(bad?'로그라이크 시험 실패 '+bad:'로그라이크 시험 모두 통과');process.exit(bad?1:0);

@@ -331,7 +331,7 @@ function hurtPlayer(W,raw,elem,sx,sy,lv){
   if(M.c.sk0==='beggar'&&smLv(W,'beggar')>=1){let n=0;for(const g of W.foes)if(!g.dead&&hyp(g.x-p.x,g.y-p.y)<64)n++;raw*=1-smv(W,'beggar')*Math.min(5,n)}
   if(n3Guard(W,M))return false;
   if(p.parryT>0){const o=p.parry;p.parryT=0;p.inv=.6;justOk(W,M,'받아넘김!');PRIM.ring(W,M,o,'sk');return false}
-  if(p.inv>0){if(p.st==='dodge'&&!p.just){p.just=true;justOk(W,M,'간발!');if(M.rg&&M.rg.mod&&M.rg.mod.guiInv)p.inv=Math.max(p.inv,1)}return false}
+  if(p.inv>0){if(p.st==='dodge'&&!p.just){p.just=true;justOk(W,M,'간발!');if(M.rg&&M.rg.mod&&M.rg.mod.guiInv)p.inv=Math.max(p.inv,1);if(M.rg&&M.rg.mod&&M.rg.mod.setCp)M.rg.jsT=W.t+2}return false}
   let dmg=Math.max(1,Math.round(raw*100/(100+M.def)*elemMul(elem,M.c.elem)*(1-(M.fx.dr||0))*(M.c.pas.k==='dr'?1-M.pv:1)*(M.bDrT>0?1-M.bDr:1)*(1-((M.bk&&M.bk.dr)||0))*(1-((W.tp&&W.tp.dr)||0))));
   if(p.shield>0){const a=Math.min(p.shield,dmg);p.shield-=a;dmg-=a;W.ev.push({k:'text',x:p.x,y:p.y-26,s:'막음',c:'#f0c040'});if(p.shield<=0)n3Hurt(W,M,0,1)}
   if(dmg>0&&M.c.grit)M.grit=Math.min(5+dvn(M,'gritN'),(M.grit||0)+1);if(M.rg)dmg=rgHurt(W,M,dmg,sx,sy);n3Hurt(W,M,dmg,0);
@@ -434,7 +434,7 @@ function stepPlayer(W,dt,I){
   const mm=hyp(I.mx,I.my),moving=mm>.15,mx=moving?I.mx/mm:0,my=moving?I.my/mm:0,amt=Math.min(1,mm);
   p.mvg=moving;p.mdx=mx;p.mdy=my;if(C.focus){if(moving||p.st==='dodge')M.focT=0;else M.focT=Math.min(C.focus.max+dvn(M,'focMax'),(M.focT||0)+dt);const n=Math.floor(M.focT||0);if(n>(M.foc||0))W.ev.push({k:'text',x:p.x,y:p.y-30,s:'집중 '+n,c:C.c,small:1});M.foc=n}p.aiming=!!I.aiming;p.mouse=!!I.mouse;if(p.aiming){p.aimx=I.ax;p.aimy=I.ay}
   const dodge=()=>{I.dodge=false;if(p.dodgeCd>0)return false;const l=hyp(mx,my);if(l>0){p.fx=mx/l;p.fy=my/l}
-    p.st='dodge';p.t=0;p.inv=.36;if(C.sk0==='kunlun'&&smLv(W,'kunlun')>=1){M.bHaste=Math.max(M.bHasteT>0?M.bHaste:0,smv(W,'kunlun'));M.bHasteT=Math.max(M.bHasteT,smLv(W,'kunlun')>=3?4:3)}p.dodgeCd=.6*(C.pas.k==='dodgeCd'?1-C.pas.v:1);p.just=false;p.vx=p.fx*235;p.vy=p.fy*235;p.buf=0;p.parryT=0;if(C.pas.k==='dodgeBuff')p.dbT=2.2;W.ev.push({k:'dust',x:p.x,y:p.y});return true};
+    p.st='dodge';p.t=0;p.inv=.36+(M.rg&&M.rg.mod&&M.rg.mod.justW||0);if(C.sk0==='kunlun'&&smLv(W,'kunlun')>=1){M.bHaste=Math.max(M.bHasteT>0?M.bHaste:0,smv(W,'kunlun'));M.bHasteT=Math.max(M.bHasteT,smLv(W,'kunlun')>=3?4:3)}p.dodgeCd=.6*(C.pas.k==='dodgeCd'?1-C.pas.v:1);p.just=false;p.vx=p.fx*235;p.vy=p.fy*235;p.buf=0;p.parryT=0;if(C.pas.k==='dodgeBuff')p.dbT=2.2;W.ev.push({k:'dust',x:p.x,y:p.y});return true};
   if(p.st==='idle'){
     if(I.joint){I.joint=false;if(doJoint(W))return}
     if(p.qUlt>0){p.qUlt=0;if(M.qi>=100){const B=M.bk;M.qi=B.refund||0;if(B.fury){M.bAtk=Math.max(M.bAtkT>0?M.bAtk:0,B.fury[0]);M.bAtkT=B.fury[1]}if(B.ultCd)M.skCd=0;if(B.ultHeal)for(const m of W.party)if(!m.dead)m.hp=Math.min(m.max,m.hp+m.max*B.ultHeal);if(B.ultShield){p.shield=Math.max(p.shield||0,Math.round(M.max*B.ultShield));p.shieldT=8}if(M.fx.mount){for(const m of W.party)if(!m.dead)m.hp=Math.min(m.max,m.hp+Math.round(m.max*.15));hapAdd(W,20);W.ev.push({k:'ring',x:p.x,y:p.y,r:50,c:'#9fe0a0',t:.4})}   // 한계돌파 효과(궁극기를 쓸 때)
@@ -444,7 +444,7 @@ function stepPlayer(W,dt,I){
       return}}
     if(p.qSk>0){p.qSk=0;const emp=C.sk2&&C.stk&&M.stk>=C.stk.n;if(emp){M.stk=0;W.ev.push({k:'text',x:p.x,y:p.y-34,s:C.sk2.n,c:C.c,big:1});runSkill(W,M,C.sk2,'sk');return}if(M.skCd<=0){M.skCd=C.sk.cd*(M.bk.cd||1)*(1-((W.tp&&W.tp.cd)||0));runSkill(W,M,C.sk,'sk');return}}
     if(I.dodge&&dodge())return;
-    if(I.atkP||I.atk||p.buf||(W.autoAtk&&!moving&&autoFoe(W,C))){I.atkP=false;p.buf=0;const h=rgBasicH(W,M,C.combo[p.combo%C.combo.length]);face(W,C.aim);
+    if(I.atkP||I.atk||p.buf||(W.autoAtk&&!moving&&autoFoe(W,C))){I.atkP=false;p.buf=0;const h=rgBasicH(W,M,C.combo[p.combo%C.combo.length]);face(W,C.aim);p.dbl=0;if(M.rg&&M.rg.artN>0){M.rg.artN--;p.dbl=1}
       p.st='atk';p.t=0;p.h=h;p.hitDone=false;return}
     if(moving){p.fx=mx;p.fy=my;moveEnt(W,p,mx*(M.spd||C.spd)*amt*dt,my*(M.spd||C.spd)*amt*dt,5);p.mv=true}else p.mv=false}
   else if(p.st==='atk'){const h=p.h;p.t+=dt*(M.bHasteT>0?1+M.bHaste:1)*(1+(M.rg&&M.rg.mod&&M.rg.mod.aspd||0));p.mv=false;
