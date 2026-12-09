@@ -8,7 +8,19 @@ function resize(){const box=cv.parentNode,w=box.clientWidth,h=box.clientHeight;S
   VW=Math.ceil(w/SC);VH=Math.ceil(h/SC);
   if(typeof W!=='undefined'&&W)W.pcView=[VW,VH];cv.width=VW*ART;cv.height=VH*ART;cv.style.width=VW*SC+'px';cv.style.height=VH*SC+'px';cx.setTransform(ART,0,0,ART,0,0);cx.imageSmoothingEnabled=false}
 const GROUND_RG=[];   // 로그라이크 방은 판·층·방·문마다 바닥이 다르다(m.gid). 예전에는 방 틀 이름(m.key)으로만 구워 둬서 문 위치가 다른 방이 같은 그림을 썼다 → 문이 벽으로 보였다(12/8 사용자 신고의 원인). 최근 8개만 남긴다
-function ground(m){const id=m.gid||(m.room?'room_'+m.key:m.id);if(!GROUND[id]){GROUND[id]=[bakeGround(m,0),bakeGround(m,1)];if(m.gid){GROUND_RG.push(id);while(GROUND_RG.length>8)delete GROUND[GROUND_RG.shift()]}}return GROUND[id]}
+/* 12/9 사용자: "지형이 눈에 잘 들어오게 · 아무것도 안 보이는데 막혀 있고 탄환도 막히고" → 로그라이크 방은 막힌 칸(벽·물)의 테두리를 밝게, 그 아래 바닥에 그림자를 굽는다 */
+function rgEdges(m,c){const g=c.getContext('2d'),B=(x,y)=>x<0||y<0||x>=m.w||y>=m.h||m.gt[y*m.w+x]===6,Wt=(x,y)=>x>=0&&y>=0&&x<m.w&&y<m.h&&m.gt[y*m.w+x]===3;
+  for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){const X=x*TS,Y=y*TS;
+    if(B(x,y)){const up=!B(x,y-1),dn=!B(x,y+1),lf=!B(x-1,y),rt=!B(x+1,y);if(!(up||dn||lf||rt))continue;
+      g.fillStyle='rgba(255,255,255,.07)';g.fillRect(X,Y,TS,TS);   // 막힌 칸 자체를 살짝 밝게
+      if(up){g.fillStyle='rgba(255,236,190,.75)';g.fillRect(X,Y,TS,1);g.fillStyle='rgba(255,236,190,.25)';g.fillRect(X,Y+1,TS,1)}
+      if(lf){g.fillStyle='rgba(255,236,190,.45)';g.fillRect(X,Y,1,TS)}
+      if(rt){g.fillStyle='rgba(255,236,190,.45)';g.fillRect(X+TS-1,Y,1,TS)}
+      if(dn){g.fillStyle='rgba(0,0,0,.65)';g.fillRect(X,Y+TS-3,TS,3);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(X,Y+TS,TS,6);g.fillStyle='rgba(0,0,0,.15)';g.fillRect(X,Y+TS+6,TS,3)}   // 앞면 + 바닥에 지는 그림자
+      if(rt&&!B(x+1,y)){g.fillStyle='rgba(0,0,0,.2)';g.fillRect(X+TS,Y+2,3,TS)}}
+    else if(Wt(x,y)){g.fillStyle='rgba(150,210,255,.55)';if(!Wt(x,y-1))g.fillRect(X,Y,TS,1);if(!Wt(x,y+1))g.fillRect(X,Y+TS-1,TS,1);if(!Wt(x-1,y))g.fillRect(X,Y,1,TS);if(!Wt(x+1,y))g.fillRect(X+TS-1,Y,1,TS)}}
+  return c}
+function ground(m){const id=m.gid||(m.room?'room_'+m.key:m.id);if(!GROUND[id]){GROUND[id]=[bakeGround(m,0),bakeGround(m,1)];if(m.rgRoom)GROUND[id].forEach(c=>rgEdges(m,c));if(m.gid){GROUND_RG.push(id);while(GROUND_RG.length>8)delete GROUND[GROUND_RG.shift()]}}return GROUND[id]}
 function dirOf(dx,dy){return Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0)}
 function sprite(key,dir,fr,x,y,o){const im=o&&o.flash?white(key):IM[key];if(!im)return;const fw=im.width/3,fh=im.height/4,dw=fw/ART,dh=fh/ART;
   cx.drawImage(im,fr*fw,dir*fh,fw,fh,Math.round(x-dw/2),Math.round(y-dh+3-((o&&o.z)||0)),dw,dh)}

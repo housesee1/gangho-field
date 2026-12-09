@@ -239,7 +239,19 @@ function rgMap(W,rm,entry){const R=W.run,D=rm.key?ROOMS[rm.key]:null,rng=mkRng((
     else if(L===4){if(pond){m.pond(4.5,5.5,1.8,1.6);m.pond(S-5.5,H-6.5,1.8,1.6)}else{blk(4,5,2,2);blk(S-6,H-7,2,2)}}
     else if(L===5){for(const q of [[2,2],[S-5,2],[2,H-5],[S-5,H-5]])blk(q[0],q[1],3,3)}
     else if(L===6){blk(c-4,my,2,1);blk(c+3,my,2,1);blk(c,my-5,1,2);blk(c,my+4,1,2)}};
-  build();
+  // 12/9 사용자: "일자형 맵이라 몹이 다 뭉친다 · 엔터 더 건전처럼" → 싸움 방은 바깥 모양을 깎고 엄폐물을 흩어 둔다. 문에서 한가운데로 가는 십자 길(±2칸)은 늘 비운다
+  const band=(x,y)=>Math.abs(x-c)<=2||Math.abs(y-my)<=2,cover=[];
+  const kinds=boss?['pillar','cross','rect']:el?['pillar','cross','donut']:fight?['L','T','cross','donut','pillar','L','cross','rect']:['rect'],SHK=kinds[Math.floor(rng()*kinds.length)];m.shape=SHK;
+  const cutQ=(sx,sy,k)=>{const qx=Math.max(2,Math.floor((S-4)*k)),qy=Math.max(2,Math.floor((H-4)*k));for(let y=2;y<H-2;y++)for(let x=2;x<S-2;x++){if(band(x,y))continue;if((sx<0?x<2+qx:x>=S-2-qx)&&(sy<0?y<2+qy:y>=H-2-qy))m.set(x,y,'#')}};
+  if(SHK==='L')cutQ(rng()<.5?-1:1,rng()<.5?-1:1,.42);
+  else if(SHK==='T'){const sy=rng()<.5?-1:1;cutQ(-1,sy,.36);cutQ(1,sy,.36)}
+  else if(SHK==='cross'){const k=boss?.24:.32;cutQ(-1,-1,k);cutQ(1,-1,k);cutQ(-1,1,k);cutQ(1,1,k)}
+  else if(SHK==='donut'){const w=Math.max(2,Math.floor((S-4)*.3)),h=Math.max(2,Math.floor((H-4)*.3));blk(c-(w>>1),my-(h>>1),w,h)}
+  let open0=0;for(let y=2;y<H-2;y++)for(let x=2;x<S-2;x++)if(m.rows[y][x]!=='#')open0++;
+  const putCover=(x,y,w,h)=>{for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++){if(xx<3||yy<3||xx>S-4||yy>H-4||m.rows[yy][xx]==='#')return}for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++){m.set(xx,yy,'#');cover.push([xx,yy])}};
+  if(SHK==='pillar'){const gx=boss?6:5,gy=boss?5:4;for(let y=3+(gy>>1);y<H-4;y+=gy)for(let x=3+(gx>>1);x<S-4;x+=gx){if(band(x,y)&&!(boss&&Math.abs(x-c)>3))continue;if(rng()<.8)putCover(x,y,boss?2:1+(rng()<.4?1:0),boss?2:1+(rng()<.4?1:0))}}
+  else if(fight||el){const n=Math.round(open0/45)+1;for(let i=0;i<n;i++){const hz=rng()<.5,len=2+Math.floor(rng()*3),x=3+Math.floor(rng()*(S-7)),y=3+Math.floor(rng()*(H-7));if(Math.abs(x-c)<3&&Math.abs(y-my)<3)continue;putCover(x,y,hz?len:1,hz?1:len)}}   // 낮은 담: 탄을 막는 엄폐물
+  if(SHK==='rect')build();
   // 문: 세 칸 너비. 문 앞 두 칸은 늘 비운다
   for(const d in rm.nb){if(d==='n'){m.rect(c-1,0,3,2,T.door);m.doors.push({x:(c-1)*TS,y:0,w:3*TS,h:2*TS,exit:1,dir:d});m.exits.push({x:(c-1)*TS,y:0,w:3*TS,h:20,to:'rg',dir:d});m.rect(c-1,2,3,2,T.door)}
     else if(d==='s'){m.rect(c-1,H-2,3,2,T.door);m.doors.push({x:(c-1)*TS,y:(H-2)*TS,w:3*TS,h:2*TS,exit:1,dir:d});m.exits.push({x:(c-1)*TS,y:H*TS-20,w:3*TS,h:20,to:'rg',dir:d});m.rect(c-1,H-4,3,2,T.door)}
@@ -249,7 +261,9 @@ function rgMap(W,rm,entry){const R=W.run,D=rm.key?ROOMS[rm.key]:null,rng=mkRng((
   const blocked=(x,y)=>{const t=m.rows[y][x];return t==='#'||t==='~'},flood=()=>{const seen=new Set(),st=[[c,my]];if(blocked(c,my))for(let r=1;r<4&&st.length<2;r++)for(const q of [[c+r,my],[c-r,my],[c,my+r],[c,my-r]])if(!blocked(q[0],q[1])){st[0]=q;st.push(q);break}
     const q=[st[0]];seen.add(st[0][0]+','+st[0][1]);while(q.length){const [x,y]=q.pop();for(const e of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+e[0],ny=y+e[1],k=nx+','+ny;if(nx<0||ny<0||nx>=S||ny>=H||seen.has(k)||blocked(nx,ny))continue;seen.add(k);q.push([nx,ny])}}return seen};
   let reach=flood();const doorT={n:[c,1],s:[c,H-2],w:[1,my],e:[S-2,my]};
-  if(Object.keys(rm.nb).some(d=>!reach.has(doorT[d][0]+','+doorT[d][1]))||reach.size<(S-4)*(H-4)*.6){for(let y=2;y<H-2;y++)for(let x=2;x<S-2;x++)if(blocked(x,y))m.set(x,y,T.base);reach=flood()}
+  const bad=()=>Object.keys(rm.nb).some(d=>!reach.has(doorT[d][0]+','+doorT[d][1]))||reach.size<Math.min(open0,(S-4)*(H-4))*.6;
+  if(bad()&&cover.length){for(const q of cover)m.set(q[0],q[1],T.base);reach=flood()}   // 엄폐물이 길을 막으면 엄폐물만 걷는다
+  if(bad()){for(let y=2;y<H-2;y++)for(let x=2;x<S-2;x++)if(blocked(x,y))m.set(x,y,T.base);m.shape='rect';reach=flood()}
   // 소품과 적이 설 자리: 닿는 칸 가운데, 문 앞과 한가운데는 피해서
   const ent=entry||[c*TS+8,my*TS+8],nearDoor=(x,y)=>Object.keys(rm.nb).some(d=>Math.abs(x*TS+8-at[d][0])<40&&Math.abs(y*TS+8-at[d][1])<40),taken=new Set(),free=[];
   for(const k of reach){const [x,y]=k.split(',').map(Number);if(inside(x,y)&&!nearDoor(x,y))free.push([x,y])}
@@ -259,13 +273,15 @@ function rgMap(W,rm,entry){const R=W.run,D=rm.key?ROOMS[rm.key]:null,rng=mkRng((
   for(let i=0;i<nP;i++){const q=takeTile((x,y)=>midFar(x,y)&&x>2&&x<S-3&&y>2&&y<H-3);if(q)m.obj(pick(T.props),q[0],q[1])}
   m.at=at;m.start=at.s;m.cx=c*TS+8;m.cy=my*TS+8;m.lv=rm.lv||1;m.boss=boss;m.elite=el;
   const waves0=!D?[]:R.pc?D.waves.map(w=>{const n=w.filter(q=>!ENEMY[q[0]].boss),k=Math.ceil(n.length*Math.min(1.5,RG_PC_MORE+Math.max(0,S*H/600-1)*.5)),add=[];for(let i=0;i<k&&n.length;i++)add.push(n[Math.floor(rng()*n.length)]);return w.concat(add)}):D.waves;   // PC판: 무리 1.5배
-  m.waves=rm.clr||!D?[]:waves0.map(w=>w.map(q=>{if(ENEMY[q[0]].boss)return[q[0],c,my-2,m.lv];const p=takeTile((x,y)=>hyp(x*TS+8-ent[0],y*TS+8-ent[1])>(R.pc?110:76))||[c,my];return[q[0],p[0],p[1],m.lv]}));
+  const placed=[];const near=(x,y)=>{if(reach.has(x+','+y))return[x,y];let b=[c,my],bd=1e9;for(const k of reach){const [u,v]=k.split(',').map(Number);if(!inside(u,v))continue;const d=(u-x)*(u-x)+(v-y)*(v-y);if(d<bd){bd=d;b=[u,v]}}return b};   // 벽이면 가장 가까운 빈칸
+  m.waves=rm.clr||!D?[]:waves0.map(w=>w.map(q=>{if(ENEMY[q[0]].boss){const b=near(c,my-2);return[q[0],b[0],b[1],m.lv]}const p=takeTile((x,y)=>hyp(x*TS+8-ent[0],y*TS+8-ent[1])>(R.pc?110:76)&&placed.every(o=>Math.abs(o[0]-x)+Math.abs(o[1]-y)>=3))||takeTile((x,y)=>hyp(x*TS+8-ent[0],y*TS+8-ent[1])>76)||near(c,my);placed.push(p);return[q[0],p[0],p[1],m.lv]}));
   if(fight)for(const w of m.waves){if(hash(R.seed%997,rm.i*13+m.waves.indexOf(w),R.floor)<(RG_ELITE[R.floor-1]||0)){const e=w.filter(q=>!ENEMY[q[0]].boss);if(e.length)e[Math.floor(hash(rm.i,R.floor,7)*e.length)%e.length][4]=1}}
   // 함정(12/8 밤 사용자: "함정도 좀 넣고"): 싸움 방과 우두머리 방에만, 싸우는 동안에만 돈다. 깊은 층일수록 자주, 많이
   m.traps=[];if((fight||boss)&&rng()<.25+.13*R.floor){const k=pick(T.traps),n=1+(R.floor>=3&&rng()<.5?1:0);
     for(let i=0;i<n;i++){if(k==='spike'){for(let j=0;j<3;j++){const q=takeTile(midFar);if(q)m.traps.push({k,x:q[0]*TS+8,y:q[1]*TS+8,per:3.2,cd:1+j*.5+rng()})}}
       else if(k==='rock')m.traps.push({k,per:4.2,cd:2+rng()*2});
-      else{let y=5+Math.floor(rng()*(H-10));if(Math.abs(y-my)<3)y=my+(rng()<.5?-3:3);const left=rng()<.5,len=(S-4)*TS*(k==='dart'?1:.6);m.traps.push({k,x:left?2*TS:(S-2)*TS,y:y*TS+8,a:left?0:Math.PI,len,per:k==='dart'?3.6:5,cd:1.5+rng()*2})}}}
+      else{let y=5+Math.floor(rng()*(H-10));if(Math.abs(y-my)<3)y=my+(rng()<.5?-3:3);const left=rng()<.5;let x0=2,x1=S-3;if(left){while(x0<S-3&&m.rows[y][x0]==='#')x0++;x1=x0;while(x1<S-3&&m.rows[y][x1+1]!=='#')x1++}else{x1=S-3;while(x1>2&&m.rows[y][x1]==='#')x1--;x0=x1;while(x0>2&&m.rows[y][x0-1]!=='#')x0--}   // 깎인 방: 벽을 뚫지 않게 그 줄의 빈 구간만
+        const len=(x1-x0+1)*TS*(k==='dart'?1:.6);if(len>=4*TS)m.traps.push({k,x:left?x0*TS:(x1+1)*TS,y:y*TS+8,a:left?0:Math.PI,len,per:k==='dart'?3.6:5,cd:1.5+rng()*2})}}}
   m.spots=[];const sp=(k,dy,obj)=>{const s={k,x:m.cx,y:m.cy+(dy||0)};if(obj){m.obj(obj,c,Math.round((s.y-15)/TS));s.o=m.objs[m.objs.length-1];s.x=s.o.x;s.y=s.o.y}m.spots.push(s);return s};
   if(rm.type==='chest'&&!rm.used)sp('chest',0,'chest');if(rm.type==='shop')sp('shop',-16,'stall');if(rm.type==='rest'&&!rm.used)sp('rest',0,'fire');if(rm.npc&&(rm.type==='shop'||!rm.used)){const C=CHARS[rm.npc];m.obj('npc',c+2,Math.round(m.cy/TS)-(rm.type==='shop'?1:0),{npc:C.art,name:C.n});if(rm.type==='start'||rm.type==='secret'){const o=m.objs[m.objs.length-1];m.spots.push({k:rm.type==='secret'?'sage':'npc',x:o.x,y:o.y,o})}}if(boss&&rm.clr)sp('stairs',0,'stele');
   return m.done()}

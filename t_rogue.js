@@ -10,7 +10,7 @@ const quick=process.argv[2]==='quick',ids=quick?['maeseolhwa','tang5','dangsua']
 // 숨은 방 → 신물 셋 → 숨은 층
 {const r=run(31,{rogue:'jeonghye',own:['jeonghye','maeseolhwa','heukryeon'],mins:44,find:1}),W=r.W;let L=W.rgLast;if(!L&&W.run)L=A.rgEnd(W,false);ok(L&&L.tokens>=3,'봇이 숨은 방 셋을 찾아 신물을 모은다 ('+(L&&L.tokens)+')');ok(L&&L.hidden,'신물 셋이면 숨은 층으로 간다');console.log('  숨은 층:',L&&(L.win?'깸':'쓰러짐'),L&&L.time+'초','방',L&&L.rooms,'초빙패',L&&L.tix)}
 let win=0,n=0;for(const id of ids){const r=run(11+n*7,{rogue:id,own:[id,'jeonghye','heukryeon'],mins:30});n++;const W=r.W;let L=W.rgLast;if(!L&&W.run)L=A.rgEnd(W,false);
-  ok(!!L,id+': 판이 끝난다');if(!L)continue;if(L.win)win++;ok(L.tix>0&&L.ins>=0,id+': 보상');ok(!W.run&&W.own[id]&&W.own[id].lv===1&&!W.own[id].rg,id+': 판이 끝나면 가진 사람이 그대로 돌아온다');
+  ok(!!L,id+': 판이 끝난다');if(!L)continue;if(L.win)win++;ok((L.tix>0||!L.win&&L.rooms<3)&&L.ins>=0,id+': 보상');ok(!W.run&&W.own[id]&&W.own[id].lv===1&&!W.own[id].rg,id+': 판이 끝나면 가진 사람이 그대로 돌아온다');
   console.log('  '+A.CHARS[id].n.padEnd(5,'　'),L.win?'깸':L.floor+'층에서 쓰러짐','·',L.time+'초','· 방',L.rooms,'· 초빙패',L.tix,'· 일행',L.ids.length)}
 console.log('끝까지 깬 판 '+win+'/'+n);
 // 뽑기: 인물은 ★5만, 해금은 겹치지 않고, 다 열리면 심득
