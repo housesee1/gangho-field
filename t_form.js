@@ -13,4 +13,10 @@ for(const id of A.RG15){const C=A.CHARS[id],row=[];
   console.log('  '+C.n.padEnd(4,'　'),row.join(' | '))}
 // 돌파가 모자라면 제 것으로
 {const {W}=run(7,{rogue:'maeseolhwa',own:['maeseolhwa'],mins:.001}),M=W.party[0];M.fm=[1,1];M.brk=0;ok(A.fmSrc(M,0)==='maeseolhwa'&&A.fmSrc(M,1)==='maeseolhwa','돌파 0: 변형이 안 열린다');M.brk=1;ok(A.fmSrc(M,0)!=='maeseolhwa'&&A.fmSrc(M,1)==='maeseolhwa','돌파 1: 기술 변형 하나');M.brk=2;ok(A.fmSrc(M,1)!=='maeseolhwa','돌파 2: 궁극기 변형 하나');M.fm=[2,2];ok(A.fmSrc(M,0)==='maeseolhwa','돌파 2: 둘째 기술은 아직');M.brk=4;ok(A.fmSrc(M,0)===A.RG_KIN15.maeseolhwa[1]&&A.fmSrc(M,1)===A.RG_KIN15.maeseolhwa[1],'돌파 4: 전부')}
+// 인연·소개(12/15): 열다섯 사람끼리 32줄, 한 사람에 넷 이상, 없어진 사람 이름이 글에 없다
+{const gone=Object.keys(A.CHARS).filter(id=>A.CHARS[id].star===5&&!A.RG15.includes(id)).map(id=>A.CHARS[id].n.replace(' 대사','')),txt=JSON.stringify(A.RG_BIO)+JSON.stringify(A.RG_BOND15);
+ ok(A.RG_BOND15.length===32&&A.RG_BOND15.every(e=>A.RG15.includes(e[0])&&A.RG15.includes(e[1])&&e[0]!==e[1]),'인연 32줄, 모두 대표끼리');ok(new Set(A.RG_BOND15.map(e=>[e[0],e[1]].sort().join())).size===32&&new Set(A.RG_BOND15.map(e=>e[3])).size===32,'겹치는 짝·합격 이름 없음');
+ for(const id of A.RG15){const L=A.rgBonds(id);ok(L.length>=4&&L.length<=5,A.CHARS[id].n+': 인연 '+L.length);ok(A.RG_BIO[id]&&A.RG_BIO[id][1].length>60,A.CHARS[id].n+': 소개 글')}
+ for(const e of A.RG_BOND15){const b=A.bondOf(e[0],e[1]);ok(b&&b.k==='bond'&&b.n===e[2]&&b.j===e[3],'인연이 실제로 걸린다: '+e[2])}
+ for(const n of gone)ok(!txt.includes(n),'없어진 사람 이름이 글에 없다: '+n);ok(!txt.includes('궁주')&&!txt.includes('발차기는 없')&&!/지팡이를 든 설리/.test(txt),'설리는 궁주가 아니다')}
 console.log(bad?'변형 시험 실패 '+bad:'변형 시험 모두 통과');process.exit(bad?1:0);

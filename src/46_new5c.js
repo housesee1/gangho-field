@@ -97,6 +97,6 @@ function n3Draw(W,ox,oy){const p=W.pl,M=W.party[W.act],x=Math.round(p.x-ox),y=Ma
   if(W.hymnT>0){const q=(tick*1.2)%1;cx.strokeStyle=rgba('#ffe08a',(1-q)*.6*Math.min(1,W.hymnT));cx.lineWidth=1.5;cx.beginPath();cx.ellipse(x,y+1,14+30*q,(14+30*q)*.6,0,0,6.2832);cx.stroke()}
   if(W.shd&&W.shd.length)W.shd.forEach((s,i)=>{const A=W.party[s.mi];if(!A)return;cx.globalAlpha=.42*Math.min(1,s.T);sprite(A.c.art,0,1,x+(i?13:-13),y-1,{flash:0});cx.globalAlpha=1;cx.fillStyle=rgba('#c05ae0',.5);cx.fillRect(x+(i?13:-13)-3,y+1,6,2)})}
 /* 뽑기 등장 대사 (Claude 초안 — 설정 문서 「매력 잡기」의 한마디) */
-Object.assign(LINES,{seodohwa:'히익, 오지 마세요!\n…어, 맞았다?',wicheongrang:'규율 제3조.\n물러서지 않는다.',yusoyo:'오 분만…\n아니, 싸우면서 잘게.',bangsohong:'나쁜 놈 발견!\n일단 차고 물어볼게!',myoeum:'…저, 조금만 크게\n불러도 될까요.',
+Object.assign(LINES,{seodohwa:'히익, 오지 마세요!\n…어, 맞았다?',wicheongrang:'규율 제3조.\n물러서지 않는다.',yusoyo:'오 분만…\n아니, 싸우면서 잘게.',bangsohong:'나쁜 놈 발견!\n일단 치고 물어볼게!',myoeum:'…저, 조금만 크게\n불러도 될까요.',
   biyeon:'배달이요! 받는 분,\n검 맞으실게요!',sodam:'밥은 먹고 싸우니?\n앉아, 금방 끝낼게.',danchaeun:'거기까지.\n더 다가오면 값이 올라.',gwakdan:'…권갑 줘 봐.\n그 꼴로 싸웠냐.',mukran:'차가 식기 전에\n끝내겠습니다.',
   hongra:'한 곡 출까?\n끝까지 본 사람은 없지만.',jeoneunja:'걸 게 없으면,\n너라도 걸든가.',donga:'추, 추워요…\n궁주님은 안 추우세요…?',churyeong:'얼씨구! 박자 놓치면\n한 대씩이야!',dangsua:'…가만히 있어.\n비뚤어져.'});
