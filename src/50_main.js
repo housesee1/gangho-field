@@ -8,8 +8,8 @@ function setUfx(k){if(!UFX[k])k='always';W.ultFx=k;try{localStorage.setItem('gf_
 function setAim(k){if(!AIMS[k])k='dir';W.aimMode=k;try{localStorage.setItem('gf_aim',k)}catch(e){}for(const b of document.querySelectorAll('#aimBox button'))b.classList.toggle('pri',b.dataset.k===k);$('aimD').textContent=AIMS[k][1]}
 let W=null,paused=true,lastT=0,toastT=0,fromTitle=false;
 /* 겉화면: 산문 그림 위에 가진 ★5(없으면 아무 ★5) 한 사람의 일러스트를 세운다 */
-function buildTitle(sv){const all=CHAR_IDS.filter(id=>CHARS[id].star===5&&IMG['il_'+id]),mine=all.filter(id=>W.own[id]),pool=mine.length?mine:all,id=pool[Math.floor(Math.random()*pool.length)];
-  if(IMG.bg_title)$('tBg').style.backgroundImage=`url(${IMG.bg_title})`;if(id)$('tCh').style.backgroundImage=`url(${IMG['il_'+id]})`;
+function buildTitle(sv){const all=CHAR_IDS.filter(id=>CHARS[id].star===5&&IMG['il_'+id]&&(!ROGUE||rgPlayable(id))),mine=all.filter(id=>W.own[id]),pool=mine.length?mine:all,id=pool[Math.floor(Math.random()*pool.length)];
+  if(IMG.bg_title)$('tBg').style.backgroundImage=`url(${IMG.bg_title})`;if(id){const full=!!(ILM[id]&&ILM[id].bg);$('tCh').style.backgroundImage=`url(${IMG['il_'+id]})`;$('tCh').classList.toggle('full',full);$('tBg').classList.toggle('blur',full);if(full)$('tBg').style.backgroundImage=`url(${IMG['il_'+id]})`}   // 배경째 그린 그림: 같은 그림을 흐리게 깔고 그 위에 또렷하게
   $('go').textContent=sv?'이어서 한다':'강호로 나선다';const lv=Math.max(...W.party.map(M=>M.lv));$('tInfo').textContent=sv?`${REGION[W.reg].n} ${REGION[W.reg].tn} · 가진 사람 ${Object.keys(W.own).length}명 · 최고 Lv.${lv}`:'처음이라면 「놀이 방법」부터'}
 const SAVE='gf_save_v2',SAVE_OLD='gf_save_v1';
 function saveObj(){if(ROGUE)return rgSaveObj();const o={v:2,own:{},team:W.team,clears:W.clears,inv:W.inv,arms:{},equip:{},tix:W.tix,pity:W.pity,reg:W.reg,cleared:W.cleared,daily:W.daily,pullN:W.pullN,pick:W.pick,shard:W.shard,tower:W.tower,tomb:W.tomb,realm:W.realm,bimu:W.bimu,presets:W.presets,raid:W.raid,fin:W.fin,sect:W.sect,trial:W.trial,fest:W.fest,btalk:W.btalk,week:W.week,ach:W.ach,life:W.life,met:W.met,hints:W.hints,comp1:1,clearedH:W.clearedH,story:W.story,rankGot:W.rankGot};for(const k in W.arms)o.arms[k]=W.arms[k].plus;
@@ -299,8 +299,8 @@ function hud(){storyTick();tips();
   {const h=$('hap');if(h){h.firstChild.style.width=W.hap+'%';const f=!!canJoint(W);if(h.classList.contains('full')!==f){h.classList.toggle('full',f);h.lastChild.textContent=f?'합격!':'합격'}}const n=achReady(W)+questReady(W);if(n!==achN){achN=n;$('bBook').classList.toggle('new',n>0);$('bBook').textContent=n?'기록 '+n:'기록'}}
   const M=W.party[W.act],C=M.c;
   $('xpT').textContent=M.lv>=LV_MAX?`${C.n} Lv.${M.lv} (최고)`:`${C.n} Lv.${M.lv} · 경험 ${M.xp}/${xpNeed(M.lv)}`;$('xpF').style.width=(M.lv>=LV_MAX?100:M.xp/xpNeed(M.lv)*100)+'%';
-  $('bSk').classList.toggle('cd',M.skCd>0);$('bSk').firstChild.textContent=M.skCd>0?Math.ceil(M.skCd):'기술';$('bSkN').textContent=C.sk.n;
-  $('bUlt').classList.toggle('rdy',M.qi>=100);$('bUltF').style.height=M.qi+'%';$('bUltF').style.background=C.c;$('bUltN').textContent=C.ult.n;
+  $('bSk').classList.toggle('cd',M.skCd>0);$('bSk').firstChild.textContent=M.skCd>0?Math.ceil(M.skCd):'기술';$('bSkN').textContent=fmSk(M).n;
+  $('bUlt').classList.toggle('rdy',M.qi>=100);$('bUltF').style.height=M.qi+'%';$('bUltF').style.background=C.c;$('bUltN').textContent=fmUlt(M).n;
   $('bDodge').classList.toggle('cd',W.pl.dodgeCd>0);
   $('party').classList.toggle('cd',W.swapCd>0);
   $('rest').style.display=$('team').style.display=canRest(W)&&!paused?'block':'none';$('smith').style.display=canSmith(W)&&!paused?'block':'none';$('inn').style.display=canInn(W)&&!paused?'block':'none';

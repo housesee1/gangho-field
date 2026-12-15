@@ -6,14 +6,14 @@ function n3Text(W,s,c,big){W.ev.push({k:'text',x:W.pl.x,y:W.pl.y-36,s,c,big:big?
 Object.assign(PRIM,{
   backstep(W,M,o){const p=W.pl;p.inv=Math.max(p.inv,o.inv||.3);for(let i=0;i<4;i++)moveEnt(W,p,-p.fx*o.d/4,-p.fy*o.d/4,5);W.ev.push({k:'dust',x:p.x,y:p.y})},              // 서도화
   bloom(W,M,o,src){const n=M.stk||0;M.stk=0;PRIM.beam(W,M,Object.assign({},o,{mul:o.mul*(1+(o.per+dvv(M,'bloomV'))*n)}),src);if(n){n3Text(W,'도화 '+n+'송이',M.c.c,n>=3);W.ev.push({k:'petal',x:W.pl.x,y:W.pl.y,r:60})}},
-  autoJust(W,M,o){M.ajT=M.c.ult.dur+o.T},
+  autoJust(W,M,o){M.ajT=fmUlt(M).dur+o.T},
   single(W,M,o,src){const p=W.pl,mi=W.act;let t=face(W,o.rng)||nearestFoe(W,p.x,p.y,o.rng);                                                    // 위청랑: 한 명에게 여러 번
     for(let i=0;i<o.n;i++)W.later.push({t:i*o.gap,f:()=>{if(W.over||W.party[W.act]!==M)return;if(!t||t.dead)t=nearestFoe(W,W.pl.x,W.pl.y,o.rng);if(!t)return;
       W.ev.push({k:'cut',x:t.x,y:t.y-6,a:W.rng()*6.28,c:M.c.c});W.ev.push({k:'cut',x:t.x,y:t.y-6,a:W.rng()*6.28,c:'#fff'});hurtFoe(W,t,o.mul,{mi,src})}})},
   kick(W,M){M.kn=M.kc||0;if(M.kn<2){M.kc=M.kn+1;M.kcT=2.5;M.skCd=.12}else{M.kc=0;M.kcT=0;M.kfT=5}},                                                       // 방소홍: 세 번까지 연달아
   kickHit(W,M,o,src){const k=M.kn||0;PRIM.dashHit(W,M,{w:o.w,mul:o.mul[k],stag:1,heavy:1,stun:k===2?o.stun:0,kb:k===2?24:8},src);W.ev.push({k:'text',x:W.pl.x,y:W.pl.y-34,s:(k+1)+'격',c:M.c.c,big:k===2?1:0})},
   hymn(W,M,o){W.hymnT=o.T;n3Text(W,'범음 '+o.T+'초',M.c.c,1)},                                                                                    // 묘음
-  windHit(W,M,o,src){const full=M.stk>=M.c.stk.n;if(full){M.stk=0;n3Text(W,'질풍!',M.c.c,1)}PRIM.dashHit(W,M,Object.assign({},o,{mul:o.mul*(full?2.5+dvv(M,'windX'):1),w:o.w*(full?1.7:1)}),src)},   // 비연
+  windHit(W,M,o,src){const full=M.id==='biyeon'&&M.stk>=M.c.stk.n;if(full){M.stk=0;n3Text(W,'질풍!',M.c.c,1)}PRIM.dashHit(W,M,Object.assign({},o,{mul:o.mul*(full?2.5+dvv(M,'windX'):1),w:o.w*(full?1.7:1)}),src)},   // 비연
   flowKeep(W,M){M.flT=3;if(M.stk>0)M.bHasteT=Math.max(M.bHasteT,3)},                                                                               // 소담
   lance(W,M,o,src){const p=W.pl,A=Math.atan2(p.fy,p.fx)+(o.ang||0),x2=p.x+Math.cos(A)*o.len,y2=p.y-5+Math.sin(A)*o.len;let n=0;                    // 단채운: 꿰뚫은 수만큼
     for(const f of W.foes)if(!f.dead&&f.st!=='spawn'&&n3SegD(f.x,f.y-5,p.x,p.y-5,x2,y2)<=o.w/2+f.e.r)n++;
@@ -30,8 +30,8 @@ Object.assign(PRIM,{
   dice3(W,M){const a=[0,0,0].map(()=>1+Math.floor(W.rng()*6));M.dice3=a[0]+a[1]+a[2];n3Text(W,a.join(' · ')+' = '+M.dice3,M.dice3>=14?'#ffe45a':M.c.c,1)},
   diceRing(W,M,o,src){PRIM.ring(W,M,Object.assign({},o,{mul:o.mul*(M.dice3||10)}),src)},
   chillUp(W,M,o){M.chT=o.T},                                                                                                                      // 동아
-  herdCount(W,M,o){const p=W.pl;let n=0;for(const f of foesIn(W,p.x,p.y,o.r))n+=f.e.boss||f.elite?6:1;M.stk=Math.min(M.c.stk.n,n)},   // 큰 놈은 혼자서 여섯으로 친다                                                           // 추령
-  herdRing(W,M,o,src){const n=M.stk||0;M.stk=0;PRIM.ring(W,M,Object.assign({},o,{mul:o.mul*(1+(o.per+dvv(M,'herdP'))*n)}),src);if(n>=2)n3Text(W,n+'마리 한 방',M.c.c,n>=4)},
+  herdCount(W,M,o){const p=W.pl;let n=0;for(const f of foesIn(W,p.x,p.y,o.r))n+=f.e.boss||f.elite?6:1;M.hdN=Math.min(6,n);if(M.id==='churyeong')M.stk=M.hdN},   // 큰 놈은 혼자서 여섯으로 친다                                                           // 추령
+  herdRing(W,M,o,src){const n=M.hdN||0;M.hdN=0;if(M.id==='churyeong')M.stk=0;PRIM.ring(W,M,Object.assign({},o,{mul:o.mul*(1+(o.per+dvv(M,'herdP'))*n)}),src);if(n>=2)n3Text(W,n+'마리 한 방',M.c.c,n>=4)},
   reel(W,M,o,src){const p=W.pl,N=W.ndl||[];                                                                                                       // 당수아: 침 거두기
     if(!N.length){PRIM.shots(W,M,{n:5,fan:.16,spd:270,rng:130,r:4,mul:.7,fx:'needle',psn:.3},src);return}
     W.ndl=[];const cnt=new Map();for(const d of N){W.ev.push({k:'line',x:d.x,y:d.y-5,x2:p.x,y2:p.y-5,c:M.c.c,w:2});
@@ -104,7 +104,7 @@ function n3Step(W,dt){
     const h=W.hap||0;if(tp.zStage&&h>W.zHap&&h<100){W.hap=Math.min(100,h+(h-W.zHap)*.15*tp.zStage);if(W.hap>=100)W.ev.push({k:'text',x:p.x,y:p.y-46,s:'합격 준비 완료!',c:'#ffe45a',big:1})}W.zHap=W.hap||0}
   if(W.hymnT>0)W.hymnT-=dt;
   for(const m of W.party){if(m.ajT>0)m.ajT-=dt;if(m.chT>0)m.chT-=dt;if(m.kfT>0)m.kfT-=dt;
-    if(m.kcT>0){m.kcT-=dt;if(m.kcT<=0&&m.kc){m.kc=0;m.skCd=Math.max(m.skCd,m.c.sk.cd*((m.bk&&m.bk.cd)||1))}}
+    if(m.kcT>0){m.kcT-=dt;if(m.kcT<=0&&m.kc){m.kc=0;m.skCd=Math.max(m.skCd,fmSk(m).cd*((m.bk&&m.bk.cd)||1))}}
     if(m.c.n3==='flow'&&m.stk>0){m.flT=(m.flT||0)-dt;if(m.flT<=0)m.stk=0}
     if(m.c.n3==='needle')m.stk=W.ndl.length}
   if(W.shd.length){for(const s of W.shd)s.T-=dt;W.shd=W.shd.filter(s=>s.T>0)}

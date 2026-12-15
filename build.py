@@ -4,7 +4,10 @@ D=os.path.dirname(os.path.abspath(__file__))+'/'
 IMG={os.path.basename(f)[:-4]:'data:image/png;base64,'+base64.b64encode(open(f,'rb').read()).decode() for f in sorted(glob.glob(D+'art/*.png'))}
 for f in sorted(glob.glob(D+'art/*.jpg')):IMG[os.path.basename(f)[:-4]]='data:image/jpeg;base64,'+base64.b64encode(open(f,'rb').read()).decode()   # 큰 배경 그림(겉화면)
 # 일러스트(있으면): illust/<id>.webp → IMG['il_<id>'], 상반신 자리 → ILM. tools/illust_import.py가 만든다
-for f in sorted(glob.glob(D+'illust/*.webp')):IMG['il_'+os.path.basename(f)[:-5]]='data:image/webp;base64,'+base64.b64encode(open(f,'rb').read()).decode()
+import re,sys
+_RG15=re.search(r"const RG15=\[([^\]]*)\]",open(D+'src/60_rogue.js',encoding='utf-8').read()).group(1).replace("'",'').split(',') if 'rogue' in sys.argv else None   # 로그라이크판: 뽑을 수 있는 15명 그림만 넣는다(파일 크기)
+for f in sorted(glob.glob(D+'illust/*.webp')):
+  if _RG15 is None or os.path.basename(f)[:-5] in _RG15:IMG['il_'+os.path.basename(f)[:-5]]='data:image/webp;base64,'+base64.b64encode(open(f,'rb').read()).decode()
 ILM=json.load(open(D+'illust/meta.json')) if os.path.exists(D+'illust/meta.json') else {}
 import sys
 RG='rogue' in sys.argv   # python3 build.py rogue → rogue.html (로그라이크 시험판). 인자가 없으면 기존 게임 field.html

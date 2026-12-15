@@ -222,7 +222,7 @@ function killFoe(W,f,M){if(M&&M.bk&&M.bk.killQi)M.qi=Math.min(100,M.qi+M.bk.kill
   if(f.psnT>0&&W.party.some(m=>m.c.pas.k==='psnSpread')){ // 독이 옮겨 간다
     const Mp=W.party.find(m=>m.c.pas.k==='psnSpread'),RP=56+dvn(Mp,'psnR');let n=0;for(const g of W.foes){if(g.dead||g===f||hyp(g.x-f.x,g.y-f.y)>RP)continue;g.psnD=Math.max(g.psnT>0?g.psnD:0,f.psnD);g.psnT=Math.max(g.psnT,4);n++}
     if(n)W.ev.push({k:'ring',x:f.x,y:f.y,r:RP,c:'#8fe36a',t:.35})}
-  if(f.markT>0)for(const m of W.party)if(m.c.sk.tl.some(e=>e[1]==='markPop'))m.skCd=0;                 // 표식 찍힌 적이 쓰러지면 바로 다시
+  if(f.markT>0)for(const m of W.party)if(fmSk(m).tl.some(e=>e[1]==='markPop'))m.skCd=0;                 // 표식 찍힌 적이 쓰러지면 바로 다시
   M=M||W.party[W.act];const P=M.c.pas;if(M.c.skReset)M.skCd=0;if(M.fx.blood&&!M.dead){M.bHaste=Math.min(.45,(M.bHasteT>0?M.bHaste:0)+.15);M.bHasteT=5}
   if(!W.over&&M===W.party[W.act]){
     if(P.k==='extraCut'){const mi=W.act;W.later.push({t:.1,f:()=>{const g=nearestFoe(W,W.pl.x,W.pl.y,84);if(!g||W.party[mi]!==M)return;W.ev.push({k:'cut',x:g.x,y:g.y-6,a:W.rng()*6.28,c:'#ffd0e0'});W.ev.push({k:'text',x:g.x,y:g.y-24,s:P.n,c:M.c.c});hurtFoe(W,g,M.pv,{mi,qi:2})}})}
@@ -418,8 +418,11 @@ const PRIM={
   turret(W,M,o){const p=W.pl;W.turrets=[{x:p.x+p.fx*14,y:p.y+p.fy*14,T:o.T,cd:.3,mi:W.act,o}];W.ev.push({k:'dust',x:p.x+p.fx*14,y:p.y+p.fy*14})},   // 당화린: 기관
   parry(W,M,o){const p=W.pl;p.parryT=o.T;p.parry=o},
   pull(W,M,o){const p=W.pl;for(const f of foesIn(W,p.x,p.y,o.r)){if(f.e.armor)continue;const dx=p.x-f.x,dy=p.y-f.y,d=hyp(dx,dy)||1,s=Math.max(0,d-26)/4;for(let i=0;i<4;i++)moveEnt(W,f,dx/d*s,dy/d*s,f.e.r)}W.ev.push({k:'ring',x:p.x,y:p.y,r:o.r,c:M.c.c,t:.35,inw:1})}};
+/* 변형(로그라이크 15명): 같은 문파 다른 ★5의 기술·궁극기를 대표가 쓴다. 돌파가 모자라면 제 것으로 돌아간다 */
+function fmSrc(M,kind){if(!M.fm||typeof RG_KIN15==='undefined')return M.id;const i=M.fm[kind]|0,k=RG_KIN15[M.id];return i&&k&&k[i-1]&&(M.brk||0)>=RG_FORM_BRK[kind][i]?k[i-1]:M.id}
+const fmSk=M=>CHARS[fmSrc(M,0)].sk,fmUlt=M=>CHARS[fmSrc(M,1)].ult;
 function runSkill(W,M,S,src){const p=W.pl,mi=W.act,tl=S.tl.slice().sort((a,b)=>a[0]-b[0]).map(e=>[e[0],()=>{if(W.party[W.act]===M)PRIM[e[1]](W,M,M.bk.dur&&e[2]&&e[2].T?Object.assign({},e[2],{T:+(e[2].T*(1+M.bk.dur)).toFixed(1)}):e[2],src)}]);
-  face(W,M.c.aim);if(src==='sk')W.ev.push({k:'skfx',id:M.id,s2:S===M.c.sk2,x:p.x,y:p.y,ax:p.fx,ay:p.fy,mk:M.maki||0,on:!M.mode});   // 기술 연출(그림만)
+  face(W,M.c.aim);if(src==='sk')W.ev.push({k:'skfx',id:S===M.c.sk||S===M.c.sk2?M.id:fmSrc(M,0),s2:S===M.c.sk2,x:p.x,y:p.y,ax:p.fx,ay:p.fy,mk:M.maki||0,on:!M.mode});   // 기술 연출(그림만)
   if(S.inv)p.inv=Math.max(p.inv,S.inv);if(S.hide)p.hide=true;cast(W,S.dur,tl)}
 function stepPlayer(W,dt,I){
   const p=W.pl;let M=W.party[W.act],C=M.c;
@@ -439,10 +442,10 @@ function stepPlayer(W,dt,I){
     if(I.joint){I.joint=false;if(doJoint(W))return}
     if(p.qUlt>0){p.qUlt=0;if(M.qi>=100){const B=M.bk;M.qi=B.refund||0;if(B.fury){M.bAtk=Math.max(M.bAtkT>0?M.bAtk:0,B.fury[0]);M.bAtkT=B.fury[1]}if(B.ultCd)M.skCd=0;if(B.ultHeal)for(const m of W.party)if(!m.dead)m.hp=Math.min(m.max,m.hp+m.max*B.ultHeal);if(B.ultShield){p.shield=Math.max(p.shield||0,Math.round(M.max*B.ultShield));p.shieldT=8}if(M.fx.mount){for(const m of W.party)if(!m.dead)m.hp=Math.min(m.max,m.hp+Math.round(m.max*.15));hapAdd(W,20);W.ev.push({k:'ring',x:p.x,y:p.y,r:50,c:'#9fe0a0',t:.4})}   // 한계돌파 효과(궁극기를 쓸 때)
       const fxm=W.ultFx||'always';if(fxm==='always'||(fxm==='first'&&!M.cutSeen)){M.cutSeen=true;W.freeze=.75;W.ev.push({k:'cutin',mi:W.act})}   // 궁극기 컷인: 매번 / 방마다 처음만 / 끔 (개인 설정)
-      W.ev.push({k:'ultfx',id:M.id,dur:C.ult.dur});runSkill(W,M,C.ult,'ult');n3Ult(W,M);if(M.rg&&M.rg.fin)M.rg.qFin=C.ult.dur+2.5;
-      if(C.star===5&&M.brk>=BRK_MAX){const mi=W.act;W.later.push({t:C.ult.dur+.06,f:()=>{if(W.over||M.dead)return;const q=W.pl;W.ev.push({k:'geuk',x:q.x,y:q.y,c:C.c});W.ev.push({k:'text',x:q.x,y:q.y-52,s:'극의',c:'#ffe45a',big:1});for(const f of foesIn(W,q.x,q.y,125)){const d=hyp(f.x-q.x,f.y-q.y)||1;hurtFoe(W,f,GEUK_MUL,{mi,src:'ult',crit:true,stag:1,kb:20,dx:(f.x-q.x)/d,dy:(f.y-q.y)/d})}}})}   // 풀돌 ★5: 궁극기 끝에 「극의」 한 방
+      const U=fmUlt(M);W.ev.push({k:'ultfx',id:fmSrc(M,1),dur:U.dur});runSkill(W,M,U,'ult');n3Ult(W,M);if(M.rg&&M.rg.fin)M.rg.qFin=U.dur+2.5;
+      if(C.star===5&&M.brk>=BRK_MAX){const mi=W.act;W.later.push({t:U.dur+.06,f:()=>{if(W.over||M.dead)return;const q=W.pl;W.ev.push({k:'geuk',x:q.x,y:q.y,c:C.c});W.ev.push({k:'text',x:q.x,y:q.y-52,s:'극의',c:'#ffe45a',big:1});for(const f of foesIn(W,q.x,q.y,125)){const d=hyp(f.x-q.x,f.y-q.y)||1;hurtFoe(W,f,GEUK_MUL,{mi,src:'ult',crit:true,stag:1,kb:20,dx:(f.x-q.x)/d,dy:(f.y-q.y)/d})}}})}   // 풀돌 ★5: 궁극기 끝에 「극의」 한 방
       return}}
-    if(p.qSk>0){p.qSk=0;const emp=C.sk2&&C.stk&&M.stk>=C.stk.n;if(emp){M.stk=0;W.ev.push({k:'text',x:p.x,y:p.y-34,s:C.sk2.n,c:C.c,big:1});runSkill(W,M,C.sk2,'sk');return}if(M.skCd<=0){M.skCd=C.sk.cd*(M.bk.cd||1)*(1-((W.tp&&W.tp.cd)||0));runSkill(W,M,C.sk,'sk');return}}
+    if(p.qSk>0){p.qSk=0;const SKF=fmSk(M),emp=SKF===C.sk&&C.sk2&&C.stk&&M.stk>=C.stk.n;if(emp){M.stk=0;W.ev.push({k:'text',x:p.x,y:p.y-34,s:C.sk2.n,c:C.c,big:1});runSkill(W,M,C.sk2,'sk');return}if(M.skCd<=0){M.skCd=SKF.cd*(M.bk.cd||1)*(1-((W.tp&&W.tp.cd)||0));runSkill(W,M,SKF,'sk');return}}
     if(I.dodge&&dodge())return;
     if(I.atkP||I.atk||p.buf||(W.autoAtk&&!moving&&autoFoe(W,C))){I.atkP=false;p.buf=0;const h=rgBasicH(W,M,C.combo[p.combo%C.combo.length]);face(W,C.aim);p.dbl=0;if(M.rg&&M.rg.artN>0){M.rg.artN--;p.dbl=1}
       p.st='atk';p.t=0;p.h=h;p.hitDone=false;return}

@@ -206,6 +206,13 @@ Object.assign(RG_UP,{art:{n:'비전',d:'흔한 무공 하나를 들고 시작한
 const rgUpCost=(k,l)=>(RG_UP[k].c||RG_UP_COST)[l];
 /* 선택권: 인물 조각 RG_PICK_N개마다 한 장. 고른 ★5를 받는다(가졌으면 돌파, 다 찼으면 심득) */
 function rgPickChar(W,id){const G=W.rgm;if(W.run||!(G.pick>0)||!rgPlayable(id))return null;G.pick--;const o=W.own[id];let r;if(!o){W.own[id]=mkMember(id);r={t:'char',id,star:5,res:'new'}}else if(o.brk<BRK_MAX){o.brk++;refit(o);r={t:'char',id,star:5,res:'brk',brk:o.brk}}else{G.ins+=RG_DUP_INS;r={t:'char',id,star:5,res:'ins',n:RG_DUP_INS}}W.ev.push({k:'save'});return r}
+/* 12/15 사용자: 45명 → 문파마다 한 명, 15명. 같은 문파의 나머지 두 ★5는 뽑을 수 없고, 그 둘의 기술·궁극기를 대표가 「변형」으로 물려받는다(돌파로 열린다 — 기술 1·3단계, 궁극기 2·4단계).
+   RG_KIN15[대표] = [둘째, 셋째]. M.fm = [기술 변형 번호, 궁극기 변형 번호](0 = 제 것). 객잔의 인물 화면에서 고른다 */
+const RG15=['maeseolhwa','wicheongrang','yusoyo','bangsohong','jeonghye','noeso','cheongseong5','danchaeun','gongdong5','heukryeon','blood5','jeoneunja','ice5','beggar5','tang5'];
+const RG_KIN15={};for(const id of RG15)RG_KIN15[id]=Object.keys(CHARS).filter(o=>o!==id&&CHARS[o].star===5&&CHARS[o].sk0===CHARS[id].sk0);
+const RG_FORM_BRK=[[0,1,3],[0,2,4]];
+function rgFormOk(M,kind,i){const k=RG_KIN15[M.id];return i===0||(!!k&&!!k[i-1]&&(M.brk||0)>=RG_FORM_BRK[kind][i])}
+function rgFormSet(W,id,kind,i){const M=W.own[id];if(W.run||!M||!rgFormOk(M,kind,i))return false;const G=W.rgm;G.fm=G.fm||{};const f=(G.fm[id]||[0,0]).slice();f[kind]=i;G.fm[id]=f;M.fm=f;W.ev.push({k:'save'});return true}
 /* ── 인물 전용 비급(12/9 사용자: "그 특색에 따라서 강해지는 게 맞다 · 아 이 캐릭은 이런 게 강하구나 티 나게") ──
    그 인물에게만 걸린다(rgStats). pv = 그 인물의 고유 능력 값을 키우는 정도(대성 전 기준, 성취 배율 RG_OWN_K를 곱한다), 나머지는 그 인물의 기술·궁극기·기본 공격 등.
    들고 시작하고(동료도 들고 온다), 돌파 0~5에 따라 3·5·7·9·10·12성(대성) */
@@ -232,7 +239,7 @@ for(const id in RG_DEV)if(RG_OWN[id])Object.assign(RG_OWN[id][1],RG_DEV[id]);
 const RG_BKK=['dur','stk','killQi','frz','refund'];   // 나머지 장치 수치는 M.dv 로
 const RG_DL={maeseolhwa:'매화 검기',wudang5:'받아넘기기·보호막',jeonghye:'불광 장판',cheongseong5:'쾌검',heukryeon:'천마강림',ice5:'얼음 안개',beggar5:'타구봉',tang5:'기관',baegunha:'진',samuheun:'불사',baeksaui:'강화',hanwol:'빙벽',nosam:'음주',dangsoroe:'지뢰',seodohwa:'자동 회피',yusoyo:'호신강기',myoeum:'범음',mukran:'그림자',hongra:'비단',donga:'한기',seokyeon:'호신강기'};
 const RG_OWN_STD={pv:1,skB:1,cdK:1,ultB:1,qi:1,atkB:1,atk:1,crit:1,cdm:1,dot:1,ls:1,hp:1,dr:1,spd:1},rgOwnId=id=>'c_'+id,RG_OWN_STAR=[3,5,7,9,10,12],RG_OWN_K=[.5,.65,.8,.95,1.1,1.4];
-for(const id in RG_OWN)if(CHARS[id])RG_PAS[rgOwnId(id)]={n:RG_OWN[id][0],tier:3,own:id,tags:[],d:CHARS[id].n+' 전용',m:{},om:RG_OWN[id][1]};
+for(const id in RG_OWN)if(CHARS[id]&&RG15.includes(id))RG_PAS[rgOwnId(id)]={n:RG_OWN[id][0],tier:3,own:id,tags:[],d:CHARS[id].n+' 전용',m:{},om:RG_OWN[id][1]};
 const rgOwnBrk=(W,cid)=>{const R=W&&W.run,o=W&&(W.own[cid]||R&&R.own0&&R.own0[cid]);return clamp(o&&o.brk||0,0,5)};
 function rgOwnMB(id,brk){const A=RG_PAS[id],k=RG_OWN_K[clamp(brk||0,0,5)],m={};for(const q in A.om)m[q]=q==='cdK'?1-(1-A.om[q])*k:A.om[q]*k;return m}
 const rgOwnM=(W,id)=>rgOwnMB(id,rgOwnBrk(W,RG_PAS[id].own));
@@ -257,8 +264,8 @@ const RG_ALL=()=>Object.keys(RG_ART).concat(Object.keys(RG_PAS),Object.keys(RG_G
 function rgMeta(W,sv){W.rgm=Object.assign({best:0,runs:0,wins:0,ins:0,seen:{},first:{},unl:{},bk:{},heat:0},sv);if(!W.rgm.bk)W.rgm.bk={};W.rgm.up=Object.assign({hp:0,gold:0,nq:0,reroll:0,art:0,shop:0,rest:0,pick:0,heal:0},sv&&sv.up);rgFix(W);return W.rgm}
 /* 뽑을 수 있는 인물은 ★5뿐(12/8 사용자: ★3·★4는 던전 안 사람으로 쓴다). 처음에는 1기 셋을 준다 */
 const RG_START=['maeseolhwa','jeonghye','heukryeon'],RG_NPC=CHAR_IDS.filter(id=>CHARS[id].star<5);
-const rgPlayable=id=>!!CHARS[id]&&CHARS[id].star===5;
-function rgFix(W){for(const id in W.own)if(!rgPlayable(id))delete W.own[id];if(!Object.keys(W.own).length)for(const id of RG_START)W.own[id]=mkMember(id);W.team=(W.rgm.lead&&W.own[W.rgm.lead]?[W.rgm.lead]:Object.keys(W.own).slice(0,1));W.party=W.team.map(id=>W.own[id]);applyBonds(W)}
+const rgPlayable=id=>RG15.includes(id);
+function rgFix(W){for(const id in W.own)if(!rgPlayable(id))delete W.own[id];else W.own[id].fm=(W.rgm.fm||{})[id]||null;if(!Object.keys(W.own).length)for(const id of RG_START)W.own[id]=mkMember(id);W.team=(W.rgm.lead&&W.own[W.rgm.lead]?[W.rgm.lead]:Object.keys(W.own).slice(0,1));W.party=W.team.map(id=>W.own[id]);applyBonds(W)}
 /* 해금: 흔한 것(tier 1)은 처음부터 던전에 나온다. 귀한 것·절세는 초빙으로 열어야 나온다. 한 번 열린 것은 다시 안 나온다 */
 const rgOpen=(W,id)=>{const it=rgItem(id);return it.cur||it.set?true:it.lock?!!W.rgm.bk[it.lock]:it.own?true:it.tier===1||!!it.open||!!W.rgm.unl[id]};
 const rgLocked=W=>RG_ALL().filter(id=>!rgOpen(W,id)&&!rgItem(id).lock);   // 우두머리 무공은 초빙으로 안 열린다
@@ -423,7 +430,7 @@ function rgStats(M){const R=M.rg,c=M.c,m=R.mod||{},k=1+.08*(M.lv-1),S=RG_STAR[c.
   M.max=Math.round(c.hp*S*k*(1+.02*M.brk)*(1+(m.hp||0)+.04*(R.up.hp||0))*(1+(M.tpHp||0)));M.atk=c.atk*S*k*(1+(m.atk||0));M.def=c.def+2*(M.lv-1)+(m.def||0);M.dmB=1+RG_BRK*M.brk;M.spd=c.spd*(1+(m.spd||0));
   M.fx={crit:m.crit||0,cd:m.cdm||0,dr:Math.min(.5,m.dr||0),atkB:m.atkB||0,skB:m.skB||0,ultB:m.ultB||0};
   const B=M.bk;B.qi=(B.qi||0)+(m.qi||0);B.cd=(B.cd||1)*(m.cdK||1);B.ls=(B.ls||0)+(m.ls||0);rgOwnApply(M)}
-function rgMember(W,id,lv){const R=W.run,own=R.own0[id],M=mkMember(id,{lv:lv||1,brk:own?own.brk:0});M.rg=R;calcStats(M);M.hp=M.max;return M}
+function rgMember(W,id,lv){const R=W.run,own=R.own0[id],M=mkMember(id,{lv:lv||1,brk:own?own.brk:0});M.rg=R;M.fm=(W.rgm&&W.rgm.fm||{})[id]||null;calcStats(M);M.hp=M.max;return M}
 function rgTeam(W){const R=W.run;W.team=R.ids.slice();W.party=R.ids.map(id=>W.own[id]);applyBonds(W);if(W.act>=W.party.length||W.party[W.act].dead)W.act=Math.max(0,W.party.findIndex(m=>!m.dead));W.ev.push({k:'team'})}
 const rgCost=(W,A)=>Math.max(1,Math.round(A.cost*(W.run.mod.costK||1)*(A.el===W.party[W.act].c.elem?.7:1)));
 

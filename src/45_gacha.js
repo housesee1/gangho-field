@@ -7,6 +7,8 @@ const GCOL={3:'#6fc3e8',4:'#b08ae0',5:'#f0c040'};
 const VID={},VWAIT=location.protocol==='file:'?1.2:6;
 function vidPre(name){if(VID[name]||location.protocol==='file:')return;VID[name]={url:null};fetch(name).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{VID[name].url=URL.createObjectURL(b)}).catch(()=>{VID[name].miss=true})}
 function vidUrl(name){const v=VID[name];return v&&v.url?v.url:name}
+/* 배경째 그린 새 일러스트(12/15, ILM[id].bg)의 인물은 옛 영상이 그림과 안 맞는다 → 새 영상이 올 때까지 영상 없이 등장 화면만 */
+const ilBg=id=>!!(ILM[id]&&ILM[id].bg);
 function vidMiss(name){const v=VID[name];return !!(v&&v.miss)}
 let GA=null;
 function gachaShow(res,done){
@@ -17,7 +19,7 @@ function gachaShow(res,done){
   const v=$('gvid');let settled=false;const fail=()=>{if(settled||!GA)return;settled=true;v.style.display='none';try{v.pause()}catch(e){}GA.ph='intro';GA.t=0},
     play=()=>{if(settled||!GA)return;settled=true;GA.video=true;GA.ph='video';v.style.display='block';const p=v.play();if(p&&p.catch)p.catch(()=>{settled=false;fail()})};
   v.onerror=fail;v.onloadeddata=play;v.onended=()=>{if(GA&&GA.ph==='video')gachaReveal()};v.style.display='none';
-  for(const r of res)if(r.star===5)vidPre('char_'+r.id+'.mp4');
+  for(const r of res)if(r.star===5&&!ilBg(r.id))vidPre('char_'+r.id+'.mp4');
   const gn='gacha'+Math.max(3,top)+'.mp4';if(vidMiss(gn))fail();else try{v.src=vidUrl(gn);v.load()}catch(e){fail()}
   setTimeout(()=>{if(!settled)fail()},VWAIT*1000);
   requestAnimationFrame(gachaFrame)}
@@ -30,7 +32,7 @@ const LINES={maeseolhwa:'매화는 추위 속에서\n가장 붉게 핀답니다.
 /* ★5 차례: 대사(있으면) → char_<인물 id>.mp4(있으면) → 등장 화면. 대사·영상 모두 누르면 넘어간다. 한 번 뽑기에서 같은 인물은 한 번만 */
 function gachaChar(){const A=GA;if(!A||A.i>=A.res.length)return;const r=A.res[A.i];if(r.star<5||A.seen&&A.seen[r.id])return;(A.seen=A.seen||{})[r.id]=1;
   const v=$('gvid');A.vst='load';A.vid=r.id;v.style.display='none';v.onerror=()=>{if(GA===A&&A.vid===r.id){A.vst='none';if(A.ph==='cvideo')gachaVEnd()}};v.onended=()=>{if(GA===A&&A.ph==='cvideo')gachaVEnd()};
-  v.onloadeddata=()=>{if(GA===A&&A.vid===r.id&&A.vst==='load'){A.vst='ready';if(A.ph==='cwait')gachaVPlay()}};if(vidMiss('char_'+r.id+'.mp4'))A.vst='none';else try{v.src=vidUrl('char_'+r.id+'.mp4');v.load()}catch(e){A.vst='none'}
+  v.onloadeddata=()=>{if(GA===A&&A.vid===r.id&&A.vst==='load'){A.vst='ready';if(A.ph==='cwait')gachaVPlay()}};if(ilBg(r.id)||vidMiss('char_'+r.id+'.mp4'))A.vst='none';else try{v.src=vidUrl('char_'+r.id+'.mp4');v.load()}catch(e){A.vst='none'}
   if(LINES[r.id]){A.ph='line';A.lt=0;A.sil=null;try{const a=new Audio('voice_'+r.id+'.mp3');a.play().catch(()=>{});A.voice=a}catch(e){}}
   else{A.ph='cwait';A.lt=0}}
 function gachaVPlay(){const A=GA,v=$('gvid');A.ph='cvideo';v.style.display='block';try{v.currentTime=0}catch(e){}const p=v.play();if(p&&p.catch)p.catch(gachaVEnd)}
@@ -41,7 +43,8 @@ function gachaTap(){if(!GA)return;const A=GA;if(A.ph==='intro'||A.ph==='video')g
 function gachaLine(g,W_,H_,A,r){
   const c=CHARS[r.id],t=A.lt,cx=W_/2,il=IM['il_'+c.id],txt=LINES[r.id],n=Math.floor(Math.max(0,t-.45)*13),full=txt.replace('\n','').length;
   g.fillStyle='#05060a';g.fillRect(0,0,W_,H_);const rg=g.createRadialGradient(cx,H_*.42,4,cx,H_*.42,W_*.85);rg.addColorStop(0,rgba(c.c,.42*Math.min(1,t/.6)));rg.addColorStop(1,rgba(c.c,0));g.fillStyle=rg;g.fillRect(0,0,W_,H_);
-  if(il){ // 윤곽: 일러스트를 검게 칠한 그림자 + 문파 색 테두리 빛
+  if(il&&ilBg(c.id)){const z=1.04+.05*Math.min(1,t/2.4),dh=H_*.66*z,dw=dh*il.width/il.height,dx=cx-dw/2,dy=H_*.4-dh/2+6;g.save();g.beginPath();g.rect(dx,dy,dw,dh);g.clip();g.imageSmoothingEnabled=true;g.globalAlpha=Math.min(1,t/.5);g.drawImage(il,dx,dy,dw,dh);g.globalAlpha=1;g.fillStyle='rgba(4,5,10,'+(.9-.25*Math.min(1,t/2.4)).toFixed(2)+')';g.fillRect(dx,dy,dw,dh);g.restore();g.imageSmoothingEnabled=false;g.strokeStyle=rgba(c.c,.55);g.lineWidth=1;g.strokeRect(Math.round(dx)+.5,Math.round(dy)+.5,Math.round(dw),Math.round(dh))}
+  else if(il){ // 윤곽: 일러스트를 검게 칠한 그림자 + 문파 색 테두리 빛
     if(!A.sil){const mk=col=>{const oc=document.createElement('canvas');oc.width=256;oc.height=384;const og=oc.getContext('2d');og.drawImage(il,0,0,256,384);og.globalCompositeOperation='source-in';og.fillStyle=col;og.fillRect(0,0,256,384);return oc};A.sil=[mk(c.c),mk('#04050a')]}
     const z=1.04+.05*Math.min(1,t/2.4),dh=H_*.62*z,dw=dh*il.width/il.height,dx=cx-dw/2,dy=H_*.44-dh/2+6;g.imageSmoothingEnabled=true;g.globalAlpha=Math.min(1,t/.5)*.55;
     for(const [ox,oy] of [[-1.5,0],[1.5,0],[0,-1.5]])g.drawImage(A.sil[0],dx+ox,dy+oy,dw,dh);g.globalAlpha=Math.min(1,t/.5);g.drawImage(A.sil[1],dx,dy,dw,dh);g.globalAlpha=1;g.imageSmoothingEnabled=false}
@@ -96,10 +99,10 @@ function gachaCard(g,W_,H_,A,r){if(!r._snd){r._snd=1;if(typeof sfx==='function')
   g.fillStyle='#0a0c14';g.fillRect(0,0,W_,H_);const rg=g.createRadialGradient(cx,cy,6,cx,cy,W_*.9);rg.addColorStop(0,rgba(col,.55));rg.addColorStop(.5,rgba(c.c,.18));rg.addColorStop(1,'rgba(10,12,20,0)');g.fillStyle=rg;g.fillRect(0,0,W_,H_);
   if(r.star>=4){g.save();g.translate(cx,cy);g.rotate(t*.35);const n=r.star===5?14:8;for(let i=0;i<n;i++){g.rotate(6.2832/n);g.fillStyle=rgba(col,r.star===5?.16:.09);g.beginPath();g.moveTo(0,0);g.lineTo(-10,-W_*1.3);g.lineTo(10,-W_*1.3);g.fill()}g.restore()}
   // 꽂힌 검과 인물
-  const k=Math.min(1,t/.35),il=IM['il_'+c.id],im=il?null:IM[c.art];g.fillStyle=rgba(col,.35);g.beginPath();g.ellipse(cx,cy+62,il?70:46,il?12:9,0,0,6.2832);g.fill();
+  const k=Math.min(1,t/.35),il=IM['il_'+c.id],im=il?null:IM[c.art],card=il&&ilBg(c.id);if(!card){g.fillStyle=rgba(col,.35);g.beginPath();g.ellipse(cx,cy+62,il?70:46,il?12:9,0,0,6.2832);g.fill()}
   if(il){ // 큰 일러스트: 다가오며 숨 쉬듯 움직이고, 빛이 한 번 훑고 지나가며, 문파 색 기운이 날린다
-    const z=(1.1-.1*Math.min(1,t/.9))*(1+.008*Math.sin(t*2.2)),dh=H_*.56*z,dw=dh*il.width/il.height,dx=cx-dw/2,dy=cy+66-dh+Math.sin(t*2.2)*1.5+(1-k)*16;
-    g.globalAlpha=k;g.imageSmoothingEnabled=true;g.drawImage(il,dx,dy,dw,dh);
+    const z=(1.1-.1*Math.min(1,t/.9))*(1+.008*Math.sin(t*2.2)),dh=H_*(card?.6:.56)*z,dw=dh*il.width/il.height,dx=cx-dw/2,dy=cy+66-dh+Math.sin(t*2.2)*1.5+(1-k)*16;
+    g.globalAlpha=k;g.imageSmoothingEnabled=true;if(card){g.fillStyle=rgba(col,.5);g.fillRect(dx-3,dy-3,dw+6,dh+6);g.fillStyle='#0a0c14';g.fillRect(dx-1.5,dy-1.5,dw+3,dh+3)}g.drawImage(il,dx,dy,dw,dh);
     if(t>.3&&t<1.2){const q=(t-.3)/.9;A.oc=A.oc||document.createElement('canvas');const oc=A.oc;oc.width=256;oc.height=384;const og=oc.getContext('2d');og.clearRect(0,0,256,384);og.drawImage(il,0,0,256,384);og.globalCompositeOperation='source-atop';
       const lg=og.createLinearGradient(-120+q*500,0,-40+q*500,120);lg.addColorStop(0,'rgba(255,255,255,0)');lg.addColorStop(.5,'rgba(255,255,255,.75)');lg.addColorStop(1,'rgba(255,255,255,0)');og.fillStyle=lg;og.fillRect(0,0,256,384);g.globalAlpha=.8;g.drawImage(oc,dx,dy,dw,dh)}
     g.globalAlpha=1;g.imageSmoothingEnabled=false;

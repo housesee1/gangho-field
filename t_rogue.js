@@ -1,6 +1,6 @@
 // 로그라이크 시험판: 봇으로 여러 인물이 한 판씩. 오류 없이 끝나는지, 층 구성·보상·되돌리기가 맞는지
 const {A,run}=require('./bot.js');let bad=0;const ok=(c,s)=>{if(!c){bad++;console.log('  ✗ '+s)}};
-const quick=process.argv[2]==='quick',ids=quick?['maeseolhwa','tang5','dangsua']:A.CHAR_IDS.filter(id=>A.CHARS[id].star===5).filter((id,i)=>i%4===0);
+const quick=process.argv[2]==='quick',ids=quick?['maeseolhwa','tang5','danchaeun']:A.RG15.filter((id,i)=>i%2===0);
 // 층 구성: 씨앗 200개
 {const {W}=run(3,{rogue:'maeseolhwa',mins:.01});for(let s=1;s<=200;s++){const R=W.run;R.rng=require('./bot.js').A.rgFloor?R.rng:R.rng;R.floor=1+s%3;const rooms=A.rgFloor(W),t=k=>rooms.filter(r=>r.type===k).length;
   ok(rooms.length===11&&t('secret')===1&&t('start')===1&&t('boss')===1&&t('shop')===1&&t('rest')===1&&t('chest')===1&&t('fight')+t('elite')===5&&t('elite')===(R.floor>=2?1:0),'방 종류 수 (씨앗 '+s+')');
@@ -14,10 +14,10 @@ let win=0,n=0;for(const id of ids){const r=run(11+n*7,{rogue:id,own:[id,'jeonghy
   console.log('  '+A.CHARS[id].n.padEnd(5,'　'),L.win?'깸':L.floor+'층에서 쓰러짐','·',L.time+'초','· 방',L.rooms,'· 초빙패',L.tix,'· 일행',L.ids.length)}
 console.log('끝까지 깬 판 '+win+'/'+n);
 // 뽑기: 인물은 ★5만, 해금은 겹치지 않고, 다 열리면 심득
-{const {W}=run(5,{rogue:'maeseolhwa',mins:.01});A.rgEnd(W,false);ok(Object.keys(W.own).every(id=>A.CHARS[id].star===5)&&A.RG_START.every(id=>W.own[id]),'처음 인물은 ★5 셋');
+{const {W}=run(5,{rogue:'maeseolhwa',mins:.01});A.rgEnd(W,false);ok(Object.keys(W.own).every(id=>A.RG15.includes(id))&&A.RG_START.every(id=>W.own[id]),'처음 인물은 대표 셋');
  const L0=A.rgLocked(W).length;W.tix=2000;let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;const r=A.rgPull(W,1500,rnd),it=r.filter(x=>x.t==='item').map(x=>x.id);
- ok(it.length===L0&&new Set(it).size===L0&&A.rgLocked(W).length===0,'해금은 겹치지 않고 전부 열린다 ('+L0+'개)');ok(r.some(x=>x.t==='ins'),'다 열린 뒤에는 심득');ok(r.filter(x=>x.t==='char').every(x=>A.CHARS[x.id].star===5),'인물은 ★5만');
- const c=r.filter(x=>x.t==='char').length;ok(c>1500*.028&&c<1500*.06,'인물 비율 '+c+'/1500');ok((W.rgm.shard||0)+(W.rgm.pick||0)*60===r.filter(x=>x.t==='ins').length,'해금이 끝난 뒤에는 인물 조각');if(W.rgm.pick>0){const n=W.rgm.pick,q=A.rgPickChar(W,'dangsua');ok(q&&W.rgm.pick===n-1&&W.own.dangsua,'선택권으로 고른 인물을 받는다')}ok(A.RG_NPC.length===30,'던전 안 사람 30명')}ok(win>0,'봇이 한 번은 끝까지 간다');
+ ok(it.length===L0&&new Set(it).size===L0&&A.rgLocked(W).length===0,'해금은 겹치지 않고 전부 열린다 ('+L0+'개)');ok(r.some(x=>x.t==='ins'),'다 열린 뒤에는 심득');ok(r.filter(x=>x.t==='char').every(x=>A.RG15.includes(x.id)),'인물은 대표 15명만');
+ const c=r.filter(x=>x.t==='char').length;ok(c>1500*.028&&c<1500*.06,'인물 비율 '+c+'/1500');ok((W.rgm.shard||0)+(W.rgm.pick||0)*60===r.filter(x=>x.t==='ins').length,'해금이 끝난 뒤에는 인물 조각');if(W.rgm.pick>0){const n=W.rgm.pick,q=A.rgPickChar(W,'danchaeun');ok(q&&W.rgm.pick===n-1&&W.own.danchaeun&&!A.rgPickChar(W,'dangsua'),'선택권으로 고른 인물을 받는다')}ok(A.RG_NPC.length===30,'던전 안 사람 30명')}ok(win>0,'봇이 한 번은 끝까지 간다');
 // 자료가 맞물리는지: 조합·궁합이 가리키는 것이 다 있고, 궁합이 실제로 열린다
 for(const c of A.RG_COMBO)ok(A.rgItem(c[0])&&A.rgItem(c[1]),'조합 '+c[2]);for(const e of A.RG_CSYN)ok(A.rgItem(e[1])&&(e[0][0]==='@'?A.CHARS[e[0].slice(1)]:A.SECT[e[0]]),'궁합 '+e[2]);
 {const {W}=run(8,{rogue:'maeseolhwa',mins:.01}),R=W.run;A.rgGain(W,'manhwa');ok(R.csyn.includes('낙화검우'),'화산 + 만화검우 = 궁합');A.rgGain(W,'f_mangeom');ok(R.csyn.includes('매화만검')&&R.combos.includes('검림'),'매설화 + 만검귀종 = 궁합과 조합');
@@ -74,10 +74,10 @@ for(const ev in A.RG_NEV)for(const i of [0,1]){const {W}=run(4,{rogue:'maeseolhw
  const rm=R.rooms.find(r=>r.type==='rest');R.cur=rm.i;A.rgEnter(W,rm.i,null);const al=A.rgAllies(W)[0];if(al){A.rgRest(W,al);ok(R.pas.includes(A.rgOwnId(al)),'동료도 전용 비급을 들고 온다');ok(!(W.own[al].fx.ultB>=.25&&al!=='maeseolhwa'&&A.RG_PAS[own].om.ultB&&W.own[al].fx.ultB===M0.fx.ultB),'전용 비급은 그 인물에게만 걸린다')}
  ok(!A.rgOpen(W,'nokrim'),'우두머리 무공은 잠겨 있다');const b=R.rooms.find(r=>r.type==='boss');R.cur=b.i;A.rgEnter(W,b.i,null);W.foes.length=0;A.rgClear(W);ok(W.rgm.bk.b1&&A.rgOpen(W,'nokrim')&&R.pick.opts[0]==='nokrim','1층 우두머리를 잡으면 무공이 열리고 선택지에 나온다');ok(!A.rgLocked(W).some(id=>A.rgItem(id).lock),'우두머리 무공은 초빙에 안 나온다')}
 // 인물 전용 비급의 장치 수치: 45명 모두 걸리고, 쉰 번 돌려 봐도 오류가 없다. 천마강림이 길어지고 뇌소 번개가 더 튄다
-{let n=0;for(const id of Object.keys(A.RG_DEV)){const {W}=run(5,{rogue:id,own:[id,'jeonghye','heukryeon'],mins:.01}),M=W.own[id];
+{let n=0;for(const id of Object.keys(A.RG_DEV).filter(id=>A.RG15.includes(id))){const {W}=run(5,{rogue:id,own:[id,'jeonghye','heukryeon'],mins:.01}),M=W.own[id];
   for(const brk of [0,5]){M.brk=brk;A.rgRecalc(W);for(const q in A.RG_DEV[id]){const want=A.RG_DEV[id][q]*A.RG_OWN_K[brk],have=A.RG_BKK.includes(q)?M.bk[q]-(A.brkFx(M.c,brk)[q]||0):M.dv[q];ok(Math.abs(have-want)<1e-6,id+' '+q+' 장치 수치 '+brk)}}
   for(let i=0;i<300;i++){A.step(W,1/60,{mx:1,my:0,atk:i%7===0,sk:i===100,ult:i===200});W.ev.length=0}n++}
- ok(n===45,'장치 수치 45명 시험');
+ ok(n===15,'장치 수치 15명 시험');
  const ft=b=>{const {W}=run(5,{rogue:'heukryeon',own:['heukryeon','jeonghye','maeseolhwa'],mins:.01}),M=W.own.heukryeon;M.brk=b;A.rgRecalc(W);W.team=['heukryeon'];W.party=[M];W.act=0;M.qi=100;W.foes.length=0;A.step(W,1/60,{mx:0,my:0,ult:true});for(let i=0;i<150;i++){A.step(W,1/60,{mx:0,my:0});W.ev.length=0}return M.formT};
  ok(ft(5)>ft(0)+5,'천마강림이 비급을 따라 길어진다')}
 // 인물 전용 비급의 검기: 45명 모두 저절로 나가고(적이 있을 때), 오류 없이 적을 친다. 기본 공격이 바뀌는 종류는 기본 공격으로, 나머지는 저절로 피해를 준다

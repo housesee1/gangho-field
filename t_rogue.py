@@ -111,7 +111,7 @@ with sync_playwright() as p:
         pg.mouse.click(200,400);pg.wait_for_timeout(400)
     pg.screenshot(path=out+'16_pull.png');pg.click('#rgPX');pg.wait_for_timeout(200)
     ok(pg.evaluate("Object.keys(__W.own).length+Object.values(__W.own).reduce((a,m)=>a+m.brk,0)+Object.keys(__W.rgm.unl).length")>n0 and pg.evaluate("__W.tix")==19,'초빙이 된다(인물이나 해금 하나)')
-    sv=json.loads(pg.evaluate("localStorage.getItem('gf_rogue_v1')"));ok(sv.get('rv')==1 and sv['rgm']['runs']==1,'시험판 기록이 따로 저장된다')
+    sv=json.loads(pg.evaluate("localStorage.getItem('gf_rogue_v2')"));ok(sv.get('rv')==2 and sv['rgm']['runs']==1,'시험판 기록이 따로 저장된다')
     pass
     pg.reload();pg.wait_for_timeout(1500);pg.click('#go');pg.wait_for_timeout(700);ok(pg.evaluate("__W.team[0]")=='jeonghye','정한 인물을 기억한다');ok(pg.evaluate("__W.rgm.runs")==1 and pg.evaluate("__W.tix")==19,'다시 열어도 남는다')
     ok(pg.evaluate("localStorage.getItem('gf_save_v2')") is None,'옛 기기 기록은 지워진다')

@@ -21,7 +21,7 @@ async function cloudToken(){const a=cloudAuth();if(!a)throw new Error('NOAUTH');
   const j=await fbFetch(FBTOK+'?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(a.rt)});
   a.tok=j.id_token;a.rt=j.refresh_token||a.rt;a.exp=Date.now()+(+j.expires_in||3600)*1000-60000;cloudSet(a);return a.tok}
 async function cloudGet(){const a=cloudAuth(),tok=await cloudToken();let j;try{j=await fbFetch(FBDOC+a.uid,{headers:{Authorization:'Bearer '+tok}})}catch(e){if(/^(NOT_FOUND|404)/.test(e.message))return null;throw e}
-  const f=j&&j.fields||{};if(ROGUE){if(!f.rg)return null;const o=JSON.parse(f.rg.stringValue),s=svInfo(o);return{data:f.rg.stringValue,t:+(f.rgt&&f.rgt.integerValue)||0,n:s.n,lv:s.lv}}if(!f.data)return null;return{data:f.data.stringValue,t:+(f.t&&f.t.integerValue)||0,n:+(f.n&&f.n.integerValue)||0,lv:+(f.lv&&f.lv.integerValue)||0}}
+  const f=j&&j.fields||{};if(ROGUE){if(!f.rg)return null;const o=JSON.parse(f.rg.stringValue);if(!o||o.rv!==RG_RV)return null;const s=svInfo(o);return{data:f.rg.stringValue,t:+(f.rgt&&f.rgt.integerValue)||0,n:s.n,lv:s.lv}}if(!f.data)return null;return{data:f.data.stringValue,t:+(f.t&&f.t.integerValue)||0,n:+(f.n&&f.n.integerValue)||0,lv:+(f.lv&&f.lv.integerValue)||0}}
 async function cloudPut(str,info){const a=cloudAuth(),tok=await cloudToken(),t=Date.now();
   // 로그라이크 시험판: 같은 문서(field/<uid>)의 다른 칸(rg·rgt)에만 쓴다 — updateMask 로 그 칸만 바꾸므로 기존 게임의 기록(data)은 그대로 남는다. (기존 게임이 저장하면 문서를 통째로 바꾸므로 rg 칸은 사라진다 → 시험판이 다음에 저장할 때 다시 올린다)
   if(ROGUE){await fbFetch(FBDOC+a.uid,{method:'PATCH',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({fields:{rg:{stringValue:str},rgt:{integerValue:String(t)},id:{stringValue:a.id}}})});   // 문서를 통째로 바꾼다 → 옛 게임의 기록(data 칸)은 이때 지워진다(사용자 12/8: 아이디·로그인만 빼고 다 지워도 된다). 옛 게임이 쓰던 방식 그대로라 서버 규칙도 그대로 통한다
@@ -45,7 +45,7 @@ async function cloudPush(quiet){if(!cloudAuth()||clBusy||clHold||!W)return false
 /* 기기에 저장될 때마다 불린다: 1분에 한 번까지만 서버에 올린다 */
 function cloudTouch(){if(!cloudAuth()||clTimer||clHold)return;clTimer=setTimeout(()=>{clTimer=null;cloudPush(true)},Math.max(4000,60000-(Date.now()-clLast)))}
 /* 서버 기록을 이 기기에 덮어쓰고 다시 연다 */
-function cloudLoad(rem){clHold=true;try{const o=JSON.parse(rem.data);if(ROGUE){if(!o||o.rv!==1)throw 0;localStorage.setItem(RG_SAVE,rem.data);const a=cloudAuth();if(a){a.rsync=rem.t;cloudSet(a)}noSave=true;location.reload();return true}if(!o||o.v!==2)throw 0;localStorage.setItem(SAVE,rem.data);const a=cloudAuth();if(a){a.sync=rem.t;cloudSet(a)}noSave=true;localStorage.setItem(SAVE,rem.data);location.reload();return true}catch(e){clHold=false;toast('서버의 기록을 읽지 못했다',3);return false}}
+function cloudLoad(rem){clHold=true;try{const o=JSON.parse(rem.data);if(ROGUE){if(!o||o.rv!==RG_RV)throw 0;localStorage.setItem(RG_SAVE,rem.data);const a=cloudAuth();if(a){a.rsync=rem.t;cloudSet(a)}noSave=true;location.reload();return true}if(!o||o.v!==2)throw 0;localStorage.setItem(SAVE,rem.data);const a=cloudAuth();if(a){a.sync=rem.t;cloudSet(a)}noSave=true;localStorage.setItem(SAVE,rem.data);location.reload();return true}catch(e){clHold=false;toast('서버의 기록을 읽지 못했다',3);return false}}
 function clBox(h){$('cloudBox').innerHTML=h;show('pCloud')}
 const clBack=()=>{if(clFromTitle)show('pIntro');else show(null);cloudBtn()};let clFromTitle=true;
 /* 로그인 뒤: 서버 기록과 기기 기록을 맞춘다 */
