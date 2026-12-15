@@ -219,7 +219,7 @@ const RG_KIN15={};for(const id of RG15)RG_KIN15[id]=Object.keys(CHARS).filter(o=
 const RG_FORM_BRK=[[0,1,3],[0,2,4]];
 /* 12/15 새 그림에 맞춘 도트(tools/sprite_v2.py)와 기술. 기술·궁극기에 원래 임자를 적어 두고(oid — 연출은 임자 것을 쓴다),
    방소홍은 그림이 금빛 장법이라 무진 대사의 권·장(백보신권·나한복마)을 본래 것으로, 발차기는 물려받는 쪽으로 맞바꾼다. 설리는 맨손 장법, 적령은 비단 띠 */
-const RG_ARTS={bangsohong:'ch_r_bangsohong',jeonghye:'ch_r_jeonghye',noeso:'ch_r_noeso',gongdong5:'ch_r_gongdong5',blood5:'ch_r_blood5',jeoneunja:'ch_r_jeoneunja',beggar5:'ch_r_beggar5',tang5:'ch_r_tang5'};
+const RG_ARTS={wicheongrang:'ch_r_wicheongrang',ice5:'ch_r_ice5',danchaeun:'ch_r_danchaeun',cheongseong5:'ch_r_cheongseong5',bangsohong:'ch_r_bangsohong',jeonghye:'ch_r_jeonghye',noeso:'ch_r_noeso',gongdong5:'ch_r_gongdong5',blood5:'ch_r_blood5',jeoneunja:'ch_r_jeoneunja',beggar5:'ch_r_beggar5',tang5:'ch_r_tang5'};
 for(const id in RG_ARTS)CHARS[id].art=RG_ARTS[id];
 for(const id in CHARS){const c=CHARS[id];if(c.star===5){if(!c.sk.oid)c.sk.oid=id;if(!c.ult.oid)c.ult.oid=id}}
 {const a=CHARS.bangsohong,b=CHARS.shaolin5,sk=a.sk,ult=a.ult;a.sk=b.sk;a.ult=b.ult;b.sk=sk;b.ult=ult}
