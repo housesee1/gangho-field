@@ -24,7 +24,10 @@ function bakeGround(m,frame){
   for(let Y=0;Y<H;Y++)for(let X=0;X<W;X++){
     const t0=typeAtTile(m,X>>4,Y>>4);let t=t0;
     if(NATURAL[t0]){const jx=Math.round((vnoise(X/5.3,Y/5.3,11)-.5)*6),jy=Math.round((vnoise(X/5.3,Y/5.3,23)-.5)*6);
-      const t1=typeAtTile(m,(X+jx)>>4,(Y+jy)>>4);if(NATURAL[t1])t=t1}
+      let t1=typeAtTile(m,(X+jx)>>4,(Y+jy)>>4);
+      if(m.rgRoom&&t0!==3&&t1!==3){   // 12/15 로그라이크 방: 얼룩 경계를 크게 굽이치게(네모난 얼룩이 눈에 띄었다). 물은 막히는 자리라 그대로
+        const t2=typeAtTile(m,(X+jx+Math.round((vnoise(X/13,Y/13,17)-.5)*14))>>4,(Y+jy+Math.round((vnoise(X/13,Y/13,29)-.5)*14))>>4);if(NATURAL[t2]&&t2!==3)t1=t2}
+      if(NATURAL[t1])t=t1}
     tb[Y*W+X]=t}
   const T=(X,Y)=>(X<0||Y<0||X>=W||Y>=H)?255:tb[Y*W+X];
   const id=g.createImageData(W,H),d=id.data;

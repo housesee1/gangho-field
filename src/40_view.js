@@ -31,7 +31,21 @@ function rgDetail(m,c){const g=c.getContext('2d'),W=c.width,H=c.height,id=g.getI
   // 벽 앞면(아래가 바닥인 벽 칸의 아래 6줄)에 돌 줄눈
   for(let ty=0;ty<m.h;ty++)for(let tx=0;tx<m.w;tx++){if(typeAtTile(m,tx,ty)!==6||typeAtTile(m,tx,ty+1)===6)continue;const X0=tx*TS,Y0=ty*TS;
     for(let yy=TS-9;yy<TS-1;yy++){const row=(yy-(TS-9))>>2;for(let xx=0;xx<TS;xx++){const x=X0+xx,y=Y0+yy,b=(xx+(row&1?4:0))&7;if(yy===TS-9||((yy-(TS-9))&3)===0||b===0)px(x,y,.7);else if(((yy-(TS-9))&3)===1)px(x,y,1.12)}}}
+  // 분위기별 바닥 소품(지나다니는 데 지장 없는 그림): 동굴·능묘 뼈와 돌무더기 · 숲·대숲 낙엽 · 절터·전각·연무장 이끼와 깨진 자리
+  const th=m.theme,B=[226,220,200],free=(tx,ty)=>{const t=typeAtTile(m,tx,ty);return t!==6&&t!==3};
+  for(let ty=2;ty<m.h-2;ty++)for(let tx=2;tx<m.w-2;tx++){if(!free(tx,ty)||!free(tx+1,ty)||!free(tx,ty+1))continue;const h=hash(tx,ty,sd+57),x=tx*TS+3+((h*97|0)%9),y=ty*TS+4+((h*53|0)%8);
+    if(th==='cave'||th==='tomb'){if(h<.05){for(let k=0;k<5;k++){put(x+k,y,B);px(x+k,y+1,.68)}put(x-1,y-1,B);put(x-1,y+1,B);put(x+5,y-1,B);put(x+5,y+1,B)}   // 뼈
+      else if(h<.075){for(let yy=0;yy<3;yy++)for(let xx=0;xx<4;xx++)put(x+xx,y+yy,B);put(x+1,y+1,[40,36,44]);put(x+3,y+1,[40,36,44]);put(x+1,y+3,B);put(x+2,y+3,B);for(let xx=0;xx<5;xx++)px(x+xx,y+4,.66)}   // 해골
+      else if(h<.13)for(const q of [[0,0],[4,2],[1,4]]){const s0=rgbAt(x+q[0],y+q[1]);for(let yy=0;yy<3;yy++)for(let xx=0;xx<3;xx++)put(x+q[0]+xx,y+q[1]+yy,[s0[0]*.72|0,s0[1]*.72|0,s0[2]*.76|0]);px(x+q[0],y+q[1],1.5);px(x+q[0]+1,y+q[1],1.4);for(let xx=0;xx<4;xx++)px(x+q[0]+xx,y+q[1]+3,.7)}}   // 돌무더기
+    else if(th==='forest'||th==='bamboo'){if(h<.22)for(let k=0;k<3;k++){const lx=x+((h*31*(k+1)|0)%9),ly=y+((h*17*(k+2)|0)%8),lc=[[214,150,60],[196,96,48],[226,196,84],[130,170,70]][(h*100*(k+1)|0)%4];put(lx,ly,lc);put(lx+1,ly,lc);px(lx,ly+1,.74);px(lx+1,ly+1,.74)}}   // 낙엽
+    else{if(h<.1)for(let k=0;k<9;k++){const lx=x+((h*41*(k+1)|0)%7),ly=y+((h*23*(k+3)|0)%6),c0=rgbAt(lx,ly);put(lx,ly,[c0[0]*.62|0,Math.min(255,c0[1]*.92+14|0),c0[2]*.58|0])}   // 이끼
+      else if(h<.16){let cx2=x,cy2=y;for(let k=0;k<7;k++){px(cx2,cy2,.6);px(cx2+1,cy2,1.12);if(hash(cx2,cy2,sd+3)<.5)cx2++;else cy2++}}}}   // 깨진 금
   g.putImageData(id,0,0);return c}
+/* 12/15 벽 횃불(그림만, 막지 않는다): 아래가 바닥인 벽 칸에 띄엄띄엄. 분위기 층이 이 자리 둘레를 밝힌다 */
+function rgTorches(m){if(m._tor)return m._tor;const a=[],n=(m.gid||'').length;for(let ty=1;ty<m.h-1;ty++)for(let tx=1;tx<m.w-1;tx++){if(typeAtTile(m,tx,ty)!==6)continue;const b=typeAtTile(m,tx,ty+1);if(b===6||b===3)continue;if((tx*5+ty*3+n)%4!==0)continue;if((m.doors||[]).some(d=>Math.abs(d.x+d.w/2-(tx*TS+8))<20&&Math.abs(d.y+d.h/2-(ty*TS+8))<26))continue;a.push({x:tx*TS+8,y:ty*TS+TS-3})}return m._tor=a}
+function drawTorches(m,ox,oy){for(const t of rgTorches(m)){const x=Math.round(t.x-ox),y=Math.round(t.y-oy);if(x<-8||y<-12||x>VW+8||y>VH+8)continue;const f=Math.floor(tick*9+t.x)%3;
+    cx.fillStyle='#2a2018';cx.fillRect(x-1,y-4,2,5);cx.fillStyle='#5a4630';cx.fillRect(x-2,y-5,4,1);
+    cx.fillStyle='#ff7a2a';cx.fillRect(x-2,y-8,4,3);cx.fillRect(x-1,y-10+(f===1?1:0),2,2);cx.fillStyle='#ffd24a';cx.fillRect(x-1,y-8,2,2);if(f!==2)cx.fillRect(x-1+(f?1:0),y-9,1,1);cx.fillStyle='#fff6c8';cx.fillRect(x-1+(f===2?1:0),y-7,1,1)}}
 function rgEdges(m,c){const g=c.getContext('2d'),B=(x,y)=>x<0||y<0||x>=m.w||y>=m.h||m.gt[y*m.w+x]===6,Wt=(x,y)=>x>=0&&y>=0&&x<m.w&&y<m.h&&m.gt[y*m.w+x]===3;
   for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){const X=x*TS,Y=y*TS;
     if(B(x,y)){const up=!B(x,y-1),dn=!B(x,y+1),lf=!B(x-1,y),rt=!B(x+1,y);if(!(up||dn||lf||rt))continue;
@@ -63,7 +77,7 @@ function takeEvents(W){
     else if((e.k==='line'||e.k==='arc'||e.k==='swap'||e.k==='die')&&typeof hdOn==='function'&&hdOn(W)){const c=e.c&&e.c[0]==='#'&&e.c.length===7?e.c:'#ffffff';
       if(e.k==='line')HS.push({k:'streak',x:e.x,y:e.y,x2:e.x2,y2:e.y2,w:(e.w||2)*.9,c,t:0,T:.28});else if(e.k==='arc')HS.push({k:'arcw',x:e.x,y:e.y,a:e.a,r:e.r,c,t:0,T:.2});
       else if(e.k==='swap'){HS.push({k:'glow',x:e.x,y:e.y-8,r:34,c,t:0,T:.3});HS.push({k:'ring',x:e.x,y:e.y,r:36,c,w:2,t:0,T:.3});hTheme(W.party[W.act].id,e.x,e.y-8,10,40,140,.6)}
-      else{HS.push({k:'glow',x:e.x,y:e.y-6,r:e.boss?70:22,c:'#ffffff',t:0,T:e.boss?.5:.22});hSpark(e.x,e.y-6,'#e8ecf4',e.boss?40:9,40,e.boss?300:150,e.boss?.6:.35,1.4,160);if(e.boss){HS.push({k:'ring',x:e.x,y:e.y,r:110,c:'#ffffff',w:4,t:0,T:.6});HS.push({k:'flash',c:'#ffffff',a:.5,t:0,T:.3});shake=8;zoomP=1.5}}}
+      else{HS.push({k:'glow',x:e.x,y:e.y-6,r:e.boss?70:22,c:'#ffffff',t:0,T:e.boss?.5:.22});HS.push({k:'ring',x:e.x,y:e.y-4,r:e.boss?60:20,c:'#ffffff',w:1.4,t:0,T:.26});for(let i=0;i<(e.boss?12:5)&&HP.length<540;i++){const a=Math.random()*6.2832,v=8+Math.random()*22;HP.push({k:'ms',x:e.x+Math.cos(a)*4,y:e.y-5+Math.sin(a)*3,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.6-10,t:0,T:.45+Math.random()*.3,s:6+Math.random()*6,c:'#b8b0a4',g:0})}hSpark(e.x,e.y-6,'#e8ecf4',e.boss?40:9,40,e.boss?300:150,e.boss?.6:.35,1.4,160);if(e.boss){HS.push({k:'ring',x:e.x,y:e.y,r:110,c:'#ffffff',w:4,t:0,T:.6});HS.push({k:'flash',c:'#ffffff',a:.5,t:0,T:.3});shake=8;zoomP=1.5}}}
     else if(e.k==='hit'){FX.push({k:'num',x:e.x+(Math.random()-.5)*8,y:e.y,s:e.n+(e.em>1&&!e.small?'!':''),c:e.small?e.c:e.em<1?'#9aa0aa':e.crit&&e.sb?'#aef0ff':e.crit?'#ffe45a':e.em>1?'#ffb04a':'#fff',T:.55,big:e.crit||(e.em>1&&!e.small),small:e.small});if(!e.small){FX.push({k:'spark',x:e.x,y:e.y+8,c:e.c,T:e.crit?.24:.16,big:e.crit});   // 타격감: 치명타는 큰 불꽃·파편·작은 흔들림
       for(let i=0;i<(e.crit?6:2);i++){const a=Math.random()*6.28,v=30+Math.random()*50;FX.push({k:'bit',x:e.x,y:e.y+6,vx:Math.cos(a)*v,vy:Math.sin(a)*v-20,c:i%2?e.c:'#fff',T:.22+Math.random()*.15})}if(e.crit)shake=Math.max(shake,2.5)}}
     else if(e.k==='phit'){FX.push({k:'num',x:e.x,y:e.y,s:'-'+e.n,c:'#ff6a5a',T:.7,big:1});redT=.25;shake=Math.max(shake,3);if(W.stop!=null)W.stop=Math.max(W.stop,.04)}   // 맞았을 때: 붉은 번쩍임 + 흔들림 + 짧은 멈칫
@@ -403,7 +417,7 @@ function drawWorld(W,dt){
   let tx=p.x-VW/2,ty=p.y-VH*.42;tx=MW<=VW?(MW-VW)/2:clamp(tx,0,MW-VW);{const wv=document.body.classList.contains('wv'),bot=wv?.6:.86;ty=MH<=VH-16&&wv?(MH-VH)/2-8:!wv&&MH<=VH*bot?(MH-VH*bot)/2:clamp(ty,-24,Math.max(-24,MH-VH*bot))}if(camX>1e8){camX=tx;camY=ty}camX+=(tx-camX)*Math.min(1,dt*12||1);camY+=(ty-camY)*Math.min(1,dt*12||1);
   let ox=Math.round(camX),oy=Math.round(camY);if(shake>0){ox+=Math.round((Math.random()-.5)*shake);oy+=Math.round((Math.random()-.5)*shake);shake=Math.max(0,shake-dt*22)}if(typeof HOX!=='undefined'){HOX=ox;HOY=oy}
   cx.fillStyle='#14161a';cx.fillRect(0,0,VW,VH);
-  cx.drawImage(ground(m)[Math.floor(tick*1.6)%2],-ox,-oy);
+  cx.drawImage(ground(m)[Math.floor(tick*1.6)%2],-ox,-oy);if(m.rgRoom)drawTorches(m,ox,oy);
   const US=ultShow&&W.freeze<=0?ultShow:null;if(US){US.t+=dt;if(p.st==='cast'&&(p.fx||p.fy)){US.ax=p.fx;US.ay=p.fy}   // 기술이 나가는 동안은 실제로 겨눈 방향을 따라간다
     if(US.t>=US.T)ultShow=null;else if(US.hd)hdDim(US);else US.fx.under(US,p.x-ox,p.y-oy)}
   if(W.freeze<=0){for(const k of SKS)k.t+=dt;SKS=SKS.filter(k=>k.t<k.T)}if(!(typeof hdOn==='function'&&hdOn(W)))for(const k of SKS)if(k.fx.under)k.fx.under(k,p.x-ox,p.y-oy,W,ox,oy);
@@ -452,7 +466,7 @@ function drawWorld(W,dt){
       if(f.frzT>0){cx.globalAlpha=.45;cx.fillStyle='#a0d8ff';cx.fillRect(Math.round(x-e.r-1),Math.round(y-e.r*2-6),e.r*2+2,e.r*2+8);cx.globalAlpha=1}
       if(!e.boss&&(f.hp<f.max||f.aggro)){const bw=16,by=y-(IM[e.art]?IM[e.art].height/4/ART:24)-1;cx.fillStyle='#1a1420';cx.fillRect(x-bw/2-1,by-1,bw+2,4);cx.fillStyle=e.elem?ELEM[e.elem].c:'#d8dce4';cx.fillRect(x-bw/2,by,Math.max(0,bw*f.hp/f.max),2);const dl=f.lv-W.party[W.act].lv;txt(String(f.lv),x-bw/2-5,by+4,dl>=3?'#ff6a5a':dl>=1?'#ffb04a':'#d8dce4',7)}}
     else{const M=W.party[W.act],C=M.c,x=p.x-ox,y=p.y-oy;if(p.hide||W.over)continue;
-      shadow(x,y,5);if(p.st==='dodge'){cx.globalAlpha=.35;sprite(C.art,dirOf(p.fx,p.fy),0,x-p.fx*10,y-p.fy*10);cx.globalAlpha=1}
+      shadow(x,y,5);if(p.st==='dodge'){for(let k=3;k>=1;k--){cx.globalAlpha=.42-k*.1;sprite(C.art,dirOf(p.fx,p.fy),0,x-p.fx*8*k,y-p.fy*8*k,{flash:k>1})}cx.globalAlpha=1}
       if(p.inv>0&&p.st!=='dodge'&&p.st!=='cast'&&Math.floor(tick*20)%2)cx.globalAlpha=.5;
       const fr=p.st==='atk'?(p.t<p.h.w?0:2):p.mv?[0,1,2,1][Math.floor(tick*9)%4]:1,lx=p.st==='atk'?p.fx*2:0,ly=p.st==='atk'?p.fy*2:0;
       sprite(C.art,dirOf(p.fx,p.fy),fr,x+lx,y+ly);cx.globalAlpha=1;
