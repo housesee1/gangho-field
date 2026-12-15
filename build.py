@@ -9,6 +9,11 @@ _RG15=re.search(r"const RG15=\[([^\]]*)\]",open(D+'src/60_rogue.js',encoding='ut
 for f in sorted(glob.glob(D+'illust/*.webp')):
   if _RG15 is None or os.path.basename(f)[:-5] in _RG15:IMG['il_'+os.path.basename(f)[:-5]]='data:image/webp;base64,'+base64.b64encode(open(f,'rb').read()).decode()
 ILM=json.load(open(D+'illust/meta.json')) if os.path.exists(D+'illust/meta.json') else {}
+# 풀돌 각성 그림(있으면): illust/awake/<id>.webp → IMG['ila_<id>'], 자리 → ILMA. tools/illust_awake_import.py가 만든다. 로그라이크판에만 넣는다
+ILMA={}
+if 'rogue' in sys.argv and os.path.exists(D+'illust/awake/meta.json'):
+  ILMA=json.load(open(D+'illust/awake/meta.json'))
+  for f in sorted(glob.glob(D+'illust/awake/*.webp')):IMG['ila_'+os.path.basename(f)[:-5]]='data:image/webp;base64,'+base64.b64encode(open(f,'rb').read()).decode()
 import sys
 RG='rogue' in sys.argv   # python3 build.py rogue → rogue.html (로그라이크 시험판). 인자가 없으면 기존 게임 field.html
 js='const ROGUE=%s;\n'%('true' if RG else 'false')+''.join(open(f,encoding='utf-8').read()+'\n' for f in sorted(glob.glob(D+'src/*.js')))
@@ -24,6 +29,6 @@ def font(name):
     out=D+'font/%s.sub.woff2'%name
     subprocess.run([sys.executable,'-m','fontTools.subset',D+'font/package/dist/%s.ttf'%name,'--text-file='+D+'chars.txt','--flavor=woff2','--output-file='+out,'--layout-features=','--no-hinting'],check=True,capture_output=True)
     return base64.b64encode(open(out,'rb').read()).decode()
-html=t.replace('/*F11*/',font('Galmuri11')).replace('/*F9*/',font('Galmuri9')).replace('/*IMG*/','const IMG='+json.dumps(IMG)+';const ILM='+json.dumps(ILM)+';').replace('/*JS*/',js)
+html=t.replace('/*F11*/',font('Galmuri11')).replace('/*F9*/',font('Galmuri9')).replace('/*IMG*/','const IMG='+json.dumps(IMG)+';const ILM='+json.dumps(ILM)+';const ILMA='+json.dumps(ILMA)+';').replace('/*JS*/',js)
 open(D+('rogue.html' if RG else 'field.html'),'w',encoding='utf-8').write(html)
 print('그림',len(IMG),'장 (일러스트',sum(1 for k in IMG if k.startswith('il_')),'장) ·',len(html)//1024,'KB')

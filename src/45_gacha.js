@@ -16,7 +16,25 @@ function vidUrl(name){const v=VID[name];return v&&v.url?v.url:name}
 /* 배경째 그린 새 일러스트(12/15, ILM[id].bg). 등장 영상도 이 그림으로 새로 만들었다(시작·끝 장면이 같은 그림, 소리 있음) */
 const ilBg=id=>!!(ILM[id]&&ILM[id].bg);
 function vidMiss(name){const v=VID[name];return !!(v&&v.miss)}
+/* ───────── 풀돌(5돌파) 각성 (12/15) ─────────
+   돌파가 다 찬 인물은 각성 그림(IMG.ila_<id>, 자리 ILMA)을 쓴다. 그림을 쓰는 곳이 많아서, 쓰는 쪽을 고치지 않고 il_<id> 자체를 바꿔 끼운다(awkSet).
+   뽑기에서 5돌파가 되는 순간: 한계돌파 화면 → awake_<id>.mp4(각성 전 그림에서 각성 그림으로 변하는 영상, 누르면 넘어간다) → 각성 화면. */
+const AWK0={},AWK={};
+function awkHas(id){return typeof ILMA!=='undefined'&&!!ILMA[id]&&!!IMG['ila_'+id]&&!!IM['ila_'+id]}
+function awkSet(id,on){if(!awkHas(id))return;if(!AWK0[id])AWK0[id]={u:IMG['il_'+id],im:IM['il_'+id],m:ILM[id]};on=!!on;if(!!AWK[id]===on)return;AWK[id]=on;
+  if(on){IMG['il_'+id]=IMG['ila_'+id];IM['il_'+id]=IM['ila_'+id];ILM[id]=ILMA[id]}else{IMG['il_'+id]=AWK0[id].u;IM['il_'+id]=AWK0[id].im;ILM[id]=AWK0[id].m}}
+/* 지금 기록에 맞춘다(로그인·기록 바뀜·각성 직후). 뽑기 연출 중에는 건드리지 않는다: 한계돌파 화면은 각성 전 그림으로 보여야 한다 */
+function awkSync(Wd){if(GA||typeof ILMA==='undefined')return;for(const id in ILMA){const o=Wd&&Wd.own&&Wd.own[id]||Wd&&Wd.run&&Wd.run.own0&&Wd.run.own0[id];awkSet(id,!!(o&&(o.brk||0)>=BRK_MAX))}}
+const awkDue=r=>!!r&&r.t==='char'&&r.res==='brk'&&r.brk>=BRK_MAX&&!r._awk&&awkHas(r.id);
+function awkStart(r){const A=GA,v=$('gvid'),nm='awake_'+r.id+'.mp4';r._awk=1;A.ph='await';A.lt=0;A.aid=r.id;A.avs='load';
+  v.style.display='none';v.onerror=()=>{if(GA===A&&A.aid===r.id&&(A.ph==='await'||A.ph==='avideo'))awkEnd()};v.onended=()=>{if(GA===A&&A.ph==='avideo')awkEnd()};
+  v.onloadeddata=()=>{if(GA===A&&A.aid===r.id&&A.ph==='await'){A.ph='avideo';v.style.display='block';v.style.objectFit='contain';try{const s=typeof VOL!=='undefined'?VOL.s:1;v.muted=!(s>0);v.volume=Math.min(1,s)}catch(e){}try{v.currentTime=0}catch(e){}const p=v.play();if(p&&p.catch)p.catch(awkEnd)}};
+  if(vidMiss(nm))awkEnd();else try{v.src=vidUrl(nm);v.load()}catch(e){awkEnd()}}
+/* 영상이 끝나면(없거나 건너뛰어도) 그림을 각성 그림으로 바꾸고 「각성」 화면을 한 장 끼워 넣는다 */
+function awkEnd(){const A=GA,v=$('gvid');if(!A||A.ph!=='await'&&A.ph!=='avideo')return;try{v.pause()}catch(e){}v.style.display='none';awkSet(A.aid,true);A.oc=null;
+  A.res.splice(A.i+1,0,{t:'char',id:A.aid,star:5,res:'awake',_awk:1});(A.seen=A.seen||{})[A.aid]=1;A.i++;A.ph='reveal';A.rt=0}
 let GA=null;
+if(typeof ROGUE!=='undefined'&&ROGUE)setInterval(()=>{try{if(typeof W!=='undefined'&&W)awkSync(W)}catch(e){}},1500);   // 로그인·기록 바뀜을 따로 잡지 않고 가끔 맞춘다(15명 비교뿐)
 function gachaShow(res,done){
   const top=Math.max(...res.map(r=>r.star)),el=$('gacha'),gv=$('gcv');el.classList.add('on');
   GA={res,top,done,ph:'wait',t:0,i:0,rt:0,flip:top===5&&Math.random()<.5,T:top===5?4.4:top===4?3.3:2.6,g:gv.getContext('2d'),video:false,last:0,
@@ -25,7 +43,7 @@ function gachaShow(res,done){
   const v=$('gvid');let settled=false;const fail=()=>{if(settled||!GA)return;settled=true;v.style.display='none';try{v.pause()}catch(e){}GA.ph='intro';GA.t=0},
     play=()=>{if(settled||!GA)return;settled=true;GA.video=true;GA.ph='video';v.style.display='block';const p=v.play();if(p&&p.catch)p.catch(()=>{settled=false;fail()})};
   v.style.objectFit='cover';try{v.muted=false;v.volume=1}catch(e){}v.onerror=fail;v.onloadeddata=play;v.onended=()=>{if(GA&&GA.ph==='video')gachaReveal()};v.style.display='none';
-  for(const r of res)if(r.star===5)vidPre('char_'+r.id+'.mp4');
+  for(const r of res)if(r.star===5)vidPre('char_'+r.id+'.mp4');for(const r of res)if(awkDue(r))vidPre('awake_'+r.id+'.mp4');
   const gn='gacha'+Math.max(3,top)+'.mp4';if(vidMiss(gn))fail();else try{v.src=vidUrl(gn);v.load()}catch(e){fail()}
   setTimeout(()=>{if(!settled)fail()},VWAIT*1000);
   requestAnimationFrame(gachaFrame)}
@@ -46,7 +64,8 @@ function gachaVPlay(){const A=GA,v=$('gvid');A.ph='cvideo';v.style.display='bloc
 function gachaVEnd(){const A=GA,v=$('gvid');if(!A)return;try{v.pause()}catch(e){}v.style.display='none';A.vst='none';A.ph='reveal';A.rt=0}
 function gachaLineEnd(){const A=GA;try{A.voice&&A.voice.pause()}catch(e){}if(A.vst==='ready')gachaVPlay();else if(A.vst==='load'){A.ph='cwait';A.lt=0}else{A.vst='none';A.ph='reveal';A.rt=0}}
 function gachaTap(){if(!GA)return;const A=GA;if(A.ph==='intro'||A.ph==='video')gachaReveal();else if(A.ph==='line'){if(A.lt>.3)gachaLineEnd()}else if(A.ph==='cvideo'||A.ph==='cwait')gachaVEnd()
-  else if(A.ph==='reveal'){if(A.rt<.35)return;A.i++;A.rt=0;if(A.i>=A.res.length)gachaEnd();else gachaChar()}}
+  else if(A.ph==='await'||A.ph==='avideo'){if(A.lt>.3||A.ph==='avideo')awkEnd()}
+  else if(A.ph==='reveal'){if(A.rt<.35)return;if(awkDue(A.res[A.i])){awkStart(A.res[A.i]);return}A.i++;A.rt=0;if(A.i>=A.res.length)gachaEnd();else gachaChar()}}
 function gachaLine(g,W_,H_,A,r){
   const c=CHARS[r.id],t=A.lt,cx=W_/2,il=IM['il_'+c.id],txt=LINES[r.id],n=Math.floor(Math.max(0,t-.45)*13),full=txt.replace('\n','').length;
   g.fillStyle='#05060a';g.fillRect(0,0,W_,H_);const rg=g.createRadialGradient(cx,H_*.42,4,cx,H_*.42,W_*.85);rg.addColorStop(0,rgba(c.c,.42*Math.min(1,t/.6)));rg.addColorStop(1,rgba(c.c,0));g.fillStyle=rg;g.fillRect(0,0,W_,H_);
@@ -62,13 +81,14 @@ function gachaLine(g,W_,H_,A,r){
   let left=n,y=H_*.7+H_*.085-(ls.length-1)*(sz+5)/2+sz*.35;for(const l of ls){const sh=l.slice(0,Math.max(0,left));left-=l.length;if(sh){g.font=sz+'px G11';g.textAlign='left';const x0=cx-g.measureText(l).width/2;g.lineWidth=3;g.strokeStyle='rgba(4,5,10,.95)';g.strokeText(sh,x0,y);g.fillStyle='#f4efe0';g.fillText(sh,x0,y)}y+=sz+5}
   if(t<.2){g.fillStyle='rgba(255,243,192,'+(1-t/.2)+')';g.fillRect(0,0,W_,H_)}
   if(n>=full+13)gachaLineEnd()}
-function gachaEnd(){if(!GA)return;const d=GA.done,v=$('gvid');try{v.pause();v.removeAttribute('src');v.load()}catch(e){}v.style.display='none';$('gacha').classList.remove('on');GA=null;if(d)d()}
+function gachaEnd(){if(!GA)return;const d=GA.done,v=$('gvid');try{v.pause();v.removeAttribute('src');v.load()}catch(e){}v.style.display='none';$('gacha').classList.remove('on');GA=null;if(typeof W!=='undefined'&&W)awkSync(W);if(d)d()}
 function gachaFrame(ts){
   if(!GA)return;const A=GA,gv=$('gcv'),box=gv.parentNode,w=box.clientWidth,h=box.clientHeight,sc=clamp(Math.round(w/195),2,5),W_=Math.ceil(w/sc),H_=Math.ceil(h/sc);
   if(gv.width!==W_*2||gv.height!==H_*2){gv.width=W_*2;gv.height=H_*2;gv.style.width=W_*sc+'px';gv.style.height=H_*sc+'px'}
   const g=A.g,dt=Math.min(.05,(ts-A.last)/1000||0);A.last=ts;g.setTransform(2,0,0,2,0,0);g.imageSmoothingEnabled=false;
   $('gskip').textContent=A.ph==='reveal'?`건너뛰기 (${Math.min(A.i+1,A.res.length)}/${A.res.length})`:'건너뛰기';
-  if(A.ph==='wait'||A.ph==='video'||A.ph==='cvideo'){g.clearRect(0,0,W_,H_);if(A.ph==='wait'){g.fillStyle='#0b1020';g.fillRect(0,0,W_,H_);gtxt(g,'초빙장을 띄운다'+'.'.repeat(1+Math.floor(ts/350)%3),W_/2,H_/2,'#9aa1a8',10,'G9')}}
+  if(A.ph==='await'){A.lt+=dt;g.fillStyle='#05060a';g.fillRect(0,0,W_,H_);gtxt(g,'각성'+'.'.repeat(1+Math.floor(ts/300)%3),W_/2,H_/2,'#ffe9a0',12);if(A.lt>VWAIT)awkEnd()}
+  else if(A.ph==='wait'||A.ph==='video'||A.ph==='cvideo'||A.ph==='avideo'){g.clearRect(0,0,W_,H_);if(A.ph==='wait'){g.fillStyle='#0b1020';g.fillRect(0,0,W_,H_);gtxt(g,'초빙장을 띄운다'+'.'.repeat(1+Math.floor(ts/350)%3),W_/2,H_/2,'#9aa1a8',10,'G9')}}
   else if(A.ph==='line'){A.lt+=dt;gachaLine(g,W_,H_,A,A.res[A.i])}
   else if(A.ph==='cwait'){A.lt+=dt;g.fillStyle='#05060a';g.fillRect(0,0,W_,H_);if(A.vst==='ready')gachaVPlay();else if(A.vst==='none'||A.lt>VWAIT)gachaVEnd()}
   else if(A.ph==='intro'){A.t+=dt;gachaIntro(g,W_,H_,A);if(A.t>=A.T+.25)gachaReveal()}
@@ -118,7 +138,7 @@ function gachaCard(g,W_,H_,A,r){if(!r._snd){r._snd=1;if(typeof sfx==='function')
   for(let i=0;i<r.star;i++){const st=.3+i*.09;if(t<st)break;const z=Math.max(1,1.8-(t-st)*6),x=cx+(i-(r.star-1)/2)*17;gtxt(g,'★',x,cy+86,col,Math.round(13*z))}
   if(t>.45)gtxt(g,c.n,cx,cy+108,'#fff',17);
   if(t>.6)gtxt(g,c.sect+' · '+ELEM[c.elem].n,cx,cy+123,ELEM[c.elem].c,10,'G9');
-  if(t>.75)gtxt(g,r.res==='new'?'새로 얻었다':r.res==='brk'?'한계돌파':r.res==='shard'?'선택권 조각 +1':r.res==='tix'?'초빙패 +1 · 깨달음 +'+GACHA.insight[r.star]:'깨달음 +'+GACHA.insight[r.star],cx,cy+139,r.res==='new'?'#9fe89a':'#d8d2c0',10,'G9');
+  if(t>.75)gtxt(g,r.res==='new'?'새로 얻었다':r.res==='awake'?'각성 — 돌파가 다 찼다':r.res==='brk'?'한계돌파'+(r.brk?' '+r.brk+'단계':''):r.res==='shard'?'선택권 조각 +1':r.res==='tix'?'초빙패 +1 · 깨달음 +'+GACHA.insight[r.star]:'깨달음 +'+GACHA.insight[r.star],cx,cy+139,r.res==='new'?'#9fe89a':r.res==='awake'?'#ffe45a':'#d8d2c0',10,'G9');
   if(r.star===5&&t>.9){g.globalAlpha=Math.min(1,(t-.9)*3);gtxt(g,'「'+c.ult.n+'」',cx,il?cy+66-H_*.56-10:cy-74,'#ffe45a',13);g.globalAlpha=1}
   if(t<.25){g.fillStyle='rgba(255,255,255,'+(1-t/.25)*(r.star===5?1:.6)+')';g.fillRect(0,0,W_,H_)}
   if(t>1.1&&Math.floor(t*2)%2===0)gtxt(g,A.i<A.res.length-1?'눌러서 다음':'눌러서 닫기',cx,H_-26,'#9aa1a8',9,'G9')}

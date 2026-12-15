@@ -8,7 +8,7 @@ function setUfx(k){if(!UFX[k])k='always';W.ultFx=k;try{localStorage.setItem('gf_
 function setAim(k){if(!AIMS[k])k='dir';W.aimMode=k;try{localStorage.setItem('gf_aim',k)}catch(e){}for(const b of document.querySelectorAll('#aimBox button'))b.classList.toggle('pri',b.dataset.k===k);$('aimD').textContent=AIMS[k][1]}
 let W=null,paused=true,lastT=0,toastT=0,fromTitle=false;
 /* 겉화면: 산문 그림 위에 가진 ★5(없으면 아무 ★5) 한 사람의 일러스트를 세운다 */
-function buildTitle(sv){const all=CHAR_IDS.filter(id=>CHARS[id].star===5&&IMG['il_'+id]&&(!ROGUE||rgPlayable(id))),mine=all.filter(id=>W.own[id]),pool=mine.length?mine:all,id=pool[Math.floor(Math.random()*pool.length)];
+function buildTitle(sv){if(ROGUE&&W)awkSync(W);const all=CHAR_IDS.filter(id=>CHARS[id].star===5&&IMG['il_'+id]&&(!ROGUE||rgPlayable(id))),mine=all.filter(id=>W.own[id]),pool=mine.length?mine:all,id=pool[Math.floor(Math.random()*pool.length)];
   if(IMG.bg_title)$('tBg').style.backgroundImage=`url(${IMG.bg_title})`;if(id){const full=!!(ILM[id]&&ILM[id].bg);$('tCh').style.backgroundImage=`url(${IMG['il_'+id]})`;$('tCh').classList.toggle('full',full);$('tBg').classList.toggle('blur',full);if(full)$('tBg').style.backgroundImage=`url(${IMG['il_'+id]})`}   // 배경째 그린 그림: 같은 그림을 흐리게 깔고 그 위에 또렷하게
   $('go').textContent=sv?'이어서 한다':'강호로 나선다';const lv=Math.max(...W.party.map(M=>M.lv));$('tInfo').textContent=sv?`${REGION[W.reg].n} ${REGION[W.reg].tn} · 가진 사람 ${Object.keys(W.own).length}명 · 최고 Lv.${lv}`:'처음이라면 「놀이 방법」부터'}
 const SAVE='gf_save_v2',SAVE_OLD='gf_save_v1';
