@@ -5,9 +5,15 @@ const GCOL={3:'#6fc3e8',4:'#b08ae0',5:'#f0c040'};
 /* 영상 미리 받기: 인터넷으로 열었을 때 영상(편당 7~18MB)이 늦게 와서 연출이 그림으로 넘어가 버리는 것을 막는다.
    초빙 창을 열 때 등급 영상 셋을, 뽑은 직후 그 ★5의 영상을 미리 받아 둔다. 파일로 직접 연 경우(file://)는 받지 못하므로 그대로 주소를 쓴다 */
 const VID={},VWAIT=location.protocol==='file:'?1.2:6;
-function vidPre(name){if(VID[name]||location.protocol==='file:')return;VID[name]={url:null};fetch(name).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{VID[name].url=URL.createObjectURL(b)}).catch(()=>{VID[name].miss=true})}
+/* 12/15: 한 번 받은 영상은 기기에 남겨 둔다(Cache 저장소 'gf-vid-2') — 같은 인물을 다시 뽑을 때 데이터가 들지 않는다. 저장소를 못 쓰는 브라우저에서는 그냥 그때그때 받는다 */
+const VCACHE='gf-vid-2';
+async function vidGet(name){let c=null;try{if(window.caches)c=await caches.open(VCACHE)}catch(e){}
+  if(c){try{const h=await c.match(name);if(h){const b=await h.blob();if(b&&b.size>1000)return b}}catch(e){}}
+  const r=await fetch(name);if(!r.ok)throw 0;const b=await r.blob();
+  if(c){try{await c.put(name,new Response(b,{headers:{'Content-Type':'video/mp4'}}))}catch(e){}}return b}
+function vidPre(name){if(VID[name]||location.protocol==='file:')return;VID[name]={url:null};vidGet(name).then(b=>{VID[name].url=URL.createObjectURL(b)}).catch(()=>{VID[name].miss=true})}
 function vidUrl(name){const v=VID[name];return v&&v.url?v.url:name}
-/* 배경째 그린 새 일러스트(12/15, ILM[id].bg)의 인물은 옛 영상이 그림과 안 맞는다 → 새 영상이 올 때까지 영상 없이 등장 화면만 */
+/* 배경째 그린 새 일러스트(12/15, ILM[id].bg). 등장 영상도 이 그림으로 새로 만들었다(시작·끝 장면이 같은 그림, 소리 있음) */
 const ilBg=id=>!!(ILM[id]&&ILM[id].bg);
 function vidMiss(name){const v=VID[name];return !!(v&&v.miss)}
 let GA=null;
@@ -18,8 +24,8 @@ function gachaShow(res,done){
   window.__GA=GA;
   const v=$('gvid');let settled=false;const fail=()=>{if(settled||!GA)return;settled=true;v.style.display='none';try{v.pause()}catch(e){}GA.ph='intro';GA.t=0},
     play=()=>{if(settled||!GA)return;settled=true;GA.video=true;GA.ph='video';v.style.display='block';const p=v.play();if(p&&p.catch)p.catch(()=>{settled=false;fail()})};
-  v.onerror=fail;v.onloadeddata=play;v.onended=()=>{if(GA&&GA.ph==='video')gachaReveal()};v.style.display='none';
-  for(const r of res)if(r.star===5&&!ilBg(r.id))vidPre('char_'+r.id+'.mp4');
+  v.style.objectFit='cover';try{v.muted=false;v.volume=1}catch(e){}v.onerror=fail;v.onloadeddata=play;v.onended=()=>{if(GA&&GA.ph==='video')gachaReveal()};v.style.display='none';
+  for(const r of res)if(r.star===5)vidPre('char_'+r.id+'.mp4');
   const gn='gacha'+Math.max(3,top)+'.mp4';if(vidMiss(gn))fail();else try{v.src=vidUrl(gn);v.load()}catch(e){fail()}
   setTimeout(()=>{if(!settled)fail()},VWAIT*1000);
   requestAnimationFrame(gachaFrame)}
@@ -32,10 +38,11 @@ const LINES={maeseolhwa:'매화는 추위 속에서\n가장 붉게 핀답니다.
 /* ★5 차례: 대사(있으면) → char_<인물 id>.mp4(있으면) → 등장 화면. 대사·영상 모두 누르면 넘어간다. 한 번 뽑기에서 같은 인물은 한 번만 */
 function gachaChar(){const A=GA;if(!A||A.i>=A.res.length)return;const r=A.res[A.i];if(r.star<5||A.seen&&A.seen[r.id])return;(A.seen=A.seen||{})[r.id]=1;
   const v=$('gvid');A.vst='load';A.vid=r.id;v.style.display='none';v.onerror=()=>{if(GA===A&&A.vid===r.id){A.vst='none';if(A.ph==='cvideo')gachaVEnd()}};v.onended=()=>{if(GA===A&&A.ph==='cvideo')gachaVEnd()};
-  v.onloadeddata=()=>{if(GA===A&&A.vid===r.id&&A.vst==='load'){A.vst='ready';if(A.ph==='cwait')gachaVPlay()}};if(ilBg(r.id)||vidMiss('char_'+r.id+'.mp4'))A.vst='none';else try{v.src=vidUrl('char_'+r.id+'.mp4');v.load()}catch(e){A.vst='none'}
+  v.onloadeddata=()=>{if(GA===A&&A.vid===r.id&&A.vst==='load'){A.vst='ready';if(A.ph==='cwait')gachaVPlay()}};if(vidMiss('char_'+r.id+'.mp4'))A.vst='none';else try{v.src=vidUrl('char_'+r.id+'.mp4');v.load()}catch(e){A.vst='none'}
   if(LINES[r.id]){A.ph='line';A.lt=0;A.sil=null;try{const a=new Audio('voice_'+r.id+'.mp3');a.play().catch(()=>{});A.voice=a}catch(e){}}
   else{A.ph='cwait';A.lt=0}}
-function gachaVPlay(){const A=GA,v=$('gvid');A.ph='cvideo';v.style.display='block';try{v.currentTime=0}catch(e){}const p=v.play();if(p&&p.catch)p.catch(gachaVEnd)}
+function gachaVPlay(){const A=GA,v=$('gvid');A.ph='cvideo';v.style.display='block';{const bg=ilBg(A.vid);v.style.objectFit=bg?'contain':'cover';try{v.muted=!bg||!(typeof VOL!=='undefined'&&VOL.s>0);v.volume=bg&&typeof VOL!=='undefined'?Math.min(1,VOL.s):1}catch(e){}}   // 새 영상: 세로 그림 그대로(가로 화면에서 잘리지 않게), 소리는 효과음 음량을 따른다
+  try{v.currentTime=0}catch(e){}const p=v.play();if(p&&p.catch)p.catch(gachaVEnd)}
 function gachaVEnd(){const A=GA,v=$('gvid');if(!A)return;try{v.pause()}catch(e){}v.style.display='none';A.vst='none';A.ph='reveal';A.rt=0}
 function gachaLineEnd(){const A=GA;try{A.voice&&A.voice.pause()}catch(e){}if(A.vst==='ready')gachaVPlay();else if(A.vst==='load'){A.ph='cwait';A.lt=0}else{A.vst='none';A.ph='reveal';A.rt=0}}
 function gachaTap(){if(!GA)return;const A=GA;if(A.ph==='intro'||A.ph==='video')gachaReveal();else if(A.ph==='line'){if(A.lt>.3)gachaLineEnd()}else if(A.ph==='cvideo'||A.ph==='cwait')gachaVEnd()
