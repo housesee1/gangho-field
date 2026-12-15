@@ -448,6 +448,9 @@ function drawWorld(W,dt){
     else if(it.o){const o=it.o,im=IM['ob_'+o.k];if(!im)continue;const w=im.width/ART,h=im.height/ART;
       if(o.fire){disc(o.x-ox,o.y-6-oy,16+Math.sin(tick*9)*2,'rgba(255,170,60,.14)')}
       cx.drawImage(im,Math.round(o.x-w/2-ox),Math.round(o.y-h+1-oy),w,h)}
+    else if(it.f&&it.f.dmy){const f=it.f,x=f.x-ox,y=f.y-oy,im=IM.ob_dummy;if(f.dead||!im)continue;const w=im.width/ART,h=im.height/ART,wb=f.flash>0?Math.round(Math.sin(tick*60)*1.5):0;shadow(x,y,6);cx.drawImage(im,Math.round(x-w/2+wb),Math.round(y-h+1),w,h);
+      if(f.flash>0){cx.globalAlpha=Math.min(.7,f.flash/.1);cx.drawImage(white('ob_dummy'),Math.round(x-w/2+wb),Math.round(y-h+1),w,h);cx.globalAlpha=1}
+      txt('허수아비',x,y-h-3,'#ffe08a',9);if(f.dps>0)txt('초당 '+Math.round(f.dps),x,y-h-13,'#fff',9)}
     else if(it.f){const f=it.f,e=f.e,x=f.x-ox,y=f.y-oy;
       const art=(f.ph&&e.art2)||e.art;
       if(f.dead){cx.globalAlpha=Math.max(0,f.deadT/.45);sprite(art,dirOf(f.dx,f.dy),1,x,y,{flash:1});cx.globalAlpha=1;continue}

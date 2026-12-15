@@ -12,7 +12,7 @@ function moveEnt(W,e,dx,dy,r){let ok=true;if(dx){if(!solid(W,e.x+dx,e.y,r))e.x+=
 
 /* ── 인물(가진 사람 W.own[id], 편성 W.team → W.party) ── */
 function calcStats(M){const k=1+.08*(M.lv-1),w=M.arm&&WEAPON[M.arm.k];M.fx=(w&&w.fx)||{};M.max=Math.round(M.c.hp*k*(1+BRK_HP[M.c.star]*M.brk)*(1+TR_V.h*M.tr.h)*(1+(M.tpHp||0))*(1+(M.hdHp||0)));M.atk=M.c.atk*k*(1+TR_V.a*M.tr.a)*(1+(M.hdAtk||0))+(w?armAtk(M.arm.k,M.arm.plus):0);M.def=M.c.def+2*(M.lv-1)+TR_V.d*M.tr.d;
-  M.dmB=1+BRK_DM[M.c.star]*M.brk;M.pv=M.c.pas.v*(1+BRK_PV[M.brk]);M.bk=brkFx(M.c,M.brk);M.dv={};if(M.rg)rgStats(M)} // dmB 돌파 피해 배율 · pv 돌파로 커진 고유 능력 값
+  M.dmB=1+BRK_DM[M.c.star]*M.brk;M.pv=M.c.pas.v*(1+BRK_PV[M.brk]);M.bk=brkFx(M.c,M.brk);M.dv={};if(M.rg)rgStats(M);else if(typeof ROGUE!=='undefined'&&ROGUE&&typeof RG_AWK!=='undefined'){M.awk=(M.brk||0)>=BRK_MAX;if(M.awk){M.dmB*=1+RG_AWK.dm;M.max=Math.round(M.max*(1+RG_AWK.hp));M.fx=Object.assign({},M.fx,{atkB:(M.fx.atkB||0)+RG_AWK.atk,skB:(M.fx.skB||0)+RG_AWK.sk,ultB:(M.fx.ultB||0)+RG_AWK.ult})}}}   // 마을(판 밖)에서도 각성한 인물은 각성 배율을 받는다: 허수아비로 차이를 볼 수 있게 // dmB 돌파 피해 배율 · pv 돌파로 커진 고유 능력 값
 function mkMember(id,sv){const c=CHARS[id],g=sv&&sv.mg||{},r=sv&&sv.tr||{},M={id,c,mg:{a:g.a||1,s:g.s||1,u:g.u||1},tr:{a:Math.min(TR_MAX,r.a|0),h:Math.min(TR_MAX,r.h|0),d:Math.min(TR_MAX,r.d|0),c:Math.min(TR_MAX,r.c|0)},arm:null,fx:{},lv:sv&&sv.lv||1,xp:sv&&sv.xp||0,brk:sv&&sv.brk||0,hp:0,max:0,atk:0,def:0,qi:40,skCd:0,dead:false,maki:0,stk:0,formT:0,mode:false,drain:0,bAtk:0,bAtkT:0,bHaste:0,bHasteT:0,bLs:0,bLsT:0,bCrit:0,bCritT:0,bDr:0,bDrT:0,jbT:0};calcStats(M);M.hp=M.max;return M}
 function refit(M){const o=M.max;calcStats(M);if(!M.dead)M.hp=Math.max(1,Math.min(M.max,M.hp+Math.max(0,M.max-o)))}
 function gainXp(W,n,x,y){if(W.tr0||(W.run&&W.run.rogue))return;let up=0;for(const M of W.party){if(M.lv>=LV_MAX)continue;M.xp+=n;while(M.lv<LV_MAX&&M.xp>=xpNeed(M.lv)){M.xp-=xpNeed(M.lv);M.lv++;up++;const o=M.max;calcStats(M);if(!M.dead)M.hp=Math.min(M.max,M.hp+(M.max-o)+Math.round(M.max*.1))}if(M.lv>=LV_MAX)M.xp=0}
@@ -287,6 +287,7 @@ function stepFoe(W,f,dt){
   if(f.flash>0)f.flash-=dt;if(f.ddnT>0)f.ddnT-=dt;if(f.frzT>0)f.frzT-=dt;if(f.slowT>0)f.slowT-=dt;
   if(f.lightT>0)f.lightT-=dt;if(f.unbT>0)f.unbT-=dt;if(f.cutT>0)f.cutT-=dt;if(f.sealT>0)f.sealT-=dt;if(f.markT>0)f.markT-=dt;if(f.openT>0)f.openT-=dt;if(f.ccd>0)f.ccd-=dt;if(f.hapCd>0)f.hapCd-=dt;if(f.gbT>0)f.gbT-=dt;if(f.starT>0)f.starT-=dt;if(f.grogT>0)f.grogT-=dt;if(f.spT>0)f.spT-=dt;if(f.plumT>0){f.plumT-=dt;if(f.plumT<=0)f.plum=0}
   if(dotTick(W,f,dt,'psnT','psnD','psnTick','#8fe36a')||dotTick(W,f,dt,'bldT','bldD','bldTick','#e04050'))return;
+  if(f.dmy){f.kx=f.ky=0;f.stunT=0;f.st='idle';return}   // 마을 허수아비: 밀리지도 움직이지도 않는다
   if(f.kx||f.ky){moveEnt(W,f,f.kx*dt*9,f.ky*dt*9,e.r);const k=Math.max(0,1-dt*9);f.kx*=k;f.ky*=k;if(Math.abs(f.kx)+Math.abs(f.ky)<.5)f.kx=f.ky=0}
   if(f.st==='spawn'){f.t+=dt;if(f.t>=.7){f.st='idle';f.t=0}return}
   if(f.stunT>0){f.stunT-=dt;f.mv=false;return}
@@ -502,7 +503,7 @@ function step(W,dt,I){
   if(W.stop>0){W.stop-=dt;return}
   if(W.slow>0){W.slow-=dt;dt*=.35}
   W.t+=dt;if(W.run&&!W.done&&!W.over)W.stats.time+=dt;
-  raidStep(W,dt);if(W.run&&W.run.rogue)rgPre(W,dt,I);
+  raidStep(W,dt);if(W.run&&W.run.rogue)rgPre(W,dt,I);else if(typeof rgTownStep==='function')rgTownStep(W,dt);
   if(W.run&&W.run.tower&&W.locked&&!W.over&&W.map.tower){const L=towerLimit(W.map.tower);if(L){W.twT=(W.twT||0)+dt;if(W.twT>=L){W.over=true;W.pl.st='idle';W.timeUp=1;W.ev.push({k:'over'})}}}
   for(const l of W.later)l.t-=dt;const due=W.later.filter(l=>l.t<=0);W.later=W.later.filter(l=>l.t>0);for(const l of due)l.f();
   const map=W.map;stepPlayer(W,dt,I);if(W.map!==map)return;

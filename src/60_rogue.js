@@ -656,25 +656,34 @@ function fxShot(W,M,S,x,y,ang,spd,life,mul,o){if(M.awk){life*=RG_AWK.rng;o=Objec
    한 번의 피해 = 원래 3타 콤보의 평균, 박자 = 원래 콤보의 평균. 그래서 초당 피해는 비슷하다. 몸 둘레 회전·남는 자국·둥근 파동은 그대로 저절로 나간다 */
 const RG_BASIC={spiral:1,fan:1,home:1,chain:1,boom:1,rain:1,nova:1};
 const RG_BTI={maeseolhwa:1.29,jong5:1.05,shaolin5:2.71,kunlun5:0.96,jeomchang5:0.53,gongdong5:0.54,heukryeon:1.01,sado5:0.59,beggar5:0.62,jinmugyeol:0.51,yukchuyeong:1.04,neungun:1.41,noeso:0.97,jugyeong:0.76,cheolyeonhwa:0.72,cheonmyeonho:0.4,nosam:0.62,dangsoroe:0.32,seodohwa:1.08,wicheongrang:2.29,bangsohong:1.05,sodam:1.06,danchaeun:0.73,gwakdan:0.52,hongra:0.43,jeoneunja:1.29,churyeong:1.5,dangsua:0.54};   // 인물마다 기본 공격 피해 보정(뭉친 적·한 마리 양쪽에서 원래 콤보와 비슷하게 재서 맞춤)
-function rgBasicOn(W,M){const R=W.run,S=R&&R.rogue&&R.pas&&RG_FX[M.id];return S&&RG_BASIC[S.t]&&R.pas.includes(rgOwnId(M.id))?S:null}
-function rgBasicH(W,M,h){if(!W.run||!W.run.rogue||!rgBasicOn(W,M))return h;const cb=M.c.combo,L=cb.length;let tw=0,td=0,tm=0;for(const e of cb){tw+=e.w;td+=e.d;tm+=e.mul*(e.fan?e.fan.length:1)}
+/* 마을에서도 던전과 같은 평타가 나간다(12/15 밤, 사용자: "마을에서 평타 쓰면 제대로 안 나감") */
+const rgInTown=W=>!W.run&&!!(W.map&&W.map.town);
+function rgBasicOn(W,M){const R=W.run,T=rgInTown(W),S=(T||R&&R.rogue&&R.pas)&&RG_FX[M.id];return S&&RG_BASIC[S.t]&&(T||R.pas.includes(rgOwnId(M.id)))?S:null}
+/* 마을의 허수아비: 쓰러지지 않고 움직이지 않는다. 맞은 피해를 3초 동안 모아 「초당 피해」로 보여 준다. 때리면 기가 차서 궁극기도 써 볼 수 있다 */
+ENEMY.rgdummy={xp:0,n:'허수아비',art:'ch_wolf',hp:1e8,atk:0,def:5,spd:0,r:7,sight:0,range:0,pats:[]};
+const RG_DUMMY=[8,14];
+function rgTownStep(W,dt){if(!rgInTown(W))return;const M=W.party[W.act];if(M){M.awk=(M.brk||0)>=BRK_MAX;const S=rgFxOf(M);if(S&&RG_BASIC[S.t])rgSpiralTick(W,M,S,dt)}
+  let f=W.foes.find(g=>g.dmy&&!g.dead);if(!f){f=addFoe(W,'rgdummy',RG_DUMMY[0]*TS+8,RG_DUMMY[1]*TS+8);f.dmy=1;f.st='idle';f.am=0;f.hp=f.max=1e8;f.dq=[];f.dps=0;f.last=0}
+  const d=f.max-f.hp;if(d>0){f.hp=f.max;f.dq.push([W.t,d]);f.last=d}while(f.dq.length&&W.t-f.dq[0][0]>3)f.dq.shift();f.dps=f.dq.reduce((s,e)=>s+e[1],0)/3}
+function rgBasicH(W,M,h){if(!rgBasicOn(W,M))return h;const cb=M.c.combo,L=cb.length;let tw=0,td=0,tm=0;for(const e of cb){tw+=e.w;td+=e.d;tm+=e.mul*(e.fan?e.fan.length:1)}
   M.rbN=(M.rbN||0)+1;const fin=M.rbN%3===0;return Object.assign({},cb[L-1],{w:tw/L,d:td/L,fin:fin?1:0,rb:1,mul:tm/L*(fin?1.4:.8),fan:null,heavy:fin?cb[L-1].heavy:0})}
 /* 각성한 인물의 평타 무늬: 범위 값(r·len·rad)을 키운 사본 */
 const RG_FXA={};function rgFxOf(M){const S=RG_FX[M.id];if(!S||!M.awk)return S;if(!RG_FXA[M.id]){const q=Object.assign({},S);for(const k of ['r','len','rad'])if(typeof q[k]==='number')q[k]=+(q[k]*RG_AWK.rng).toFixed(1);RG_FXA[M.id]=q}return RG_FXA[M.id]}
-function rgBasicFire(W,M,h,A){const S=rgFxOf(M),p=W.pl,mi=W.act,brk=clamp(M.brk||0,0,5),ex=(brk>=2?1:0)+(brk>=4?1:0)+(M.awk?RG_AWK.n:0),n=S.n+(S.t==='spiral'?ex*4:S.t==='fan'&&S.n<3?0:ex),fin=h.fin?1:0,tot=h.mul*(RG_BTI[M.id]||1),
+function rgBasicFire(W,M,h,A){const S=rgFxOf(M),p=W.pl,mi=W.act,brk=clamp(M.brk||0,0,5),ex0=(brk>=2?1:0)+(brk>=4?1:0),ex=ex0+(M.awk?RG_AWK.n:0),cnt=q=>S.n+(S.t==='spiral'?q*4:S.t==='fan'&&S.n<3?0:q),n=cnt(ex)+(M.awk&&S.t==='fan'&&S.n<3?RG_AWK.n:0),nd=cnt(ex0),fin=h.fin?1:0,tot=h.mul*(RG_BTI[M.id]||1),   // nd: 각성으로 늘어난 갈래는 덤이다(한 발의 피해를 나누는 수에 넣지 않는다 — 한 적만 칠 때 손해가 되지 않게)
+  
   so=i=>({src:'atk',echo:i?1:0,nq:i?1:0,fin:i?0:fin,heavy:!i&&fin?h.heavy:0,prc:h.prc,kb:fin&&!i?8:3}),live=W.foes.filter(f=>!f.dead&&f.st!=='spawn');
   if(fin)W.ev.push({k:'shake',v:1.5});if(M.awk){W.ev.push({k:'ring',x:p.x,y:p.y-4,r:fin?30:15,c:'#fff0b0',t:fin?.3:.16,fill:fin?1:0})}
-  if(S.t==='fan'){const e=tot/Math.sqrt(n);for(let i=0;i<n;i++){const a=A+(n>1?(i/(n-1)-.5)*2*S.sp:0);fxShot(W,M,S,p.x,p.y-5,a,S.spd,S.len/S.spd,e,Object.assign(so(i),{r:S.a==='thrust'?5:4}))}}
-  else if(S.t==='nova'){const e=tot/Math.sqrt(n),a0=A;for(let i=0;i<n;i++)fxShot(W,M,S,p.x,p.y-5,a0+i*6.2832/n,170,.7,e,so(i))}
-  else if(S.t==='home'){const e=tot/Math.sqrt(n);for(let i=0;i<n;i++)fxShot(W,M,S,p.x,p.y-5,A+(i-(n-1)/2)*.7,200,2.2,e,Object.assign(so(i),{home:1,pierce:0,r:S.a==='orb'?5:4}))}
+  if(S.t==='fan'){const e=tot/Math.sqrt(nd),sp=S.sp||.22;for(let i=0;i<n;i++){const a=A+(n>1?(i/(n-1)-.5)*2*sp:0);fxShot(W,M,S,p.x,p.y-5,a,S.spd,S.len/S.spd,e,Object.assign(so(i),{r:S.a==='thrust'?5:4}))}}
+  else if(S.t==='nova'){const e=tot/Math.sqrt(nd),a0=A;for(let i=0;i<n;i++)fxShot(W,M,S,p.x,p.y-5,a0+i*6.2832/n,170,.7,e,so(i))}
+  else if(S.t==='home'){const e=tot/Math.sqrt(nd);for(let i=0;i<n;i++)fxShot(W,M,S,p.x,p.y-5,A+(i-(n-1)/2)*.7,200,2.2,e,Object.assign(so(i),{home:1,pierce:0,r:S.a==='orb'?5:4}))}
   else if(S.t==='boom'){fxShot(W,M,S,p.x,p.y-5,A,250,1.4,tot,Object.assign(so(0),{ret:1,r:9}))}
-  else if(S.t==='spiral'){M.spN=Math.round(n*.45);M.spT=0;M.spS=0;M.spM=tot/Math.sqrt(n*.9);M.spO=so(0);M.spA=A;M.spFirst=1}
+  else if(S.t==='spiral'){M.spN=Math.round(n*.45);M.spT=0;M.spS=0;M.spM=tot/Math.sqrt(nd*.9);M.spO=so(0);M.spA=A;M.spFirst=1}
   else if(S.t==='chain'){const t=nearestFoe(W,p.x,p.y,230);if(!t)return;let cur=t,px=p.x,py=p.y-6,m2=tot;const done=new Set();
     for(let i=0;i<=n&&cur;i++){done.add(cur);W.ev.push({k:'line',x:px,y:py,x2:cur.x,y2:cur.y-6,c:S.c,w:4});W.ev.push({k:'line',x:px,y:py,x2:cur.x,y2:cur.y-6,c:'#ffffff',w:2});W.ev.push({k:'ring',x:cur.x,y:cur.y-4,r:16,c:S.c,t:.25});
       hurtFoe(W,cur,m2,{mi,src:'atk',echo:i?1:0,fin,qi:i?0:2,bleed:S.bleed,stag:fin&&!i});px=cur.x;py=cur.y-6;m2*=.85;let nx=null,bd=S.r;for(const g of live)if(!g.dead&&!done.has(g)){const d=hyp(g.x-px,g.y-py);if(d<bd){bd=d;nx=g}}cur=nx}}
   else if(S.t==='rain'){const pool=live.filter(f=>hyp(f.x-p.x,f.y-p.y)<230).sort((a,b)=>hyp(a.x-p.x,a.y-p.y)-hyp(b.x-p.x,b.y-p.y)).slice(0,n);
     pool.forEach((f,i)=>{const x=f.x,y=f.y,r=S.r;W.ev.push({k:'ring',x,y,r,c:S.c,t:.3});W.later.push({t:.28,f:()=>{if(W.over||W.party[mi]!==M)return;W.ev.push({k:'ring',x,y,r,c:S.c,t:.25,fill:1});if(S.a==='petal')W.ev.push({k:'petal',x,y,r});else for(let q=0;q<3;q++)W.ev.push({k:'cut',x,y:y-6,a:q*2.1+.5,c:S.c});
-        let first=1;for(const g of foesIn(W,x,y,r)){hurtFoe(W,g,tot/Math.sqrt(pool.length),{mi,src:'atk',echo:(i||!first)?1:0,fin,qi:(i||!first)?0:2,stag:fin});first=0}}})})}}
+        let first=1;for(const g of foesIn(W,x,y,r)){hurtFoe(W,g,tot/Math.sqrt(Math.min(pool.length,nd)),{mi,src:'atk',echo:(i||!first)?1:0,fin,qi:(i||!first)?0:2,stag:fin});first=0}}})})}}
 function rgSpiralTick(W,M,S,dt){if(!(M.spN>0))return;M.spT=(M.spT||0)-dt;if(M.spT>0)return;M.spT=.07;M.spN--;M.spS=(M.spS||0)+1;const p=W.pl,off=M.spS*.13;
   for(let k=0;k<2;k++){const o=Object.assign({},M.spO,k||!M.spFirst?{echo:1,nq:1,fin:0,heavy:0}:{});fxShot(W,M,S,p.x,p.y-5,M.spA+(k?off:-off),135,1,M.spM,Object.assign(o,{r:5}))}M.spFirst=0}   // 앞쪽에서 양쪽으로 점점 벌어지는 꽃잎
 function rgFxStep(W,dt){const R=W.run,M=W.party[W.act],p=W.pl;if(!R||!M||M.dead||W.over||R.pick)return;
