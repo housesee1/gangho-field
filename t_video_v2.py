@@ -28,7 +28,7 @@ with sync_playwright() as p:
     ok(len(sent)==1,'한 명 요청');u,body,auth=sent[0]
     ok(u=='https://queue.fal.run/kling/v4/image-to-video','주소 '+u);ok(auth=='Key KEY123','키 머리글')
     ok(body.get('start_image_url','').startswith('data:image/jpeg;base64,') and body.get('end_image_url')==body.get('start_image_url'),'시작·끝 그림이 같은 그림');ok(body.get('duration')==5 and body.get('resolution')=='1080p','길이 5 · 1080p');ok('plum petals' in body['prompt'] and 'same pose' in body['prompt'],'지시문 + 공통 글')
-    ok('다 됨' in pg.inner_text('#s_maeseolhwa'),'상태: '+pg.inner_text('#s_maeseolhwa'));ok(pg.evaluate("!!document.querySelector('#v_maeseolhwa video')"),'영상이 칸에 뜬다');ok(pg.evaluate("document.getElementById('d_maeseolhwa').download")=='char_maeseolhwa.mp4','저장 이름')
+    ok('다 됨' in pg.inner_text('#s_maeseolhwa'),'상태: '+pg.inner_text('#s_maeseolhwa'));ok(pg.evaluate("!!document.querySelector('#v_maeseolhwa video')"),'영상이 칸에 뜬다');pg.wait_for_timeout(300);import re as _re;ok(bool(_re.fullmatch(r'char_maeseolhwa_\d{4}\.mp4',pg.evaluate("document.getElementById('d_maeseolhwa').download"))),'저장 이름(꼬리표 붙음)')
     # MAGI-2 로 바꾸면 칸 이름이 바뀐다
     pg.select_option('#model','2');ok(pg.input_value('#ep')=='sand-ai/magi-2/image-to-video' and pg.input_value('#fS')=='image_url','MAGI-2 주소·칸');pg.select_option('#model','0')
     pg.on('dialog',lambda d:d.accept());pg.click('#all');pg.wait_for_timeout(6000)
