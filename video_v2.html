@@ -21,7 +21,7 @@ body.hide .card img,body.hide .card video{filter:blur(18px) brightness(.4)}
 
 <div class="box">
   <label>fal.ai 키 <span class="sub">(이 기기 브라우저에만 저장된다. 다른 곳으로 보내지 않는다)</span></label>
-  <input id="key" type="password" placeholder="fal.ai 키를 붙여 넣는다" autocomplete="off">
+  <div style="display:flex;gap:6px"><input id="key" type="password" placeholder="fal.ai 키를 붙여 넣는다" autocomplete="off" style="flex:1"><button id="keyShow" type="button">보기</button><button id="keyCopy" type="button">복사</button></div>
   <div class="row">
     <div><label>모델</label><select id="model"></select></div>
     <div><label>길이</label><select id="dur"><option value="5">5초</option><option value="6">6초</option><option value="8">8초</option></select></div>
@@ -100,6 +100,7 @@ async function boot(){$('model').innerHTML=MODELS.map((m,i)=>`<option value="${i
   $('list').innerHTML=IT.map(c=>`<div class="card"><div><img src="${c.img}" alt=""><div class="v" id="v_${c.id}"></div></div><div><span class="name">${c.n}</span> <span class="sub">${c.sect} · ${c.file}</span>
     <textarea id="p_${c.id}"></textarea><div class="btns"><button class="pri" id="b_${c.id}">만들기</button><a id="d_${c.id}" style="display:none">저장</a><a id="u_${c.id}" target="_blank" rel="noopener" style="display:none">영상 주소 열기</a></div><div class="st" id="s_${c.id}">아직 안 만듦</div></div></div>`).join('');
   for(const c of IT){$('p_'+c.id).value=c.p;$('b_'+c.id).onclick=()=>{if(running)return;if(have[c.id]&&!confirm(c.n+' 영상을 다시 만든다(한 편 값이 더 든다). 할까?'))return;make(c,null)}}
+  $('keyShow').onclick=()=>{const k=$('key'),on=k.type==='password';k.type=on?'text':'password';$('keyShow').textContent=on?'가리기':'보기'};$('keyCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('key').value);$('keyCopy').textContent='복사됨';setTimeout(()=>{$('keyCopy').textContent='복사'},1500)}catch(e){$('key').type='text';$('key').select()}};
   $('all').onclick=runAll;$('stop').onclick=()=>{stopFlag=true};$('zip').onclick=zipAll;$('hide').onclick=()=>document.body.classList.toggle('hide');setM();
   try{await dbOpen();for(const c of IT){const b=await dbGet(c.id);if(b){showVid(c,b);setSt(c.id,'ok','보관된 영상 → '+c.file)}}}catch(e){}count();
   for(const c of IT)if(pend[c.id]&&!have[c.id]&&$('key').value.trim())make(c,pend[c.id])}   // 만들다 닫았으면 이어받는다
