@@ -5036,7 +5036,7 @@ const RG_FX={
   myoeum:{t:'pulse',c:'#ffe070',cd:3,r:80,mul:0.88,d:'금빛 음파가 퍼진다'},biyeon:{t:'trail',c:'#c8f0ff',cd:.4,r:22,T:2.5,mul:0.09,slow:.3,d:'달린 자리에 바람칼이 남는다'},
   sodam:{t:'fan',a:'needle',c:'#d8ffe0',cd:2.2,n:9,sp:.45,len:140,spd:300,mul:1.68,d:'가랑비 검기가 넓게 흩뿌려진다'},danchaeun:{t:'fan',a:'thrust',c:'#ffc080',cd:2.4,n:2,sp:.12,len:260,spd:440,mul:0.28,d:'긴 검기가 두 줄로 나간다'},
   gwakdan:{t:'rain',a:'drop',c:'#ff9060',cd:3.6,n:1,r:38,mul:0.98,stag:1,d:'달군 망치가 떨어진다'},mukran:{t:'orbit',a:'blade',c:'#7040a0',cd:2,T:7,n:2,rad:30,w:-3,mul:0.46,d:'그림자 검이 몸 둘레를 돈다'},
-  hongra:{t:'chain',c:'#ff5070',cd:3,n:5,r:100,mul:0.23,bleed:.1,d:'붉은 비단이 적들을 잇는다'},jeoneunja:{t:'nova',a:'orb',c:'#ffd030',cd:3.6,n:6,mul:0.26,d:'엽전이 사방으로 튄다'},
+  hongra:{t:'chain',c:'#ff5070',cd:3,n:5,r:100,mul:0.23,bleed:.1,d:'붉은 비단이 적들을 잇는다'},jeoneunja:{t:'boom',a:'blade',c:'#ffd030',cd:3,n:2,sp:.32,spd:270,T:1.25,rr:10,mul:0.5,d:'쇠 부채 두 자루가 날아갔다 돌아온다'},
   donga:{t:'pulse',c:'#a0d8ff',cd:3,r:62,mul:0.25,slow:.4,d:'한기가 둥글게 퍼진다'},churyeong:{t:'home',a:'orb',c:'#d0a060',cd:2.2,n:4,mul:0.23,d:'타구 구슬이 적을 쫓는다'},
   dangsua:{t:'home',a:'needle',c:'#c0f0a0',cd:2.1,n:6,mul:0.22,psn:.15,d:'독침이 적을 쫓는다'}};
 const RG_FXK={orbit:.45,nova:.5,fan:.6,home:.6,chain:.6,boom:.6,rain:.28,trail:.3,pulse:.45,spiral:.5};   // 검기는 기본 공격의 덤: 종류마다 피해 배율(뭉친 적 다섯 기준으로 맞춤)
@@ -5045,7 +5045,7 @@ function fxShot(W,M,S,x,y,ang,spd,life,mul,o){if(M.awk){life*=RG_AWK.rng;o=Objec
    소용돌이·부채꼴·쫓는 구슬·번개·부메랑·내려찍기·사방은 자동으로 나가지 않고 기본 공격 버튼이 이것으로 바뀐다. 한 번 누르면 한 번 나가고, 세 번에 한 번은 마무리(강타·마무리 장치가 터짐).
    한 번의 피해 = 원래 3타 콤보의 평균, 박자 = 원래 콤보의 평균. 그래서 초당 피해는 비슷하다. 몸 둘레 회전·남는 자국·둥근 파동은 그대로 저절로 나간다 */
 const RG_BASIC={spiral:1,fan:1,home:1,chain:1,boom:1,rain:1,nova:1};
-const RG_BTI={maeseolhwa:1.29,jong5:1.05,shaolin5:2.71,kunlun5:0.96,jeomchang5:0.53,gongdong5:0.54,heukryeon:1.01,sado5:0.59,beggar5:0.62,jinmugyeol:0.51,yukchuyeong:1.04,neungun:1.41,noeso:0.97,jugyeong:0.76,cheolyeonhwa:0.72,cheonmyeonho:0.4,nosam:0.62,dangsoroe:0.32,seodohwa:1.08,wicheongrang:2.29,bangsohong:1.05,sodam:1.06,danchaeun:0.73,gwakdan:0.52,hongra:0.43,jeoneunja:1.29,churyeong:1.5,dangsua:0.54};   // 인물마다 기본 공격 피해 보정(뭉친 적·한 마리 양쪽에서 원래 콤보와 비슷하게 재서 맞춤)
+const RG_BTI={maeseolhwa:1.29,jong5:1.05,shaolin5:2.71,kunlun5:0.96,jeomchang5:0.53,gongdong5:0.54,heukryeon:1.01,sado5:0.59,beggar5:0.62,jinmugyeol:0.51,yukchuyeong:1.04,neungun:1.41,noeso:0.97,jugyeong:0.76,cheolyeonhwa:0.72,cheonmyeonho:0.4,nosam:0.62,dangsoroe:0.32,seodohwa:1.08,wicheongrang:2.29,bangsohong:1.05,sodam:1.06,danchaeun:0.73,gwakdan:0.52,hongra:0.43,jeoneunja:0.78,churyeong:1.5,dangsua:0.54};   // 인물마다 기본 공격 피해 보정(뭉친 적·한 마리 양쪽에서 원래 콤보와 비슷하게 재서 맞춤)
 /* 마을에서도 던전과 같은 평타가 나간다(12/15 밤, 사용자: "마을에서 평타 쓰면 제대로 안 나감") */
 const rgInTown=W=>!W.run&&!!(W.map&&W.map.town);
 function rgBasicOn(W,M){const R=W.run,T=rgInTown(W),S=(T||R&&R.rogue&&R.pas)&&RG_FX[M.id];return S&&RG_BASIC[S.t]&&(T||R.pas.includes(rgOwnId(M.id)))?S:null}
@@ -5066,7 +5066,7 @@ function rgBasicFire(W,M,h,A){const S=rgFxOf(M),p=W.pl,mi=W.act,brk=clamp(M.brk|
   if(S.t==='fan'){const e=tot/Math.sqrt(nd),sp=S.sp||.22;for(let i=0;i<n;i++){const a=A+(n>1?(i/(n-1)-.5)*2*sp:0);fxShot(W,M,S,p.x,p.y-5,a,S.spd,S.len/S.spd,e,Object.assign(so(i),{r:S.a==='thrust'?5:4}))}}
   else if(S.t==='nova'){const e=tot/Math.sqrt(nd),a0=A;for(let i=0;i<n;i++)fxShot(W,M,S,p.x,p.y-5,a0+i*6.2832/n,170,.7,e,so(i))}
   else if(S.t==='home'){const e=tot/Math.sqrt(nd);for(let i=0;i<n;i++)fxShot(W,M,S,p.x,p.y-5,A+(i-(n-1)/2)*.7,200,2.2,e,Object.assign(so(i),{home:1,pierce:0,r:S.a==='orb'?5:4}))}
-  else if(S.t==='boom'){fxShot(W,M,S,p.x,p.y-5,A,250,1.4,tot,Object.assign(so(0),{ret:1,r:9}))}
+  else if(S.t==='boom'){const k=S.n?n:1,e=tot/Math.sqrt(S.n?nd:1);for(let i=0;i<k;i++)fxShot(W,M,S,p.x,p.y-5,A+(k>1?(i/(k-1)-.5)*2*(S.sp||.3):0),S.spd||250,S.T||1.4,e,Object.assign(so(i),{ret:1,r:S.rr||9}))}   // n이 있으면 여러 개가 부채꼴로 나갔다 돌아온다(전은자의 쇠 부채)
   else if(S.t==='spiral'){M.spN=Math.round(n*.45);M.spT=0;M.spS=0;M.spM=tot/Math.sqrt(nd*.9);M.spO=so(0);M.spA=A;M.spFirst=1}
   else if(S.t==='chain'){const t=nearestFoe(W,p.x,p.y,230);if(!t)return;let cur=t,px=p.x,py=p.y-6,m2=tot;const done=new Set();
     for(let i=0;i<=n&&cur;i++){done.add(cur);W.ev.push({k:'line',x:px,y:py,x2:cur.x,y2:cur.y-6,c:S.c,w:4});W.ev.push({k:'line',x:px,y:py,x2:cur.x,y2:cur.y-6,c:'#ffffff',w:2});W.ev.push({k:'ring',x:cur.x,y:cur.y-4,r:16,c:S.c,t:.25});
@@ -5091,7 +5091,7 @@ function rgFxStep(W,dt){const R=W.run,M=W.party[W.act],p=W.pl;if(!R||!M||M.dead|
   if(S.t==='nova'){const a0=W.rng()*6.28;for(let i=0;i<n;i++)fxShot(W,M,S,p.x,p.y-5,a0+i*6.2832/n,150,.75,mul)}
   else if(S.t==='fan'){for(let i=0;i<n;i++){const a=A+(n>1?(i/(n-1)-.5)*2*S.sp:0);fxShot(W,M,S,p.x,p.y-5,a,S.spd,S.len/S.spd,mul,{r:S.a==='thrust'?5:4})}}
   else if(S.t==='home'){for(let i=0;i<n;i++){const a=A+(i-(n-1)/2)*.7;fxShot(W,M,S,p.x,p.y-5,a,190,2.4,mul,{home:1,pierce:0,r:S.a==='orb'?5:4})}}
-  else if(S.t==='boom'){fxShot(W,M,S,p.x,p.y-5,A,240,1.5,mul,{ret:1,r:9})}
+  else if(S.t==='boom'){const k=S.n?n:1;for(let i=0;i<k;i++)fxShot(W,M,S,p.x,p.y-5,A+(k>1?(i/(k-1)-.5)*2*(S.sp||.3):0),(S.spd||250)-10,(S.T||1.4)+.1,mul/Math.sqrt(k),{ret:1,r:S.rr||9})}
   else if(S.t==='pulse'){const r=S.r*(1+.05*brk);W.ev.push({k:'ring',x:p.x,y:p.y,r,c:S.c,t:.4,fill:1});W.ev.push({k:'ring',x:p.x,y:p.y,r:r*.6,c:'#ffffff',t:.3});
     for(const f of foesIn(W,p.x,p.y,r))hurtFoe(W,f,mul,{mi,src:'sk',echo:1,slow:S.slow,slowT:2,stun:S.stun,kb:S.stun?8:0,dx:(f.x-p.x)/(hyp(f.x-p.x,f.y-p.y)||1),dy:(f.y-p.y)/(hyp(f.x-p.x,f.y-p.y)||1)});
     if(S.heal)for(const m of W.party)if(!m.dead)healM(W,m,m.max*S.heal*kk,true)}
