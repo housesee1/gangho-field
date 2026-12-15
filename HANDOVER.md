@@ -562,6 +562,12 @@
 - 안 한 것: 인게임 도트는 옛 그대로(새 그림과 머리·옷이 다른 인물 있음), 인연·이야기·소개 글은 45명 때 것 그대로(대표가 아닌 사람 이름이 나온다), 물려받은 기술의 밸런스 조정, 새 등장 영상, Claude Docs 디자인 문서 갱신.
 - **아이폰에서 사이트가 안 열린다(사용자 12/15 16:01, "서버 자체가 안 들어가져")**: 원인 못 찾음. 사이트는 밖에서 정상 응답, 코드에 새 문법 없음. 어떤 화면이 뜨는지 아직 못 들음. 파일이 10MB로 줄어든 것이 도움이 될 수는 있으나 확인된 것은 아니다.
 
+**등장 영상 페이지 `video_v2.html`(12/15 17시 반)** — 사용자: "영상까지 한 번에 붙여야지 · 이번에는 고퀄리티로"
+- 순위표 확인(12/15): Artificial Analysis 그림→영상 1위 HappyWan(12/7 출시)·Kung Fu Santa Preview, 3위 Seedance 2.5, 4위 MAGI-2 / arena.ai 1위 Gemini Omni 1.2 Flash, 2위 Kling 4.0, 3위 MiniMax H3. fal.ai에서 끝 장면 지정이 되고 주소·칸 이름을 문서로 확인한 것: **Kling 4.0**(`kling/v4/image-to-video`, `start_image_url`·`end_image_url`·`duration`·`resolution`, 1080p 초당 $0.235) · **MAGI-2**(`sand-ai/magi-2/image-to-video`, `image_url`·`end_image_url`·`aspect_ratio`·`generate_audio`, fal 값 미확인). 기본은 Kling 4.0 1080p 5초(한 편 약 $1.18, 15편 약 $17.6).
+- `python3 tools/video_v2_src.py`(원본 PNG → video_v2_src/<id>.jpg) → `node tools/build_video_v2.js` → `video_v2.html`(6.7MB). 시작·끝 장면에 같은 그림, 인물별 움직임 글 `tools/motions_v2.js`(자세에서 출발 → 이펙트 연타 → 처음 자세로), 한 명 시험 → 남은 것 전부(둘씩) → zip `gangho-video-v2.zip`(char_<id>.mp4). 보관은 IndexedDB, 닫았다 열면 이어받기.
+- 시험 `t_video_v2.py`는 **가짜 서버**다. 실제 fal.ai 호출은 이 환경에서 못 한다(접속 막힘) — 첫 한 편은 사용자가 직접 돌려 봐야 안다. MAGI-2는 화면비를 3:4로 보내므로 그림(0.684)과 조금 다르다.
+- **영상이 오면**: main에 `char_<id>.mp4` 15개를 올리고, `45_gacha.js`의 `ilBg(id)`일 때 영상을 끄는 조건 두 곳(vidPre·vst)을 푼다. 영상 화면비가 그림과 같으니 등장 화면 카드와 자리를 맞출 것.
+
 **다음 순서**: (통합 코드 배포는 사용자 "올려" 뒤) ① ~~15명 통합 설계 문서~~(기술 흡수·저장 기록 옮기기·등급 폐지 뒤 뽑기 구조, 그림을 배경째 쓰는 화면) → ② 통합 코드 → ③ 영상(상위권 모델, 끝 장면을 같은 일러스트로 지정). 게임 코드는 아직 45명 그대로.
 
 ## (지난 기록) 캐릭터 일러스트 다시 뽑기 (12/15 인수인계)

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>강호열전 등장 영상 만들기</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101217;color:#e8e4d8;font:15px/1.5 system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+main{max-width:860px;margin:0 auto;padding:14px}h1{font-size:20px;margin:6px 0 2px;color:#f0c040}h2{font-size:16px;margin:18px 0 6px;color:#f0c040}
+p{margin:6px 0}.sub{color:#9aa1a8;font-size:13px}.box{background:#1a1e25;border:1px solid #333a45;border-radius:8px;padding:12px;margin:10px 0}
+label{display:block;font-size:13px;color:#b8bec6;margin-top:8px}input,select,textarea{width:100%;background:#0e1014;color:#e8e4d8;border:1px solid #3a424e;border-radius:6px;padding:8px;font:inherit}
+textarea{min-height:92px;font-size:13px;line-height:1.4}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:150px}
+button{background:#2a313c;color:#e8e4d8;border:1px solid #46505e;border-radius:6px;padding:9px 12px;font:inherit;cursor:pointer}button.pri{background:#b0482a;border-color:#e08a4a;color:#fff}button:disabled{opacity:.45;cursor:default}
+.card{display:grid;grid-template-columns:120px 1fr;gap:10px;background:#1a1e25;border:1px solid #333a45;border-radius:8px;padding:10px;margin:10px 0}
+.card img,.card video{width:120px;border-radius:6px;display:block;background:#000}.card .v{margin-top:6px}
+.st{font-size:13px;margin-top:6px;color:#9aa1a8}.st.run{color:#8fd0ff}.st.ok{color:#9fe89a}.st.err{color:#ff8a7a}
+.name{font-weight:700;font-size:16px}.btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.btns a{color:#8fd0ff;font-size:13px;align-self:center}
+#bar{height:8px;background:#0e1014;border-radius:4px;overflow:hidden;margin-top:8px}#bar i{display:block;height:100%;width:0;background:#f0c040}
+body.hide .card img,body.hide .card video{filter:blur(18px) brightness(.4)}
+@media(max-width:520px){.card{grid-template-columns:84px 1fr}.card img,.card video{width:84px}}
+</style></head><body><main>
+<h1>강호열전 등장 영상 만들기</h1>
+<p class="sub">확정한 15인 그림으로 뽑기 등장 영상을 만든다. 시작 장면과 끝 장면을 같은 그림으로 지정하므로, 영상이 끝나면 게임의 멈춘 그림으로 끊김 없이 이어진다. 요금은 fal.ai 계정에서 영상 길이만큼 나간다.</p>
+
+<div class="box">
+  <label>fal.ai 키 <span class="sub">(이 기기 브라우저에만 저장된다. 다른 곳으로 보내지 않는다)</span></label>
+  <input id="key" type="password" placeholder="fal.ai 키를 붙여 넣는다" autocomplete="off">
+  <div class="row">
+    <div><label>모델</label><select id="model"></select></div>
+    <div><label>길이</label><select id="dur"><option value="5">5초</option><option value="6">6초</option><option value="8">8초</option></select></div>
+  </div>
+  <p class="st" id="cost"></p>
+  <details><summary class="sub">고급: 주소와 칸 이름 (모델 쪽이 바뀌었을 때만 고친다)</summary>
+    <label>요청 주소 (queue.fal.run/ 뒤)</label><input id="ep">
+    <div class="row"><div><label>시작 그림 칸</label><input id="fS"></div><div><label>끝 그림 칸</label><input id="fE"></div></div>
+    <label>그 밖의 값 (JSON)</label><input id="extra">
+  </details>
+  <label><input type="checkbox" id="useEnd" checked style="width:auto"> 끝 장면을 같은 그림으로 지정한다 (끊김 방지)</label>
+  <label>모든 인물에 공통으로 붙는 글</label><textarea id="common" style="min-height:70px"></textarea>
+</div>
+
+<div class="box">
+  <p><b>순서</b>: ① 아래에서 한 명만 「만들기」로 시험한다 → ② 마음에 들면 「남은 것 전부 만들기」 → ③ 「묶음으로 받기」로 받은 zip을 Claude에게 올린다.</p>
+  <div class="btns"><button class="pri" id="all">남은 것 전부 만들기</button><button id="stop" disabled>멈추기</button><button id="zip">묶음으로 받기 (zip)</button><button id="hide">화면 가리기</button></div>
+  <div id="bar"><i></i></div><p class="st" id="msg"></p>
+</div>
+
+<div id="list"></div>
+<p class="sub">만든 영상은 이 기기 브라우저에 보관된다. 페이지를 닫았다 열어도 남아 있고, 만드는 도중에 닫았으면 다시 열 때 이어서 받는다. 그래도 마음에 드는 영상은 바로 「저장」으로 받아 두는 것이 안전하다.</p>
+</main>
+<script>
+const IT=/*ITEMS*/[];const COMMON=/*COMMON*/"";
+// 모델: [이름, 주소, 시작 그림 칸, 끝 그림 칸, 그 밖의 값, 초당 값(달러, 모르면 0)]
+const MODELS=[
+ ['Kling 4.0 · 1080p (초당 약 $0.235)','kling/v4/image-to-video','start_image_url','end_image_url',{resolution:'1080p'},.235],
+ ['Kling 4.0 · 720p (초당 약 $0.157)','kling/v4/image-to-video','start_image_url','end_image_url',{resolution:'720p'},.157],
+ ['MAGI-2 · 1080p (값은 fal.ai 모델 페이지에서 확인)','sand-ai/magi-2/image-to-video','image_url','end_image_url',{aspect_ratio:'3:4',generate_audio:false},0]];
+const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let running=false,stopFlag=false,pend={},have={};
+try{pend=JSON.parse(localStorage.getItem('gfv2_pend')||'{}')||{}}catch(e){pend={}}
+const savePend=()=>{try{localStorage.setItem('gfv2_pend',JSON.stringify(pend))}catch(e){}};
+// 보관(IndexedDB)
+let db=null;const dbOpen=()=>new Promise((res,rej)=>{const q=indexedDB.open('gf_video_v2',1);q.onupgradeneeded=()=>q.result.createObjectStore('v');q.onsuccess=()=>{db=q.result;res()};q.onerror=()=>rej(q.error)});
+const dbPut=(k,v)=>new Promise((res,rej)=>{const t=db.transaction('v','readwrite');t.objectStore('v').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)});
+const dbGet=k=>new Promise((res,rej)=>{const q=db.transaction('v').objectStore('v').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
+function setSt(id,cls,s){const e=$('s_'+id);e.className='st '+cls;e.textContent=s}
+function showVid(c,blob){have[c.id]=blob;const u=URL.createObjectURL(blob),box=$('v_'+c.id);box.innerHTML='';const v=document.createElement('video');v.src=u;v.controls=true;v.loop=true;v.muted=true;v.playsInline=true;box.appendChild(v);const a=$('d_'+c.id);a.href=u;a.download=c.file;a.style.display='';$('b_'+c.id).textContent='다시 만들기';count()}
+async function api(u,o){const key=$('key').value.trim();if(!key)throw new Error('먼저 맨 위에 fal.ai 키를 넣는다');let r;try{r=await fetch(u,Object.assign({headers:{Authorization:'Key '+key,'Content-Type':'application/json'}},o))}catch(e){throw new Error('연결 실패 — 인터넷을 확인한다')}
+  let j=null;try{j=await r.json()}catch(e){}if(!r.ok){const d=j&&(j.detail||j.message||j.error);throw new Error(r.status+' '+(typeof d==='string'?d:JSON.stringify(d||j||'').slice(0,200))+(r.status===401||r.status===403?' — 키가 맞는지, 잔액이 있는지 확인한다':''))}return j}
+async function submit(c){const body={prompt:($('p_'+c.id).value.trim()+' '+$('common').value.trim()).trim(),duration:+$('dur').value};let ex={};try{ex=JSON.parse($('extra').value||'{}')}catch(e){throw new Error('「그 밖의 값」이 JSON이 아니다')}Object.assign(body,ex);
+  body[$('fS').value.trim()]=c.img;if($('useEnd').checked&&$('fE').value.trim())body[$('fE').value.trim()]=c.img;
+  const j=await api('https://queue.fal.run/'+$('ep').value.trim(),{method:'POST',body:JSON.stringify(body)});
+  if(!j||!j.status_url||!j.response_url)throw new Error('접수 응답을 모름: '+JSON.stringify(j).slice(0,200));pend[c.id]={s:j.status_url,r:j.response_url,t:Date.now()};savePend();return pend[c.id]}
+async function collect(c,q){for(let n=0;;n++){if(Date.now()-q.t>40*60000)throw new Error('40분이 지나도 안 끝남 — fal.ai 쪽 문제일 수 있다');
+    let j;try{j=await api(q.s)}catch(e){if(n<300&&/연결 실패|^50\d|^429/.test(e.message)){await sleep(6000);continue}throw e}
+    if(j.status==='COMPLETED')break;if(j.status==='FAILED'||j.status==='ERROR')throw new Error('만들기 실패: '+JSON.stringify(j).slice(0,200));
+    setSt(c.id,'run',(j.status==='IN_QUEUE'?'차례 기다리는 중'+(j.queue_position!=null?' ('+j.queue_position+'번째)':''):'만드는 중')+'… '+Math.round((Date.now()-q.t)/1000)+'초');await sleep(5000)}
+  let j;try{j=await api(q.r)}catch(e){delete pend[c.id];savePend();throw e}
+  const v=j&&(j.video||(j.videos&&j.videos[0]));if(!v||!v.url){delete pend[c.id];savePend();throw new Error('응답에 영상이 없음: '+JSON.stringify(j).slice(0,200))}
+  const a=$('u_'+c.id);a.href=v.url;a.style.display='';
+  let b;try{const r=await fetch(v.url);if(!r.ok)throw new Error(r.status);b=await r.blob()}catch(e){throw new Error('영상은 만들어졌는데 받아 오지 못함('+e.message+') — 「영상 주소 열기」로 직접 저장한다')}
+  b=new Blob([b],{type:'video/mp4'});try{await dbPut(c.id,b)}catch(e){}delete pend[c.id];savePend();showVid(c,b)}
+async function make(c,q){$('b_'+c.id).disabled=true;setSt(c.id,'run',q?'이어받는 중…':'보내는 중…');try{if(!q)q=await submit(c);await collect(c,q);setSt(c.id,'ok','다 됨 → '+c.file);return true}catch(e){setSt(c.id,'err',e.message);return false}finally{$('b_'+c.id).disabled=false}}
+function price(){return MODELS[$('model').value][5]*(+$('dur').value)}
+function count(){const left=IT.filter(c=>!have[c.id]).length,p=price();$('cost').textContent=p?`한 편 약 $${p.toFixed(2)} · 남은 ${left}편을 다 만들면 약 $${(p*left).toFixed(2)} (다시 만들면 그만큼 더 든다)`:`남은 ${left}편 · 이 모델의 값은 fal.ai 모델 페이지에서 확인한다`;$('bar').firstChild.style.width=(IT.length-left)/IT.length*100+'%'}
+async function runAll(){if(running)return;const list=IT.filter(c=>!have[c.id]);if(!list.length){alert('전부 만들어져 있다. 다시 만들려면 인물마다 「다시 만들기」');return}
+  const p=price();if(!confirm(`${list.length}편을 만든다.`+(p?` 약 $${(p*list.length).toFixed(2)}가 fal.ai에서 나간다.`:' 영상 길이만큼 fal.ai 요금이 나간다.')+' 한 명으로 먼저 시험해 봤는지 확인! 시작할까?'))return;
+  running=true;stopFlag=false;$('all').disabled=true;$('stop').disabled=false;let lock=null;try{lock=await navigator.wakeLock.request('screen')}catch(e){}
+  let i=0,ok=0,bad=0;const N=list.length,upd=()=>{$('msg').className='st run';$('msg').textContent=`${N}편 중 ${ok}편 됨`+(bad?` · 실패 ${bad}`:'')+(stopFlag?' · 멈추는 중(이미 보낸 것은 끝까지 받는다)':'')};upd();
+  const w=async()=>{while(i<N&&!stopFlag){const c=list[i++];(await make(c,pend[c.id]||null))?ok++:bad++;upd();if(bad>=2&&ok===0)stopFlag=true}};await Promise.all([w(),w()]);
+  running=false;$('all').disabled=false;$('stop').disabled=true;try{lock&&lock.release()}catch(e){}$('msg').className='st '+(bad?'err':'ok');$('msg').textContent=`끝 — ${ok}편 됨`+(bad?`, ${bad}편 실패(인물 칸의 빨간 글 확인)`:'')}
+// zip(압축 없이 묶기만)
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}})();
+async function zipAll(){const files=[];for(const c of IT)if(have[c.id])files.push([c.file,new Uint8Array(await have[c.id].arrayBuffer())]);if(!files.length){alert('아직 만든 영상이 없다');return}
+  const enc=new TextEncoder(),parts=[],cen=[];let off=0;const u16=v=>[v&255,v>>>8&255],u32=v=>[v&255,v>>>8&255,v>>>16&255,v>>>24&255];
+  for(const [name,data] of files){const nb=enc.encode(name),crc=CRC(data),h=new Uint8Array([0x50,0x4b,3,4,...u16(20),...u16(0x800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(data.length),...u32(data.length),...u16(nb.length),...u16(0)]);
+    parts.push(h,nb,data);cen.push(new Uint8Array([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0x800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(data.length),...u32(data.length),...u16(nb.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nb);off+=h.length+nb.length+data.length}
+  let cs=0;for(const x of cen)cs+=x.length;const end=new Uint8Array([0x50,0x4b,5,6,...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(cs),...u32(off),...u16(0)]);
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([...parts,...cen,end],{type:'application/zip'}));a.download='gangho-video-v2.zip';document.body.appendChild(a);a.click();a.remove();$('msg').className='st ok';$('msg').textContent=`${files.length}편을 gangho-video-v2.zip 으로 묶었다`}
+async function boot(){$('model').innerHTML=MODELS.map((m,i)=>`<option value="${i}">${m[0]}</option>`).join('');
+  const setM=()=>{const m=MODELS[$('model').value];$('ep').value=m[1];$('fS').value=m[2];$('fE').value=m[3];$('extra').value=JSON.stringify(m[4]);count()};$('model').onchange=setM;$('dur').onchange=count;$('common').value=COMMON;
+  try{$('key').value=localStorage.getItem('gfv2_key')||''}catch(e){}$('key').onchange=()=>{try{localStorage.setItem('gfv2_key',$('key').value.trim())}catch(e){}};
+  $('list').innerHTML=IT.map(c=>`<div class="card"><div><img src="${c.img}" alt=""><div class="v" id="v_${c.id}"></div></div><div><span class="name">${c.n}</span> <span class="sub">${c.sect} · ${c.file}</span>
+    <textarea id="p_${c.id}"></textarea><div class="btns"><button class="pri" id="b_${c.id}">만들기</button><a id="d_${c.id}" style="display:none">저장</a><a id="u_${c.id}" target="_blank" rel="noopener" style="display:none">영상 주소 열기</a></div><div class="st" id="s_${c.id}">아직 안 만듦</div></div></div>`).join('');
+  for(const c of IT){$('p_'+c.id).value=c.p;$('b_'+c.id).onclick=()=>{if(running)return;if(have[c.id]&&!confirm(c.n+' 영상을 다시 만든다(한 편 값이 더 든다). 할까?'))return;make(c,null)}}
+  $('all').onclick=runAll;$('stop').onclick=()=>{stopFlag=true};$('zip').onclick=zipAll;$('hide').onclick=()=>document.body.classList.toggle('hide');setM();
+  try{await dbOpen();for(const c of IT){const b=await dbGet(c.id);if(b){showVid(c,b);setSt(c.id,'ok','보관된 영상 → '+c.file)}}}catch(e){}count();
+  for(const c of IT)if(pend[c.id]&&!have[c.id]&&$('key').value.trim())make(c,pend[c.id])}   // 만들다 닫았으면 이어받는다
+boot();
+</script></body></html>
