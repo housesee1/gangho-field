@@ -105,7 +105,7 @@ async function boot(){$('model').innerHTML=MODELS.map((m,i)=>`<option value="${i
   for(const c of IT){if(CFG.awake){$('f_'+c.id).onchange=async e=>{const f=e.target.files[0];if(!f)return;try{await pickEnd(c,f);setSt(c.id,'','각성 그림을 넣었다 — 「만들기」를 누른다')}catch(er){setSt(c.id,'err',er.message)}}}$('p_'+c.id).value=c.p;$('b_'+c.id).onclick=()=>{if(running)return;if(have[c.id]&&!confirm(c.n+' 영상을 다시 만든다(한 편 값이 더 든다). 할까?'))return;make(c,null)}}
   $('keyShow').onclick=()=>{const k=$('key'),on=k.type==='password';k.type=on?'text':'password';$('keyShow').textContent=on?'가리기':'보기'};$('keyCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('key').value);$('keyCopy').textContent='복사됨';setTimeout(()=>{$('keyCopy').textContent='복사'},1500)}catch(e){$('key').type='text';$('key').select()}};
   $('all').onclick=runAll;$('stop').onclick=()=>{stopFlag=true};$('zip').onclick=zipAll;$('hide').onclick=()=>document.body.classList.toggle('hide');setM();
-  try{await dbOpen();for(const c of IT){if(CFG.awake){const e=await dbGet('end_'+c.id);if(e){endImg[c.id]=e;$('e_'+c.id).src=e;$('e_'+c.id).style.display='block'}}const b=await dbGet(c.id);if(b){showVid(c,b);setSt(c.id,'ok','보관된 영상 → '+c.file)}}}catch(e){}count();
+  try{await dbOpen();for(const c of IT){if(CFG.awake){const e=await dbGet('end_'+c.id);const e2=e||c.end;if(e2){endImg[c.id]=e2;$('e_'+c.id).src=e2;$('e_'+c.id).style.display='block'}}const b=await dbGet(c.id);if(b){showVid(c,b);setSt(c.id,'ok','보관된 영상 → '+c.file)}}}catch(e){}count();
   for(const c of IT)if(pend[c.id]&&!have[c.id]&&$('key').value.trim())make(c,pend[c.id])}   // 만들다 닫았으면 이어받는다
 boot();
 </script></body></html>
