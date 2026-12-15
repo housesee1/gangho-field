@@ -8,5 +8,6 @@ rep('<title>강호열전 등장 영상 만들기</title>','<title>강호열전 �
 rep('/*CFG*/{"db":"gf_video_v2","pend":"gfv2_pend","zip":"gangho-video-v2.zip","awake":false}','{"db":"gf_video_awake","pend":"gfaw_pend","zip":"gangho-video-awake.zip","awake":true}');
 rep('<label><input type="checkbox" id="useEnd" checked style="width:auto"> 끝 장면을 같은 그림으로 지정한다 (끊김 방지)</label>','<input type="checkbox" id="useEnd" checked style="display:none">');
 rep('① 아래에서 한 명만 「만들기」로 시험한다 → ② 마음에 들면 「남은 것 전부 만들기」','① 한 명만 「만들기」로 시험한다 → ② 마음에 들면 「남은 것 전부 만들기」');
+rep('<option value="6">6초</option>','<option value="6" selected>6초</option>');
 h=h.replace('/*ITEMS*/[]',()=>JSON.stringify(list)).replace('/*COMMON*/""',()=>JSON.stringify(M._common));
 fs.writeFileSync(P+'video_awake.html',h);console.log('video_awake.html ·',list.length,'명 ·',Math.round(fs.statSync(P+'video_awake.html').size/1024),'KB');

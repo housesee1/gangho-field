@@ -38,7 +38,7 @@ body.hide .card img,body.hide .card video{filter:blur(18px) brightness(.4)}
 
 <div class="box">
   <p><b>순서</b>: ① 아래에서 한 명만 「만들기」로 시험한다 → ② 마음에 들면 「남은 것 전부 만들기」 → ③ 「묶음으로 받기」로 받은 zip을 Claude에게 올린다.</p>
-  <div class="btns"><button class="pri" id="all">남은 것 전부 만들기</button><button id="stop" disabled>멈추기</button><button id="zip">묶음으로 받기 (zip)</button><button id="hide">화면 가리기</button></div>
+  <div class="btns"><button class="pri" id="all">남은 것 전부 만들기</button><button id="redo">전부 다시 만들기</button><button id="stop" disabled>멈추기</button><button id="zip">묶음으로 받기 (zip)</button><button id="hide">화면 가리기</button></div>
   <div id="bar"><i></i></div><p class="st" id="msg"></p>
 </div>
 
@@ -83,11 +83,11 @@ async function collect(c,q){for(let n=0;;n++){if(Date.now()-q.t>40*60000)throw n
 async function make(c,q){$('b_'+c.id).disabled=true;setSt(c.id,'run',q?'이어받는 중…':'보내는 중…');try{if(!q)q=await submit(c);await collect(c,q);setSt(c.id,'ok','다 됨 → '+c.file);return true}catch(e){setSt(c.id,'err',e.message);return false}finally{$('b_'+c.id).disabled=false}}
 function price(){return MODELS[$('model').value][5]*(+$('dur').value)}
 function count(){const left=IT.filter(c=>!have[c.id]).length,p=price();$('cost').textContent=p?`한 편 약 $${p.toFixed(2)} · 남은 ${left}편을 다 만들면 약 $${(p*left).toFixed(2)} (다시 만들면 그만큼 더 든다)`:`남은 ${left}편 · 이 모델의 값은 fal.ai 모델 페이지에서 확인한다`;$('bar').firstChild.style.width=(IT.length-left)/IT.length*100+'%'}
-async function runAll(){if(running)return;const list=IT.filter(c=>!have[c.id]&&(!CFG.awake||endImg[c.id]));if(!list.length){alert('전부 만들어져 있다. 다시 만들려면 인물마다 「다시 만들기」');return}
-  const p=price();if(!confirm(`${list.length}편을 만든다.`+(p?` 약 $${(p*list.length).toFixed(2)}가 fal.ai에서 나간다.`:' 영상 길이만큼 fal.ai 요금이 나간다.')+' 한 명으로 먼저 시험해 봤는지 확인! 시작할까?'))return;
+async function runAll(force){force=force===true;if(running)return;const list=IT.filter(c=>(force||!have[c.id])&&(!CFG.awake||endImg[c.id]));if(!list.length){alert('전부 만들어져 있다. 다시 만들려면 인물마다 「다시 만들기」');return}
+  const p=price();if(!confirm((force?`이미 만든 것까지 ${list.length}편을 전부 다시 만든다(지금 영상은 새 것으로 바뀐다).`:`${list.length}편을 만든다.`)+(p?` 약 $${(p*list.length).toFixed(2)}가 fal.ai에서 나간다.`:' 영상 길이만큼 fal.ai 요금이 나간다.')+' 한 명으로 먼저 시험해 봤는지 확인! 시작할까?'))return;
   running=true;stopFlag=false;$('all').disabled=true;$('stop').disabled=false;let lock=null;try{lock=await navigator.wakeLock.request('screen')}catch(e){}
   let i=0,ok=0,bad=0;const N=list.length,upd=()=>{$('msg').className='st run';$('msg').textContent=`${N}편 중 ${ok}편 됨`+(bad?` · 실패 ${bad}`:'')+(stopFlag?' · 멈추는 중(이미 보낸 것은 끝까지 받는다)':'')};upd();
-  const w=async()=>{while(i<N&&!stopFlag){const c=list[i++];(await make(c,pend[c.id]||null))?ok++:bad++;upd();if(bad>=2&&ok===0)stopFlag=true}};await Promise.all([w(),w()]);
+  const w=async()=>{while(i<N&&!stopFlag){const c=list[i++];(await make(c,force?null:(pend[c.id]||null)))?ok++:bad++;upd();if(bad>=2&&ok===0)stopFlag=true}};await Promise.all([w(),w()]);
   running=false;$('all').disabled=false;$('stop').disabled=true;try{lock&&lock.release()}catch(e){}$('msg').className='st '+(bad?'err':'ok');$('msg').textContent=`끝 — ${ok}편 됨`+(bad?`, ${bad}편 실패(인물 칸의 빨간 글 확인)`:'')}
 // zip(압축 없이 묶기만)
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}})();
@@ -104,7 +104,7 @@ async function boot(){$('model').innerHTML=MODELS.map((m,i)=>`<option value="${i
     <textarea id="p_${c.id}"></textarea><div class="btns">${CFG.awake?`<label style="margin:0"><input type="file" accept="image/*" id="f_${c.id}" style="display:none"><span class="pick" id="k_${c.id}">각성 그림 고르기</span></label>`:''}<button class="pri" id="b_${c.id}">만들기</button><a id="d_${c.id}" style="display:none">저장</a><a id="u_${c.id}" target="_blank" rel="noopener" style="display:none">영상 주소 열기</a></div><div class="st" id="s_${c.id}">아직 안 만듦</div></div></div>`).join('');
   for(const c of IT){if(CFG.awake){$('f_'+c.id).onchange=async e=>{const f=e.target.files[0];if(!f)return;try{await pickEnd(c,f);setSt(c.id,'','각성 그림을 넣었다 — 「만들기」를 누른다')}catch(er){setSt(c.id,'err',er.message)}}}$('p_'+c.id).value=c.p;$('b_'+c.id).onclick=()=>{if(running)return;if(have[c.id]&&!confirm(c.n+' 영상을 다시 만든다(한 편 값이 더 든다). 할까?'))return;make(c,null)}}
   $('keyShow').onclick=()=>{const k=$('key'),on=k.type==='password';k.type=on?'text':'password';$('keyShow').textContent=on?'가리기':'보기'};$('keyCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('key').value);$('keyCopy').textContent='복사됨';setTimeout(()=>{$('keyCopy').textContent='복사'},1500)}catch(e){$('key').type='text';$('key').select()}};
-  $('all').onclick=runAll;$('stop').onclick=()=>{stopFlag=true};$('zip').onclick=zipAll;$('hide').onclick=()=>document.body.classList.toggle('hide');setM();
+  $('all').onclick=()=>runAll(false);$('redo').onclick=()=>runAll(true);$('stop').onclick=()=>{stopFlag=true};$('zip').onclick=zipAll;$('hide').onclick=()=>document.body.classList.toggle('hide');setM();
   try{await dbOpen();for(const c of IT){if(CFG.awake){const e=await dbGet('end_'+c.id);const e2=e||c.end;if(e2){endImg[c.id]=e2;$('e_'+c.id).src=e2;$('e_'+c.id).style.display='block'}}const b=await dbGet(c.id);if(b){showVid(c,b);setSt(c.id,'ok','보관된 영상 → '+c.file)}}}catch(e){}count();
   for(const c of IT)if(pend[c.id]&&!have[c.id]&&$('key').value.trim())make(c,pend[c.id])}   // 만들다 닫았으면 이어받는다
 boot();
