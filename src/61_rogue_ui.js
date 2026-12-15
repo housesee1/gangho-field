@@ -114,6 +114,8 @@ function rgHub(){awkSync(W);const G=W.rgm,own=W.own,ids=CHAR_IDS.filter(id=>own[
   const B=$('pRgHubB');B.innerHTML=h+(rgTab==='go'?'':foot);show('pRgHub');
   for(const b of B.querySelectorAll('[data-t]'))b.addEventListener('click',()=>{rgTab=b.dataset.t;rgHub();$('pRgHub').scrollTop=0});
   for(const b of B.querySelectorAll('[data-c]'))b.addEventListener('click',()=>{rgSel=b.dataset.c;const t=$('pRgHub').scrollTop;rgHub();$('pRgHub').scrollTop=t});
+  /* 숨김 커맨드(사용자 요청 12/15): 객잔 위쪽의 「초빙패 n · 심득 n」 글을 2초 안에 일곱 번 누르면 초빙패 +100. 화면 어디에도 안내하지 않는다 */
+  {const sp=B.querySelector('.rgh span');if(sp)sp.addEventListener('click',()=>{const now=Date.now();if(now-(rgHub.ct||0)>2000)rgHub.cn=0;if(!rgHub.cn)rgHub.ct=now;rgHub.cn=(rgHub.cn||0)+1;if(rgHub.cn>=7){rgHub.cn=0;W.tix+=100;try{rgSave();if(typeof cloudTouch==='function')cloudTouch()}catch(e){}toast('초빙패 +100',2);const st=$('pRgHub').scrollTop;rgHub();$('pRgHub').scrollTop=st}})}
   for(const b of B.querySelectorAll('[data-rv]'))b.addEventListener('click',()=>vidReplay(b.dataset.rv,()=>{paused=true;show('pRgHub')}));
   for(const b of B.querySelectorAll('[data-s]'))b.addEventListener('click',()=>{rgSub=b.dataset.s;const t=$('pRgHub').scrollTop;rgHub();$('pRgHub').scrollTop=t});
   {const st=B.querySelector('.rgstrip'),on=st&&st.querySelector('.pri');if(on)st.scrollLeft=on.offsetLeft-st.clientWidth/2+30}
