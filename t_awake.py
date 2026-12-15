@@ -45,5 +45,14 @@ with sync_playwright() as p:
     pg.evaluate("W.own.danchaeun.brk=4;awkSync(W)");ok(pg.evaluate("AWK.danchaeun===false&&IMG.il_danchaeun===AWK0.danchaeun.u&&ILM.danchaeun===AWK0.danchaeun.m"),'돌파가 5 아래면 원래 그림으로 돌아온다');
     pg.evaluate("W.own.danchaeun.brk=5;awkSync(W)");ok(pg.evaluate("AWK.danchaeun===true"),'다시 5면 각성 그림')
     ok(pg.evaluate("!AWK.maeseolhwa&&IMG.il_maeseolhwa!==IMG.ila_maeseolhwa"),'다른 인물은 그대로')
+    # 다시 보기
+    pg.evaluate("rgSel='danchaeun';rgTab='go';rgSub='info';paused=true;rgHub()");pg.wait_for_timeout(400)
+    ok(pg.evaluate("document.querySelectorAll('#pRgHub [data-rv]').length")==2,'각성한 인물: 등장·각성 영상 버튼 둘')
+    pg.click('#pRgHub [data-rv^="awake_"]');pg.wait_for_timeout(2200);vi=pg.evaluate("(()=>{const v=document.getElementById('gvid');return {t:v.currentTime,paused:v.paused,disp:v.style.display,on:document.getElementById('gacha').classList.contains('on'),rp:!!RP}})()");pg.screenshot(path=S+'replay.png')
+    ok(vi['on'] and vi['rp'] and vi['t']>.5 and not vi['paused'],'각성 영상 다시 보기가 재생된다 '+str(vi))
+    pg.mouse.click(195,400);pg.wait_for_timeout(500);ok(pg.evaluate("!RP&&!document.getElementById('gacha').classList.contains('on')&&document.getElementById('pRgHub').classList.contains('on')"),'누르면 닫히고 객잔으로 돌아온다')
+    pg.click('#pRgHub [data-rv^="char_"]');pg.wait_for_timeout(2000);ok(pg.evaluate("!!RP&&document.getElementById('gvid').currentTime>.4"),'등장 영상 다시 보기가 재생된다');pg.click('#gskip');pg.wait_for_timeout(400);ok(pg.evaluate("!RP&&document.getElementById('pRgHub').classList.contains('on')"),'닫기 버튼으로 닫힌다')
+    pg.evaluate("rgSel='maeseolhwa';rgHub()");pg.wait_for_timeout(300);ok(pg.evaluate("document.querySelectorAll('#pRgHub [data-rv]').length")==1,'각성 안 한 인물: 등장 영상 버튼만')
+    pg.click('#pRgHub [data-rv^="char_"]');pg.wait_for_timeout(1500);ok(pg.evaluate("!RP&&document.getElementById('pRgHub').classList.contains('on')"),'영상 파일이 없으면 알림만 뜨고 객잔으로 돌아온다')
     ok(not errs,'오류 없음 '+str(errs[:2]));b.close()
 print('각성 시험 '+('모두 통과' if not bad else '실패 %d'%len(bad)));sys.exit(1 if bad else 0)

@@ -33,6 +33,15 @@ function awkStart(r){const A=GA,v=$('gvid'),nm='awake_'+r.id+'.mp4';r._awk=1;A.p
 /* 영상이 끝나면(없거나 건너뛰어도) 그림을 각성 그림으로 바꾸고 「각성」 화면을 한 장 끼워 넣는다 */
 function awkEnd(){const A=GA,v=$('gvid');if(!A||A.ph!=='await'&&A.ph!=='avideo')return;try{v.pause()}catch(e){}v.style.display='none';awkSet(A.aid,true);A.oc=null;
   A.res.splice(A.i+1,0,{t:'char',id:A.aid,star:5,res:'awake',_awk:1});(A.seen=A.seen||{})[A.aid]=1;A.i++;A.ph='reveal';A.rt=0}
+/* 영상 다시 보기(객잔 인물 화면): 뽑기 연출 화면을 빌려 영상 한 편만 튼다. 누르거나 끝나면 돌아간다. 못 받으면 알림 한 줄 */
+let RP=null;
+function vidReplay(name,done){if(GA||RP)return;const el=$('gacha'),v=$('gvid'),gv=$('gcv'),g=gv.getContext('2d');show(null);paused=true;el.classList.add('on');g.setTransform(1,0,0,1,0,0);g.fillStyle='#05060a';g.fillRect(0,0,gv.width,gv.height);$('gskip').textContent='닫기';
+  RP={done,t:performance.now()};const R=RP;v.style.display='none';v.onerror=()=>{if(RP===R){rpEnd();toast('영상을 받지 못했다',2)}};v.onended=()=>{if(RP===R)rpEnd()};
+  v.onloadeddata=()=>{if(RP!==R)return;v.style.display='block';v.style.objectFit='contain';try{const s=typeof VOL!=='undefined'?VOL.s:1;v.muted=!(s>0);v.volume=Math.min(1,s)}catch(e){}try{v.currentTime=0}catch(e){}const p=v.play();if(p&&p.catch)p.catch(()=>{if(RP===R)rpEnd()})};
+  vidGetUrl(name).then(u=>{if(RP!==R)return;try{v.src=u;v.load()}catch(e){rpEnd()}}).catch(()=>{if(RP===R){rpEnd();toast('영상을 받지 못했다',2)}})}
+function rpEnd(){if(!RP)return;const d=RP.done,v=$('gvid');RP=null;try{v.pause();v.removeAttribute('src');v.load()}catch(e){}v.style.display='none';$('gacha').classList.remove('on');if(d)d()}
+/* 기기에 남겨 둔 것이 있으면 그것으로, 없으면 받아서(받은 것은 남긴다). 파일로 직접 연 경우는 주소 그대로 */
+function vidGetUrl(name){if(location.protocol==='file:')return Promise.resolve(name);const c=VID[name];if(c&&c.url)return Promise.resolve(c.url);return vidGet(name).then(b=>{const u=URL.createObjectURL(b);VID[name]={url:u};return u})}
 let GA=null;
 if(typeof ROGUE!=='undefined'&&ROGUE)setInterval(()=>{try{if(typeof W!=='undefined'&&W)awkSync(W)}catch(e){}},1500);   // 로그인·기록 바뀜을 따로 잡지 않고 가끔 맞춘다(15명 비교뿐)
 function gachaShow(res,done){
@@ -63,7 +72,7 @@ function gachaVPlay(){const A=GA,v=$('gvid');A.ph='cvideo';v.style.display='bloc
   try{v.currentTime=0}catch(e){}const p=v.play();if(p&&p.catch)p.catch(gachaVEnd)}
 function gachaVEnd(){const A=GA,v=$('gvid');if(!A)return;try{v.pause()}catch(e){}v.style.display='none';A.vst='none';A.ph='reveal';A.rt=0}
 function gachaLineEnd(){const A=GA;try{A.voice&&A.voice.pause()}catch(e){}if(A.vst==='ready')gachaVPlay();else if(A.vst==='load'){A.ph='cwait';A.lt=0}else{A.vst='none';A.ph='reveal';A.rt=0}}
-function gachaTap(){if(!GA)return;const A=GA;if(A.ph==='intro'||A.ph==='video')gachaReveal();else if(A.ph==='line'){if(A.lt>.3)gachaLineEnd()}else if(A.ph==='cvideo'||A.ph==='cwait')gachaVEnd()
+function gachaTap(){if(RP){if(performance.now()-RP.t>400)rpEnd();return}if(!GA)return;const A=GA;if(A.ph==='intro'||A.ph==='video')gachaReveal();else if(A.ph==='line'){if(A.lt>.3)gachaLineEnd()}else if(A.ph==='cvideo'||A.ph==='cwait')gachaVEnd()
   else if(A.ph==='await'||A.ph==='avideo'){if(A.lt>.3||A.ph==='avideo')awkEnd()}
   else if(A.ph==='reveal'){if(A.rt<.35)return;if(awkDue(A.res[A.i])){awkStart(A.res[A.i]);return}A.i++;A.rt=0;if(A.i>=A.res.length)gachaEnd();else gachaChar()}}
 function gachaLine(g,W_,H_,A,r){
@@ -81,7 +90,7 @@ function gachaLine(g,W_,H_,A,r){
   let left=n,y=H_*.7+H_*.085-(ls.length-1)*(sz+5)/2+sz*.35;for(const l of ls){const sh=l.slice(0,Math.max(0,left));left-=l.length;if(sh){g.font=sz+'px G11';g.textAlign='left';const x0=cx-g.measureText(l).width/2;g.lineWidth=3;g.strokeStyle='rgba(4,5,10,.95)';g.strokeText(sh,x0,y);g.fillStyle='#f4efe0';g.fillText(sh,x0,y)}y+=sz+5}
   if(t<.2){g.fillStyle='rgba(255,243,192,'+(1-t/.2)+')';g.fillRect(0,0,W_,H_)}
   if(n>=full+13)gachaLineEnd()}
-function gachaEnd(){if(!GA)return;const d=GA.done,v=$('gvid');try{v.pause();v.removeAttribute('src');v.load()}catch(e){}v.style.display='none';$('gacha').classList.remove('on');GA=null;if(typeof W!=='undefined'&&W)awkSync(W);if(d)d()}
+function gachaEnd(){if(RP){rpEnd();return}if(!GA)return;const d=GA.done,v=$('gvid');try{v.pause();v.removeAttribute('src');v.load()}catch(e){}v.style.display='none';$('gacha').classList.remove('on');GA=null;if(typeof W!=='undefined'&&W)awkSync(W);if(d)d()}
 function gachaFrame(ts){
   if(!GA)return;const A=GA,gv=$('gcv'),box=gv.parentNode,w=box.clientWidth,h=box.clientHeight,sc=clamp(Math.round(w/195),2,5),W_=Math.ceil(w/sc),H_=Math.ceil(h/sc);
   if(gv.width!==W_*2||gv.height!==H_*2){gv.width=W_*2;gv.height=H_*2;gv.style.width=W_*sc+'px';gv.style.height=H_*sc+'px'}
