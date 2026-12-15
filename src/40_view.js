@@ -4,11 +4,34 @@ const ART=2,IM={},WH={},GROUND={};
 let cv,cx,VW=195,VH=400,SC=2,camX=0,camY=0,tick=0,shake=0,redT=0,justT=0,FX=[],cutin=null,ultShow=null,SKS=[],jcut=null;
 function loadImages(){return Promise.all(Object.keys(IMG).map(k=>new Promise(res=>{const im=new Image();im.onload=()=>{IM[k]=im;res()};im.onerror=()=>res();im.src=IMG[k]})))}
 function white(k){if(WH[k])return WH[k];const im=IM[k],c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);return WH[k]=c}
-function resize(){const box=cv.parentNode,w=box.clientWidth,h=box.clientHeight;SC=document.body.classList.contains('wv')?clamp(Math.floor(Math.min(w/500,h/290)),2,6):clamp(Math.round(w/195),2,5);   // PC 화면(12/9): 넓은 방이 거의 다 보이게
+/* 12/15 사용자: "그래픽이 조잡 · 화면 절반이 비어 있다" → 휴대폰은 기기 화소에 맞춰 캔버스를 잡는다(CK = 논리 1칸당 기기 화소, 정수). 화면 가로가 논리 약 165(타일 10칸쯤)가 되게 → 인물이 예전(210)보다 크게 보인다. PC는 그대로 */
+let CK=ART;const MOB_VW=165;
+function resize(){const box=cv.parentNode,w=box.clientWidth,h=box.clientHeight,wv=document.body.classList.contains('wv');CK=ART;
+  if(wv)SC=clamp(Math.floor(Math.min(w/500,h/290)),2,6);   // PC 화면(12/9): 넓은 방이 거의 다 보이게
+  else{const d=clamp(window.devicePixelRatio||1,1,3);const K=Math.max(2,Math.round(w*d/MOB_VW));CK=K;SC=K/d}
   VW=Math.ceil(w/SC);VH=Math.ceil(h/SC);
-  if(typeof W!=='undefined'&&W)W.pcView=[VW,VH];cv.width=VW*ART;cv.height=VH*ART;cv.style.width=VW*SC+'px';cv.style.height=VH*SC+'px';cx.setTransform(ART,0,0,ART,0,0);cx.imageSmoothingEnabled=false}
+  if(typeof W!=='undefined'&&W)W.pcView=[VW,VH];cv.width=VW*CK;cv.height=VH*CK;cv.style.width=VW*SC+'px';cv.style.height=VH*SC+'px';cx.setTransform(CK,0,0,CK,0,0);cx.imageSmoothingEnabled=false}
 const GROUND_RG=[];   // 로그라이크 방은 판·층·방·문마다 바닥이 다르다(m.gid). 예전에는 방 틀 이름(m.key)으로만 구워 둬서 문 위치가 다른 방이 같은 그림을 썼다 → 문이 벽으로 보였다(12/8 사용자 신고의 원인). 최근 8개만 남긴다
 /* 12/9 사용자: "지형이 눈에 잘 들어오게 · 아무것도 안 보이는데 막혀 있고 탄환도 막히고" → 로그라이크 방은 막힌 칸(벽·물)의 테두리를 밝게, 그 아래 바닥에 그림자를 굽는다 */
+/* 12/15 사용자: "맵이 조잡" → 로그라이크 방 바닥에 잔손질을 굽는다: 풀 가장자리에 풀잎이 삐죽 나오고, 바닥에 자갈·금·얼룩, 벽 앞면에 돌 쌓은 줄눈 */
+function rgDetail(m,c){const g=c.getContext('2d'),W=c.width,H=c.height,id=g.getImageData(0,0,W,H),d=id.data,T=(x,y)=>typeAtTile(m,x>>4,y>>4),sd=(m.gid?String(m.gid).length*7+(m.gid.charCodeAt?m.gid.charCodeAt(0):3):3);
+  const px=(x,y,k)=>{if(x<0||y<0||x>=W||y>=H)return;const i=(y*W+x)*4;d[i]=Math.max(0,Math.min(255,d[i]*k|0));d[i+1]=Math.max(0,Math.min(255,d[i+1]*k|0));d[i+2]=Math.max(0,Math.min(255,d[i+2]*k|0))};
+  const rgbAt=(x,y)=>{const i=(y*W+x)*4;return [d[i],d[i+1],d[i+2]]},put=(x,y,c)=>{if(x<0||y<0||x>=W||y>=H)return;const i=(y*W+x)*4;d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2]};
+  const isG=(x,y)=>{const t=T(x,y);return t===0||t===1},solid=(x,y)=>{const t=T(x,y);return t===6||t===3};
+  for(let y=1;y<H-2;y++)for(let x=1;x<W-1;x++){const h=hash(x,y,sd+91);
+    if(isG(x,y)){   // 풀 가장자리: 위쪽이 풀이 아니면 풀잎 두세 가닥이 위로 삐져 나온다
+      if(!isG(x,y-1)&&!solid(x,y-1)&&h<.55){const c0=rgbAt(x,y),L=1+(h*7|0)%3;for(let k=1;k<=L;k++)put(x,y-k,[c0[0]*(1+.08*k)|0,c0[1]*(1+.08*k)|0,c0[2]*(1+.05*k)|0])}
+      else if(h>.985){put(x,y,[200,230,140]);put(x,y-1,[160,200,110])}   // 풀 속 작은 꽃·이삭
+      else if(h<.04)px(x,y,.82)}
+    else if(!solid(x,y)){   // 흙·돌 바닥
+      if(h<.006){px(x,y,.62);px(x+1,y,.7);px(x,y+1,.75);px(x+1,y-1,1.18)}   // 자갈(그늘 + 빛)
+      else if(h>.9993){let cx2=x,cy2=y;for(let k=0;k<4;k++){px(cx2,cy2,.74);cx2+=hash(cx2,cy2,sd)<.5?1:-1;cy2+=1}}   // 금
+      else if(h>.992)px(x,y,1.14)}
+    else if(T(x,y)===6&&!solid(x,y+1)&&!solid(x,y+2)){}}
+  // 벽 앞면(아래가 바닥인 벽 칸의 아래 6줄)에 돌 줄눈
+  for(let ty=0;ty<m.h;ty++)for(let tx=0;tx<m.w;tx++){if(typeAtTile(m,tx,ty)!==6||typeAtTile(m,tx,ty+1)===6)continue;const X0=tx*TS,Y0=ty*TS;
+    for(let yy=TS-9;yy<TS-1;yy++){const row=(yy-(TS-9))>>2;for(let xx=0;xx<TS;xx++){const x=X0+xx,y=Y0+yy,b=(xx+(row&1?4:0))&7;if(yy===TS-9||((yy-(TS-9))&3)===0||b===0)px(x,y,.7);else if(((yy-(TS-9))&3)===1)px(x,y,1.12)}}}
+  g.putImageData(id,0,0);return c}
 function rgEdges(m,c){const g=c.getContext('2d'),B=(x,y)=>x<0||y<0||x>=m.w||y>=m.h||m.gt[y*m.w+x]===6,Wt=(x,y)=>x>=0&&y>=0&&x<m.w&&y<m.h&&m.gt[y*m.w+x]===3;
   for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){const X=x*TS,Y=y*TS;
     if(B(x,y)){const up=!B(x,y-1),dn=!B(x,y+1),lf=!B(x-1,y),rt=!B(x+1,y);if(!(up||dn||lf||rt))continue;
@@ -20,9 +43,10 @@ function rgEdges(m,c){const g=c.getContext('2d'),B=(x,y)=>x<0||y<0||x>=m.w||y>=m
       if(rt&&!B(x+1,y)){g.fillStyle='rgba(0,0,0,.2)';g.fillRect(X+TS,Y+2,3,TS)}}
     else if(Wt(x,y)){g.fillStyle='rgba(150,210,255,.55)';if(!Wt(x,y-1))g.fillRect(X,Y,TS,1);if(!Wt(x,y+1))g.fillRect(X,Y+TS-1,TS,1);if(!Wt(x-1,y))g.fillRect(X,Y,1,TS);if(!Wt(x+1,y))g.fillRect(X+TS-1,Y,1,TS)}}
   return c}
-function ground(m){const id=m.gid||(m.room?'room_'+m.key:m.id);if(!GROUND[id]){GROUND[id]=[bakeGround(m,0),bakeGround(m,1)];if(m.rgRoom)GROUND[id].forEach(c=>rgEdges(m,c));if(m.gid){GROUND_RG.push(id);while(GROUND_RG.length>8)delete GROUND[GROUND_RG.shift()]}}return GROUND[id]}
+function ground(m){const id=m.gid||(m.room?'room_'+m.key:m.id);if(!GROUND[id]){GROUND[id]=[bakeGround(m,0),bakeGround(m,1)];if(m.rgRoom)GROUND[id].forEach(c=>{rgDetail(m,c);rgEdges(m,c)});if(m.gid){GROUND_RG.push(id);while(GROUND_RG.length>8)delete GROUND[GROUND_RG.shift()]}}return GROUND[id]}
 function dirOf(dx,dy){return Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0)}
-function sprite(key,dir,fr,x,y,o){const im=o&&o.flash?white(key):IM[key];if(!im)return;const fw=im.width/3,fh=im.height/4,dw=fw/ART,dh=fh/ART;
+function sprite(key,dir,fr,x,y,o){const im=o&&o.flash?white(key):IM[key];if(!im)return;const fw=im.width/3,fh=im.height/4;let dw=fw/ART,dh=fh/ART;
+  if(o&&o.sq){const k=o.sq;dw*=1+.22*k;dh*=1-.16*k}   // 12/15 맞은 순간 납작하게 눌렸다 돌아온다
   cx.drawImage(im,fr*fw,dir*fh,fw,fh,Math.round(x-dw/2),Math.round(y-dh+3-((o&&o.z)||0)),dw,dh)}
 function shadow(x,y,r){cx.fillStyle='rgba(16,20,18,.32)';cx.fillRect(Math.round(x-r),Math.round(y),r*2,3);cx.fillRect(Math.round(x-r+2),Math.round(y-1),r*2-4,5)}
 function rgba(hex,a){const n=parseInt(hex.slice(1),16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`}
@@ -375,7 +399,8 @@ function drawWorld(W,dt){
   const m=W.map,p=W.pl,MW=m.w*TS,MH=m.h*TS;tick+=dt;
   // 카메라
   // 아래쪽 4할은 조작 단추가 덮으므로, 인물이 늘 화면 위쪽 4할쯤에 오게 잡는다 (지도 아래로 더 내려가 빈 곳이 보여도 된다)
-  let tx=p.x-VW/2,ty=p.y-VH*.42;tx=MW<=VW?(MW-VW)/2:clamp(tx,0,MW-VW);ty=MH<=VH-16&&document.body.classList.contains('wv')?(MH-VH)/2-8:clamp(ty,-24,Math.max(-24,MH-VH*.6));if(camX>1e8){camX=tx;camY=ty}camX+=(tx-camX)*Math.min(1,dt*12||1);camY+=(ty-camY)*Math.min(1,dt*12||1);
+  // 12/15 휴대폰: 지도가 화면 아래 8할 넘게까지 내려온다(단추는 반투명으로 지도 위에)
+  let tx=p.x-VW/2,ty=p.y-VH*.42;tx=MW<=VW?(MW-VW)/2:clamp(tx,0,MW-VW);{const wv=document.body.classList.contains('wv'),bot=wv?.6:.86;ty=MH<=VH-16&&wv?(MH-VH)/2-8:!wv&&MH<=VH*bot?(MH-VH*bot)/2:clamp(ty,-24,Math.max(-24,MH-VH*bot))}if(camX>1e8){camX=tx;camY=ty}camX+=(tx-camX)*Math.min(1,dt*12||1);camY+=(ty-camY)*Math.min(1,dt*12||1);
   let ox=Math.round(camX),oy=Math.round(camY);if(shake>0){ox+=Math.round((Math.random()-.5)*shake);oy+=Math.round((Math.random()-.5)*shake);shake=Math.max(0,shake-dt*22)}if(typeof HOX!=='undefined'){HOX=ox;HOY=oy}
   cx.fillStyle='#14161a';cx.fillRect(0,0,VW,VH);
   cx.drawImage(ground(m)[Math.floor(tick*1.6)%2],-ox,-oy);
@@ -417,7 +442,7 @@ function drawWorld(W,dt){
       if(f.curse&&f.st!=='spawn'){const pu=Math.sin(tick*7);cx.globalAlpha=.34+pu*.1;disc(x,y-1,e.r+8+pu*1.5,'#ff2020');cx.globalAlpha=1;cx.strokeStyle='rgba(255,70,70,.9)';cx.lineWidth=1;cx.beginPath();cx.arc(x,y-1,e.r+9+pu*1.5,0,6.2832);cx.stroke()}   // 저주받은 적: 붉은 기운
       shadow(x,y,e.r);
       const fr=f.mv?[0,1,2,1][Math.floor(tick*8+f.hx)%4]:1,wob=f.st==='wind'?Math.round(Math.sin(tick*40)*1):0;
-      sprite(art,dirOf(f.dx,f.dy),fr,x+wob,y,{flash:f.flash>0,z:f.z});cx.globalAlpha=1;if(f.curse&&f.st!=='spawn'){cx.globalCompositeOperation='source-atop';cx.globalCompositeOperation='source-over';cx.fillStyle='rgba(255,40,40,.9)';cx.font='7px G9,monospace';cx.textAlign='center';cx.fillText('저주',x,y-e.r-22)}
+      sprite(art,dirOf(f.dx,f.dy),fr,x+wob,y,{flash:f.flash>0,z:f.z,sq:f.flash>0?Math.min(1,f.flash/.1):0});cx.globalAlpha=1;if(f.curse&&f.st!=='spawn'){cx.globalCompositeOperation='source-atop';cx.globalCompositeOperation='source-over';cx.fillStyle='rgba(255,40,40,.9)';cx.font='7px G9,monospace';cx.textAlign='center';cx.fillText('저주',x,y-e.r-22)}
       if(e.guard&&guardUp(f)){const a=Math.atan2(f.dy,f.dx),G=e.guard;cx.strokeStyle='rgba(200,214,240,.9)';cx.lineWidth=3;cx.beginPath();cx.arc(x,y-7,e.r+10,a-G.arc/2,a+G.arc/2);cx.stroke();cx.strokeStyle='rgba(120,136,170,.9)';cx.lineWidth=1;cx.beginPath();cx.arc(x,y-7,e.r+12,a-G.arc/2,a+G.arc/2);cx.stroke()}
       if(f.stunT>0){cx.fillStyle='#ffe45a';for(let i=0;i<3;i++)cx.fillRect(Math.round(x+Math.cos(tick*7+i*2.1)*7),Math.round(y-e.r*2-16+Math.sin(tick*7+i*2.1)*2),2,2)}
       {let n=0;const dot=(c)=>{cx.fillStyle='#1a1420';cx.fillRect(Math.round(x-9+n*5),Math.round(y+4),4,4);cx.fillStyle=c;cx.fillRect(Math.round(x-8+n*5),Math.round(y+5),2,2);n++};if(f.psnT>0)dot('#8fe36a');if(f.bldT>0)dot('#e04050');if(f.frzT>0||f.slowT>0)dot('#a0d8ff');if(f.ddnT>0)dot('#e0c060');if(f.lightT>0)dot('#fff3a0');if(f.unbT>0)dot('#b8d8f0');if(f.sealT>0)dot('#f08070');if(f.plum>=3)dot('#f29ab8')}

@@ -23,6 +23,10 @@ function hGlow(x,y,r,c,a){if(a<=0||r<=0)return;hx.globalAlpha=Math.min(1,a);hx.d
 function hBlade(x,y,a,L,w,c,al){hx.save();hx.translate(x,y);hx.rotate(a);for(const [k,col,o] of [[2.6,c,.22],[1.3,c,.7],[.5,'#ffffff',1]]){hx.globalAlpha=Math.min(1,al*o);hx.fillStyle=col;hx.beginPath();hx.moveTo(-L,0);hx.quadraticCurveTo(0,-w*k,L,0);hx.quadraticCurveTo(0,w*k,-L,0);hx.fill()}hx.restore();hx.globalAlpha=1}
 /* 초승달 검기: 바깥 호와 안쪽 호 사이를 채운다 */
 function hCres(x,y,a,R,th,half,c,al){hx.save();hx.translate(x,y);hx.rotate(a);for(const [k,col,o] of [[1.9,c,.25],[1,c,.75],[.42,'#ffffff',1]]){hx.globalAlpha=Math.min(1,al*o);hx.fillStyle=col;hx.beginPath();hx.arc(0,0,R,-half,half);hx.arc(-th*k,0,R,half*.94,-half*.94,true);hx.closePath();hx.fill()}hx.restore();hx.globalAlpha=1}
+/* 휘두른 칼끝 자취: a1(머리) 쪽이 굵고 밝으며 a0(꼬리) 쪽으로 가늘고 흐려진다. 바깥 번짐 · 색 · 흰 심 세 겹 */
+function hSlash(x,y,R,a0,a1,w,c,al){if(al<=0)return;const N=16,d=a1-a0;if(Math.abs(d)<.02)return;hx.save();hx.lineCap='round';
+  for(const [k,col,o] of [[2.4,c,.28],[1.2,c,.8],[.45,'#ffffff',1]])for(let i=0;i<N;i++){const u0=i/N,u1=(i+1)/N,ta=a0+d*u0,tb=a0+d*u1,wv=w*k*(.15+.85*u1);hx.globalAlpha=Math.min(1,al*o*(.15+.85*u1));hx.strokeStyle=col;hx.lineWidth=wv;hx.beginPath();hx.arc(x,y,R,Math.min(ta,tb),Math.max(ta,tb));hx.stroke()}
+  hx.restore();hx.globalAlpha=1}
 function hSpark(x,y,c,n,v0,v1,life,size,grav){for(let i=0;i<n&&HP.length<520;i++){const a=Math.random()*6.2832,v=v0+Math.random()*(v1-v0);HP.push({k:'sp',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,T:life*(.6+Math.random()*.7),s:size*(.6+Math.random()*.8),c:Math.random()<.35?'#ffffff':c,g:grav||0,d:3})}}
 function hPetal(x,y,n,v0,v1,life,spin,c1,c2,dirA,spread){for(let i=0;i<n&&HP.length<520;i++){const a=dirA==null?Math.random()*6.2832:dirA+(Math.random()-.5)*(spread||1),v=v0+Math.random()*(v1-v0);HP.push({k:'pt',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,T:life*(.6+Math.random()*.8),s:2+Math.random()*2.2,c:Math.random()<.4?c2:c1,g:26,d:1.6,r:Math.random()*6.28,vr:(Math.random()-.5)*(spin||9),w:Math.random()*6.28})}}
 /* 타격: 번쩍임 + 십자 빛 + 불똥. 치명타는 크게, 충격 고리, 순간 멈춤, 화면 당김 */
@@ -30,7 +34,7 @@ function hdHit(W,e){const x=e.x,y=e.y+10,c=e.c&&e.c[0]==='#'&&e.c.length===7?e.c
   HS.push({k:'glow',x,y,r:cr?26:14,c,t:0,T:cr?.26:.16});HS.push({k:'glow',x,y,r:cr?12:7,c:'#ffffff',t:0,T:.12});
   const a=Math.random()*3.14;HS.push({k:'cut',x,y,a,L:cr?22:12,w:cr?2.6:1.6,c,t:0,T:cr?.22:.14});HS.push({k:'cut',x,y,a:a+1.57,L:cr?13:7,w:cr?2:1.2,c,t:0,T:cr?.2:.12});
   hSpark(x,y,c,cr?14:5,60,cr?220:140,cr?.34:.22,cr?1.5:1.1,120);
-  if(cr){HS.push({k:'ring',x,y,r:30,c,w:2.2,t:0,T:.3});zoomP=Math.max(zoomP,1);W.stop=Math.max(W.stop,.045);shake=Math.max(shake,3)}
+  if(cr){HS.push({k:'ring',x,y,r:30,c,w:2.2,t:0,T:.3});zoomP=Math.max(zoomP,1);W.stop=Math.max(W.stop,.045);shake=Math.max(shake,3)}else{W.stop=Math.max(W.stop||0,.016);shake=Math.max(shake,.9)}
   HN.push({x:e.x+(Math.random()-.5)*8,y:e.y,s:String(e.n)+(e.em>1?'!':''),c:e.em<1?'#9aa0aa':cr?'#ffe45a':e.em>1?'#ffb04a':'#ffffff',t:0,T:cr?.8:.6,big:cr||e.em>1,g:cr?c:null})}
 function hdCut(W,e){const c=e.c&&e.c[0]==='#'&&e.c.length===7?e.c:W.party[W.act].c.c;HS.push({k:'cut',x:e.x,y:e.y,a:e.a,L:26,w:2.4,c,t:0,T:.24,grow:1});hTheme(W.party[W.act].id,e.x,e.y,3,20,70,.7);
   if(hdUltSt){const u=hdUltSt;if(u.lx!=null)HS.push({k:'streak',x:u.lx,y:u.ly,x2:e.x,y2:e.y,w:1.6,c,t:0,T:.2});u.lx=e.x;u.ly=e.y}}
@@ -62,7 +66,10 @@ function hdDraw(W,dt){if(!hc)return;hx.setTransform(1,0,0,1,0,0);hx.clearRect(0,
       else if(s.fx==='shard'){hBlade(s.x,s.y,s.a,7,2.4,'#a0e0ff',al);hGlow(s.x,s.y,8,'#a0e0ff',.6*al)}
       else if(s.fx==='needle'){hBlade(s.x-ca*3,s.y-sa*3,s.a,7,.9,C2,al);hGlow(s.x,s.y,4,C2,.5*al)}
       else if(s.fx==='palm'){hGlow(s.x,s.y,s.r*2.4,'#ffd66e',.75*al);hGlow(s.x,s.y,s.r*1.1,'#ffffff',.8*al);hCres(s.x-ca*s.r*.9,s.y-sa*s.r*.9,s.a,s.r*1.7,s.r*.4,1,'#ffe9a0',al)}
-      else{hGlow(s.x,s.y,s.r*2.6,C2,.45*al);hCres(s.x-ca*s.r*1.5,s.y-sa*s.r*1.5,s.a,s.r*2.3,s.r*.62,1.05,C2,al)}
+      else{   // 12/15 검기: 뒤로 잔상 세 겹이 끌리고, 앞날은 하얗게 빛나는 얇은 초승달(예전: 넓적한 단색 띠)
+        const R=s.r*2.1,bx=s.x-ca*s.r*1.4,by=s.y-sa*s.r*1.4,wob=Math.sin((s.life||0)*40+s.x)*.06;hGlow(s.x,s.y,s.r*2.4,C2,.35*al);
+        for(let k=3;k>=1;k--)hCres(bx-ca*k*4.5,by-sa*k*4.5,s.a,R*(1-k*.08),s.r*.34,1.0-k*.08,C2,al*(.42-k*.11));
+        hCres(bx,by,s.a+wob,R,s.r*.42,1.08,C2,al);hSlash(bx,by,R,s.a-.95,s.a+.95,1.3,'#ffffff',al*.9)}
       if(dt>0&&Math.random()<.3)hTheme(M.id,s.x,s.y,1,10,40,.4,s.a+3.14,1.4)}}
   for(const f of HS){f.t+=dt;const q=Math.min(1,f.t/f.T),e=1-(1-q)*(1-q);
     if(f.k==='glow')hGlow(f.x,f.y,f.r*(.55+e*.75),f.c,(1-q)*.9);
@@ -70,7 +77,11 @@ function hdDraw(W,dt){if(!hc)return;hx.setTransform(1,0,0,1,0,0);hx.clearRect(0,
     else if(f.k==='cut'){const g=f.grow?Math.min(1,q*4):1;hBlade(f.x,f.y,f.a,f.L*(f.grow?.3+g*.9:1+q*.3),f.w*(1-q*.6),f.c,1-q*q)}
     else if(f.k==='arcw'){hCres(f.x-Math.cos(f.a)*f.r*.9,f.y-Math.sin(f.a)*f.r*.9,f.a,f.r*(.9+q*.3),f.r*.22,.9,f.c,1-q)}
     else if(f.k==='streak'){const dx=f.x2-f.x,dy=f.y2-f.y,L=Math.hypot(dx,dy)/2;hBlade((f.x+f.x2)/2,(f.y+f.y2)/2,Math.atan2(dy,dx),L,f.w*(1-q*.5),f.c,(1-q)*.9)}
-    else if(f.k==='swing'){const x=p.x+Math.cos(f.a)*5,y=p.y-6+Math.sin(f.a)*5,R=f.fin?27:20;hCres(x,y,f.a+f.dir*(-.55+e*1.1),R,f.fin?10:7,1.3,f.c,(1-q)*1);hGlow(x+Math.cos(f.a)*R*.7,y+Math.sin(f.a)*R*.7,R*.9,f.c,(1-q)*.35)}
+    else if(f.k==='swing'){   // 12/15 사용자: "평타가 구리다" → 납작한 초승달 대신, 칼끝이 호를 그리며 지나가는 검광(꼬리가 가늘어지고 흐려진다). 세 번째(마무리)는 크고 두 겹
+      const x=p.x+Math.cos(f.a)*4,y=p.y-7+Math.sin(f.a)*4,R=f.fin?26:19,sw=f.fin?3.4:2.4,hd=Math.min(1,q/.42),he=1-(1-hd)*(1-hd)*(1-hd),a0=f.a-f.dir*sw/2,head=a0+f.dir*sw*he,tl=Math.max(0,he-(q>.42?(q-.42)/.58:0)*1.1);
+      hSlash(x,y,R,a0+f.dir*sw*Math.max(0,he-.55-(q>.42?(q-.42)*1.4:0)),head,f.fin?4.2:3,f.c,1-Math.max(0,(q-.55)/.45));
+      if(f.fin)hSlash(x,y,R*.72,a0+f.dir*sw*Math.max(0,he-.5),a0+f.dir*sw*he*.96,2.4,'#ffffff',.8*(1-q));
+      if(q<.5){const hx2=x+Math.cos(head)*R,hy2=y+Math.sin(head)*R;hGlow(hx2,hy2,f.fin?14:9,f.c,.8*(1-q*2));hGlow(hx2,hy2,f.fin?6:4,'#ffffff',1-q*2)}}
     else if(f.k==='flash'){hx.save();hx.setTransform(1,0,0,1,0,0);hx.globalAlpha=f.a*(1-q);hx.fillStyle=f.c;hx.fillRect(0,0,hc.width,hc.height);hx.restore();hx.globalAlpha=1}
     else if(f.k==='bloom'){const r=f.r*(.3+e*.8),rot=q*.9;for(let i=0;i<5;i++){const a=rot+i*1.2566,px=f.x+Math.cos(a)*r*.52,py=f.y+Math.sin(a)*r*.52*.8;hx.save();hx.translate(px,py);hx.rotate(a);hx.globalAlpha=(1-q)*.5;hx.fillStyle=f.c;hx.beginPath();hx.ellipse(0,0,r*.5,r*.34,0,0,6.2832);hx.fill();hx.globalAlpha=(1-q)*.8;hx.fillStyle=f.c2||'#fde4ec';hx.beginPath();hx.ellipse(-r*.08,0,r*.3,r*.18,0,0,6.2832);hx.fill();hx.restore();hBlade(f.x,f.y,a+.628,r*1.15,2.2*(1-q),f.c,(1-q)*.8)}hGlow(f.x,f.y,r*.5,'#ffffff',(1-q)*.9);hx.globalAlpha=1}}
   HS=HS.filter(f=>f.t<f.T);
@@ -82,7 +93,7 @@ function hdDraw(W,dt){if(!hc)return;hx.setTransform(1,0,0,1,0,0);hx.clearRect(0,
     else{q.r+=q.vr*dt;q.w+=dt*6;const sw=Math.sin(q.w);hx.save();hx.translate(q.x+sw*2,q.y);hx.rotate(q.r);hx.globalAlpha=Math.min(1,l*2)*.95;hx.fillStyle=q.c;hx.beginPath();hx.ellipse(0,0,q.s,q.s*(.35+.25*Math.abs(sw)),0,0,6.2832);hx.fill();hx.restore();hGlow(q.x,q.y,q.s*2.6,q.c,l*.3)}}
   HP=HP.filter(q=>q.t<q.T);hx.globalAlpha=1;hx.globalCompositeOperation='source-over';
   // 피해 숫자: 튀어나왔다가 가라앉으며 떠오른다. 치명타는 빛을 두른다
-  for(const n of HN){n.t+=dt;const q=n.t/n.T,pop=q<.14?1.7-q/.14*.7:1,sz=(n.big?12:9)*pop,y=n.y-(n.big?16:12)*(1-(1-q)*(1-q));hx.globalAlpha=q>.72?Math.max(0,(1-q)/.28):1;
+  for(const n of HN){n.t+=dt;const q=n.t/n.T,pop=q<.14?1.7-q/.14*.7:1,sz=(n.big?10:7)*pop,y=n.y-(n.big?16:12)*(1-(1-q)*(1-q));hx.globalAlpha=q>.72?Math.max(0,(1-q)/.28):1;
     if(n.g){hx.globalCompositeOperation='lighter';hGlow(n.x,y-sz*.35,sz*1.5,n.g,.5*(1-q));hx.globalCompositeOperation='source-over';hx.globalAlpha=q>.72?Math.max(0,(1-q)/.28):1}
     hx.font=sz+'px '+(n.big?'G11':'G9');hx.textAlign='center';hx.lineJoin='round';hx.lineWidth=2.2;hx.strokeStyle='rgba(12,10,16,.92)';hx.strokeText(n.s,n.x,y);hx.fillStyle=n.c;hx.fillText(n.s,n.x,y)}
   HN=HN.filter(n=>n.t<n.T);hx.globalAlpha=1}
