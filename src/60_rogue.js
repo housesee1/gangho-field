@@ -211,6 +211,13 @@ function rgPickChar(W,id){const G=W.rgm;if(W.run||!(G.pick>0)||!rgPlayable(id))r
 const RG15=['maeseolhwa','wicheongrang','yusoyo','bangsohong','jeonghye','noeso','cheongseong5','danchaeun','gongdong5','heukryeon','blood5','jeoneunja','ice5','beggar5','tang5'];
 const RG_KIN15={};for(const id of RG15)RG_KIN15[id]=Object.keys(CHARS).filter(o=>o!==id&&CHARS[o].star===5&&CHARS[o].sk0===CHARS[id].sk0);
 const RG_FORM_BRK=[[0,1,3],[0,2,4]];
+/* 12/15 새 그림에 맞춘 도트(tools/sprite_v2.py)와 기술. 기술·궁극기에 원래 임자를 적어 두고(oid — 연출은 임자 것을 쓴다),
+   방소홍은 그림이 금빛 장법이라 무진 대사의 권·장(백보신권·나한복마)을 본래 것으로, 발차기는 물려받는 쪽으로 맞바꾼다. 설리는 맨손 장법, 적령은 비단 띠 */
+const RG_ARTS={bangsohong:'ch_r_bangsohong',jeonghye:'ch_r_jeonghye',noeso:'ch_r_noeso',gongdong5:'ch_r_gongdong5',blood5:'ch_r_blood5',jeoneunja:'ch_r_jeoneunja',beggar5:'ch_r_beggar5',tang5:'ch_r_tang5'};
+for(const id in RG_ARTS)CHARS[id].art=RG_ARTS[id];
+for(const id in CHARS){const c=CHARS[id];if(c.star===5){if(!c.sk.oid)c.sk.oid=id;if(!c.ult.oid)c.ult.oid=id}}
+{const a=CHARS.bangsohong,b=CHARS.shaolin5,sk=a.sk,ult=a.ult;a.sk=b.sk;a.ult=b.ult;b.sk=sk;b.ult=ult}
+CHARS.ice5.atkN='북해빙궁 장법';CHARS.blood5.atkN='혈교 비단 띠';CHARS.bangsohong.atkN='소림 장법';
 function rgFormOk(M,kind,i){const k=RG_KIN15[M.id];return i===0||(!!k&&!!k[i-1]&&(M.brk||0)>=RG_FORM_BRK[kind][i])}
 function rgFormSet(W,id,kind,i){const M=W.own[id];if(W.run||!M||!rgFormOk(M,kind,i))return false;const G=W.rgm;G.fm=G.fm||{};const f=(G.fm[id]||[0,0]).slice();f[kind]=i;G.fm[id]=f;M.fm=f;W.ev.push({k:'save'});return true}
 /* ── 인물 전용 비급(12/9 사용자: "그 특색에 따라서 강해지는 게 맞다 · 아 이 캐릭은 이런 게 강하구나 티 나게") ──
@@ -588,7 +595,7 @@ const RG_FX={
   cheonmyeonho:{t:'fan',a:'needle',c:'#e0a0f0',cd:2.4,n:5,sp:.5,len:170,spd:320,mul:0.19,d:'표창이 부채꼴로 흩어진다'},hanwol:{t:'orbit',a:'blade',c:'#c8f0ff',cd:2,T:7,n:3,rad:26,w:2.4,mul:0.12,slow:.3,d:'얼음 날이 방패처럼 돈다'},
   nosam:{t:'rain',a:'drop',c:'#d0b070',cd:3.2,n:2,r:30,mul:1.7,d:'술병이 떨어져 터진다'},dangsoroe:{t:'rain',a:'drop',c:'#ff9040',cd:3,n:3,r:30,mul:0.17,d:'폭뢰가 떨어져 터진다'},
   seodohwa:{t:'spiral',a:'petal',c:'#ffa0b0',cd:4,n:14,mul:0.23,d:'도화 꽃잎이 소용돌이친다'},wicheongrang:{t:'home',a:'orb',c:'#bcd4ff',cd:2,n:2,mul:1.5,d:'별빛이 적을 쫓는다'},
-  yusoyo:{t:'pulse',c:'#a8d8ff',cd:3.5,r:58,mul:0.64,d:'강기가 출렁이며 퍼진다'},bangsohong:{t:'fan',a:'orb',c:'#ffd66e',cd:2.6,n:3,sp:.35,len:120,spd:300,mul:0.7,d:'잔상 발차기가 세 갈래로 나간다'},
+  yusoyo:{t:'pulse',c:'#a8d8ff',cd:3.5,r:58,mul:0.64,d:'강기가 출렁이며 퍼진다'},bangsohong:{t:'fan',a:'orb',c:'#ffd66e',cd:2.6,n:3,sp:.35,len:120,spd:300,mul:0.7,d:'금빛 장영이 세 갈래로 나간다'},
   myoeum:{t:'pulse',c:'#ffe070',cd:3,r:80,mul:0.88,d:'금빛 음파가 퍼진다'},biyeon:{t:'trail',c:'#c8f0ff',cd:.4,r:22,T:2.5,mul:0.09,slow:.3,d:'달린 자리에 바람칼이 남는다'},
   sodam:{t:'fan',a:'needle',c:'#d8ffe0',cd:2.2,n:9,sp:.45,len:140,spd:300,mul:1.68,d:'가랑비 검기가 넓게 흩뿌려진다'},danchaeun:{t:'fan',a:'thrust',c:'#ffc080',cd:2.4,n:2,sp:.12,len:260,spd:440,mul:0.28,d:'긴 검기가 두 줄로 나간다'},
   gwakdan:{t:'rain',a:'drop',c:'#ff9060',cd:3.6,n:1,r:38,mul:0.98,stag:1,d:'달군 망치가 떨어진다'},mukran:{t:'orbit',a:'blade',c:'#7040a0',cd:2,T:7,n:2,rad:30,w:-3,mul:0.46,d:'그림자 검이 몸 둘레를 돈다'},
