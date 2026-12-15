@@ -337,6 +337,9 @@ function hurtPlayer(W,raw,elem,sx,sy,lv){
   if(dmg>0&&M.c.grit)M.grit=Math.min(5+dvn(M,'gritN'),(M.grit||0)+1);if(M.rg)dmg=rgHurt(W,M,dmg,sx,sy);n3Hurt(W,M,dmg,0);
   if(dmg>0){M.hp-=dmg;if(M.hp<=0&&M.formT>0&&M.c.form&&M.c.form.undying)M.hp=1;W.stats.taken+=dmg;W.ev.push({k:'phit',x:p.x,y:p.y-20,n:dmg});W.ev.push({k:'shake',v:3})}
   p.inv=Math.max(.45,M.rg&&M.rg.invNext||0);if(M.rg)M.rg.invNext=0;const d=hyp(p.x-sx,p.y-sy)||1;moveEnt(W,p,(p.x-sx)/d*6,(p.y-sy)/d*6,5);
+  if(M.hp<=0&&M.awk&&M.rg&&!M.awkUsed&&typeof RG_AWK!=='undefined'){   // 각성 불굴: 판마다 한 번, 쓰러지는 대신 되살아나며 주변을 쓸어버리고 기가 가득 찬다
+    M.awkUsed=1;M.hp=Math.round(M.max*RG_AWK.rev);M.qi=100;p.inv=RG_AWK.inv;W.slow=.6;W.ev.push({k:'ring',x:p.x,y:p.y,r:RG_AWK.revR,c:M.c.c,t:.6,fill:1});W.ev.push({k:'ring',x:p.x,y:p.y,r:RG_AWK.revR*.6,c:'#ffffff',t:.4});W.ev.push({k:'shake',v:7});W.ev.push({k:'text',x:p.x,y:p.y-34,s:'각성 — 불굴',c:'#ffe45a',big:1});
+    for(const f of foesIn(W,p.x,p.y,RG_AWK.revR))burst(W,f,M,'각성',RG_AWK.revMul,M.c.c)}
   if(M.hp<=0){
     const R=W.party.find(m=>m.c.pas.k==='revive');
     if(W.revive>0&&R){W.revive=0;M.hp=Math.round(M.max*.35);p.inv=1.4;W.ev.push({k:'ring',x:p.x,y:p.y,r:44,c:'#f0c040',t:.5});W.ev.push({k:'text',x:p.x,y:p.y-32,s:R.c.pas.n+' — 되살아났다',c:'#f0c040',big:1})}

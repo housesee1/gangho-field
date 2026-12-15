@@ -131,13 +131,13 @@ function gachaIntro(g,W_,H_,A){
   g.restore();if(t>A.T){g.fillStyle='#fff';g.globalAlpha=Math.max(0,1-(t-A.T)/.25);g.fillRect(0,0,W_,H_);g.globalAlpha=1}}
 function gtxt(g,s,x,y,c,size,font){g.font=size+'px '+(font||'G11');g.textAlign='center';g.lineWidth=3;g.strokeStyle='rgba(8,8,14,.9)';g.strokeText(s,x,y);g.fillStyle=c;g.fillText(s,x,y)}
 function gachaCard(g,W_,H_,A,r){if(!r._snd){r._snd=1;if(typeof sfx==='function')sfx('star',r.star)}
-  const c=CHARS[r.id],t=A.rt,col=GCOL[Math.max(3,r.star)],cx=W_/2,cy=Math.round(H_*.4);
+  const c=CHARS[r.id],t=A.rt,col=GCOL[Math.max(3,r.star)],cx=W_/2,tall=H_>=260,cardH=IM['il_'+c.id]&&ilBg(c.id)?(tall?Math.min(H_*.66,(W_-22)*1.5,H_-146):H_*.66):0,cy=Math.round(cardH&&tall?Math.max(H_*.4,32+cardH-66):H_*.4);   // 배경째 그림(카드): 화면 위로 잘리지 않게 카드 높이와 자리를 화면에 맞춘다(12/15 아이폰에서 윗부분이 잘림)
   g.fillStyle='#0a0c14';g.fillRect(0,0,W_,H_);const rg=g.createRadialGradient(cx,cy,6,cx,cy,W_*.9);rg.addColorStop(0,rgba(col,.55));rg.addColorStop(.5,rgba(c.c,.18));rg.addColorStop(1,'rgba(10,12,20,0)');g.fillStyle=rg;g.fillRect(0,0,W_,H_);
   if(r.star>=4){g.save();g.translate(cx,cy);g.rotate(t*.35);const n=r.star===5?14:8;for(let i=0;i<n;i++){g.rotate(6.2832/n);g.fillStyle=rgba(col,r.star===5?.16:.09);g.beginPath();g.moveTo(0,0);g.lineTo(-10,-W_*1.3);g.lineTo(10,-W_*1.3);g.fill()}g.restore()}
   // 꽂힌 검과 인물
   const k=Math.min(1,t/.35),il=IM['il_'+c.id],im=il?null:IM[c.art],card=il&&ilBg(c.id);if(!card){g.fillStyle=rgba(col,.35);g.beginPath();g.ellipse(cx,cy+62,il?70:46,il?12:9,0,0,6.2832);g.fill()}
   if(il){ // 큰 일러스트: 다가오며 숨 쉬듯 움직이고, 빛이 한 번 훑고 지나가며, 문파 색 기운이 날린다
-    const z=(1.1-.1*Math.min(1,t/.9))*(1+.008*Math.sin(t*2.2)),dh=H_*(card?.6:.56)*z,dw=dh*il.width/il.height,dx=cx-dw/2,dy=cy+66-dh+Math.sin(t*2.2)*1.5+(1-k)*16;
+    const z=(1.1-.1*Math.min(1,t/.9))*(1+.008*Math.sin(t*2.2)),dh=(card?cardH/1.1:H_*.56)*z,dw=dh*il.width/il.height,dx=cx-dw/2,dy=cy+66-dh+Math.sin(t*2.2)*1.5+(1-k)*16;
     g.globalAlpha=k;g.imageSmoothingEnabled=true;if(card){g.fillStyle=rgba(col,.5);g.fillRect(dx-3,dy-3,dw+6,dh+6);g.fillStyle='#0a0c14';g.fillRect(dx-1.5,dy-1.5,dw+3,dh+3)}g.drawImage(il,dx,dy,dw,dh);
     if(t>.3&&t<1.2){const q=(t-.3)/.9;A.oc=A.oc||document.createElement('canvas');const oc=A.oc;oc.width=256;oc.height=384;const og=oc.getContext('2d');og.clearRect(0,0,256,384);og.drawImage(il,0,0,256,384);og.globalCompositeOperation='source-atop';
       const lg=og.createLinearGradient(-120+q*500,0,-40+q*500,120);lg.addColorStop(0,'rgba(255,255,255,0)');lg.addColorStop(.5,'rgba(255,255,255,.75)');lg.addColorStop(1,'rgba(255,255,255,0)');og.fillStyle=lg;og.fillRect(0,0,256,384);g.globalAlpha=.8;g.drawImage(oc,dx,dy,dw,dh)}
@@ -148,6 +148,6 @@ function gachaCard(g,W_,H_,A,r){if(!r._snd){r._snd=1;if(typeof sfx==='function')
   if(t>.45)gtxt(g,c.n,cx,cy+108,'#fff',17);
   if(t>.6)gtxt(g,c.sect+' · '+ELEM[c.elem].n,cx,cy+123,ELEM[c.elem].c,10,'G9');
   if(t>.75)gtxt(g,r.res==='new'?'새로 얻었다':r.res==='awake'?'각성 — 돌파가 다 찼다':r.res==='brk'?'한계돌파'+(r.brk?' '+r.brk+'단계':''):r.res==='shard'?'선택권 조각 +1':r.res==='tix'?'초빙패 +1 · 깨달음 +'+GACHA.insight[r.star]:'깨달음 +'+GACHA.insight[r.star],cx,cy+139,r.res==='new'?'#9fe89a':r.res==='awake'?'#ffe45a':'#d8d2c0',10,'G9');
-  if(r.star===5&&t>.9){g.globalAlpha=Math.min(1,(t-.9)*3);gtxt(g,'「'+c.ult.n+'」',cx,il?cy+66-H_*.56-10:cy-74,'#ffe45a',13);g.globalAlpha=1}
+  if(r.star===5&&t>.9){g.globalAlpha=Math.min(1,(t-.9)*3);gtxt(g,'「'+c.ult.n+'」',cx,cardH?cy+66-cardH/1.1-9:il?cy+66-H_*.56-10:cy-74,'#ffe45a',13);g.globalAlpha=1}
   if(t<.25){g.fillStyle='rgba(255,255,255,'+(1-t/.25)*(r.star===5?1:.6)+')';g.fillRect(0,0,W_,H_)}
   if(t>1.1&&Math.floor(t*2)%2===0)gtxt(g,A.i<A.res.length-1?'눌러서 다음':'눌러서 닫기',cx,H_-26,'#9aa1a8',9,'G9')}

@@ -5,6 +5,8 @@
    주운 무공(쓰는 것, 내공 소모, 둘까지) · 비급(지니는 것) · 꼬리표 시너지 · 특별 조합. 수치는 전부 추정(봇으로만 재 봄).
    30_world.js 에는 한 줄짜리 갈고리만: rgStats·rgMul·rgHit·rgKill·rgJust·rgHurt·rgPre·rgClear·rgGo */
 const RG_FOE_HP=[1,1.5,2.0,2.6,3.2,3.6],RG_FOE_ATK=[1.7,2.8,4.0,5.2,6.4,7.4],RG_ELITE=[0,.3,.6,1,1,1],RG_TOKEN=3,RG_FLOOR_HEAL=.15,RG_REST_HEAL=.3,RG_ROOM_PICK=.3,RG_ROOM_DRY=3;   // 층마다 적 체력·공격 배율(레벨과 따로). 12/8 밤 사용자: "5층까지" — 다섯 층 + 숨은 층(여섯째 칸). 2층부터 무리에 정예가 섞인다
+/* 풀돌 각성(12/15, 사용자: "각성하면 좀 드라마틱하게 강해지고 싶다"): 돌파 5단계 = 각성. 피해·체력·기 차는 속도·궁극기 피해가 크게 오르고, 판마다 한 번 쓰러질 때 되살아나며 주변을 쓸어버린다(불굴) */
+const RG_AWK={dm:.25,hp:.25,qi:.4,ult:.3,rev:.5,revR:96,revMul:4,inv:2};
 const RG_FLOORS=5,RG_BRK=.05,RG_STAR={5:1,4:1.05,3:1.1},RG_SLOT=2,RG_PARTY=3;
 const RG_NQ={hua:90,jong:90,wudang:130,shaolin:110,emei:130,kunlun:100,cheongseong:90,jeomchang:80,gongdong:100,demon:100,blood:90,sado:70,ice:110,beggar:60,tang:70};
 const RG_NQR={tang:25,sado:25,beggar:12};
@@ -475,9 +477,9 @@ function rgRecalc(W){const R=W.run,m={},add=o=>{for(const k in o){if(k in RG_MUL
   for(const k in RG_MULK)if(m[k]==null)m[k]=1;R.mod=m;const lead=W.party[0]||{c:CHARS[R.ids[0]]};R.nqMax=Math.round((rgNq0(lead.c)+(m.nq||0)+10*(W.rgm.up.nq||0))*(m.nqK||1)*rgConK(R,'nq'));R.nq=Math.min(R.nq==null?R.nqMax:R.nq,R.nqMax);
   for(const M of W.party){const o=M.max;calcStats(M);if(o&&M.max>o&&!M.dead)M.hp+=M.max-o;M.hp=Math.min(M.hp,M.max)}}
 function rgStats(M){const R=M.rg,c=M.c,m=R.mod||{},k=1+.08*(M.lv-1),S=RG_STAR[c.star]||1;
-  M.max=Math.round(c.hp*S*k*(1+.02*M.brk)*(1+(m.hp||0)+.04*(R.up.hp||0))*(1+(M.tpHp||0)));M.atk=c.atk*S*k*(1+(m.atk||0));M.def=c.def+2*(M.lv-1)+(m.def||0);M.dmB=1+RG_BRK*M.brk;M.spd=c.spd*(1+(m.spd||0));
-  M.fx={crit:m.crit||0,cd:m.cdm||0,dr:Math.min(.5,m.dr||0),atkB:m.atkB||0,skB:m.skB||0,ultB:m.ultB||0};
-  const B=M.bk;B.qi=(B.qi||0)+(m.qi||0);B.cd=(B.cd||1)*(m.cdK||1);B.ls=(B.ls||0)+(m.ls||0);rgOwnApply(M)}
+  M.awk=(M.brk||0)>=BRK_MAX;M.max=Math.round(c.hp*S*k*(1+.02*M.brk)*(1+(m.hp||0)+.04*(R.up.hp||0))*(1+(M.tpHp||0))*(M.awk?1+RG_AWK.hp:1));M.atk=c.atk*S*k*(1+(m.atk||0));M.def=c.def+2*(M.lv-1)+(m.def||0);M.dmB=(1+RG_BRK*M.brk)*(M.awk?1+RG_AWK.dm:1);M.spd=c.spd*(1+(m.spd||0));
+  M.fx={crit:m.crit||0,cd:m.cdm||0,dr:Math.min(.5,m.dr||0),atkB:m.atkB||0,skB:m.skB||0,ultB:(m.ultB||0)+(M.awk?RG_AWK.ult:0)};
+  const B=M.bk;B.qi=(B.qi||0)+(m.qi||0)+(M.awk?RG_AWK.qi:0);B.cd=(B.cd||1)*(m.cdK||1);B.ls=(B.ls||0)+(m.ls||0);rgOwnApply(M)}
 function rgMember(W,id,lv){const R=W.run,own=R.own0[id],M=mkMember(id,{lv:lv||1,brk:own?own.brk:0});M.rg=R;M.fm=(W.rgm&&W.rgm.fm||{})[id]||null;calcStats(M);M.hp=M.max;return M}
 function rgTeam(W){const R=W.run;W.team=R.ids.slice();W.party=R.ids.map(id=>W.own[id]);applyBonds(W);if(W.act>=W.party.length||W.party[W.act].dead)W.act=Math.max(0,W.party.findIndex(m=>!m.dead));W.ev.push({k:'team'})}
 const rgCost=(W,A)=>Math.max(1,Math.round(A.cost*(W.run.mod.costK||1)*(A.el===W.party[W.act].c.elem?.7:1)));
