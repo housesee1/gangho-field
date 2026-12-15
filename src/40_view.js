@@ -482,7 +482,8 @@ function drawWorld(W,dt){
   for(const s of W.shots){const x=s.x-ox,y=s.y-oy;
     if(s.side==='e'){disc(x,y,s.r+2.5,'rgba(255,60,50,.35)');disc(x,y,s.r+.5,s.col);disc(x,y,s.r-1.5,'#fff')}
     else if(typeof hdOn==='function'&&hdOn(W)){}
-    else{const q=Math.max(0,s.life/s.T),C=(W.party[s.mi]||W.party[W.act]).c.c;cx.save();cx.translate(x,y);cx.rotate(s.a);cx.globalAlpha=.35+q*.65;
+    else{const q=Math.max(0,s.life/s.T),C=(W.party[s.mi]||W.party[W.act]).c.c;cx.save();cx.translate(x,y);cx.rotate(s.a);cx.globalAlpha=.35+q*.65;if(s.awk){disc(0,0,(s.r||5)+3,'rgba(255,236,150,.3)');cx.scale(1.4,1.4)}   // 각성한 인물의 탄: 금빛 테두리, 크게
+      
       if(s.fx==='orb'){disc(0,0,s.r+1.5,s.col||C);disc(0,0,s.r*.5,'#fff')}
       else if(s.fx==='petal'){cx.fillStyle=s.col||C;cx.beginPath();cx.ellipse(0,0,4,2,0,0,6.2832);cx.fill()}
       else if(s.fx==='blade'){cx.strokeStyle=s.col||C;cx.lineWidth=2.5;cx.beginPath();cx.arc(-3,0,s.r*1.1+2,-1.2,1.2);cx.stroke()}
