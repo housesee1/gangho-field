@@ -377,7 +377,7 @@ function face(W,range){const p=W.pl,mode=W.aimMode||'dir';
   if(b){const dx=b.x-p.x,dy=b.y-4-p.y,d=hyp(dx,dy)||1;p.fx=dx/d;p.fy=dy/d}else if(p.mvg){p.fx=p.mdx;p.fy=p.mdy}
   return b}
 function pShot(W,h,ang,mi,src){const p=W.pl;W.shots.push({side:'p',x:p.x+Math.cos(ang)*8,y:p.y-5+Math.sin(ang)*8,vx:Math.cos(ang)*h.spd,vy:Math.sin(ang)*h.spd,r:h.r,life:h.rng/h.spd,T:h.rng/h.spd,mul:h.mul,
-  pierce:h.pierce||W.party[mi].fx.pierce,kb:h.kb,fx:h.fx||'slash',psn:h.psn,slow:h.slow,bleed:h.bleed,frz:h.frz,fin:h.fin,heavy:h.heavy,prc:h.prc,seal:h.seal,src:src||'atk',mi,hit:[],a:ang})}
+  pierce:h.pierce||W.party[mi].fx.pierce,kb:h.kb,fx:h.fx||'slash',psn:h.psn,slow:h.slow,bleed:h.bleed,frz:h.frz,fin:h.fin,heavy:h.heavy,prc:h.prc,seal:h.seal,src:src||'atk',mi,hit:[],a:ang});if(src==='art'&&typeof rgModShot==='function')rgModShot(W,W.shots[W.shots.length-1])}
 function cast(W,dur,tl){const p=W.pl;p.st='cast';p.t=0;p.dur=dur;p.tl=tl;p.ti=0;p.vx=p.vy=0}
 function clearShots(W,x,y,r){let n=0;W.shots=W.shots.filter(s=>{if(s.side==='e'&&hyp(s.x-x,s.y-y)<r){n++;W.ev.push({k:'puff',x:s.x,y:s.y,c:s.col});return false}return true});return n}
 const hitOpt=(o,src,x)=>Object.assign({src,kb:o.kb,stag:o.stag,stun:o.stun,frz:o.frz,slow:o.slow,slowT:o.slowT,bleed:o.bleed,bleedT:o.bleedT,psn:o.psn,psnT:o.psnT,ddn:o.ddn,ddnT:o.ddnT,crit:o.crit,ls:o.ls,heavy:o.heavy,prc:o.prc,unb:o.unb,seal:o.seal,brk:o.brk,maki:o.maki,qi:src==='sk'?2:0},x);
@@ -478,14 +478,15 @@ function chestLoot(W){if(W.map.week!=null)return weekLoot(W);if(W.map.tomb!=null
 /* 인물 전용 비급의 탄(60_rogue.js rgFxStep): 몸 둘레를 돌거나(orb) 적을 쫓거나(home) 돌아온다(ret) */
 function fxShotMove(W,s,dt){const p=W.pl;
   if(s.orb){const o=s.orb;s.ang=(s.ang||0)+o.w*dt;s.x=p.x+Math.cos(s.ang)*o.r;s.y=p.y-6+Math.sin(s.ang)*o.r*.8;s.a=s.ang+(o.w>0?1.57:-1.57);s.rh=(s.rh||0)-dt;if(s.rh<=0){s.rh=.5;s.hit.length=0}return}
-  if(s.home){const t=nearestFoe(W,s.x,s.y,170);if(t){const sp=hyp(s.vx,s.vy)||1,ca=Math.atan2(s.vy,s.vx);let d=Math.atan2(t.y-4-s.y,t.x-s.x)-ca;while(d>Math.PI)d-=6.2832;while(d<-Math.PI)d+=6.2832;const na=ca+Math.max(-5*dt,Math.min(5*dt,d));s.vx=Math.cos(na)*sp;s.vy=Math.sin(na)*sp;s.a=na}}
+  if(s.home){let t=null,bd=170;for(const g of W.foes){if(g.dead||g.st==='spawn'||s.hit.indexOf(g)>=0)continue;const d=hyp(g.x-s.x,g.y-s.y);if(d<bd){bd=d;t=g}}   // 12/16 이미 맞힌 적은 쫓지 않는다(관통 탄이 같은 적 둘레를 맴돌았다)
+    if(t){const sp=hyp(s.vx,s.vy)||1,ca=Math.atan2(s.vy,s.vx);let d=Math.atan2(t.y-4-s.y,t.x-s.x)-ca;while(d>Math.PI)d-=6.2832;while(d<-Math.PI)d+=6.2832;const na=ca+Math.max(-5*dt,Math.min(5*dt,d));s.vx=Math.cos(na)*sp;s.vy=Math.sin(na)*sp;s.a=na}}
   if(s.ret){s.a+=dt*14;if(!s.back&&s.life<s.T*.5){s.back=1;s.hit.length=0}if(s.back){const sp=hyp(s.vx,s.vy)||1,d=hyp(p.x-s.x,p.y-6-s.y)||1;s.vx=(p.x-s.x)/d*sp;s.vy=(p.y-6-s.y)/d*sp;if(d<10)s.dead=true}}}
 function stepShots(W,dt){
   const m=W.map,p=W.pl;
   for(const s of W.shots){
     s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt;
     if(s.life<=0){s.dead=true;continue}
-    if(s.side==='p'&&(s.orb||s.home||s.ret))fxShotMove(W,s,dt);if(s.dead)continue;
+    if(s.side==='p'&&(s.orb||s.home||s.ret))fxShotMove(W,s,dt);if(s.dead)continue;if(s.tm&&s.tTrail&&typeof rgShotTick==='function')rgShotTick(W,s,dt);
     if(!s.orb&&(tileBlock(m,s.x,s.y,true)||objAt(m,s.x,s.y+4,1)||doorBlock(W,s.x,s.y,1))){s.dead=true;W.ev.push({k:'puff',x:s.x,y:s.y,c:s.side==='e'?s.col:'#fff'});continue}
     if(s.side==='e'){if(hyp(s.x-p.x,s.y-(p.y-5))<s.r+4){if(hurtPlayer(W,s.dmg,s.elem,s.x-s.vx,s.y-s.vy,s.lv)){s.dead=true;if(s.cur)rgCurse(W)}}}
     else for(const f of W.foes){if(f.dead||f.st==='spawn'||s.hit.indexOf(f)>=0)continue;
@@ -493,6 +494,7 @@ function stepShots(W,dt){
         const Ms=W.party[s.mi]||W.party[W.act],md=atk&&Ms.mode&&Ms.c.mode,fm=atk&&Ms.formT>0&&Ms.c.form&&Ms.c.form.splash;
         hurtFoe(W,f,s.mul,{mi:s.mi,src:s.src,kb:s.kb,dx:s.vx/l,dy:s.vy/l,stag:s.fin&&atk,fin:s.fin&&atk,heavy:s.heavy,prc:s.prc,seal:s.seal,psn:s.psn,slow:s.slow,bleed:s.bleed||(md?Ms.c.mode.bleed:0),frz:s.frz,echo:s.echo,qi:s.nq?0:atk?(first?3:1):1});
         if(fm&&first){W.ev.push({k:'ring',x:f.x,y:f.y-4,r:fm.r,c:Ms.c.c,t:.2});for(const g of foesIn(W,f.x,f.y,fm.r))if(g!==f)hurtFoe(W,g,fm.mul+dvv(Ms,'splashM'),{mi:s.mi,src:'atk',echo:1})}
+        if(s.tm&&typeof rgShotHit==='function')rgShotHit(W,s,f);
         if(first&&!s.nq)W.stop=Math.max(W.stop,s.fin?.06:.03);if(s.fin&&first)W.ev.push({k:'shake',v:2});
         if(!s.pierce){s.dead=true;break}}}}
   W.shots=W.shots.filter(s=>!s.dead)}

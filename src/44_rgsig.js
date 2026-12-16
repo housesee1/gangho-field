@@ -138,7 +138,8 @@ function sgShot(s,al,C2){const ca=Math.cos(s.a),sa=Math.sin(s.a),r=(s.r||5)*(s.a
 
 /* ② 탄 없는 평타 */
 function sgFx(W,f,q,e){
-  if(f.t2==='bolt'){const L=Math.hypot(f.x2-f.x,f.y2-f.y),a=Math.atan2(f.y2-f.y,f.x2-f.x),fl=.75+.25*Math.random();if(!sgImgAt('noeso',(f.x+f.x2)/2,(f.y+f.y2)/2,L*1.15,Math.max(14,L*.27),a,(1-q)*fl))sgBolt(f.x,f.y,f.x2,f.y2,f.c,1.8,1-q,f.sd+((q*14)|0));hGlow(f.x2,f.y2,16,f.c,(1-q)*.8)}
+  if(f.t2==='tboom'){if(!f.go){f.go=1;hSpark(f.x,f.y,'#ff8a4a',8,60,180,.3,1.3,60)}hGlow(f.x,f.y,10+e*16,'#ff7a3a',(1-q)*.9);hGlow(f.x,f.y,6,'#fff0c0',(1-q))}
+  else if(f.t2==='bolt'){const L=Math.hypot(f.x2-f.x,f.y2-f.y),a=Math.atan2(f.y2-f.y,f.x2-f.x),fl=.75+.25*Math.random();if(!sgImgAt('noeso',(f.x+f.x2)/2,(f.y+f.y2)/2,L*1.15,Math.max(14,L*.27),a,(1-q)*fl))sgBolt(f.x,f.y,f.x2,f.y2,f.c,1.8,1-q,f.sd+((q*14)|0));hGlow(f.x2,f.y2,16,f.c,(1-q)*.8)}
   else if(f.t2==='fall'){const u=Math.min(1,q/.55),y=f.y-70*(1-u*u),x=f.x;
     if(u<1){if(f.a==='fist'){hBlade(x,y-18,1.5708,22,3,'#ffd24a',.9);hGlow(x,y-6,14,'#ffd24a',.6)}else if(!sgImgAt('beggar5',x,y-30,15,60,0,.95)){hBlade(x,y-24,1.5708,26,2.6,'#ffb84a',.95)}hGlow(x,y,10,'#fff0c0',.8)}
     else{const v=(q-.55)/.45;if(!f.hit){f.hit=1;shake=Math.max(shake,2.5);hSpark(x,f.y,f.a==='fist'?'#ffd24a':'#ffb84a',12,60,200,.35,1.4,120)}
@@ -166,6 +167,10 @@ function sgImgAt(id,x,y,w,h,rot,al,sy){const im=sgImg(id);if(!im)return false;hx
 function sgDraw(W,dt){hx.save();hx.setTransform(HK,0,0,HK,-HOX*HK,-HOY*HK);hx.globalCompositeOperation='lighter';SGAWK=!!(W.party[W.act]&&W.party[W.act].awk);
   if(ultShow&&ultShow.img&&W.freeze<=0){try{ultDraw(W,ultShow)}catch(er){window.__sgErr=String(er)}}
   if(!W.over)for(const s of W.shots){if(s.side==='e'||!sgSkip(s))continue;const al=.4+Math.max(0,s.life/s.T)*.6;if(s.aimg&&artShot(s,al)){}else if(s.img&&SH[s.img]&&sgImg(s.img))sgShotImg(s,al);else{const M=W.party[s.mi]||W.party[W.act];sgShot(s,al,M&&M.c.c)}}
+  if(!W.over)for(const s of W.shots){if(!s.tm||s.side!=='p')continue;const ca=Math.cos(Math.atan2(s.vy,s.vx)),sa=Math.sin(Math.atan2(s.vy,s.vx)),r=s.r||5,al=Math.max(.3,s.life/s.T);   // 탄 성질 표시: 유도 푸른 꼬리 · 관통 흰 줄 · 폭렬 붉은 테 · 발도 흰 섬광 · 흔적 초록 김
+    if(s.home)hBlade(s.x-ca*r*2,s.y-sa*r*2,Math.atan2(s.vy,s.vx),r*2,r*.3,'#8fd0ff',al*.28);if(s.pierce&&!s.orb)hBlade(s.x-ca*r,s.y-sa*r,Math.atan2(s.vy,s.vx),r*2.6,r*.16,'#ffffff',al*.28);
+    if(s.tBoom)hGlow(s.x,s.y,r*2,'#ff6a3a',al*.3);if(s.melee)hGlow(s.x,s.y,r*2.4,'#ffffff',al*.32);if(s.tTrail)hGlow(s.x,s.y,r*1.6,'#8fe36a',al*.14)}
+  if(!W.over)for(const z of W.zones)if(z.tr){const q=z.t/z.T;hGlow(z.x,z.y-3,z.r*1.5,'#8fe36a',(1-q)*.2)}
   if(!W.over&&sgImg('tang5'))for(const z of W.zones){if(!z.fxo)continue;const M=W.party[z.mi];if(!M||M.id!=='tang5')continue;const q=z.t/z.T,a=Math.min(1,z.t/.25)*(1-Math.max(0,(q-.7)/.3));sgImgAt('tang5',z.x,z.y-z.r*.35,z.r*2.6,z.r*2.6,0,a*.75)}   // 당화린 독 안개 웅덩이
   for(const f of SG){f.t+=dt;const q=Math.min(1,f.t/f.T),e=1-(1-q)*(1-q);try{if(f.k==='sig')SIG[f.id].d(f,q,e);else if(f.t2==='art')artFx(W,f);else sgFx(W,f,q,e)}catch(er){window.__sgErr=String(er)}}
   SG=SG.filter(f=>f.t<f.T);if(SG.length>60)SG=SG.slice(-60);hx.restore();hx.globalAlpha=1;hx.globalCompositeOperation='source-over'}

@@ -98,6 +98,15 @@ const RG_PAS={
   noeun:{n:'뇌운심법',tier:2,open:1,tags:['뇌','기공'],d:'최대 내공 +20 · 주운 무공 피해 +15%',m:{nq:20,artB:.15}},
   geumgang:{n:'금강장력',tier:2,open:1,tags:['장'],d:'주운 무공 범위 +15% · 받는 피해 -5%',m:{artR:.15,dr:.05}},
   chilsal:{n:'칠살표결',tier:2,open:1,tags:['암기','독'],d:'무공 내공 소모 -15% · 중독된 적에게 피해 +15%',m:{costK:.85,vsPsn:.15}},
+  t_home:{n:'추영결',tier:2,open:1,tags:['암기'],tm:1,d:'평타·무공 탄이 가까운 적을 쫓아간다',m:{tHome:1}},
+  t_pierce:{n:'관일결',tier:2,open:1,tags:['검'],tm:1,d:'평타·무공 탄이 적을 뚫고 지나간다',m:{tPierce:1}},
+  t_split:{n:'분광화영',tier:2,open:1,tags:['암기'],tm:1,d:'평타·무공 탄이 처음 맞으면 작은 탄 셋으로 갈라진다',m:{tSplit:1}},
+  t_ret:{n:'회선결',tier:2,open:1,tags:['신법'],tm:1,d:'평타·무공 탄이 끝까지 갔다가 돌아오며 다시 벤다',m:{tRet:1}},
+  t_big:{n:'태산압정',tier:2,open:1,tags:['장'],tm:1,d:'평타·무공 탄이 커지고 느려지며 피해 +35%',m:{tBig:1}},
+  t_dbl:{n:'쌍룡출해',tier:3,open:1,tags:['기공'],tm:1,d:'평타·무공 탄이 두 발씩 나간다(한 발 피해 60%)',m:{tDbl:1}},
+  t_boom:{n:'벽력탄',tier:2,open:1,tags:['뇌'],tm:1,d:'평타·무공 탄이 맞은 자리에서 작게 터진다',m:{tBoom:1}},
+  t_trail:{n:'만독흔',tier:2,open:1,tags:['독'],tm:1,d:'평타·무공 탄이 지나간 자리에 독 안개가 남는다',m:{tTrail:1}},
+  t_melee:{n:'발도술',tier:2,open:1,tags:['검'],tm:1,d:'평타·무공 탄이 코앞까지만 나가는 대신 피해 +120% · 칼을 뽑아 벤다',m:{tMelee:1}},   // 12/16 사용자: "발도 이런 거 넣어서 근접만 때리는데 공격력이 센 거"
   manmu:{n:'만무귀종',tier:3,open:1,tags:[],d:'모든 무공의 공명이 한 단계 더 오른다',m:{resN:1}},
   darin:{n:'무공 달인',tier:3,tags:[],d:'주운 무공 피해 +40% · 내공 소모 -20%',m:{artB:.4,costK:.8}}};
 /* ── 12/9 사용자: "인물별 전용 비급 · 무기 줍기 · 우두머리를 잡으면 열리는 무공 · 제약 켜기도 생각해서 추가" + 난이도 단계·저주몹 ── */
@@ -672,7 +681,16 @@ const RG_FX={
   donga:{t:'pulse',c:'#a0d8ff',cd:3,r:62,mul:0.25,slow:.4,d:'한기가 둥글게 퍼진다'},churyeong:{t:'home',a:'orb',c:'#d0a060',cd:2.2,n:4,mul:0.23,d:'타구 구슬이 적을 쫓는다'},
   dangsua:{t:'home',a:'needle',c:'#c0f0a0',cd:2.1,n:6,mul:0.22,psn:.15,d:'독침이 적을 쫓는다'}};
 const RG_FXK={orbit:.45,nova:.5,fan:.6,home:.6,chain:.6,boom:.6,rain:.28,trail:.3,pulse:.45,spiral:.5};   // 검기는 기본 공격의 덤: 종류마다 피해 배율(뭉친 적 다섯 기준으로 맞춤)
-function fxShot(W,M,S,x,y,ang,spd,life,mul,o){if(M.awk){life*=RG_AWK.rng;o=Object.assign({},o,{awk:1,r:+(((o&&o.r)||(S.a==='orb'?5:S.a==='blade'?8:4))*RG_AWK.shotR).toFixed(1)})}const T=life;W.shots.push(Object.assign({side:'p',x,y,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,r:S.a==='orb'?5:S.a==='blade'?8:4,life,T,mul,pierce:1,kb:3,fx:S.v||S.a,img:M.id,col:S.c,src:'sk',echo:1,nq:1,mi:W.act,hit:[],a:ang,slow:S.slow,bleed:S.bleed,psn:S.psn},o||{}))}
+/* 12/16 탄 성질 비급(사용자: "아이작처럼 파밍하는 맛에 조합을 자기가 짤 수 있으면") — 숫자가 아니라 탄의 모양을 바꾸고, 전부 겹친다.
+   평타 탄(fxShot)과 무공 탄(pShot src 'art')에 붙는다. 궤도 탄(몸 둘레를 도는 것)은 거대화·폭렬만 */
+function rgModShot(W,s){const R=W.run;if(!R||!R.mod||s.side!=='p'||s.sub)return;const m=R.mod;if(!(m.tHome||m.tPierce||m.tSplit||m.tRet||m.tBig||m.tDbl||m.tBoom||m.tTrail||m.tMelee))return;
+  s.tm=1;if(m.tBig){s.r=+(s.r*1.5).toFixed(1);s.mul*=1.35;if(!s.orb){s.vx*=.75;s.vy*=.75;s.life/=.75;s.T/=.75}}if(m.tBoom)s.tBoom=1;if(m.tMelee){s.mul*=s.ret?1.4:1.8;s.r=+(s.r*1.3).toFixed(1);if(!s.orb){s.life*=.32;s.T*=.32;s.melee=1;if(!s.dup){const a=Math.atan2(s.vy,s.vx);W.ev.push({k:'cut',x:s.x+Math.cos(a)*16,y:s.y+Math.sin(a)*16,a:a+1.2,c:'#ffffff'})}}}if(s.orb)return;
+  if(m.tHome&&!s.ret)s.home=1;if(m.tPierce)s.pierce=1;if(m.tSplit)s.tSplit=1;if(m.tRet&&!s.ret&&!s.home)s.ret=1;if(m.tTrail)s.tTrail=1;
+  if(m.tDbl&&!s.dup){s.mul*=.65;const c=Object.assign({},s,{hit:[],dup:1}),a=Math.atan2(s.vy,s.vx)+.16,sp=Math.hypot(s.vx,s.vy);c.vx=Math.cos(a)*sp;c.vy=Math.sin(a)*sp;c.a=a;c.x-=Math.cos(a)*6;c.y-=Math.sin(a)*6;W.shots.push(c)}}
+function rgShotHit(W,s,f){if(s.tBoom){W.ev.push({k:'ring',x:f.x,y:f.y-4,r:24,c:'#ff7a4a',t:.22,fill:1});W.ev.push({k:'sgx',t2:'tboom',x:f.x,y:f.y-4,T:.3});for(const g of foesIn(W,f.x,f.y,24))if(g!==f)hurtFoe(W,g,s.mul*.4,{mi:s.mi,src:s.src,echo:1})}
+  if(s.tSplit&&!s.split){s.split=1;const a0=Math.atan2(s.vy,s.vx),sp=Math.max(140,Math.hypot(s.vx,s.vy));for(let i=-1;i<=1;i++){const a=a0+i*.7;W.shots.push(Object.assign({},s,{x:f.x,y:f.y-4,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,a,r:Math.max(3,s.r*.6),mul:s.mul*.35,life:.38,T:.38,hit:[f],sub:1,tSplit:0,split:1,home:0,ret:0,pierce:0,dup:1}))}}}
+function rgShotTick(W,s,dt){if(!s.tTrail)return;s.trT=(s.trT||0)-dt;if(s.trT>0)return;s.trT=.12;if(W.zones.filter(z=>z.tr).length>=24)return;W.zones.push({x:s.x,y:s.y+4,r:11,T:1.6,t:0,tick:.3,mi:s.mi,o:{mul:s.mul*.12,psn:.25},col:'#8fe36a',src:s.src,tr:1})}
+function fxShot(W,M,S,x,y,ang,spd,life,mul,o){if(M.awk){life*=RG_AWK.rng;o=Object.assign({},o,{awk:1,r:+(((o&&o.r)||(S.a==='orb'?5:S.a==='blade'?8:4))*RG_AWK.shotR).toFixed(1)})}const T=life;W.shots.push(Object.assign({side:'p',x,y,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,r:S.a==='orb'?5:S.a==='blade'?8:4,life,T,mul,pierce:1,kb:3,fx:S.v||S.a,img:M.id,col:S.c,src:'sk',echo:1,nq:1,mi:W.act,hit:[],a:ang,slow:S.slow,bleed:S.bleed,psn:S.psn},o||{}));rgModShot(W,W.shots[W.shots.length-1])}
 /* ── 기본 공격이 곧 그 인물의 검기(12/9 오후, 사용자: "자동공격인 걸 기본공격으로 · 3타 효과를 넣으면") ──
    소용돌이·부채꼴·쫓는 구슬·번개·부메랑·내려찍기·사방은 자동으로 나가지 않고 기본 공격 버튼이 이것으로 바뀐다. 한 번 누르면 한 번 나가고, 세 번에 한 번은 마무리(강타·마무리 장치가 터짐).
    한 번의 피해 = 원래 3타 콤보의 평균, 박자 = 원래 콤보의 평균. 그래서 초당 피해는 비슷하다. 몸 둘레 회전·남는 자국·둥근 파동은 그대로 저절로 나간다 */
