@@ -3334,10 +3334,11 @@ function sgEv(W,e){if(typeof hdOn!=='function'||!hdOn(W))return;
    그림이 있으면 옛 궁극기 그림(ULTFX)과 고해상도 덧그림(hdUlt)은 뺀다. 화면 어둡게 하기(hdDim)는 그대로 */
 const UMO={maeseolhwa:'spin',wicheongrang:'spin',yusoyo:'spin',bangsohong:'spin',jeonghye:'rise',noeso:'flick',cheongseong5:'spin',danchaeun:'pulse',gongdong5:'spin',heukryeon:'rise',blood5:'spin',jeoneunja:'pulse',ice5:'spin',beggar5:'rise',tang5:'pulse'};
 function ultImg(W){const M=W.party[W.act];if(!ultShow||!M||typeof hdOn!=='function'||!hdOn(W)||!IM['ult_'+M.id])return;
-  ultShow.img=M.id;ultShow.mo=UMO[M.id]||'pulse';ultShow.fx={tail:.55,under(){},over(){}};ultShow.T=ultShow.dur+.55;ultShow.c=M.c.c;ultShow.br=UBR[M.id]||1}
+  ultShow.img=M.id;ultShow.mo=UMO[M.id]||'pulse';ultShow.fx={tail:.55,under(){},over(){}};ultShow.T=ultShow.dur+.55;ultShow.c=M.c.c;ultShow.br=UBR[M.id]||1;ultShow.awk=!!M.awk}
 const UBR={jeonghye:.6,yusoyo:.7,bangsohong:.8,ice5:.75,gongdong5:.85};   // 밝아서 하얗게 덮던 그림
 function ultDraw(W,U){const im=IM['ult_'+U.img];if(!im)return;const p=W.pl,t=U.t,D=U.dur,x=p.x,y=p.y-22;
   if(!U.go&&t>0){U.go=1;HS.push({k:'flash',c:U.c,a:.35,t:0,T:.22});zoomP=Math.max(zoomP,1.2);shake=Math.max(shake,4)}
+  if(!U.end&&t>=D&&U.awk){HS.push({k:'flash',c:'#ffe45a',a:.22,t:0,T:.35});HS.push({k:'ring',x,y,r:170,c:'#ffe45a',w:5,t:0,T:.6});HN.push({x,y:y-30,s:'각성',c:'#ffe45a',t:0,T:1.1,big:1,g:'#ffe45a'});hSpark(x,y,'#ffe45a',30,140,420,.6,2,30)}
   if(!U.end&&t>=D){U.end=1;HS.push({k:'flash',c:'#ffffff',a:.5,t:0,T:.3});HS.push({k:'ring',x,y,r:130,c:U.c,w:4,t:0,T:.5});hSpark(x,y,U.c,30,120,380,.55,1.8,40);shake=Math.max(shake,7);zoomP=Math.max(zoomP,1.5)}
   const ap=Math.min(1,t/.16),ein=1-Math.pow(1-Math.min(1,t/.38),3),back=ein+Math.sin(Math.min(1,t/.38)*Math.PI)*.08,out=t>D?Math.min(1,(t-D)/.55):0;
   const st=Math.min(1,Math.max(0,(t-.55)/.35)),pk=U.br||1;   // st: 처음 크게 보인 뒤 옅게 가라앉는 정도 · br: 밝은 그림은 덜 진하게
@@ -3346,7 +3347,10 @@ function ultDraw(W,U){const im=IM['ult_'+U.img];if(!im)return;const p=W.pl,t=U.t
   else if(U.mo==='rise'){dy=(1-ein)*46-out*30}
   else if(U.mo==='flick'){a*=.72+.28*Math.random();dx=(Math.random()-.5)*3}
   else s*=1+.035*Math.sin(t*15);
-  const H=VH*1.02*s,Wd=H*im.width/im.height;hx.save();hx.globalCompositeOperation='lighter';hx.translate(x+dx,y+dy);hx.rotate(rot);hx.globalAlpha=Math.max(0,Math.min(1,a*.95));hx.drawImage(im,-Wd/2,-H/2,Wd,H);
+  if(U.awk){s*=1.1;a=ap*(1-out)*(1-.45*st)*pk}   // 각성: 조금 더 크고, 덜 가라앉는다
+  const H=VH*1.02*s,Wd=H*im.width/im.height;hx.save();hx.globalCompositeOperation='lighter';hx.translate(x+dx,y+dy);
+  if(U.awk){hx.save();hx.rotate(-rot*1.3-t*.4);hx.globalAlpha=Math.max(0,Math.min(1,a*.3*pk));hx.drawImage(goldOf(im,'ult_'+U.img),-Wd*.6,-H*.6,Wd*1.2,H*1.2);hx.restore()}
+  hx.rotate(rot);hx.globalAlpha=Math.max(0,Math.min(1,a*.95));hx.drawImage(im,-Wd/2,-H/2,Wd,H);
   if(t<.3){hx.globalAlpha=(1-t/.3)*.5;hx.drawImage(im,-Wd/2*1.06,-H/2*1.06,Wd*1.06,H*1.06)}   // 나타날 때 한 번 더 겹쳐 번쩍
   hx.restore();hx.globalAlpha=1;
   if(t<D&&Math.random()<.5&&HP.length<540&&thOf(U.img)[0]!=='ms')hTheme(U.img,x+(Math.random()-.5)*120,y+(Math.random()-.5)*160,1,20,80,.7)}
@@ -3442,12 +3446,16 @@ function sgFx(W,f,q,e){
 const SH={maeseolhwa:{k:'aim',a0:2.36,z:4.2},wicheongrang:{k:'still',z:6.4},bangsohong:{k:'aim',a0:Math.PI,z:7},heukryeon:{k:'spin',z:6.5,v:-4},blood5:{k:'spin',z:5.2,v:12},jeoneunja:{k:'spin',z:3.6,v:14},
   cheongseong5:{k:'aim',a0:-1.5708,z:4},ice5:{k:'aim',a0:-1.03,z:4.4},danchaeun:{k:'aim',a0:0,z:9.5}};
 const sgImg=id=>typeof IM!=='undefined'&&IM['shot_'+id];
+/* 각성(12/16): 사용자 "금빛으로 섞으면 안 어색하려나?" → 색은 그대로, 그림 모양을 금빛으로 칠한 사본을 뒤에 조금 크게 덧댄다(테두리처럼) */
+const GOLD={};let SGAWK=false;
+function goldOf(im,key){if(GOLD[key])return GOLD[key];const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#ffc83a';g.fillRect(0,0,c.width,c.height);return GOLD[key]=c}
 function sgSkip(s){return !!(SGS[s.fx]||(s.img&&SH[s.img]&&sgImg(s.img)))}
-function sgShotImg(s,al){const im=sgImg(s.img),S=SH[s.img],lt=(s.T-s.life)||0,r=(s.r||5)*(s.awk?1.4:1),L=r*S.z,w=im.width>=im.height?L:L*im.width/im.height,h=im.width>=im.height?L*im.height/im.width:L;
+function sgShotImg(s,al){const im=sgImg(s.img),S=SH[s.img],lt=(s.T-s.life)||0,r=(s.r||5),L=r*S.z,w=im.width>=im.height?L:L*im.width/im.height,h=im.width>=im.height?L*im.height/im.width:L;
   let rot=0;if(S.k==='spin')rot=lt*S.v;else if(S.k==='aim')rot=s.a-S.a0;else rot=Math.sin(lt*6)*.15;
-  hx.save();hx.translate(s.x,s.y);hx.rotate(rot);sgA(al);hx.drawImage(im,-w/2,-h/2,w,h);hx.restore();hx.globalAlpha=1;if(s.awk)hGlow(s.x,s.y,r*2.2,'#ffe9a0',al*.4)}
-function sgImgAt(id,x,y,w,h,rot,al,sy){const im=sgImg(id);if(!im)return false;hx.save();hx.translate(x,y);if(sy)hx.scale(1,sy);hx.rotate(rot||0);sgA(al);hx.drawImage(im,-w/2,-h/2,w,h);hx.restore();hx.globalAlpha=1;return true}
-function sgDraw(W,dt){hx.save();hx.setTransform(HK,0,0,HK,-HOX*HK,-HOY*HK);hx.globalCompositeOperation='lighter';
+  hx.save();hx.translate(s.x,s.y);hx.rotate(rot);if(s.awk){sgA(al*.28);const gd=goldOf(im,'shot_'+s.img);hx.drawImage(gd,-w*.58,-h*.58,w*1.16,h*1.16)}sgA(al);hx.drawImage(im,-w/2,-h/2,w,h);hx.restore();hx.globalAlpha=1;
+  if(s.awk&&Math.random()<.35&&HP.length<540)HP.push({k:'em',x:s.x+(Math.random()-.5)*4,y:s.y+(Math.random()-.5)*4,vx:-Math.cos(s.a)*20,vy:-Math.sin(s.a)*20,t:0,T:.35,s:1,c:'#ffe45a',g:0,d:2})}
+function sgImgAt(id,x,y,w,h,rot,al,sy){const im=sgImg(id);if(!im)return false;hx.save();hx.translate(x,y);if(sy)hx.scale(1,sy);hx.rotate(rot||0);if(SGAWK){sgA(al*.28);hx.drawImage(goldOf(im,'shot_'+id),-w*.58,-h*.58,w*1.16,h*1.16)}sgA(al);hx.drawImage(im,-w/2,-h/2,w,h);hx.restore();hx.globalAlpha=1;return true}
+function sgDraw(W,dt){hx.save();hx.setTransform(HK,0,0,HK,-HOX*HK,-HOY*HK);hx.globalCompositeOperation='lighter';SGAWK=!!(W.party[W.act]&&W.party[W.act].awk);
   if(ultShow&&ultShow.img&&W.freeze<=0){try{ultDraw(W,ultShow)}catch(er){window.__sgErr=String(er)}}
   if(!W.over)for(const s of W.shots){if(s.side==='e'||!sgSkip(s))continue;const al=.4+Math.max(0,s.life/s.T)*.6;if(s.img&&SH[s.img]&&sgImg(s.img))sgShotImg(s,al);else{const M=W.party[s.mi]||W.party[W.act];sgShot(s,al,M&&M.c.c)}}
   if(!W.over&&sgImg('tang5'))for(const z of W.zones){if(!z.fxo)continue;const M=W.party[z.mi];if(!M||M.id!=='tang5')continue;const q=z.t/z.T,a=Math.min(1,z.t/.25)*(1-Math.max(0,(q-.7)/.3));sgImgAt('tang5',z.x,z.y-z.r*.35,z.r*2.6,z.r*2.6,0,a*.75)}   // 당화린 독 안개 웅덩이
