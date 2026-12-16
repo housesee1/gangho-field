@@ -47,7 +47,8 @@ function hdUlt(W,u,dt){const p=W.pl,x=p.x,y=p.y-6,id=u.id,T=thOf(id),c=T[1];if(!
   if(t<u.dur&&dt>0){const k=T[0];for(let i=0;i<4;i++){const a=Math.random()*6.2832,r=24+Math.random()*90,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r*.75,v=90+Math.random()*70;if(HP.length<560)HP.push({k,x:px,y:py,vx:-Math.sin(a)*v+Math.cos(a)*14,vy:Math.cos(a)*v*.75-18,t:0,T:.5+Math.random()*.5,s:k==='ms'?8+Math.random()*8:k==='em'||k==='sp'?1.2+Math.random()*1.4:2+Math.random()*2.4,c:Math.random()<.4?T[2]:c,g:k==='em'?-40:10,d:1.2,r:Math.random()*6.28,vr:(Math.random()-.5)*12,w:Math.random()*6.28})}}
   if(t>=u.dur&&!st.end){st.end=1;HS.push({k:'ring',x,y,r:130,c,w:4,t:0,T:.5});HS.push({k:'ring',x,y,r:90,c:'#ffffff',w:2,t:0,T:.35});HS.push({k:'flash',c:'#ffffff',a:.55,t:0,T:.3});HS.push({k:'glow',x,y,r:140,c,t:0,T:.6});
     if(T[0]==='pt')HS.push({k:'bloom',x,y,r:104,c,c2:T[2],t:0,T:.75});hTheme(id,x,y,70,80,320,1.3);hSpark(x,y,c,26,120,360,.5,1.8,60);zoomP=1.5;shake=Math.max(shake,6)}}
-function hdSkStart(W,e){const p=W.pl,id=W.party[W.act].id;hTheme(id,p.x,p.y-6,12,30,150,.7);HS.push({k:'glow',x:p.x,y:p.y-6,r:30,c:thOf(id)[1],t:0,T:.25})}
+function hdSkStart(W,e){const p=W.pl,id=W.party[W.act].id;if(thOf(id)[0]!=='ms')hTheme(id,p.x,p.y-6,12,30,150,.7);   // 12/16 안개 입자는 겹치면 하얀 덩어리가 된다(유소요·뇌소)
+  HS.push({k:'glow',x:p.x,y:p.y-6,r:30,c:thOf(id)[1],t:0,T:.25})}
 function hdDraw(W,dt){if(!hc)return;hx.setTransform(1,0,0,1,0,0);hx.clearRect(0,0,hc.width,hc.height);
   if(zoomP>0){zoomP=Math.max(0,zoomP-dt*7);const z='scale('+(1+zoomP*.035).toFixed(4)+')';cv.style.transform=hc.style.transform=z;if(zoomP<=0)cv.style.transform=hc.style.transform=''}
   const on=hdOn(W),p=W.pl,C=W.party[W.act].c.c;
@@ -58,7 +59,7 @@ function hdDraw(W,dt){if(!hc)return;hx.setTransform(1,0,0,1,0,0);hx.clearRect(0,
   hx.setTransform(HK,0,0,HK,-HOX*HK,-HOY*HK);hx.globalCompositeOperation='lighter';
   if(on&&W.party[W.act].brk>=BRK_MAX&&!p.hide&&!W.over){const a=.35+Math.sin(tick*5)*.15;hGlow(p.x,p.y-2,26,'#ffe45a',a);hGlow(p.x,p.y-10,16,C,a*.8);if(dt>0&&Math.random()<.12&&HP.length<560)HP.push({k:'em',x:p.x+(Math.random()-.5)*18,y:p.y+2,vx:0,vy:-14,t:0,T:.9,s:1.2,c:'#ffe45a',g:-30,d:.6})}   // 풀돌: 금빛 기운이 피어오른다
   if(on){ // 날아가는 것들: 검기·찌르기·얼음 조각·암기·장풍 / 적의 탄에는 붉은 빛
-    for(const s of W.shots){if(s.side==='e'){hGlow(s.x,s.y,s.r*3.2,'#ff5040',.55);continue}const M=W.party[s.mi]||W.party[W.act],C2=M.c.c,q=Math.max(0,s.life/s.T),al=.4+q*.6,ca=Math.cos(s.a),sa=Math.sin(s.a);
+    for(const s of W.shots){if(s.side==='e'){hGlow(s.x,s.y,s.r*3.2,'#ff5040',.55);continue}if(typeof SGS!=='undefined'&&SGS[s.fx])continue;const M=W.party[s.mi]||W.party[W.act],C2=M.c.c,q=Math.max(0,s.life/s.T),al=.4+q*.6,ca=Math.cos(s.a),sa=Math.sin(s.a);
       if(s.fx==='orb'){hGlow(s.x,s.y,s.r*2.8,s.col||C2,.8*al);hGlow(s.x,s.y,s.r*1.1,'#ffffff',.7*al)}
       else if(s.fx==='petal'){hBlade(s.x,s.y,s.a,6,2.8,s.col||C2,al);hGlow(s.x,s.y,5,s.col||C2,.35*al)}
       else if(s.fx==='blade'){hGlow(s.x,s.y,s.r*2.2,s.col||C2,.4*al);hCres(s.x,s.y,s.a,s.r*1.5,s.r*.42,1,s.col||C2,al)}

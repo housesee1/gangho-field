@@ -362,6 +362,14 @@ function bindInput(){
   document.addEventListener('contextmenu',e=>e.preventDefault());
   // 아이폰: 두 번 톡 치거나 두 손가락으로 벌려도 화면이 확대되지 않게 한다(글 입력 칸은 빼고). 확대만 막고 누름은 그대로 전한다 — 막기만 하면 빠르게 연달아 누르는 것이 먹히지 않는다
   for(const k of ['gesturestart','gesturechange','gestureend'])document.addEventListener(k,e=>e.preventDefault(),{passive:false});
+  /* 12/16 사용자: "아이폰 크롬에서 움직이는데 자꾸 뒤로가기가 눌려서 창이 나간다" — 화면 가장자리에서 밀면 브라우저가 뒤로 간다.
+     ① 가장자리 22px에서 시작한 터치는 브라우저 몸짓을 막는다(단추·입력칸은 그대로) ② 그래도 뒤로 가면: 기록에 한 칸을 깔아 두어 페이지를 떠나지 않게 한다.
+     크롬은 사용자가 건드리기 전에 깐 칸은 건너뛰므로, 터치할 때마다 칸이 있는지 보고 없으면 다시 깐다 */
+  {const EDGE=22,ok=t=>t&&t.closest&&t.closest('button,input,textarea,select,a,label');
+   const arm=()=>{try{if(!(history.state&&history.state.gfStay))history.pushState({gfStay:1},'')}catch(e){}};
+   document.addEventListener('touchstart',e=>{arm();const q=e.touches&&e.touches[0];if(q&&(q.clientX<EDGE||q.clientX>innerWidth-EDGE)&&!ok(e.target))e.preventDefault()},{passive:false,capture:true});
+   document.addEventListener('mousedown',arm,{capture:true});
+   addEventListener('popstate',()=>{if(typeof toast==='function')toast('뒤로 가기를 막았다 — 나가려면 탭을 닫는다')})}
   {let lt=0;document.addEventListener('touchend',e=>{const n=Date.now(),t=e.target;if(n-lt<350&&!(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'))){e.preventDefault();if(t&&t.click)t.click()}lt=n},{passive:false});
    document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false})}addEventListener('resize',resize)}
 async function boot(){
