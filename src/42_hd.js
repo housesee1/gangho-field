@@ -54,7 +54,7 @@ function hdDraw(W,dt){if(!hc)return;hx.setTransform(1,0,0,1,0,0);hx.clearRect(0,
   const on=hdOn(W),p=W.pl,C=W.party[W.act].c.c;
   if(on&&W.freeze<=0){const px=p.x-HOX,py=p.y-HOY;
     if(SKS.length)onHd(()=>{for(const k of SKS){if(k.fx.under)k.fx.under(k,px,py,W,HOX,HOY);k.fx.over(k,px,py,W,HOX,HOY)}});
-    if(ultShow&&ultShow.hd){onHd(()=>{ultShow.fx.under(ultShow,px,py);ultShow.fx.over(ultShow,px,py)});hdUlt(W,ultShow,dt)}}
+    if(ultShow&&ultShow.hd&&!ultShow.img){onHd(()=>{ultShow.fx.under(ultShow,px,py);ultShow.fx.over(ultShow,px,py)});hdUlt(W,ultShow,dt)}}
   if(!ultShow)hdUltSt=null;
   hx.setTransform(HK,0,0,HK,-HOX*HK,-HOY*HK);hx.globalCompositeOperation='lighter';
   if(on&&W.party[W.act].brk>=BRK_MAX&&!p.hide&&!W.over){const a=.35+Math.sin(tick*5)*.15;hGlow(p.x,p.y-2,26,'#ffe45a',a);hGlow(p.x,p.y-10,16,C,a*.8);if(dt>0&&Math.random()<.12&&HP.length<560)HP.push({k:'em',x:p.x+(Math.random()-.5)*18,y:p.y+2,vx:0,vy:-14,t:0,T:.9,s:1.2,c:'#ffe45a',g:-30,d:.6})}   // 풀돌: 금빛 기운이 피어오른다

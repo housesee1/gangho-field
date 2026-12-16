@@ -14,7 +14,30 @@ function sgEv(W,e){if(typeof hdOn!=='function'||!hdOn(W))return;
     e.id='_sig';   // 옛 기술 그림(SKFX)은 빼고 새 문양으로 바꾼다 — 옛 그림이 "허접하다"는 말의 원인(네모 주먹, 하얗게 뭉개지는 고리)
     W.stop=Math.max(W.stop||0,.07);shake=Math.max(shake,5);zoomP=Math.max(zoomP,1.1);HS.push({k:'flash',c:M.c.c,a:.22,t:0,T:.18});return}
   if(e.k==='sgx')SG.push(Object.assign({t:0,T:e.T||.3,sd:Math.random()*99},e))}
-{const t0=takeEvents;takeEvents=function(W){for(const e of W.ev)if(e.k==='sgx'||e.k==='skfx')sgEv(W,e);return t0(W)}}
+{const t0=takeEvents;takeEvents=function(W){let ult=0;for(const e of W.ev){if(e.k==='sgx'||e.k==='skfx')sgEv(W,e);if(e.k==='ultfx')ult=1}const r=t0(W);if(ult)ultImg(W);return r}}
+
+/* ④ 궁극기 그림 (12/16): NovelAI로 뽑은 검은 바탕 이펙트 그림(illust/ult, 사용자가 고른 15장)을 빛으로 겹친다.
+   사용자: "너 그림이라고는 원을 길게 늘리고 직선을 잘 배치하고 이런 느낌" → 궁극기는 내가 그린 도형 대신 그림을 쓴다.
+   흐름: 얼굴 컷인(그대로, 화면이 멈춘 동안) → 그림이 작게 번쩍 나타나 커진다 → 궁극기 동안 사람마다 다르게 움직인다 → 커지며 흩어지고 마지막에 번쩍.
+   그림이 있으면 옛 궁극기 그림(ULTFX)과 고해상도 덧그림(hdUlt)은 뺀다. 화면 어둡게 하기(hdDim)는 그대로 */
+const UMO={maeseolhwa:'spin',wicheongrang:'spin',yusoyo:'spin',bangsohong:'spin',jeonghye:'rise',noeso:'flick',cheongseong5:'spin',danchaeun:'pulse',gongdong5:'spin',heukryeon:'rise',blood5:'spin',jeoneunja:'pulse',ice5:'spin',beggar5:'rise',tang5:'pulse'};
+function ultImg(W){const M=W.party[W.act];if(!ultShow||!M||typeof hdOn!=='function'||!hdOn(W)||!IM['ult_'+M.id])return;
+  ultShow.img=M.id;ultShow.mo=UMO[M.id]||'pulse';ultShow.fx={tail:.55,under(){},over(){}};ultShow.T=ultShow.dur+.55;ultShow.c=M.c.c;ultShow.br=UBR[M.id]||1}
+const UBR={jeonghye:.6,yusoyo:.7,bangsohong:.8,ice5:.75,gongdong5:.85};   // 밝아서 하얗게 덮던 그림
+function ultDraw(W,U){const im=IM['ult_'+U.img];if(!im)return;const p=W.pl,t=U.t,D=U.dur,x=p.x,y=p.y-22;
+  if(!U.go&&t>0){U.go=1;HS.push({k:'flash',c:U.c,a:.35,t:0,T:.22});zoomP=Math.max(zoomP,1.2);shake=Math.max(shake,4)}
+  if(!U.end&&t>=D){U.end=1;HS.push({k:'flash',c:'#ffffff',a:.5,t:0,T:.3});HS.push({k:'ring',x,y,r:130,c:U.c,w:4,t:0,T:.5});hSpark(x,y,U.c,30,120,380,.55,1.8,40);shake=Math.max(shake,7);zoomP=Math.max(zoomP,1.5)}
+  const ap=Math.min(1,t/.16),ein=1-Math.pow(1-Math.min(1,t/.38),3),back=ein+Math.sin(Math.min(1,t/.38)*Math.PI)*.08,out=t>D?Math.min(1,(t-D)/.55):0;
+  const st=Math.min(1,Math.max(0,(t-.55)/.35)),pk=U.br||1;   // st: 처음 크게 보인 뒤 옅게 가라앉는 정도 · br: 밝은 그림은 덜 진하게
+  let s=(.5+.5*back)*(1-.12*st)*(1+out*.5),a=ap*(1-out)*(1-.62*st)*pk,rot=0,dx=0,dy=0;
+  if(U.mo==='spin')rot=t*.55*(U.img==='blood5'?-1.6:1);
+  else if(U.mo==='rise'){dy=(1-ein)*46-out*30}
+  else if(U.mo==='flick'){a*=.72+.28*Math.random();dx=(Math.random()-.5)*3}
+  else s*=1+.035*Math.sin(t*15);
+  const H=VH*1.02*s,Wd=H*im.width/im.height;hx.save();hx.globalCompositeOperation='lighter';hx.translate(x+dx,y+dy);hx.rotate(rot);hx.globalAlpha=Math.max(0,Math.min(1,a*.95));hx.drawImage(im,-Wd/2,-H/2,Wd,H);
+  if(t<.3){hx.globalAlpha=(1-t/.3)*.5;hx.drawImage(im,-Wd/2*1.06,-H/2*1.06,Wd*1.06,H*1.06)}   // 나타날 때 한 번 더 겹쳐 번쩍
+  hx.restore();hx.globalAlpha=1;
+  if(t<D&&Math.random()<.5&&HP.length<540&&thOf(U.img)[0]!=='ms')hTheme(U.img,x+(Math.random()-.5)*120,y+(Math.random()-.5)*160,1,20,80,.7)}
 
 /* 그리기 도우미 */
 function sgA(a){hx.globalAlpha=Math.max(0,Math.min(1,a))}
@@ -101,6 +124,7 @@ function sgFx(W,f,q,e){
     else{const R=f.r*(.3+e*.5);hGlow(f.x,f.y-4,R,'#ffd98a',(1-q)*.45);for(let i=0;i<12;i++){const a=i*.5236+q;hBlade(f.x+Math.cos(a)*R,f.y-4+Math.sin(a)*R*.75,a,5+e*5,1.2,'#ffe9b0',(1-q)*.8)}sgFlower(f.x,f.y+8,8+e*8,q,8,'#ffd0dc','#fff4e0',(1-q)*.8)}}}
 
 function sgDraw(W,dt){hx.save();hx.setTransform(HK,0,0,HK,-HOX*HK,-HOY*HK);hx.globalCompositeOperation='lighter';
+  if(ultShow&&ultShow.img&&W.freeze<=0){try{ultDraw(W,ultShow)}catch(er){window.__sgErr=String(er)}}
   if(!W.over)for(const s of W.shots){if(s.side==='e'||!SGS[s.fx])continue;const M=W.party[s.mi]||W.party[W.act];sgShot(s,.4+Math.max(0,s.life/s.T)*.6,M&&M.c.c)}
   for(const f of SG){f.t+=dt;const q=Math.min(1,f.t/f.T),e=1-(1-q)*(1-q);try{if(f.k==='sig')SIG[f.id].d(f,q,e);else sgFx(W,f,q,e)}catch(er){window.__sgErr=String(er)}}
   SG=SG.filter(f=>f.t<f.T);if(SG.length>60)SG=SG.slice(-60);hx.restore();hx.globalAlpha=1;hx.globalCompositeOperation='source-over'}
