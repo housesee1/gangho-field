@@ -76,7 +76,7 @@ function gachaTap(){if(RP){if(performance.now()-RP.t>400)rpEnd();return}if(!GA)r
   else if(A.ph==='await'||A.ph==='avideo'){if(A.lt>.3||A.ph==='avideo')awkEnd()}
   else if(A.ph==='reveal'){if(A.rt<.35)return;if(awkDue(A.res[A.i])){awkStart(A.res[A.i]);return}A.i++;A.rt=0;if(A.i>=A.res.length)gachaEnd();else gachaChar()}}
 function gachaLine(g,W_,H_,A,r){
-  const c=CHARS[r.id],t=A.lt,cx=W_/2,il=IM['il_'+c.id],txt=LINES[r.id],n=Math.floor(Math.max(0,t-.45)*13),full=txt.replace('\n','').length;
+  const c=CHARS[r.id],t=A.lt,cx=W_/2,il=ilBg(r.id)?liveIl(r.id):IM['il_'+c.id],txt=LINES[r.id],n=Math.floor(Math.max(0,t-.45)*13),full=txt.replace('\n','').length;
   g.fillStyle='#05060a';g.fillRect(0,0,W_,H_);const rg=g.createRadialGradient(cx,H_*.42,4,cx,H_*.42,W_*.85);rg.addColorStop(0,rgba(c.c,.42*Math.min(1,t/.6)));rg.addColorStop(1,rgba(c.c,0));g.fillStyle=rg;g.fillRect(0,0,W_,H_);
   if(il&&ilBg(c.id)){const z=1.04+.05*Math.min(1,t/2.4),dh=H_*.66*z,dw=dh*il.width/il.height,dx=cx-dw/2,dy=H_*.4-dh/2+6;g.save();g.beginPath();g.rect(dx,dy,dw,dh);g.clip();g.imageSmoothingEnabled=true;g.globalAlpha=Math.min(1,t/.5);g.drawImage(il,dx,dy,dw,dh);g.globalAlpha=1;g.fillStyle='rgba(4,5,10,'+(.9-.25*Math.min(1,t/2.4)).toFixed(2)+')';g.fillRect(dx,dy,dw,dh);g.restore();g.imageSmoothingEnabled=false;g.strokeStyle=rgba(c.c,.55);g.lineWidth=1;g.strokeRect(Math.round(dx)+.5,Math.round(dy)+.5,Math.round(dw),Math.round(dh))}
   else if(il){ // 윤곽: 일러스트를 검게 칠한 그림자 + 문파 색 테두리 빛
@@ -135,7 +135,7 @@ function gachaCard(g,W_,H_,A,r){if(!r._snd){r._snd=1;if(typeof sfx==='function')
   g.fillStyle='#0a0c14';g.fillRect(0,0,W_,H_);const rg=g.createRadialGradient(cx,cy,6,cx,cy,W_*.9);rg.addColorStop(0,rgba(col,.55));rg.addColorStop(.5,rgba(c.c,.18));rg.addColorStop(1,'rgba(10,12,20,0)');g.fillStyle=rg;g.fillRect(0,0,W_,H_);
   if(r.star>=4){g.save();g.translate(cx,cy);g.rotate(t*.35);const n=r.star===5?14:8;for(let i=0;i<n;i++){g.rotate(6.2832/n);g.fillStyle=rgba(col,r.star===5?.16:.09);g.beginPath();g.moveTo(0,0);g.lineTo(-10,-W_*1.3);g.lineTo(10,-W_*1.3);g.fill()}g.restore()}
   // 꽂힌 검과 인물
-  const k=Math.min(1,t/.35),il=IM['il_'+c.id],im=il?null:IM[c.art],card=il&&ilBg(c.id);if(!card){g.fillStyle=rgba(col,.35);g.beginPath();g.ellipse(cx,cy+62,il?70:46,il?12:9,0,0,6.2832);g.fill()}
+  const k=Math.min(1,t/.35),il=ilBg(c.id)?liveIl(c.id):IM['il_'+c.id],im=il?null:IM[c.art],card=il&&ilBg(c.id);if(!card){g.fillStyle=rgba(col,.35);g.beginPath();g.ellipse(cx,cy+62,il?70:46,il?12:9,0,0,6.2832);g.fill()}
   if(il){ // 큰 일러스트: 다가오며 숨 쉬듯 움직이고, 빛이 한 번 훑고 지나가며, 문파 색 기운이 날린다
     const z=(1.1-.1*Math.min(1,t/.9))*(1+.008*Math.sin(t*2.2)),dh=(card?cardH/1.1:H_*.56)*z,dw=dh*il.width/il.height,dx=cx-dw/2,dy=cy+66-dh+Math.sin(t*2.2)*1.5+(1-k)*16;
     g.globalAlpha=k;g.imageSmoothingEnabled=true;if(card){g.fillStyle=rgba(col,.5);g.fillRect(dx-3,dy-3,dw+6,dh+6);g.fillStyle='#0a0c14';g.fillRect(dx-1.5,dy-1.5,dw+3,dh+3)}g.drawImage(il,dx,dy,dw,dh);

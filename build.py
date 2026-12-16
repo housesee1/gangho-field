@@ -18,6 +18,8 @@ if 'rogue' in sys.argv and os.path.exists(D+'illust/awake/meta.json'):
   for f in sorted(glob.glob(D+'illust/wpn/*.jpg')):IMG['wpn_'+os.path.basename(f)[:-4]]='data:image/jpeg;base64,'+base64.b64encode(open(f,'rb').read()).decode()   # 12/16 전용 무기 그림(각 인물 일러스트에서 든 무기를 잘라 냄)
   for f in sorted(glob.glob(D+'illust/art/*.webp')):IMG['art_'+os.path.basename(f)[:-5]]='data:image/webp;base64,'+base64.b64encode(open(f,'rb').read()).decode()   # 12/16 무공 그림(남은 NovelAI 후보를 속성 색으로)
   for f in sorted(glob.glob(D+'illust/ult/*.webp')):IMG['ult_'+os.path.basename(f)[:-5]]='data:image/webp;base64,'+base64.b64encode(open(f,'rb').read()).decode()   # 12/16 궁극기 이펙트 그림(NovelAI, 검은 바탕 → 빛으로 겹친다)
+if 'rogue' in sys.argv:
+  for f in sorted(glob.glob(D+'illust/live/*.png')):_n=os.path.basename(f)[:-4];IMG[{'b_':'lv_','a_':'lva_','p_':'lvp_'}[_n[:2]]+_n[2:]]='data:image/png;base64,'+base64.b64encode(open(f,'rb').read()).decode()   # 12/16 움직이는 일러스트 지도(tools/lvbake.py) · 꽃잎 조각. 셰이더는 src/48_live.js
 import sys
 RG='rogue' in sys.argv   # python3 build.py rogue → rogue.html (로그라이크 시험판). 인자가 없으면 기존 게임 field.html
 js='const ROGUE=%s;\n'%('true' if RG else 'false')+''.join(open(f,encoding='utf-8').read()+'\n' for f in sorted(glob.glob(D+'src/*.js')))
