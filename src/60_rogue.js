@@ -505,7 +505,7 @@ function rgStats(M){const R=M.rg,c=M.c,m=R.mod||{},k=1+.08*(M.lv-1),S=RG_STAR[c.
   M.awk=(M.brk||0)>=BRK_MAX;M.max=Math.round(c.hp*S*k*(1+.02*M.brk)*(1+(m.hp||0)+.04*(R.up.hp||0))*(1+(M.tpHp||0))*(M.awk?1+RG_AWK.hp:1));M.atk=c.atk*S*k*(1+(m.atk||0));M.def=c.def+2*(M.lv-1)+(m.def||0);M.dmB=(1+RG_BRK*M.brk)*(M.awk?1+RG_AWK.dm:1)*RG_POWALL;M.bpow=RG_BPOW[M.id]||1;M.spd=c.spd*(1+(m.spd||0));
   M.fx={crit:m.crit||0,cd:m.cdm||0,dr:Math.min(.5,m.dr||0),atkB:(m.atkB||0)+(M.awk?RG_AWK.atk:0),skB:(m.skB||0)+(M.awk?RG_AWK.sk:0),ultB:(m.ultB||0)+(M.awk?RG_AWK.ult:0)};
   const B=M.bk;B.qi=(B.qi||0)+(m.qi||0)+(M.awk?RG_AWK.qi:0);B.cd=(B.cd||1)*(m.cdK||1);B.ls=(B.ls||0)+(m.ls||0);rgOwnApply(M)}
-function rgMember(W,id,lv){const R=W.run,own=R.own0[id],M=mkMember(id,{lv:lv||1,brk:own?own.brk:0});M.rg=R;M.fm=(W.rgm&&W.rgm.fm||{})[id]||null;calcStats(M);M.hp=M.max;return M}
+function rgMember(W,id,lv){const R=W.run,own=R.own0[id],M=mkMember(id,{lv:lv||1,brk:own?Math.min(own.brk||0,R.brkCap==null?99:R.brkCap):0});M.rg=R;M.fm=(W.rgm&&W.rgm.fm||{})[id]||null;calcStats(M);M.hp=M.max;return M}
 function rgTeam(W){const R=W.run;W.team=R.ids.slice();W.party=R.ids.map(id=>W.own[id]);applyBonds(W);if(W.act>=W.party.length||W.party[W.act].dead)W.act=Math.max(0,W.party.findIndex(m=>!m.dead));W.ev.push({k:'team'})}
 /* 12/16 공명(사용자: "이펙트 바꾸고 패시브 비급에서 무공을 강화하는 효과를 추가하자"): 들고 있는 비급 중 무공과 갈래(태그)가 같은 것 하나마다
    무공 피해 +20% · 범위 +10% · 내공 소모 -10%(셋까지). 셋이면 극성 — 탄 한 갈래 더 · 고리 한 번 더 · 빛줄기 두 줄 */
@@ -533,9 +533,9 @@ function rgTown(seed){seed=seed|0;const S=15,H=20,m=mkMap('rgtown','객잔 마�
   m.start=[7*TS+8,15*TS+8];m.cx=7*TS+8;m.cy=10*TS+8;return m.done()}
 function rgLead(W,id){if(W.run||!W.own[id]||!rgPlayable(id))return false;W.team=[id];W.party=[W.own[id]];W.act=0;applyBonds(W);healAll(W);W.ev.push({k:'team'});W.ev.push({k:'save'});return true}
 /* ── 한 판 시작과 끝 ── */
-function rgStart(W,id,seed,opt){if(W.run||!W.own[id])return false;seed=seed||Math.floor(W.rng()*1e9)+1;const U=W.rgm.up;opt=opt||{};const lv0=clamp(opt.lv|0,0,Math.min(RG_LV_MAX,W.rgm.heat||0)),cons0=(opt.cons||[]).filter(k=>RG_CONS[k]);
+function rgStart(W,id,seed,opt){if(W.run||!W.own[id])return false;seed=seed||Math.floor(W.rng()*1e9)+1;const U=W.rgm.up;opt=opt||{};const lv0=clamp(opt.lv|0,0,Math.min(RG_LV_MAX,W.rgm.heat||0)),cons0=(opt.cons||[]).filter(k=>RG_CONS[k]),bc0=opt.brk==null?99:clamp(opt.brk|0,0,BRK_MAX);   // 12/16 돌파 낮춰 나서기(사용자: "자기가 돌파 상태 체크해서 나가는 거야, 일종의 실력 자랑")
   const R={rogue:1,lv:lv0,cons:cons0,wpn:null,bonusTix:0,curseT:0,pc:!!W.pcMode,pcSz:W.pcMode&&W.pcView?W.pcView.slice():null,floor:1,seed,rng:mkRng(seed),gold:20+15*(U.gold||0),nq:null,nqMax:0,arts:[],sel:0,pas:[],boons:[],gg:[],sim:null,fin:null,fg:0,dgCh:1,dgChT:0,mod:{},tags:{},syn:[],combos:[],csyn:[],rooms:null,cur:0,cleared:0,kills:0,bossK:0,reroll:U.reroll||0,up:Object.assign({},U),
-    own0:W.own,team0:W.team,ids:[id],pick:null,tokens:0,hitN:0,dgT:0,dgOn:false,revived:0,ward:0,qArt:0};
+    brkCap:bc0,own0:W.own,team0:W.team,ids:[id],pick:null,tokens:0,hitN:0,dgT:0,dgOn:false,revived:0,ward:0,qArt:0};
   W.run=R;W.own={};W.own[id]=rgMember(W,id,1);W.act=0;W.stats=newStats();W.loot={};W.drop=null;W.over=false;W.hap=0;W.revive=0;W.rgLast=null;
   if(RG_PAS[rgOwnId(id)]){R.pas.push(rgOwnId(id));W.rgm.seen[rgOwnId(id)]=1}
   rgRecalc(W);rgTeam(W);rgRecalc(W);rgFloor(W);rgEnter(W,0,null);
@@ -543,7 +543,7 @@ function rgStart(W,id,seed,opt){if(W.run||!W.own[id])return false;seed=seed||Mat
 /* ── 하던 판 이어 하기(12/8 밤 사용자: "새로 고침하면 … 돌아가게는 안 되나") ──
    안전한 때(싸우는 중이 아닐 때)의 판을 통째로 적어 둔다(rgSnap). 다시 열면 그 방에서 이어 한다(rgResume). 방 생김새는 씨앗으로 다시 지으니 같다.
    싸우다가 새로 고치면 그 방에 들어오기 전으로 돌아간다. 쓰러지면 적어 둔 것을 지운다(되살아나지 못하게) */
-const RG_SNAP=['floor','seed','gold','nq','arts','sel','pas','boons','gg','sim','fin','rooms','cur','cleared','kills','bossK','reroll','up','ids','tokens','revived','reg','pick','dry','pc','pcSz','lv','cons','wpn','bonusTix','tf','soul'];
+const RG_SNAP=['floor','seed','gold','nq','arts','sel','pas','boons','gg','sim','fin','rooms','cur','cleared','kills','bossK','reroll','up','ids','tokens','revived','reg','pick','dry','pc','pcSz','lv','cons','wpn','bonusTix','tf','soul','brkCap'];
 function rgSnap(W){const R=W.run;if(!R||!R.rogue||W.over||W.locked)return null;const o={sv:1};for(const k of RG_SNAP)o[k]=R[k];o.party=R.ids.map(id=>{const M=W.own[id];return{id,lv:M.lv,hp:Math.round(M.hp),dead:!!M.dead,qi:Math.round(M.qi||0)}});o.act=W.act;o.time=W.stats.time;return JSON.parse(JSON.stringify(o))}
 function rgResume(W,S){if(W.run||!S||S.sv!==1||!Array.isArray(S.rooms)||!S.rooms[S.cur]||!Array.isArray(S.party)||!S.party.length)return false;
   if(!S.ids.every(id=>W.own[id]&&rgPlayable(id))||![].concat(S.arts,S.pas,S.gg,[S.sim,S.fin,S.wpn].filter(Boolean)).every(rgItem))return false;
@@ -560,6 +560,7 @@ function rgEnd(W,win){const R=W.run;if(!R||!R.rogue)return null;const G=W.rgm,o=
   o.hidden=R.floor>RG_FLOORS;o.tru=!!(win&&R.tf);o.tokens=R.tokens;o.pc=!!R.pc;let tix=Math.floor(R.cleared/3);for(let i=0;i<R.bossK;i++)tix+=RG_BOSS_TIX[i]||8;if(win)tix+=RG_WIN_TIX;o.lv=R.lv||0;o.cons=(R.cons||[]).slice();tix=Math.round(tix*(1+RG_LV_TIX*o.lv+RG_CON_TIX*o.cons.length))+(R.bonusTix||0);if(win&&o.lv>=(G.heat||0)&&(G.heat||0)<RG_LV_MAX){G.heat=(G.heat||0)+1;o.heatUp=G.heat}
   const mark=(k,s)=>{if(!G.first[k]){G.first[k]=1;tix+=RG_FIRST_TIX;o.first.push(s)}};for(let f=2;f<=RG_FLOORS;f++)if(R.floor>=f)mark('f'+f,'처음으로 '+f+'층에 닿았다');if(win)mark('win','처음으로 끝까지 깼다');if(win&&o.hidden){mark('hid','처음으로 숨은 층을 깼다');G.hid=(G.hid||0)+1}if(o.tru){mark('tru','처음으로 진엔딩을 봤다');G.tru=(G.tru||0)+1;tix+=RG_TRUE_TIX;G.pick=(G.pick||0)+1;o.pickGot=1}
   o.tix=tix;o.ins=Math.floor(R.kills/4)+R.cleared*2+R.bossK*10;
+  {const ob=(R.own0[o.id]||{}).brk||0;if(R.brkCap!=null&&R.brkCap<ob){o.brkCap=R.brkCap;o.brkOwn=ob;if(win){G.lowWin=G.lowWin||{};const was=G.lowWin[o.id];if(was==null||R.brkCap<was){G.lowWin[o.id]=R.brkCap;o.lowNew=1}}}}   // 돌파를 낮춰 깬 기록(사람별 가장 낮은 단계)
   W.own=R.own0;W.team=R.team0;W.run=null;W.party=W.team.map(id=>W.own[id]).filter(Boolean);if(!W.party.length){W.team=Object.keys(W.own).slice(0,1);W.party=W.team.map(id=>W.own[id])}W.act=0;for(const id in W.own){W.own[id].dead=false}
   W.over=false;W.hap=0;W.revive=1;applyBonds(W);healAll(W);
   W.tix+=o.tix;G.ins+=o.ins;G.runs++;if(win)G.wins++;G.best=Math.max(G.best,o.floor+(win?1:0));if(o.pc){G.pcRuns=(G.pcRuns||0)+1;if(win)G.pcWins=(G.pcWins||0)+1;G.pcBest=Math.max(G.pcBest||0,o.floor+(win?1:0))}W.rgLast=o;if(W.own[o.id]){W.team=[o.id];W.party=[W.own[o.id]];applyBonds(W);healAll(W)}enterMap(W,rgTown(G.runs));W.ev=W.ev.filter(e=>e.k!=='map');W.ev.push({k:'rgEnd'});W.ev.push({k:'save'});return o}
