@@ -15,6 +15,7 @@ if 'rogue' in sys.argv and os.path.exists(D+'illust/awake/meta.json'):
   ILMA=json.load(open(D+'illust/awake/meta.json'))
   for f in sorted(glob.glob(D+'illust/awake/*.webp')):IMG['ila_'+os.path.basename(f)[:-5]]='data:image/webp;base64,'+base64.b64encode(open(f,'rb').read()).decode()
   for f in sorted(glob.glob(D+'illust/shot/*.webp')):IMG['shot_'+os.path.basename(f)[:-5]]='data:image/webp;base64,'+base64.b64encode(open(f,'rb').read()).decode()   # 12/16 평타 그림(NovelAI)
+  for f in sorted(glob.glob(D+'illust/art/*.webp')):IMG['art_'+os.path.basename(f)[:-5]]='data:image/webp;base64,'+base64.b64encode(open(f,'rb').read()).decode()   # 12/16 무공 그림(남은 NovelAI 후보를 속성 색으로)
   for f in sorted(glob.glob(D+'illust/ult/*.webp')):IMG['ult_'+os.path.basename(f)[:-5]]='data:image/webp;base64,'+base64.b64encode(open(f,'rb').read()).decode()   # 12/16 궁극기 이펙트 그림(NovelAI, 검은 바탕 → 빛으로 겹친다)
 import sys
 RG='rogue' in sys.argv   # python3 build.py rogue → rogue.html (로그라이크 시험판). 인자가 없으면 기존 게임 field.html

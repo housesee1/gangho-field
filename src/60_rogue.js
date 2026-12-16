@@ -94,6 +94,11 @@ const RG_PAS={
   bulsa:{n:'불사심법',tier:3,tags:['기공'],d:'한 판에 한 번, 쓰러질 공격을 버티고 체력 40%로 일어난다',m:{revive:1}},
   cheonroe:{n:'천뢰',tier:3,tags:['뇌','음공'],d:'기절한 적에게 +50% · 궁극기 피해 +25%',m:{vsStun:.5,ultB:.25}},
   geumjeon:{n:'금전표',tier:3,tags:['암기'],d:'가진 은자 100마다 피해 +10%(최대 +30%)',m:{goldDmg:.1}},
+  noegyeol:{n:'뇌격결',tier:1,open:1,tags:['뇌'],d:'기절한 적에게 피해 +15%',m:{vsStun:.15}},
+  noeun:{n:'뇌운심법',tier:2,open:1,tags:['뇌','기공'],d:'최대 내공 +20 · 주운 무공 피해 +15%',m:{nq:20,artB:.15}},
+  geumgang:{n:'금강장력',tier:2,open:1,tags:['장'],d:'주운 무공 범위 +15% · 받는 피해 -5%',m:{artR:.15,dr:.05}},
+  chilsal:{n:'칠살표결',tier:2,open:1,tags:['암기','독'],d:'무공 내공 소모 -15% · 중독된 적에게 피해 +15%',m:{costK:.85,vsPsn:.15}},
+  manmu:{n:'만무귀종',tier:3,open:1,tags:[],d:'모든 무공의 공명이 한 단계 더 오른다',m:{resN:1}},
   darin:{n:'무공 달인',tier:3,tags:[],d:'주운 무공 피해 +40% · 내공 소모 -20%',m:{artB:.4,costK:.8}}};
 /* ── 12/9 사용자: "인물별 전용 비급 · 무기 줍기 · 우두머리를 잡으면 열리는 무공 · 제약 켜기도 생각해서 추가" + 난이도 단계·저주몹 ── */
 /* 무기: 한 자루만 든다(R.wpn). 보물 방·연무장·우두머리에서 잘 나온다. 처음부터 다 열려 있다 */
@@ -493,7 +498,17 @@ function rgStats(M){const R=M.rg,c=M.c,m=R.mod||{},k=1+.08*(M.lv-1),S=RG_STAR[c.
   const B=M.bk;B.qi=(B.qi||0)+(m.qi||0)+(M.awk?RG_AWK.qi:0);B.cd=(B.cd||1)*(m.cdK||1);B.ls=(B.ls||0)+(m.ls||0);rgOwnApply(M)}
 function rgMember(W,id,lv){const R=W.run,own=R.own0[id],M=mkMember(id,{lv:lv||1,brk:own?own.brk:0});M.rg=R;M.fm=(W.rgm&&W.rgm.fm||{})[id]||null;calcStats(M);M.hp=M.max;return M}
 function rgTeam(W){const R=W.run;W.team=R.ids.slice();W.party=R.ids.map(id=>W.own[id]);applyBonds(W);if(W.act>=W.party.length||W.party[W.act].dead)W.act=Math.max(0,W.party.findIndex(m=>!m.dead));W.ev.push({k:'team'})}
-const rgCost=(W,A)=>Math.max(1,Math.round(A.cost*(W.run.mod.costK||1)*(A.el===W.party[W.act].c.elem?.7:1)));
+/* 12/16 공명(사용자: "이펙트 바꾸고 패시브 비급에서 무공을 강화하는 효과를 추가하자"): 들고 있는 비급 중 무공과 갈래(태그)가 같은 것 하나마다
+   무공 피해 +20% · 범위 +10% · 내공 소모 -10%(셋까지). 셋이면 극성 — 탄 한 갈래 더 · 고리 한 번 더 · 빛줄기 두 줄 */
+const RG_RES={dm:.2,rng:.1,cost:.1,max:5,geuk:3};
+function rgResN(R,A){if(!R||!A||!A.tags)return 0;let n=0;for(const id of R.pas||[]){const P=RG_PAS[id];if(P&&P.tags&&P.tags.some(t=>A.tags.includes(t)))n++}return Math.min(RG_RES.max,n+((R.mod&&R.mod.resN)||0))}
+function rgResS(S,n,R){const K=1+RG_RES.rng*n+((R&&R.mod&&R.mod.artR)||0),G=n>=RG_RES.geuk,tl=[];
+  for(const e of S.tl){const o=Object.assign({},e[2]);for(const k of ['r','len','rng','w','clear'])if(typeof o[k]==='number')o[k]=+(o[k]*K).toFixed(1);
+    if(G&&e[1]==='shots'&&typeof o.n==='number')o.n=o.n+Math.max(1,Math.round(o.n*.34));tl.push([e[0],e[1],o]);
+    if(G&&e[1]==='ring'&&!o.cut)tl.push([e[0]+.22,'ring',Object.assign({},o,{mul:o.mul*.6,r:o.r*1.15})]);
+    if(G&&e[1]==='beam')tl.push([e[0]+.04,'beam',Object.assign({},o,{mul:o.mul*.5,ang:(o.ang||0)+.14})])}
+  return Object.assign({},S,{tl,geuk:G})}
+const rgCost=(W,A)=>Math.max(1,Math.round(A.cost*(W.run.mod.costK||1)*(A.el===W.party[W.act].c.elem?.7:1)*(1-RG_RES.cost*Math.min(3,rgResN(W.run,A)))));
 
 /* ── 마을(12/8 사용자: "시작을 마을에서 시작해서 거기서 던전 들어가는 식으로") : 걸어 다니는 작은 마을. 객잔(인물·초빙)·수련장(단련)·서고(도감)·던전 문 ── */
 function rgTown(seed){seed=seed|0;const S=15,H=20,m=mkMap('rgtown','객잔 마을',S,H,'.');m.edge=6;m.reg='shaanxi';m.town=1;
@@ -623,7 +638,7 @@ function rgUse(W){const s=rgSpot(W);if(!s)return null;const R=W.run,rm=R.rooms[R
 
 /* ── 싸움 중 갈고리 ── */
 function rgCast(W){const R=W.run,M=W.party[W.act],id=R.arts[R.sel],p=W.pl;if(!id)return false;const A=RG_ART[id],c=rgCost(W,A);
-  if(R.nq<c){if(R.mod.hpCast&&M.hp>M.max*.15){const need=c-R.nq;R.nq=0;M.hp=Math.max(1,M.hp-Math.round(M.max*.004*need))}else{W.ev.push({k:'text',x:p.x,y:p.y-30,s:'내공이 모자라다',c:'#aab4c8',small:1});return false}}else R.nq-=c;runSkill(W,M,A.S,'art');if(R.mod.setGg)R.artN=R.mod.setGg;W.ev.push({k:'text',x:p.x,y:p.y-34,s:A.n,c:'#ffe08a'});rgSecretTry(W);return true}
+  if(R.nq<c){if(R.mod.hpCast&&M.hp>M.max*.15){const need=c-R.nq;R.nq=0;M.hp=Math.max(1,M.hp-Math.round(M.max*.004*need))}else{W.ev.push({k:'text',x:p.x,y:p.y-30,s:'내공이 모자라다',c:'#aab4c8',small:1});return false}}else R.nq-=c;const rn=rgResN(R,A),S2=rgResS(A.S,rn,R);R.artRes=rn;runSkill(W,M,S2,'art');W.ev.push({k:'sgx',t2:'artc',id,tl:S2.tl,geuk:S2.geuk?1:0,T:(S2.dur||.5)+.8});if(R.mod.setGg)R.artN=R.mod.setGg;W.ev.push({k:'text',x:p.x,y:p.y-34,s:A.n,c:'#ffe08a'});rgSecretTry(W);return true}
 /* 필살기는 궁극기와 합쳤다(12/8 저녁 사용자: "필살이랑 궁극기랑 같은 거 아닌가" → "합치는 거 맘에 드는데"): 단추도 살기도 없다. 궁극기를 쓰면 그 동작이 끝나자마자 지닌 필살기가 이어서 나간다 */
 const rgFinCost=(W,F)=>Math.max(1,Math.round((F.tier>=3?45:35)*(W.run.mod.costK||1)));   // 제한(사용자: "합치는 것도 제한이 있어야") — 필살기는 내공을 쓴다. 모자라면 궁극기만 나간다
 function rgFinCast(W){const R=W.run,M=W.party[W.act],p=W.pl;if(!R.fin)return false;const F=RG_FIN[R.fin],c=rgFinCost(W,F);if(R.nq<c){W.ev.push({k:'text',x:p.x,y:p.y-30,s:'내공이 모자라 필살기가 이어지지 않았다',c:'#aab4c8',small:1});return false}R.nq-=c;runSkill(W,M,F.S,'art');W.ev.push({k:'text',x:p.x,y:p.y-44,s:'필살 · '+F.n,c:'#ff9ad0',big:1});W.ev.push({k:'shake',v:6});W.slow=.35;rgSecretTry(W);return true}
@@ -742,7 +757,7 @@ function rgDodge(W,g,x0,y0){const R=W.run,p=W.pl,M=W.party[W.act],mi=W.act,e={mi
   else if(g==='g_eopung'){M.bHaste=Math.max(M.bHasteT>0?M.bHaste:0,.3);M.bHasteT=Math.max(M.bHasteT,2)}
   else if(g==='g_noegwang'){W.later.push({t:.22,f:()=>{W.ev.push({k:'line',x:x0,y:y0-5,x2:p.x,y2:p.y-5,c:'#ffe45a',w:6});segHit(W,M,x0,y0-5,p.x,p.y-5,20,1.5,Object.assign({stun:.5},e),'art')}})}}
 function rgMul(W,M,f,o,src){const R=M.rg,m=R.mod,p=W.pl;let k=1;
-  if(src==='art')k*=1+(m.artB||0);if(m.lowHp)k*=1+m.lowHp*(1-M.hp/M.max);if(m.fullHp&&M.hp>=M.max*.9)k*=1+m.fullHp;if(m.boss&&f.e.boss)k*=1+m.boss;
+  if(src==='art')k*=(1+(m.artB||0))*(1+RG_RES.dm*(R.artRes||0));if(m.lowHp)k*=1+m.lowHp*(1-M.hp/M.max);if(m.fullHp&&M.hp>=M.max*.9)k*=1+m.fullHp;if(m.boss&&f.e.boss)k*=1+m.boss;
   const ps=f.psnT>0,bl=f.bldT>0;if(m.vsPsn&&ps)k*=1+m.vsPsn;if(m.vsBleed&&bl)k*=1+m.vsBleed;if(m.vsBoth&&ps&&bl)k*=1+m.vsBoth;if(m.vsCold&&(f.slowT>0||f.frzT>0))k*=1+m.vsCold;if(m.vsStun&&f.stunT>0)k*=1+m.vsStun;
   if(m.afterDodge&&R.dgT>0)k*=1+m.afterDodge;if(m.first&&!f.touched)k*=1+m.first;if(m.goldDmg)k*=1+Math.min(.3,m.goldDmg*Math.floor(R.gold/100));if(m.shieldDmg&&p.shield>0)k*=1+m.shieldDmg;if(m.setCp&&R.jsT>W.t)k*=1+m.setCp;if(src==='atk'&&p.dbl)k*=2;return k}
 function rgHit(W,M,f,o,src,dmg,crit){if(o.echo||o.rg)return;rgFg(M.rg,src==='atk'?1.2:.8);const R=M.rg,m=R.mod,mi=o.mi==null?W.act:o.mi,e={mi,src:'art',echo:1,rg:1};

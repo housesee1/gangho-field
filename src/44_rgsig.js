@@ -13,7 +13,26 @@ function sgEv(W,e){if(typeof hdOn!=='function'||!hdOn(W))return;
     SG.push({k:'sig',id:M.id,x:p.x,y:p.y-6,ax,ay,a:Math.atan2(ay,ax),t:0,T:SIG[M.id].T||.8,c:M.c.c,sd:Math.random()*99});
     e.id='_sig';   // 옛 기술 그림(SKFX)은 빼고 새 문양으로 바꾼다 — 옛 그림이 "허접하다"는 말의 원인(네모 주먹, 하얗게 뭉개지는 고리)
     W.stop=Math.max(W.stop||0,.07);shake=Math.max(shake,5);zoomP=Math.max(zoomP,1.1);HS.push({k:'flash',c:M.c.c,a:.22,t:0,T:.18});return}
+  if(e.k==='sgx'&&e.t2==='artc'){artSched(W,e);return}
   if(e.k==='sgx')SG.push(Object.assign({t:0,T:e.T||.3,sd:Math.random()*99},e))}
+/* ⑥ 무공 그림 (12/16): 쓰고 남은 NovelAI 후보를 속성 색으로 물들인 27장(illust/art). 모양: ring 바닥에 눕혀 퍼진다 · cut 빠르게 돈다 · stand 서서 번쩍(번개·연꽃·별) · beam 빛줄기로 늘인다 · spin/aim 탄
+   극성(공명 셋)이면 금빛 테두리. 옛 고리·빛줄기 그림은 그대로 밑에 깔린다 */
+const ARTM={bungsan:['ring',0.0],hanbing:['ring',0.0],noejeong:['ring',0.0],pacheon:['ring',0.0],sajahu:['ring',0.0],cheoneum:['ring',0.0],jincheon:['ring',0.0],myeoljeol:['ring',0.0],hosin:['ring',0.0],unki:['ring',0.0],pokgi:['ring',0.0],ihyeong:['stand',0.0],manhwa:['cut',0.0],janyeong:['cut',0.0],ilseom:['beam',0.0],cheonoe:['beam',0.0],nokrim:['beam',0.0],sinbyeong:['beam',0.0],jilpung:['beam',0.0],geomgi:['spin',0.0],yuseong:['spin',0.0],tangeum:['aim',-3.14],bido:['aim',2.19],dokchim:['aim',2.24],hyeolpyo:['aim',-2.74],pokwu:['aim',2.19],hoeseon:['spin',0]};let ARTLAST=null;
+function artSched(W,e){const m=ARTM[e.id];ARTLAST={id:e.id,geuk:e.geuk,at:performance.now()};if(!m||!IM['art_'+e.id])return;let cut=0;
+  for(const q of e.tl){const pr=q[1],o=q[2]||{};
+    if((m[0]==='ring'||m[0]==='cut'||m[0]==='stand')&&(pr==='ring'||pr==='shield'||pr==='heal'||pr==='buff')){if(o.cut){if(cut++)continue}
+      SG.push({k:'sgx',t2:'art',id:e.id,mode:m[0],r:o.r||46,d:q[0],t:0,T:q[0]+(m[0]==='cut'?.75:m[0]==='stand'?.55:.5),geuk:e.geuk,sd:Math.random()*99})}
+    else if(m[0]==='beam'&&(pr==='beam'||pr==='dashHit'))SG.push({k:'sgx',t2:'art',id:e.id,mode:'beam',len:o.len||0,w:o.w||14,ang:o.ang||0,dash:pr==='dashHit',d:q[0],t:0,T:q[0]+.38,geuk:e.geuk,sd:Math.random()*99})
+    else if(m[0]==='beam'&&pr==='dash')ARTLAST.x0=W.pl.x,ARTLAST.y0=W.pl.y}}
+function artFx(W,f){if(f.t<f.d)return;const im=IM['art_'+f.id];if(!im)return;const p=W.pl;if(!f.on){f.on=1;f.x=p.x;f.y=p.y;f.a=Math.atan2(p.fy||0,(p.fx||p.fy)?p.fx:1)+(f.ang||0);if(f.dash&&ARTLAST&&ARTLAST.x0!=null){f.x0=ARTLAST.x0;f.y0=ARTLAST.y0}}
+  const u=Math.min(1,(f.t-f.d)/(f.T-f.d)),eo=1-Math.pow(1-Math.min(1,u/.35),3),fade=Math.pow(1-u,1.2),gk=f.geuk;
+  const put=(x,y,w,h,rot,al,sy)=>{hx.save();hx.translate(x,y);if(sy)hx.scale(1,sy);hx.rotate(rot);if(gk){sgA(al*.35);hx.drawImage(goldOf(im,'art_'+f.id),-w*.6,-h*.6,w*1.2,h*1.2)}sgA(al);hx.drawImage(im,-w/2,-h/2,w,h);hx.restore();hx.globalAlpha=1};
+  if(f.mode==='ring'||f.mode==='cut'){const D=Math.min(260,f.r*2.1)*(.45+.55*eo),asp=im.width/im.height,w=asp>=1?D:D*asp,h=asp>=1?D/asp:D;put(f.x,f.y-4,w,h,f.mode==='cut'?u*7:u*.7,fade*.95,f.mode==='cut'?.85:.75)}
+  else if(f.mode==='stand'){const H=Math.max(90,f.r*2.4)*(.8+.2*eo),w=H*im.width/im.height;put(f.x,f.y+6-H/2,w,H,0,fade*(.75+.25*Math.random()))}
+  else{let x0=f.x,y0=f.y-5,x1,y1;if(f.dash&&f.x0!=null){x0=f.x0;y0=f.y0-5;x1=p.x;y1=p.y-5}else{x1=x0+Math.cos(f.a)*f.len;y1=y0+Math.sin(f.a)*f.len}
+    const L=Math.hypot(x1-x0,y1-y0)*Math.min(1,u/.12),a=Math.atan2(y1-y0,x1-x0),th=Math.max(14,f.w*2.4);put(x0+Math.cos(a)*L/2,y0+Math.sin(a)*L/2,L*1.08,th,a,fade)}}
+function artShot(s,al){const id=s.aimg,im=IM['art_'+id],m=ARTM[id];if(!im||!m)return false;const lt=(s.T-s.life)||0,L=(s.r||6)*4.2,w=L,h=L*im.height/im.width;
+  hx.save();hx.translate(s.x,s.y);hx.rotate(m[0]==='spin'?lt*13:s.a-m[1]);if(s.ageuk){sgA(al*.3);hx.drawImage(goldOf(im,'art_'+id),-w*.58,-h*.58,w*1.16,h*1.16)}sgA(al);hx.drawImage(im,-w/2,-h/2,w,h);hx.restore();hx.globalAlpha=1;return true}
 {const t0=takeEvents;takeEvents=function(W){let ult=0;for(const e of W.ev){if(e.k==='sgx'||e.k==='skfx')sgEv(W,e);if(e.k==='ultfx')ult=1}const r=t0(W);if(ult)ultImg(W);return r}}
 
 /* ④ 궁극기 그림 (12/16): NovelAI로 뽑은 검은 바탕 이펙트 그림(illust/ult, 사용자가 고른 15장)을 빛으로 겹친다.
@@ -137,7 +156,8 @@ const sgImg=id=>typeof IM!=='undefined'&&IM['shot_'+id];
 /* 각성(12/16): 사용자 "금빛으로 섞으면 안 어색하려나?" → 색은 그대로, 그림 모양을 금빛으로 칠한 사본을 뒤에 조금 크게 덧댄다(테두리처럼) */
 const GOLD={};let SGAWK=false;
 function goldOf(im,key){if(GOLD[key])return GOLD[key];const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#ffc83a';g.fillRect(0,0,c.width,c.height);return GOLD[key]=c}
-function sgSkip(s){return !!(SGS[s.fx]||(s.img&&SH[s.img]&&sgImg(s.img)))}
+function sgSkip(s){if(s.src==='art'&&!s.aimg&&ARTLAST&&performance.now()-ARTLAST.at<1500&&ARTM[ARTLAST.id]&&(ARTM[ARTLAST.id][0]==='spin'||ARTM[ARTLAST.id][0]==='aim')){s.aimg=ARTLAST.id;s.ageuk=ARTLAST.geuk}
+  return !!(SGS[s.fx]||(s.img&&SH[s.img]&&sgImg(s.img))||(s.aimg&&IM['art_'+s.aimg]))}
 function sgShotImg(s,al){const im=sgImg(s.img),S=SH[s.img],lt=(s.T-s.life)||0,r=(s.r||5),L=r*S.z,w=im.width>=im.height?L:L*im.width/im.height,h=im.width>=im.height?L*im.height/im.width:L;
   let rot=0;if(S.k==='spin')rot=lt*S.v;else if(S.k==='aim')rot=s.a-S.a0;else rot=Math.sin(lt*6)*.15;
   hx.save();hx.translate(s.x,s.y);hx.rotate(rot);if(s.awk){sgA(al*.28);const gd=goldOf(im,'shot_'+s.img);hx.drawImage(gd,-w*.58,-h*.58,w*1.16,h*1.16)}sgA(al);hx.drawImage(im,-w/2,-h/2,w,h);hx.restore();hx.globalAlpha=1;
@@ -145,8 +165,8 @@ function sgShotImg(s,al){const im=sgImg(s.img),S=SH[s.img],lt=(s.T-s.life)||0,r=
 function sgImgAt(id,x,y,w,h,rot,al,sy){const im=sgImg(id);if(!im)return false;hx.save();hx.translate(x,y);if(sy)hx.scale(1,sy);hx.rotate(rot||0);if(SGAWK){sgA(al*.28);hx.drawImage(goldOf(im,'shot_'+id),-w*.58,-h*.58,w*1.16,h*1.16)}sgA(al);hx.drawImage(im,-w/2,-h/2,w,h);hx.restore();hx.globalAlpha=1;return true}
 function sgDraw(W,dt){hx.save();hx.setTransform(HK,0,0,HK,-HOX*HK,-HOY*HK);hx.globalCompositeOperation='lighter';SGAWK=!!(W.party[W.act]&&W.party[W.act].awk);
   if(ultShow&&ultShow.img&&W.freeze<=0){try{ultDraw(W,ultShow)}catch(er){window.__sgErr=String(er)}}
-  if(!W.over)for(const s of W.shots){if(s.side==='e'||!sgSkip(s))continue;const al=.4+Math.max(0,s.life/s.T)*.6;if(s.img&&SH[s.img]&&sgImg(s.img))sgShotImg(s,al);else{const M=W.party[s.mi]||W.party[W.act];sgShot(s,al,M&&M.c.c)}}
+  if(!W.over)for(const s of W.shots){if(s.side==='e'||!sgSkip(s))continue;const al=.4+Math.max(0,s.life/s.T)*.6;if(s.aimg&&artShot(s,al)){}else if(s.img&&SH[s.img]&&sgImg(s.img))sgShotImg(s,al);else{const M=W.party[s.mi]||W.party[W.act];sgShot(s,al,M&&M.c.c)}}
   if(!W.over&&sgImg('tang5'))for(const z of W.zones){if(!z.fxo)continue;const M=W.party[z.mi];if(!M||M.id!=='tang5')continue;const q=z.t/z.T,a=Math.min(1,z.t/.25)*(1-Math.max(0,(q-.7)/.3));sgImgAt('tang5',z.x,z.y-z.r*.35,z.r*2.6,z.r*2.6,0,a*.75)}   // 당화린 독 안개 웅덩이
-  for(const f of SG){f.t+=dt;const q=Math.min(1,f.t/f.T),e=1-(1-q)*(1-q);try{if(f.k==='sig')SIG[f.id].d(f,q,e);else sgFx(W,f,q,e)}catch(er){window.__sgErr=String(er)}}
+  for(const f of SG){f.t+=dt;const q=Math.min(1,f.t/f.T),e=1-(1-q)*(1-q);try{if(f.k==='sig')SIG[f.id].d(f,q,e);else if(f.t2==='art')artFx(W,f);else sgFx(W,f,q,e)}catch(er){window.__sgErr=String(er)}}
   SG=SG.filter(f=>f.t<f.T);if(SG.length>60)SG=SG.slice(-60);hx.restore();hx.globalAlpha=1;hx.globalCompositeOperation='source-over'}
 {const d1=drawWorld;drawWorld=function(W,dt){d1(W,dt);if(typeof hdOn==='function'&&hdOn(W)&&hx)sgDraw(W,dt||0)}}
