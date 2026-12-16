@@ -112,6 +112,22 @@ const RG_PAS={
 /* ── 12/9 사용자: "인물별 전용 비급 · 무기 줍기 · 우두머리를 잡으면 열리는 무공 · 제약 켜기도 생각해서 추가" + 난이도 단계·저주몹 ── */
 /* 무기: 한 자루만 든다(R.wpn). 보물 방·연무장·우두머리에서 잘 나온다. 처음부터 다 열려 있다 */
 const RG_WPN={
+  /* 12/16 전용 무기(사용자: "전용무기 해줘 일단"): 그 인물이 대표일 때만 나온다(sig). 평타 무늬를 바꾸고(fx: 갈래·크기·성질) 탄 성질(m의 t*)을 붙인다. 드물지만 나올 때 가중치 ×4 */
+  sig_maeseolhwa:{n:'매화검',tier:3,open:1,sig:'maeseolhwa',tags:['검'],d:'[매설화 전용] 매화가 넷 더 나가고, 맞은 자리에서 매화가 터진다 · 기본 공격 +25%',m:{atkB:.25,tBoom:1},fx:{n:4}},
+  sig_wicheongrang:{n:'칠성검',tier:3,open:1,sig:'wicheongrang',tags:['검'],d:'[위청랑 전용] 별빛이 하나 더 늘고 적을 꿰뚫으며 쫓는다 · 기본 공격 +25%',m:{atkB:.25,tPierce:1},fx:{n:1}},
+  sig_yusoyo:{n:'태극검',tier:3,open:1,sig:'yusoyo',tags:['검'],d:'[유소요 전용] 태극 바람이 30% 넓어지고 적을 크게 느리게 한다 · 기본 공격 +25%',m:{atkB:.25},fx:{rK:1.3,slow:.45}},
+  sig_bangsohong:{n:'금강권갑',tier:3,open:1,sig:'bangsohong',tags:['장'],d:'[방소홍 전용] 금빛 장풍이 다섯 갈래로 커진다 · 기본 공격 +25%',m:{atkB:.25,tBig:1},fx:{n:2,sp:.36}},
+  sig_jeonghye:{n:'불광염주',tier:3,open:1,sig:'jeonghye',tags:['기공'],d:'[정혜 전용] 불광이 25% 넓어지고 적을 잠깐 멈추게 하며, 치유가 1.5배 · 기본 공격 +25%',m:{atkB:.25},fx:{rK:1.25,stun:.4,healK:1.5}},
+  sig_noeso:{n:'뇌령편',tier:3,open:1,sig:'noeso',tags:['뇌'],d:'[뇌소 전용] 번개가 세 번 더 건너뛰고 더 멀리 닿는다 · 기본 공격 +25%',m:{atkB:.25},fx:{n:3,rK:1.3}},
+  sig_cheongseong5:{n:'청풍검',tier:3,open:1,sig:'cheongseong5',tags:['검'],d:'[청아 전용] 댓잎이 둘 더 늘고 더 빨리 돈다 · 기본 공격 +25%',m:{atkB:.25},fx:{n:2,wK:1.4}},
+  sig_danchaeun:{n:'일점홍검',tier:3,open:1,sig:'danchaeun',tags:['검'],d:'[단채운 전용] 빛줄기가 네 줄로, 30% 더 길게 나간다 · 기본 공격 +25%',m:{atkB:.25},fx:{n:2,lenK:1.3,sp:.18}},
+  sig_gongdong5:{n:'복마권',tier:3,open:1,sig:'gongdong5',tags:['장'],d:'[금아 전용] 주먹이 하나 더 떨어지고 충격이 30% 넓다 · 기본 공격 +25%',m:{atkB:.25},fx:{n:1,rK:1.3}},
+  sig_heukryeon:{n:'천마검',tier:3,open:1,sig:'heukryeon',tags:['검'],d:'[흑련 전용] 마기 구슬이 하나 늘고, 맞으면 셋으로 갈라진다 · 기본 공격 +25%',m:{atkB:.25,tSplit:1},fx:{n:1}},
+  sig_blood5:{n:'혈하도',tier:3,open:1,sig:'blood5',tags:['혈'],d:'[적령 전용] 핏빛 초승달이 하나 늘고 깊은 출혈을 건다 · 기본 공격 +25%',m:{atkB:.25},fx:{n:1,bleed:.6,radK:1.2}},
+  sig_jeoneunja:{n:'천금선',tier:3,open:1,sig:'jeoneunja',tags:['암기'],d:'[전은자 전용] 쇠 부채가 세 자루, 맞으면 엽전이 셋으로 흩어진다 · 기본 공격 +25%',m:{atkB:.25,tSplit:1},fx:{n:1,sp:.42}},
+  sig_ice5:{n:'빙백검',tier:3,open:1,sig:'ice5',tags:['빙'],d:'[설리 전용] 얼음 창이 둘 늘고 적을 크게 느리게 한다 · 기본 공격 +25%',m:{atkB:.25},fx:{n:2,slow:.55}},
+  sig_beggar5:{n:'녹옥장',tier:3,open:1,sig:'beggar5',tags:['장'],d:'[소소 전용] 타구봉이 하나 더 떨어지고 충격이 25% 넓다 · 기본 공격 +25%',m:{atkB:.25},fx:{n:1,rK:1.25}},
+  sig_tang5:{n:'기관독갑',tier:3,open:1,sig:'tang5',tags:['독'],d:'[당화린 전용] 독 웅덩이가 50% 넓고 독이 두 배로 세다 · 기본 공격 +25%',m:{atkB:.25},fx:{rK:1.5,psnK:2,mulK:1.5}},
   cheonggang:{n:'청강검',tier:1,open:1,tags:['검'],d:'기본 공격 +20%',m:{atkB:.2}},
   bisu:{n:'쌍비수',tier:1,open:1,tags:['암기'],d:'치명 +15%',m:{crit:.15}},
   cheolseon:{n:'철선',tier:1,open:1,tags:['장'],d:'받는 피해 -10% · 회피 재사용 -15%',m:{dr:.1,dgCd:.85}},
@@ -596,11 +612,11 @@ function rgNpcDo(W,i){const R=W.run,rm=R.rooms[R.cur],s=W.map.spots.find(q=>q.k=
 function rgLevel(W,n){for(const M of W.party){const o=M.max;M.lv=Math.min(LV_MAX,M.lv+n);calcStats(M);if(!M.dead)M.hp=Math.min(M.max,M.hp+(M.max-o))}}
 function rgGold(W,n,x,y){const R=W.run;n=Math.round(n*(1+(R.mod.gold||0))*rgConK(R,'gold'));R.gold+=n;if(x!=null)W.ev.push({k:'text',x,y:y-18,s:'+'+n+' 은자',c:'#f0d870',small:1})}
 function rgRoll(W,n,o){o=o||{};const R=W.run,rng=R.rng,f=R.floor,w=[[6,3,.4],[4,4,1.4],[2,4,3]][Math.min(2,f-1)],out=[],held=rgHeld(R);
-  const have=id=>held.includes(id)||out.includes(id),K={art:o.art==null?.2:o.art,gg:o.gg==null?.08:o.gg,sim:o.sim==null?.08:o.sim,fin:o.fin==null?.04:o.fin,wpn:o.wpn==null?.05:o.wpn},SRC={art:RG_ART,gg:RG_GG,sim:RG_SIM,fin:RG_FIN,wpn:RG_WPN,pas:RG_PAS},mine=id=>!src0(id).own,src0=id=>rgItem(id);
+  const have=id=>held.includes(id)||out.includes(id),K={art:o.art==null?.2:o.art,gg:o.gg==null?.08:o.gg,sim:o.sim==null?.08:o.sim,fin:o.fin==null?.04:o.fin,wpn:o.wpn==null?.05:o.wpn},SRC={art:RG_ART,gg:RG_GG,sim:RG_SIM,fin:RG_FIN,wpn:RG_WPN,pas:RG_PAS},mine=id=>!src0(id).own&&(!src0(id).sig||src0(id).sig===R.ids[0]),src0=id=>rgItem(id);
   for(let t=0;t<n;t++){let r=rng(),kind='pas';for(const k in K){if(out.some(id=>rgKind(id)===k)&&k!=='art')continue;r-=K[k];if(r<0){kind=k;break}}
     let src=SRC[kind],ids=Object.keys(src).filter(id=>!have(id)&&rgOpen(W,id)&&mine(id)&&!src[id].cur&&!(src[id].set&&f<2)&&src[id].tier>=(o.min||1));if(!ids.length)ids=Object.keys(src).filter(id=>!have(id)&&rgOpen(W,id)&&mine(id)&&!src[id].cur&&!(src[id].set&&f<2));
     if(!ids.length){src=RG_PAS;ids=Object.keys(src).filter(id=>!have(id)&&rgOpen(W,id)&&mine(id)&&!src[id].cur&&!(src[id].set&&f<2))}if(!ids.length)continue;
-    const wt=id=>w[src[id].tier-1]*(src[id].set&&rgSetN(R,src[id].set)>0?2:1);let sum=0;for(const id of ids)sum+=wt(id);let q=rng()*sum,pickId=ids[0];for(const id of ids){q-=wt(id);if(q<=0){pickId=id;break}}out.push(pickId)}
+    const wt=id=>w[src[id].tier-1]*(src[id].set&&rgSetN(R,src[id].set)>0?2:1)*(src[id].sig?4:1);let sum=0;for(const id of ids)sum+=wt(id);let q=rng()*sum,pickId=ids[0];for(const id of ids){q-=wt(id);if(q<=0){pickId=id;break}}out.push(pickId)}
   return out}
 function rgOffer(W,kind,o){const R=W.run,opts=rgRoll(W,Math.max(2,3+(R.up.pick||0)-(rgCon(R,'pick')?1:0)),o);if(!opts.length)return;{const pc=rgCurP(R,kind);if(pc>0&&R.rng()<pc){const c=Object.keys(RG_PAS).filter(id=>RG_PAS[id].cur&&!R.pas.includes(id));for(const id of c.slice())if(RG_PAS[id].set&&rgSetN(R,RG_PAS[id].set)>0)c.push(id);if(c.length)opts[opts.length-1]=c[Math.floor(R.rng()*c.length)]}}R.pick={kind,opts,o:o||{}};for(const id of opts)W.rgm.seen[id]=1;W.ev.push({k:'rgPick'})}
 function rgClear(W){const R=W.run,rm=R.rooms[R.cur],p=W.pl,boss=rm.type==='boss',el=rm.type==='elite';rm.clr=1;R.cleared++;W.map.waves=[];
@@ -691,7 +707,7 @@ function rgModShot(W,s){const R=W.run;if(!R||!R.mod||s.side!=='p'||s.sub)return;
 function rgShotHit(W,s,f){if(s.tBoom){W.ev.push({k:'ring',x:f.x,y:f.y-4,r:24,c:'#ff7a4a',t:.22,fill:1});W.ev.push({k:'sgx',t2:'tboom',x:f.x,y:f.y-4,T:.3});for(const g of foesIn(W,f.x,f.y,24))if(g!==f)hurtFoe(W,g,s.mul*.4,{mi:s.mi,src:s.src,echo:1})}
   if(s.tSplit&&!s.split){s.split=1;const a0=Math.atan2(s.vy,s.vx),sp=Math.max(140,Math.hypot(s.vx,s.vy));for(let i=-1;i<=1;i++){const a=a0+i*.7;W.shots.push(Object.assign({},s,{x:f.x,y:f.y-4,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,a,r:Math.max(3,s.r*.6),mul:s.mul*.35,life:.38,T:.38,hit:[f],sub:1,tSplit:0,split:1,home:0,ret:0,pierce:0,dup:1}))}}}
 function rgShotTick(W,s,dt){if(!s.tTrail)return;s.trT=(s.trT||0)-dt;if(s.trT>0)return;s.trT=.12;if(W.zones.filter(z=>z.tr).length>=24)return;W.zones.push({x:s.x,y:s.y+4,r:11,T:1.6,t:0,tick:.3,mi:s.mi,o:{mul:s.mul*.12,psn:.25},col:'#8fe36a',src:s.src,tr:1})}
-function fxShot(W,M,S,x,y,ang,spd,life,mul,o){if(M.awk){life*=RG_AWK.rng;o=Object.assign({},o,{awk:1,r:+(((o&&o.r)||(S.a==='orb'?5:S.a==='blade'?8:4))*RG_AWK.shotR).toFixed(1)})}const T=life;W.shots.push(Object.assign({side:'p',x,y,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,r:S.a==='orb'?5:S.a==='blade'?8:4,life,T,mul,pierce:1,kb:3,fx:S.v||S.a,img:M.id,col:S.c,src:'sk',echo:1,nq:1,mi:W.act,hit:[],a:ang,slow:S.slow,bleed:S.bleed,psn:S.psn},o||{}));rgModShot(W,W.shots[W.shots.length-1])}
+function fxShot(W,M,S,x,y,ang,spd,life,mul,o){if(M.awk){life*=RG_AWK.rng;o=Object.assign({},o,{awk:1,r:+(((o&&o.r)||(S.a==='orb'?5:S.a==='blade'?8:4))*RG_AWK.shotR).toFixed(1)})}const T=life;W.shots.push(Object.assign({side:'p',x,y,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,r:S.a==='orb'?5:S.a==='blade'?8:4,life,T,mul,pierce:1,kb:3,fx:S.v||S.a,img:M.id,sigw:S.sigw,col:S.c,src:'sk',echo:1,nq:1,mi:W.act,hit:[],a:ang,slow:S.slow,bleed:S.bleed,psn:S.psn},o||{}));rgModShot(W,W.shots[W.shots.length-1])}
 /* ── 기본 공격이 곧 그 인물의 검기(12/9 오후, 사용자: "자동공격인 걸 기본공격으로 · 3타 효과를 넣으면") ──
    소용돌이·부채꼴·쫓는 구슬·번개·부메랑·내려찍기·사방은 자동으로 나가지 않고 기본 공격 버튼이 이것으로 바뀐다. 한 번 누르면 한 번 나가고, 세 번에 한 번은 마무리(강타·마무리 장치가 터짐).
    한 번의 피해 = 원래 3타 콤보의 평균, 박자 = 원래 콤보의 평균. 그래서 초당 피해는 비슷하다. 몸 둘레 회전·남는 자국·둥근 파동은 그대로 저절로 나간다 */
@@ -709,7 +725,11 @@ function rgTownStep(W,dt){if(!rgInTown(W))return;const M=W.party[W.act];if(M){M.
 function rgBasicH(W,M,h){if(!rgBasicOn(W,M))return h;const cb=M.c.combo,L=cb.length;let tw=0,td=0,tm=0;for(const e of cb){tw+=e.w;td+=e.d;tm+=e.mul*(e.fan?e.fan.length:1)}
   M.rbN=(M.rbN||0)+1;const fin=M.rbN%3===0;return Object.assign({},cb[L-1],{w:tw/L,d:td/L,fin:fin?1:0,rb:1,mul:tm/L*(fin?1.4:.8),fan:null,heavy:fin?cb[L-1].heavy:0})}
 /* 각성한 인물의 평타 무늬: 범위 값(r·len·rad)을 키운 사본 */
-const RG_FXA={};function rgFxOf(M){const S=RG_FX[M.id];if(!S||!M.awk)return S;if(!RG_FXA[M.id]){const q=Object.assign({},S);for(const k of ['r','len','rad'])if(typeof q[k]==='number')q[k]=+(q[k]*RG_AWK.rng).toFixed(1);RG_FXA[M.id]=q}return RG_FXA[M.id]}
+const RG_FXA={};function rgFxOf(M){const S=RG_FX[M.id];if(!S)return S;const R=M.rg||(typeof W!=='undefined'&&W&&W.run),wp=R&&R.wpn&&RG_WPN[R.wpn],sg=wp&&wp.sig===M.id?wp:null;if(!M.awk&&!sg)return S;
+  const key=M.id+(M.awk?'|a':'')+(sg?'|s':'');if(!RG_FXA[key]){const q=Object.assign({},S);if(M.awk)for(const k of ['r','len','rad'])if(typeof q[k]==='number')q[k]=+(q[k]*RG_AWK.rng).toFixed(1);
+    if(sg){const f=sg.fx||{};if(f.n&&typeof q.n==='number')q.n+=f.n;if(f.rK&&q.r)q.r=+(q.r*f.rK).toFixed(1);if(f.lenK&&q.len)q.len=+(q.len*f.lenK).toFixed(1);if(f.radK&&q.rad)q.rad=+(q.rad*f.radK).toFixed(1);if(f.wK&&q.w)q.w*=f.wK;if(f.sp)q.sp=f.sp;
+      if(f.slow)q.slow=Math.max(q.slow||0,f.slow);if(f.stun)q.stun=Math.max(q.stun||0,f.stun);if(f.bleed)q.bleed=Math.max(q.bleed||0,f.bleed);if(f.healK&&q.heal)q.heal*=f.healK;if(f.psnK&&q.psn)q.psn*=f.psnK;if(f.mulK)q.mul*=f.mulK;q.sigw=1}
+    RG_FXA[key]=q}return RG_FXA[key]}   // 각성 사본 + 전용 무기(12/16)
 function rgBasicFire(W,M,h,A){const S=rgFxOf(M),p=W.pl,mi=W.act,brk=clamp(M.brk||0,0,5),ex0=(brk>=2?1:0)+(brk>=4?1:0),ex=ex0+(M.awk?RG_AWK.n:0),cnt=q=>S.n+(S.t==='spiral'?q*4:S.t==='fan'&&S.n<3?0:q),n=cnt(ex)+(M.awk&&S.t==='fan'&&S.n<3?RG_AWK.n:0),nd=cnt(ex0),fin=h.fin?1:0,tot=h.mul*(RG_BTI[M.id]||1),   // nd: 각성으로 늘어난 갈래는 덤이다(한 발의 피해를 나누는 수에 넣지 않는다 — 한 적만 칠 때 손해가 되지 않게)
   
   so=i=>({src:'atk',echo:i?1:0,nq:i?1:0,fin:i?0:fin,heavy:!i&&fin?h.heavy:0,prc:h.prc,kb:fin&&!i?8:3}),live=W.foes.filter(f=>!f.dead&&f.st!=='spawn');

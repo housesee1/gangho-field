@@ -155,16 +155,17 @@ const SH={maeseolhwa:{k:'aim',a0:2.36,z:4.2},wicheongrang:{k:'still',z:6.4},bang
   cheongseong5:{k:'aim',a0:-1.5708,z:4},ice5:{k:'aim',a0:-1.03,z:4.4},danchaeun:{k:'aim',a0:0,z:9.5}};
 const sgImg=id=>typeof IM!=='undefined'&&IM['shot_'+id];
 /* 각성(12/16): 사용자 "금빛으로 섞으면 안 어색하려나?" → 색은 그대로, 그림 모양을 금빛으로 칠한 사본을 뒤에 조금 크게 덧댄다(테두리처럼) */
-const GOLD={};let SGAWK=false;
+const GOLD={};let SGAWK=false,W0=null;
+function tintOf(im,key,col){const k=key+col;if(GOLD[k])return GOLD[k];const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,c.width,c.height);return GOLD[k]=c}   // 전용 무기: 인물 색 테두리
 function goldOf(im,key){if(GOLD[key])return GOLD[key];const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#ffc83a';g.fillRect(0,0,c.width,c.height);return GOLD[key]=c}
 function sgSkip(s){if(s.src==='art'&&!s.aimg&&ARTLAST&&performance.now()-ARTLAST.at<1500&&ARTM[ARTLAST.id]&&(ARTM[ARTLAST.id][0]==='spin'||ARTM[ARTLAST.id][0]==='aim')){s.aimg=ARTLAST.id;s.ageuk=ARTLAST.geuk}
   return !!(SGS[s.fx]||(s.img&&SH[s.img]&&sgImg(s.img))||(s.aimg&&IM['art_'+s.aimg]))}
 function sgShotImg(s,al){const im=sgImg(s.img),S=SH[s.img],lt=(s.T-s.life)||0,r=(s.r||5),L=r*S.z,w=im.width>=im.height?L:L*im.width/im.height,h=im.width>=im.height?L*im.height/im.width:L;
   let rot=0;if(S.k==='spin')rot=lt*S.v;else if(S.k==='aim')rot=s.a-S.a0;else rot=Math.sin(lt*6)*.15;
-  hx.save();hx.translate(s.x,s.y);hx.rotate(rot);if(s.awk){sgA(al*.28);const gd=goldOf(im,'shot_'+s.img);hx.drawImage(gd,-w*.58,-h*.58,w*1.16,h*1.16)}sgA(al);hx.drawImage(im,-w/2,-h/2,w,h);hx.restore();hx.globalAlpha=1;
+  hx.save();hx.translate(s.x,s.y);hx.rotate(rot);if(s.sigw){const M2=W0&&W0.party[s.mi];if(M2){sgA(al*.4);hx.drawImage(tintOf(im,'shot_'+s.img,M2.c.c),-w*.62,-h*.62,w*1.24,h*1.24)}}if(s.awk){sgA(al*.28);const gd=goldOf(im,'shot_'+s.img);hx.drawImage(gd,-w*.58,-h*.58,w*1.16,h*1.16)}sgA(al);hx.drawImage(im,-w/2,-h/2,w,h);hx.restore();hx.globalAlpha=1;
   if(s.awk&&Math.random()<.35&&HP.length<540)HP.push({k:'em',x:s.x+(Math.random()-.5)*4,y:s.y+(Math.random()-.5)*4,vx:-Math.cos(s.a)*20,vy:-Math.sin(s.a)*20,t:0,T:.35,s:1,c:'#ffe45a',g:0,d:2})}
 function sgImgAt(id,x,y,w,h,rot,al,sy){const im=sgImg(id);if(!im)return false;hx.save();hx.translate(x,y);if(sy)hx.scale(1,sy);hx.rotate(rot||0);if(SGAWK){sgA(al*.28);hx.drawImage(goldOf(im,'shot_'+id),-w*.58,-h*.58,w*1.16,h*1.16)}sgA(al);hx.drawImage(im,-w/2,-h/2,w,h);hx.restore();hx.globalAlpha=1;return true}
-function sgDraw(W,dt){hx.save();hx.setTransform(HK,0,0,HK,-HOX*HK,-HOY*HK);hx.globalCompositeOperation='lighter';SGAWK=!!(W.party[W.act]&&W.party[W.act].awk);
+function sgDraw(W,dt){hx.save();hx.setTransform(HK,0,0,HK,-HOX*HK,-HOY*HK);hx.globalCompositeOperation='lighter';SGAWK=!!(W.party[W.act]&&W.party[W.act].awk);W0=W;
   if(ultShow&&ultShow.img&&W.freeze<=0){try{ultDraw(W,ultShow)}catch(er){window.__sgErr=String(er)}}
   if(!W.over)for(const s of W.shots){if(s.side==='e'||!sgSkip(s))continue;const al=.4+Math.max(0,s.life/s.T)*.6;if(s.aimg&&artShot(s,al)){}else if(s.img&&SH[s.img]&&sgImg(s.img))sgShotImg(s,al);else{const M=W.party[s.mi]||W.party[W.act];sgShot(s,al,M&&M.c.c)}}
   if(!W.over)for(const s of W.shots){if(!s.tm||s.side!=='p')continue;const ca=Math.cos(Math.atan2(s.vy,s.vx)),sa=Math.sin(Math.atan2(s.vy,s.vx)),r=s.r||5,al=Math.max(.3,s.life/s.T);   // 탄 성질 표시: 유도 푸른 꼬리 · 관통 흰 줄 · 폭렬 붉은 테 · 발도 흰 섬광 · 흔적 초록 김
