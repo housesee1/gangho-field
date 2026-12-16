@@ -3031,12 +3031,13 @@ function drawWorld(W,dt){
     cx.textAlign='center';cx.font='16px G11';cx.lineWidth=3;cx.strokeStyle='#1a1420';const ty=y0+h+20;cx.strokeText('합격 「'+jcut.n+'」',VW/2,ty);cx.fillStyle='#ffe45a';cx.fillText('합격 「'+jcut.n+'」',VW/2,ty);
     cx.font='9px G9';cx.lineWidth=2;const s2=ids.map(id=>CHARS[id].n).join(' × '),s3=jcut.bn;cx.strokeText(s2,VW/2,ty+14);cx.fillStyle='#fff';cx.fillText(s2,VW/2,ty+14);cx.strokeText(s3,VW/2,ty+26);cx.fillStyle='#ffe9a0';cx.fillText(s3,VW/2,ty+26);cx.textAlign='left';
     if(W.freeze<=0)jcut=null}
-  if(cutin){cutin.t+=dt;const C=W.party[cutin.mi].c,q=Math.min(1,cutin.t/.18),il=IM['il_'+C.id],m=ILM[C.id],h=il?96:64,y0=Math.round(VH*(il?.24:.3));
+  if(cutin){cutin.t+=dt;const C=W.party[cutin.mi].c,q=Math.min(1,cutin.t/.18),il=IM['il_'+C.id],m=ILM[C.id],h=il?Math.round(VH*.36):64,y0=Math.round(VH*(il?.2:.3));
     cx.fillStyle='rgba(8,8,14,'+(.55*q)+')';cx.fillRect(0,0,VW,VH);cx.fillStyle=C.c;cx.fillRect(0,y0,VW,h*q);
     if(il&&m){ // 일러스트 컷인: 상반신이 왼쪽에서 미끄러져 들어오며 살짝 당겨진다 + 속도선
-      const b=m.bust,z=1.16-.16*Math.min(1,cutin.t/.75),dw=VW*.66*z,dh=dw*b[3]/b[2],dx=-VW*.5*(1-q)+VW*.02-(z-1)*20,dy=y0+(h-dh)/2;
+      const b=m.bust,z=1.16-.16*Math.min(1,cutin.t/.75),dw=Math.max(VW*.86,h*b[2]/b[3])*z,dh=dw*b[3]/b[2],dx=-VW*.5*(1-q)+VW*.02-(z-1)*20,dy=y0+(h-dh)/2;
       cx.save();cx.beginPath();cx.rect(0,y0,VW,h*q);cx.clip();cx.fillStyle='rgba(10,10,18,.35)';cx.fillRect(0,y0,VW,h);
-      for(let i=0;i<14;i++){const ly=y0+hash(i,3,9)*h,lx=((hash(i,5,9)*VW*2+cutin.t*(500+i*60))%(VW*1.6))-VW*.3;cx.fillStyle='rgba(255,255,255,'+(.12+hash(i,7,9)*.25)+')';cx.fillRect(lx,ly,30+hash(i,8,9)*60,1)}
+      {const g=cx.createLinearGradient(0,y0,VW,y0);g.addColorStop(0,rgba(C.c,.85));g.addColorStop(.6,rgba(C.c,.35));g.addColorStop(1,'rgba(10,10,18,.6)');cx.fillStyle=g;cx.fillRect(0,y0,VW,h)}
+      for(let i=0;i<26;i++){const ly=y0+hash(i,3,9)*h,lx=((hash(i,5,9)*VW*2+cutin.t*(520+i*70))%(VW*1.6))-VW*.3;cx.fillStyle=i%3?'rgba(255,255,255,'+(.14+hash(i,7,9)*.3)+')':rgba(C.c,.7);cx.fillRect(lx,ly,30+hash(i,8,9)*70,i%4?1:2)}
       cx.imageSmoothingEnabled=true;{const k=il.width/640;cx.drawImage(il,b[0]*k,b[1]*k,b[2]*k,b[3]*k,dx,dy,dw,dh)};cx.imageSmoothingEnabled=false;
       const sx=VW*(cutin.t/.5)*1.4-VW*.3;const lg=cx.createLinearGradient(sx,0,sx+40,0);lg.addColorStop(0,'rgba(255,255,255,0)');lg.addColorStop(.5,'rgba(255,255,255,.35)');lg.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=lg;cx.fillRect(sx,y0,40,h);cx.restore()}
     else{const im=IM[C.art];if(im){const fw=im.width/3,fh=im.height/4;cx.drawImage(im,fw,0,fw,fh*.62,Math.round(-70+q*82),y0+h-fh*.62*1.5,fw*1.5,fh*.62*1.5)}}
