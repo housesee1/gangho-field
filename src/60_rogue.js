@@ -621,7 +621,7 @@ function rgRoll(W,n,o){o=o||{};const R=W.run,rng=R.rng,f=R.floor,w=[[6,3,.4],[4,
 function rgOffer(W,kind,o){const R=W.run,opts=rgRoll(W,Math.max(2,3+(R.up.pick||0)-(rgCon(R,'pick')?1:0)),o);if(!opts.length)return;{const pc=rgCurP(R,kind);if(pc>0&&R.rng()<pc){const c=Object.keys(RG_PAS).filter(id=>RG_PAS[id].cur&&!R.pas.includes(id));for(const id of c.slice())if(RG_PAS[id].set&&rgSetN(R,RG_PAS[id].set)>0)c.push(id);if(c.length)opts[opts.length-1]=c[Math.floor(R.rng()*c.length)]}}R.pick={kind,opts,o:o||{}};for(const id of opts)W.rgm.seen[id]=1;W.ev.push({k:'rgPick'})}
 function rgClear(W){const R=W.run,rm=R.rooms[R.cur],p=W.pl,boss=rm.type==='boss',el=rm.type==='elite';rm.clr=1;R.cleared++;W.map.waves=[];
   if(R.mod.roomTix&&R.rng()<R.mod.roomTix){R.bonusTix=(R.bonusTix||0)+1;W.ev.push({k:'text',x:p.x,y:p.y-76,s:'초빙패 +1',c:'#ffd24a',big:1})}
-  rgLevel(W,boss?2:1);rgGold(W,(boss?40:el?25:8)+R.floor*4,p.x,p.y);R.nq=R.mod.roomFull?R.nqMax:Math.min(R.nqMax,R.nq+rgNqR(W.party[0].c)+(R.mod.roomNq||0));
+  rgLevel(W,boss?2:1);rgGold(W,boss?40+R.floor*4:el?12+R.floor*3:3+R.floor*2,p.x,p.y);R.nq=R.mod.roomFull?R.nqMax:Math.min(R.nqMax,R.nq+rgNqR(W.party[0].c)+(R.mod.roomNq||0));
   if(R.mod.roomHeal)for(const M of W.party)healM(W,M,M.max*R.mod.roomHeal,true);
   W.ev.push({k:'text',x:p.x,y:p.y-40,s:'레벨 업! Lv.'+W.party[W.act].lv,c:'#ffe45a',big:1});W.ev.push({k:'ring',x:p.x,y:p.y,r:40,c:'#ffe45a',t:.5});
   if(boss){R.bossK++;const m=W.map,o={k:'stele',x:m.cx,y:m.cy+7,hw:5,dp:5};m.objs.push(o);m.spots.push({k:'stairs',x:o.x,y:o.y,o});for(const M of W.party)if(M.dead){M.dead=false;M.hp=Math.round(M.max*.3)}if(!R.tf)rgOffer(W,'boss',{min:2,art:.3,fin:.2,wpn:.15});
@@ -640,6 +640,9 @@ function rgReroll(W){const R=W.run;if(!R.pick||R.reroll<=0)return false;R.reroll
 
 /* ── 상점 · 보물 · 쉼터 · 계단 ── */
 const RG_PRICE=[0,30,55,90];
+/* 12/16 사용자: "상점에서 네 개씩 사 버리니 너무 쉽게 강해진다 · 은자를 얻기 힘들게 하고 운 좋으면 은자 덩어리"
+   처치 은자 2+층 → 1(3층부터 2), 방 정리 8+4층 → 3+2층, 연무장 25+4층 → 12+3층. 대신 처치마다 [보통 확률, 정예 확률, 덩어리 기본, 층당] 은자 덩어리 */
+const RG_CHUNK=[.025,.15,30,10];
 function rgGoods(W){const R=W.run,a=rgRoll(W,3+(R.up.shop||0),{art:.35,gg:.1,sim:.1,fin:.06}).map(id=>({t:'item',id,price:RG_PRICE[rgItem(id).tier]+R.floor*5}));
   a.push({t:'hp',n:'금창약',d:'아군 모두 체력 40% 회복',price:20+R.floor*5});a.push({t:'nq',n:'내공 단약',d:'내공을 가득 채운다',price:15+R.floor*5});return a}
 const rgPrice=(W,g)=>Math.max(1,Math.round(g.price*(1-(W.run.mod.disc||0))*(rgKin(W.run,W.run.rooms[W.run.cur].npc)?.85:1)));   // 상점 주인과 동문이면 15% 싸다
@@ -701,7 +704,8 @@ const RG_FXK={orbit:.45,nova:.5,fan:.6,home:.6,chain:.6,boom:.6,rain:.28,trail:.
 /* 12/16 탄 성질 비급(사용자: "아이작처럼 파밍하는 맛에 조합을 자기가 짤 수 있으면") — 숫자가 아니라 탄의 모양을 바꾸고, 전부 겹친다.
    평타 탄(fxShot)과 무공 탄(pShot src 'art')에 붙는다. 궤도 탄(몸 둘레를 도는 것)은 거대화·폭렬만 */
 function rgModShot(W,s){const R=W.run;if(!R||!R.mod||s.side!=='p'||s.sub)return;const m=R.mod;if(!(m.tHome||m.tPierce||m.tSplit||m.tRet||m.tBig||m.tDbl||m.tBoom||m.tTrail||m.tMelee))return;
-  s.tm=1;if(m.tBig){s.r=+(s.r*1.5).toFixed(1);s.mul*=1.35;if(!s.orb){s.vx*=.75;s.vy*=.75;s.life/=.75;s.T/=.75}}if(m.tBoom)s.tBoom=1;if(m.tMelee){s.mul*=s.ret?1.4:1.8;s.r=+(s.r*1.3).toFixed(1);if(!s.orb){s.life*=.32;s.T*=.32;s.melee=1;if(!s.dup){const a=Math.atan2(s.vy,s.vx);W.ev.push({k:'cut',x:s.x+Math.cos(a)*16,y:s.y+Math.sin(a)*16,a:a+1.2,c:'#ffffff'})}}}if(s.orb)return;
+  // 발도술(tMelee): 날아가는 거리를 70칸(각성 84)으로 자른다 — 12/16 사용자 "위청랑 발도술인데 탄 다 나감"
+  s.tm=1;if(m.tBig){s.r=+(s.r*1.5).toFixed(1);s.mul*=1.35;if(!s.orb){s.vx*=.75;s.vy*=.75;s.life/=.75;s.T/=.75}}if(m.tBoom)s.tBoom=1;if(m.tMelee){s.mul*=s.ret?1.4:1.8;s.r=+(s.r*1.3).toFixed(1);if(!s.orb){const sp=Math.max(60,Math.hypot(s.vx,s.vy)),L=Math.min(s.life*.32,(s.awk?84:70)/sp);s.T*=L/s.life;s.life=L;s.melee=1;if(!s.dup){const a=Math.atan2(s.vy,s.vx);W.ev.push({k:'cut',x:s.x+Math.cos(a)*16,y:s.y+Math.sin(a)*16,a:a+1.2,c:'#ffffff'})}}}if(s.orb)return;
   if(m.tHome&&!s.ret)s.home=1;if(m.tPierce)s.pierce=1;if(m.tSplit)s.tSplit=1;if(m.tRet&&!s.ret&&!s.home)s.ret=1;if(m.tTrail)s.tTrail=1;
   if(m.tDbl&&!s.dup){s.mul*=.65;const c=Object.assign({},s,{hit:[],dup:1}),a=Math.atan2(s.vy,s.vx)+.16,sp=Math.hypot(s.vx,s.vy);c.vx=Math.cos(a)*sp;c.vy=Math.sin(a)*sp;c.a=a;c.x-=Math.cos(a)*6;c.y-=Math.sin(a)*6;W.shots.push(c)}}
 function rgShotHit(W,s,f){if(s.tBoom){W.ev.push({k:'ring',x:f.x,y:f.y-4,r:24,c:'#ff7a4a',t:.22,fill:1});W.ev.push({k:'sgx',t2:'tboom',x:f.x,y:f.y-4,T:.3});for(const g of foesIn(W,f.x,f.y,24))if(g!==f)hurtFoe(W,g,s.mul*.4,{mi:s.mi,src:s.src,echo:1})}
@@ -810,7 +814,7 @@ function rgHit(W,M,f,o,src,dmg,crit){if(o.echo||o.rg)return;rgFg(M.rg,src==='atk
 function rgKill(W,f,M){if(f.rgK)return;f.rgK=1;const R=W.run,m=R.mod;if(f.curse){const x=f.x,y=f.y;rgGold(W,12+R.floor*4,x,y);if(W.rng()<RG_CURSE_TIX){R.bonusTix=(R.bonusTix||0)+1;W.ev.push({k:'text',x,y:y-40,s:'초빙패 +1',c:'#ffd24a',big:1})}
     hazCirc(W,f,x,y,34,.7,1,'#ff3a3a');W.later.push({t:.7,f:()=>{if(W.over||!W.run)return;const o0=W.rng()*6.28;for(let i=0;i<10;i++)eShot(W,f,o0+i/10*6.2832,70,.6,'#ff3a3a')}})}   // 저주받은 적: 0.7초 뒤 그 자리가 터지고 붉은 탄이 퍼진다
   if(R.pc&&R.floor>=2&&!f.e.boss&&!f.e.life&&hash(f.x|0,f.y|0,R.kills)<RG_PC_BURST){const n=5+R.floor,o0=W.rng()*6.28;W.ev.push({k:'ring',x:f.x,y:f.y,r:14,c:'#ff8a6a',t:.3});W.later.push({t:.35,f:()=>{if(W.over||!W.run)return;for(let i=0;i<n;i++)eShot(W,f,o0+i/n*6.2832,62,.6,'#ff8a6a')}})}   // PC판: 2층부터 쓰러진 적이 가끔 탄을 뿌린다(0.35초 뒤)
-  R.kills++;if(m.soulK&&(R.soul||0)<20){R.soul=(R.soul||0)+1;rgRecalc(W)}rgFg(R,f.e.boss?30:6);if(m.killNq)R.nq=Math.min(R.nqMax,R.nq+m.killNq);if(!f.e.boss)rgGold(W,2+R.floor+(f.elite?6:0),f.x,f.y);const mi=Math.max(0,W.party.indexOf(M||W.party[W.act])),e={mi,src:'art',echo:1,rg:1};
+  R.kills++;if(m.soulK&&(R.soul||0)<20){R.soul=(R.soul||0)+1;rgRecalc(W)}rgFg(R,f.e.boss?30:6);if(m.killNq)R.nq=Math.min(R.nqMax,R.nq+m.killNq);if(!f.e.boss){rgGold(W,(R.floor>=3?2:1)+(f.elite?3:0),f.x,f.y);if(W.rng()<(f.elite?RG_CHUNK[1]:RG_CHUNK[0])){const n=RG_CHUNK[2]+RG_CHUNK[3]*R.floor;rgGold(W,n);W.ev.push({k:'text',x:f.x,y:f.y-40,s:'은자 덩어리! +'+n,c:'#ffd24a',big:1});W.ev.push({k:'ring',x:f.x,y:f.y-4,r:26,c:'#ffd24a',t:.35})}}const mi=Math.max(0,W.party.indexOf(M||W.party[W.act])),e={mi,src:'art',echo:1,rg:1};
   if(m.coldKillNq&&(f.slowT>0||f.frzT>0))R.nq=Math.min(R.nqMax,R.nq+m.coldKillNq);
   if(m.killBoom){const x=f.x,y=f.y;W.later.push({t:.12,f:()=>{W.ev.push({k:'ring',x,y,r:44,c:'#ff6a7a',t:.3,fill:1});for(const g of foesIn(W,x,y,44))hurtFoe(W,g,m.killBoom,e)}})}
   // 독 폭발도 조금 뒤에 터뜨린다. 그 자리에서 바로 터뜨리면, 옆의 적이 죽으며 다시 이쪽(아직 '죽음' 표시 전)을 때려 끝없이 되돌았다 → 게임이 멈췄다(12/8 밤 사용자 신고)
