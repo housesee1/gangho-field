@@ -522,14 +522,14 @@ function drawWorld(W,dt){
     ids.forEach((id,i)=>{const C=CHARS[id],x0=edge(i),x1=edge(i+1),mid=(Math.max(0,x0)+Math.min(VW,x1))/2,dir=i===0?-1:i===K-1?1:0;cx.save();cx.beginPath();cx.moveTo(x0+sl,y0);cx.lineTo(x1+sl,y0);cx.lineTo(x1-sl,y0+h);cx.lineTo(x0-sl,y0+h);cx.closePath();cx.clip();
       cx.fillStyle=C.c;cx.fillRect(0,y0,VW,h);cx.fillStyle='rgba(10,10,18,.35)';cx.fillRect(0,y0,VW,h);
       for(let n=0;n<10;n++){const ly=y0+hash(n,3,9+i)*h,lx=((hash(n,5,9)*VW*2+jcut.t*(500+n*60)*(i%2?-1:1))%(VW*1.6)+VW*1.6)%(VW*1.6)-VW*.3;cx.fillStyle='rgba(255,255,255,'+(.12+hash(n,7,9)*.25)+')';cx.fillRect(lx,ly,30+hash(n,8,9)*60,1)}
-      const il=IM['il_'+C.id],m=ILM[C.id];if(il&&m){const bb=m.bust,z=1.14-.14*Math.min(1,jcut.t/.8),dw=Math.max(VW*(K===3?.5:.62),h*bb[2]/bb[3])*z,dh=dw*bb[3]/bb[2],dx=mid-dw/2+dir*VW*.5*(1-q)-dir*VW*(K===3?.07:-.02),dy=dir===0?y0+(h-dh)/2-h*(1-q):y0+(h-dh)/2,k=il.width/640;cx.imageSmoothingEnabled=true;cx.drawImage(il,bb[0]*k,bb[1]*k,bb[2]*k,bb[3]*k,dx,dy,dw,dh);cx.imageSmoothingEnabled=false}
+      const il=typeof liveIl==='function'?liveIl(C.id,{g:1.5,sp:2}):IM['il_'+C.id],m=ILM[C.id];if(il&&m){const bb=m.bust,z=1.14-.14*Math.min(1,jcut.t/.8),dw=Math.max(VW*(K===3?.5:.62),h*bb[2]/bb[3])*z,dh=dw*bb[3]/bb[2],dx=mid-dw/2+dir*VW*.5*(1-q)-dir*VW*(K===3?.07:-.02),dy=dir===0?y0+(h-dh)/2-h*(1-q):y0+(h-dh)/2,k=il.width/640;cx.imageSmoothingEnabled=true;cx.drawImage(il,bb[0]*k,bb[1]*k,bb[2]*k,bb[3]*k,dx,dy,dw,dh);cx.imageSmoothingEnabled=false}
       else{const im=IM[C.art];if(im){const fw=im.width/3,fh=im.height/4;cx.drawImage(im,fw,0,fw,fh*.62,mid-fw,y0+h-fh*.62*2,fw*2,fh*.62*2)}}
       cx.restore();if(i>0){cx.strokeStyle='#fff6d0';cx.lineWidth=2;cx.beginPath();cx.moveTo(x0+sl,y0);cx.lineTo(x0-sl,y0+h);cx.stroke()}});
     cx.fillStyle='rgba(255,246,208,.6)';cx.fillRect(0,y0,VW,2);cx.fillRect(0,y0+h-2,VW,2);
     cx.textAlign='center';cx.font='16px G11';cx.lineWidth=3;cx.strokeStyle='#1a1420';const ty=y0+h+20;cx.strokeText('합격 「'+jcut.n+'」',VW/2,ty);cx.fillStyle='#ffe45a';cx.fillText('합격 「'+jcut.n+'」',VW/2,ty);
     cx.font='9px G9';cx.lineWidth=2;const s2=ids.map(id=>CHARS[id].n).join(' × '),s3=jcut.bn;cx.strokeText(s2,VW/2,ty+14);cx.fillStyle='#fff';cx.fillText(s2,VW/2,ty+14);cx.strokeText(s3,VW/2,ty+26);cx.fillStyle='#ffe9a0';cx.fillText(s3,VW/2,ty+26);cx.textAlign='left';
     if(W.freeze<=0)jcut=null}
-  if(cutin){cutin.t+=dt;const C=W.party[cutin.mi].c,q=Math.min(1,cutin.t/.18),il=IM['il_'+C.id],m=ILM[C.id],h=il?Math.round(VH*.36):64,y0=Math.round(VH*(il?.2:.3));
+  if(cutin){cutin.t+=dt;const C=W.party[cutin.mi].c,q=Math.min(1,cutin.t/.18),il=typeof liveIl==='function'?liveIl(C.id,{g:1.6,sp:2.2}):IM['il_'+C.id],m=ILM[C.id],h=il?Math.round(VH*.36):64,y0=Math.round(VH*(il?.2:.3));
     cx.fillStyle='rgba(8,8,14,'+(.55*q)+')';cx.fillRect(0,0,VW,VH);cx.fillStyle=C.c;cx.fillRect(0,y0,VW,h*q);
     if(il&&m){ // 일러스트 컷인: 상반신이 왼쪽에서 미끄러져 들어오며 살짝 당겨진다 + 속도선
       const b=m.bust,z=1.16-.16*Math.min(1,cutin.t/.75),dw=Math.max(VW*.86,h*b[2]/b[3])*z,dh=dw*b[3]/b[2],dx=-VW*.5*(1-q)+VW*.02-(z-1)*20,dy=y0+(h-dh)/2;
