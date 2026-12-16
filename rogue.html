@@ -1414,8 +1414,8 @@ function hurtFoe(W,f,mul,o){
     if(Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))<G.arc/2){gm=G.mul;f.gh=(f.gh||0)+1;if(!f.gtip){f.gtip=1;W.ev.push({k:'text',x:f.x,y:f.y-46,s:'앞은 막힌다 — 뒤를 치거나 공격이 끝난 틈을 노려라',c:'#ffe08a'})}else if(f.gh%3===1)W.ev.push({k:'text',x:f.x,y:f.y-f.e.r-22,s:'막힘',c:'#aab4c8',small:1});
       if(f.gh>=G.hits){f.gh=0;f.gbT=G.open;f.stunT=Math.max(f.stunT,1.5);f.openT=Math.max(f.openT,G.open);f.pat=null;f.st='idle';W.ev.push({k:'text',x:f.x,y:f.y-36,s:'방패가 깨졌다!',c:'#ffe08a',big:1});W.ev.push({k:'shake',v:4})}}}
   const dmg=Math.max(1,Math.round(M.atk*mul*k*100/(100+def)*em*(crit?cm:1)*(.95+W.rng()*.1)*gm*wm));
-  f.hp-=dmg;f.flash=.12;f.touched=true;W.stats.dealt+=dmg;wake(W,f);if((B.ls||TP.ls)&&!M.dead&&!(typeof rgCursed==='function'&&rgCursed(W)))M.hp=Math.min(M.max,M.hp+dmg*((B.ls||0)+(TP.ls||0)));
-  W.ev.push({k:'hit',x:f.x,y:f.y-f.e.r-6,n:dmg,crit,em,c:o.col||C.c,sb:FX.sure?1:0,fin:o.fin?1:0});
+  f.hp-=dmg;if(!o.small||!(f.flash>0))f.flash=o.small?.05:.12;f.touched=true;W.stats.dealt+=dmg;wake(W,f);if((B.ls||TP.ls)&&!M.dead&&!(typeof rgCursed==='function'&&rgCursed(W)))M.hp=Math.min(M.max,M.hp+dmg*((B.ls||0)+(TP.ls||0)));
+  W.ev.push({k:'hit',x:f.x,y:f.y-f.e.r-6,n:dmg,crit,em,small:o.small?1:0,c:o.col||C.c,sb:FX.sure?1:0,fin:o.fin?1:0});
   if(tag&&f.ccd<=0){f.ccd=1.5;W.stats.combo=(W.stats.combo||0)+1;W.ev.push({k:'combo',x:f.x,y:f.y-f.e.r-27,s:tag,c:'#9fe0a0'})}
   if(o.kb&&!f.e.armor){f.kx+=(o.dx||0)*o.kb;f.ky+=(o.dy||0)*o.kb}
   if(o.stag&&!f.e.armor&&(f.st==='wind'||f.st==='idle'||f.st==='rec')){f.st='stag';f.t=.28;f.pat=null}
@@ -1755,7 +1755,7 @@ function stepShots(W,dt){
         if(first&&!s.nq)W.stop=Math.max(W.stop,s.fin?.06:.03);if(s.fin&&first)W.ev.push({k:'shake',v:2});
         if(!s.pierce){s.dead=true;break}}}}
   W.shots=W.shots.filter(s=>!s.dead)}
-function stepZones(W,dt){for(const z of W.zones){z.t+=dt;z.tick+=dt;if(z.tick>=.5){z.tick-=.5;const o=z.o;for(const f of foesIn(W,z.x,z.y,z.r))hurtFoe(W,f,o.mul,{mi:z.mi,src:z.src,psn:o.psn,bleed:o.bleed,ddn:o.ddn,ddnT:1.2,slow:o.slow,slowT:1.2,col:z.col})}}W.zones=W.zones.filter(z=>z.t<z.T)}
+function stepZones(W,dt){for(const z of W.zones){z.t+=dt;z.tick+=dt;if(z.tick>=.5){z.tick-=.5;const o=z.o;for(const f of foesIn(W,z.x,z.y,z.r))hurtFoe(W,f,o.mul,{mi:z.mi,src:z.src,psn:o.psn,bleed:o.bleed,ddn:o.ddn,ddnT:1.2,slow:o.slow,slowT:1.2,col:z.col,small:z.fxo||z.tr?1:0})}}W.zones=W.zones.filter(z=>z.t<z.T)}   // 12/16 당화린 독 웅덩이·만독흔: 틱마다 큰 타격 번쩍임이 겹쳐 화면을 가렸다 → 작은 타격(small)
 
 function step(W,dt,I){
   if(W.freeze>0){W.freeze-=dt;return}
@@ -3487,7 +3487,7 @@ function sgDraw(W,dt){hx.save();hx.setTransform(HK,0,0,HK,-HOX*HK,-HOY*HK);hx.gl
     if(s.home)hBlade(s.x-ca*r*2,s.y-sa*r*2,Math.atan2(s.vy,s.vx),r*2,r*.3,'#8fd0ff',al*.28);if(s.pierce&&!s.orb)hBlade(s.x-ca*r,s.y-sa*r,Math.atan2(s.vy,s.vx),r*2.6,r*.16,'#ffffff',al*.28);
     if(s.tBoom)hGlow(s.x,s.y,r*2,'#ff6a3a',al*.3);if(s.melee)hGlow(s.x,s.y,r*2.4,'#ffffff',al*.32);if(s.tTrail)hGlow(s.x,s.y,r*1.6,'#8fe36a',al*.14)}
   if(!W.over)for(const z of W.zones)if(z.tr){const q=z.t/z.T;hGlow(z.x,z.y-3,z.r*1.5,'#8fe36a',(1-q)*.2)}
-  if(!W.over&&sgImg('tang5'))for(const z of W.zones){if(!z.fxo)continue;const M=W.party[z.mi];if(!M||M.id!=='tang5')continue;const q=z.t/z.T,a=Math.min(1,z.t/.25)*(1-Math.max(0,(q-.7)/.3));sgImgAt('tang5',z.x,z.y-z.r*.35,z.r*2.6,z.r*2.6,0,a*.75)}   // 당화린 독 안개 웅덩이
+  if(!W.over&&sgImg('tang5'))for(const z of W.zones){if(!z.fxo)continue;const M=W.party[z.mi];if(!M||M.id!=='tang5')continue;const q=z.t/z.T,a=Math.min(1,z.t/.25)*(1-Math.max(0,(q-.7)/.3));sgImgAt('tang5',z.x,z.y-z.r*.1,z.r*2,z.r*2,0,a*.28,.6)}   // 당화린 독 안개 웅덩이 — 12/16 사용자 "독 때문에 안 보이는데": 겹치면 인물·적이 안 보여서 옅고 납작하게(바닥에 깔리게)
   for(const f of SG){f.t+=dt;const q=Math.min(1,f.t/f.T),e=1-(1-q)*(1-q);try{if(f.k==='sig')SIG[f.id].d(f,q,e);else if(f.t2==='art')artFx(W,f);else sgFx(W,f,q,e)}catch(er){window.__sgErr=String(er)}}
   SG=SG.filter(f=>f.t<f.T);if(SG.length>60)SG=SG.slice(-60);hx.restore();hx.globalAlpha=1;hx.globalCompositeOperation='source-over'}
 {const d1=drawWorld;drawWorld=function(W,dt){d1(W,dt);if(typeof hdOn==='function'&&hdOn(W)&&hx)sgDraw(W,dt||0)}}
@@ -5352,7 +5352,7 @@ const RG_FX={
   gongdong5:{v:'fist',t:'rain',a:'drop',c:'#e0c060',cd:3.4,n:2,r:30,mul:0.96,stag:1,d:'적 머리 위로 주먹이 내려찍힌다'},heukryeon:{v:'dark',t:'home',a:'orb',c:'#a050e0',cd:2.4,n:3,mul:0.67,d:'마기 구슬이 적을 쫓아간다'},
   blood5:{v:'blood',t:'orbit',a:'orb',c:'#e03040',cd:2,T:6,n:3,rad:28,w:-3.4,mul:0.24,bleed:.2,d:'핏빛 구슬이 몸 둘레를 돈다'},sado5:{t:'home',a:'needle',c:'#d0b0ff',cd:2.2,n:4,mul:0.15,d:'비수가 휘어 적을 쫓는다'},
   ice5:{v:'icicle',t:'orbit',a:'shard',c:'#a0e0ff',cd:2,T:6,n:4,rad:34,w:3,mul:0.09,slow:.3,d:'얼음 조각이 몸 둘레를 돈다'},beggar5:{v:'staff',t:'rain',a:'drop',c:'#c8a060',cd:3.4,n:2,r:32,mul:1.27,stag:1,d:'타구봉이 하늘에서 떨어진다'},
-  tang5:{t:'trail',c:'#8fe36a',cd:.45,r:24,T:3,mul:0.05,psn:.1,d:'걸은 자리에 독 안개가 남는다'},jinmugyeol:{t:'rain',a:'petal',c:'#ffb0c8',cd:3,n:3,r:28,mul:1.43,d:'꽃비가 적 위로 내린다'},
+  tang5:{t:'trail',c:'#8fe36a',cd:.45,r:24,T:3,mul:0.4,psn:.5,d:'걸은 자리에 독 안개가 남는다'},jinmugyeol:{t:'rain',a:'petal',c:'#ffb0c8',cd:3,n:3,r:28,mul:1.43,d:'꽃비가 적 위로 내린다'},
   yukchuyeong:{t:'fan',a:'thrust',c:'#9fb8ff',cd:2,n:1,sp:0,len:300,spd:480,mul:1.15,d:'멀리까지 꿰뚫는 별빛 검기'},baegunha:{t:'pulse',c:'#c8d8ff',cd:4.5,r:70,mul:1.33,slow:.4,d:'진이 퍼져 적을 느리게 한다'},
   seokyeon:{t:'pulse',c:'#ffd080',cd:5,r:52,mul:3.27,stun:.6,d:'금강 충격파가 퍼진다'},neungun:{t:'spiral',a:'petal',c:'#e8f4ff',cd:4.5,n:18,mul:0.7,d:'눈송이가 소용돌이친다'},
   noeso:{t:'chain',c:'#bfe8ff',cd:2.8,n:4,r:96,mul:1.25,d:'번개가 적들 사이를 건너뛴다'},jugyeong:{t:'home',a:'petal',c:'#90e0a0',cd:2.3,n:3,mul:0.27,d:'댓잎이 적을 쫓는다'},
@@ -5423,7 +5423,7 @@ function rgFxStep(W,dt,town){const R=W.run,M=W.party[W.act],p=W.pl;if(!town&&(!R
   const brk=clamp(M.brk||0,0,5),kk=RG_OWN_K[brk],ex=(brk>=2?1:0)+(brk>=4?1:0)+(M.awk?RG_AWK.n:0),mul=S.mul*kk*(RG_FXK[S.t]||.5),cd=S.cd*(1-.05*brk),n=S.n+(S.t==='spiral'?ex*4:S.t==='fan'&&S.n<3?0:S.t==='trail'||S.t==='pulse'||S.t==='boom'?0:ex);
   M.fxT=(M.fxT||0)-dt;const mi=W.act,live=W.foes.filter(f=>!f.dead&&f.st!=='spawn');
   if(S.t==='trail'){if(!live.length||!p.mvg||M.fxT>0)return;M.fxT=cd;if(W.zones.filter(z=>z.fxo).length>=8)return;
-    W.zones.push({x:p.x,y:p.y+4,r:S.r,T:S.T,t:0,tick:0,mi,o:{mul,psn:S.psn,slow:S.slow,bleed:S.bleed},col:S.c,src:'sk',fxo:1});W.ev.push({k:'petal',x:p.x,y:p.y,r:14});return}
+    W.zones.push({x:p.x,y:p.y+4,r:S.r,T:S.T,t:0,tick:0,mi,o:{mul,psn:S.psn,slow:S.slow,bleed:S.bleed},col:S.c,src:'sk',fxo:1});if(M.id!=='tang5')W.ev.push({k:'petal',x:p.x,y:p.y,r:14});return}   // 12/16 당화린: 깔 때마다 안개 입자가 터져 흰 구름이 화면을 덮었다 → 웅덩이 그림만
   if(S.t==='orbit'){if(!live.length||M.fxT>0||W.shots.some(s=>s.orb&&s.mi===mi))return;M.fxT=S.T+cd;const a0=W.rng()*6.28;
     for(let i=0;i<n;i++){const a=a0+i*6.2832/n;fxShot(W,M,S,p.x,p.y,a,0,S.T,mul,{orb:{r:S.rad,w:S.w},ang:a,pierce:1,r:S.a==='blade'?9:6})}return}
   if(S.t==='spiral'&&M.spN>0){M.spT=(M.spT||0)-dt;if(M.spT<=0){M.spT=.07;M.spN--;M.spA=(M.spA||0)+.55;for(let k=0;k<2;k++)fxShot(W,M,S,p.x,p.y-5,M.spA+k*3.14,120,1,mul,{r:4})}return}

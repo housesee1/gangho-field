@@ -172,7 +172,7 @@ function sgDraw(W,dt){hx.save();hx.setTransform(HK,0,0,HK,-HOX*HK,-HOY*HK);hx.gl
     if(s.home)hBlade(s.x-ca*r*2,s.y-sa*r*2,Math.atan2(s.vy,s.vx),r*2,r*.3,'#8fd0ff',al*.28);if(s.pierce&&!s.orb)hBlade(s.x-ca*r,s.y-sa*r,Math.atan2(s.vy,s.vx),r*2.6,r*.16,'#ffffff',al*.28);
     if(s.tBoom)hGlow(s.x,s.y,r*2,'#ff6a3a',al*.3);if(s.melee)hGlow(s.x,s.y,r*2.4,'#ffffff',al*.32);if(s.tTrail)hGlow(s.x,s.y,r*1.6,'#8fe36a',al*.14)}
   if(!W.over)for(const z of W.zones)if(z.tr){const q=z.t/z.T;hGlow(z.x,z.y-3,z.r*1.5,'#8fe36a',(1-q)*.2)}
-  if(!W.over&&sgImg('tang5'))for(const z of W.zones){if(!z.fxo)continue;const M=W.party[z.mi];if(!M||M.id!=='tang5')continue;const q=z.t/z.T,a=Math.min(1,z.t/.25)*(1-Math.max(0,(q-.7)/.3));sgImgAt('tang5',z.x,z.y-z.r*.35,z.r*2.6,z.r*2.6,0,a*.75)}   // 당화린 독 안개 웅덩이
+  if(!W.over&&sgImg('tang5'))for(const z of W.zones){if(!z.fxo)continue;const M=W.party[z.mi];if(!M||M.id!=='tang5')continue;const q=z.t/z.T,a=Math.min(1,z.t/.25)*(1-Math.max(0,(q-.7)/.3));sgImgAt('tang5',z.x,z.y-z.r*.1,z.r*2,z.r*2,0,a*.28,.6)}   // 당화린 독 안개 웅덩이 — 12/16 사용자 "독 때문에 안 보이는데": 겹치면 인물·적이 안 보여서 옅고 납작하게(바닥에 깔리게)
   for(const f of SG){f.t+=dt;const q=Math.min(1,f.t/f.T),e=1-(1-q)*(1-q);try{if(f.k==='sig')SIG[f.id].d(f,q,e);else if(f.t2==='art')artFx(W,f);else sgFx(W,f,q,e)}catch(er){window.__sgErr=String(er)}}
   SG=SG.filter(f=>f.t<f.T);if(SG.length>60)SG=SG.slice(-60);hx.restore();hx.globalAlpha=1;hx.globalCompositeOperation='source-over'}
 {const d1=drawWorld;drawWorld=function(W,dt){d1(W,dt);if(typeof hdOn==='function'&&hdOn(W)&&hx)sgDraw(W,dt||0)}}

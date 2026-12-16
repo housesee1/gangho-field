@@ -681,7 +681,7 @@ const RG_FX={
   gongdong5:{v:'fist',t:'rain',a:'drop',c:'#e0c060',cd:3.4,n:2,r:30,mul:0.96,stag:1,d:'적 머리 위로 주먹이 내려찍힌다'},heukryeon:{v:'dark',t:'home',a:'orb',c:'#a050e0',cd:2.4,n:3,mul:0.67,d:'마기 구슬이 적을 쫓아간다'},
   blood5:{v:'blood',t:'orbit',a:'orb',c:'#e03040',cd:2,T:6,n:3,rad:28,w:-3.4,mul:0.24,bleed:.2,d:'핏빛 구슬이 몸 둘레를 돈다'},sado5:{t:'home',a:'needle',c:'#d0b0ff',cd:2.2,n:4,mul:0.15,d:'비수가 휘어 적을 쫓는다'},
   ice5:{v:'icicle',t:'orbit',a:'shard',c:'#a0e0ff',cd:2,T:6,n:4,rad:34,w:3,mul:0.09,slow:.3,d:'얼음 조각이 몸 둘레를 돈다'},beggar5:{v:'staff',t:'rain',a:'drop',c:'#c8a060',cd:3.4,n:2,r:32,mul:1.27,stag:1,d:'타구봉이 하늘에서 떨어진다'},
-  tang5:{t:'trail',c:'#8fe36a',cd:.45,r:24,T:3,mul:0.05,psn:.1,d:'걸은 자리에 독 안개가 남는다'},jinmugyeol:{t:'rain',a:'petal',c:'#ffb0c8',cd:3,n:3,r:28,mul:1.43,d:'꽃비가 적 위로 내린다'},
+  tang5:{t:'trail',c:'#8fe36a',cd:.45,r:24,T:3,mul:0.4,psn:.5,d:'걸은 자리에 독 안개가 남는다'},jinmugyeol:{t:'rain',a:'petal',c:'#ffb0c8',cd:3,n:3,r:28,mul:1.43,d:'꽃비가 적 위로 내린다'},
   yukchuyeong:{t:'fan',a:'thrust',c:'#9fb8ff',cd:2,n:1,sp:0,len:300,spd:480,mul:1.15,d:'멀리까지 꿰뚫는 별빛 검기'},baegunha:{t:'pulse',c:'#c8d8ff',cd:4.5,r:70,mul:1.33,slow:.4,d:'진이 퍼져 적을 느리게 한다'},
   seokyeon:{t:'pulse',c:'#ffd080',cd:5,r:52,mul:3.27,stun:.6,d:'금강 충격파가 퍼진다'},neungun:{t:'spiral',a:'petal',c:'#e8f4ff',cd:4.5,n:18,mul:0.7,d:'눈송이가 소용돌이친다'},
   noeso:{t:'chain',c:'#bfe8ff',cd:2.8,n:4,r:96,mul:1.25,d:'번개가 적들 사이를 건너뛴다'},jugyeong:{t:'home',a:'petal',c:'#90e0a0',cd:2.3,n:3,mul:0.27,d:'댓잎이 적을 쫓는다'},
@@ -752,7 +752,7 @@ function rgFxStep(W,dt,town){const R=W.run,M=W.party[W.act],p=W.pl;if(!town&&(!R
   const brk=clamp(M.brk||0,0,5),kk=RG_OWN_K[brk],ex=(brk>=2?1:0)+(brk>=4?1:0)+(M.awk?RG_AWK.n:0),mul=S.mul*kk*(RG_FXK[S.t]||.5),cd=S.cd*(1-.05*brk),n=S.n+(S.t==='spiral'?ex*4:S.t==='fan'&&S.n<3?0:S.t==='trail'||S.t==='pulse'||S.t==='boom'?0:ex);
   M.fxT=(M.fxT||0)-dt;const mi=W.act,live=W.foes.filter(f=>!f.dead&&f.st!=='spawn');
   if(S.t==='trail'){if(!live.length||!p.mvg||M.fxT>0)return;M.fxT=cd;if(W.zones.filter(z=>z.fxo).length>=8)return;
-    W.zones.push({x:p.x,y:p.y+4,r:S.r,T:S.T,t:0,tick:0,mi,o:{mul,psn:S.psn,slow:S.slow,bleed:S.bleed},col:S.c,src:'sk',fxo:1});W.ev.push({k:'petal',x:p.x,y:p.y,r:14});return}
+    W.zones.push({x:p.x,y:p.y+4,r:S.r,T:S.T,t:0,tick:0,mi,o:{mul,psn:S.psn,slow:S.slow,bleed:S.bleed},col:S.c,src:'sk',fxo:1});if(M.id!=='tang5')W.ev.push({k:'petal',x:p.x,y:p.y,r:14});return}   // 12/16 당화린: 깔 때마다 안개 입자가 터져 흰 구름이 화면을 덮었다 → 웅덩이 그림만
   if(S.t==='orbit'){if(!live.length||M.fxT>0||W.shots.some(s=>s.orb&&s.mi===mi))return;M.fxT=S.T+cd;const a0=W.rng()*6.28;
     for(let i=0;i<n;i++){const a=a0+i*6.2832/n;fxShot(W,M,S,p.x,p.y,a,0,S.T,mul,{orb:{r:S.rad,w:S.w},ang:a,pierce:1,r:S.a==='blade'?9:6})}return}
   if(S.t==='spiral'&&M.spN>0){M.spT=(M.spT||0)-dt;if(M.spT<=0){M.spT=.07;M.spN--;M.spA=(M.spA||0)+.55;for(let k=0;k<2;k++)fxShot(W,M,S,p.x,p.y-5,M.spA+k*3.14,120,1,mul,{r:4})}return}

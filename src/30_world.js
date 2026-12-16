@@ -157,8 +157,8 @@ function hurtFoe(W,f,mul,o){
     if(Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))<G.arc/2){gm=G.mul;f.gh=(f.gh||0)+1;if(!f.gtip){f.gtip=1;W.ev.push({k:'text',x:f.x,y:f.y-46,s:'앞은 막힌다 — 뒤를 치거나 공격이 끝난 틈을 노려라',c:'#ffe08a'})}else if(f.gh%3===1)W.ev.push({k:'text',x:f.x,y:f.y-f.e.r-22,s:'막힘',c:'#aab4c8',small:1});
       if(f.gh>=G.hits){f.gh=0;f.gbT=G.open;f.stunT=Math.max(f.stunT,1.5);f.openT=Math.max(f.openT,G.open);f.pat=null;f.st='idle';W.ev.push({k:'text',x:f.x,y:f.y-36,s:'방패가 깨졌다!',c:'#ffe08a',big:1});W.ev.push({k:'shake',v:4})}}}
   const dmg=Math.max(1,Math.round(M.atk*mul*k*100/(100+def)*em*(crit?cm:1)*(.95+W.rng()*.1)*gm*wm));
-  f.hp-=dmg;f.flash=.12;f.touched=true;W.stats.dealt+=dmg;wake(W,f);if((B.ls||TP.ls)&&!M.dead&&!(typeof rgCursed==='function'&&rgCursed(W)))M.hp=Math.min(M.max,M.hp+dmg*((B.ls||0)+(TP.ls||0)));
-  W.ev.push({k:'hit',x:f.x,y:f.y-f.e.r-6,n:dmg,crit,em,c:o.col||C.c,sb:FX.sure?1:0,fin:o.fin?1:0});
+  f.hp-=dmg;if(!o.small||!(f.flash>0))f.flash=o.small?.05:.12;f.touched=true;W.stats.dealt+=dmg;wake(W,f);if((B.ls||TP.ls)&&!M.dead&&!(typeof rgCursed==='function'&&rgCursed(W)))M.hp=Math.min(M.max,M.hp+dmg*((B.ls||0)+(TP.ls||0)));
+  W.ev.push({k:'hit',x:f.x,y:f.y-f.e.r-6,n:dmg,crit,em,small:o.small?1:0,c:o.col||C.c,sb:FX.sure?1:0,fin:o.fin?1:0});
   if(tag&&f.ccd<=0){f.ccd=1.5;W.stats.combo=(W.stats.combo||0)+1;W.ev.push({k:'combo',x:f.x,y:f.y-f.e.r-27,s:tag,c:'#9fe0a0'})}
   if(o.kb&&!f.e.armor){f.kx+=(o.dx||0)*o.kb;f.ky+=(o.dy||0)*o.kb}
   if(o.stag&&!f.e.armor&&(f.st==='wind'||f.st==='idle'||f.st==='rec')){f.st='stag';f.t=.28;f.pat=null}
@@ -498,7 +498,7 @@ function stepShots(W,dt){
         if(first&&!s.nq)W.stop=Math.max(W.stop,s.fin?.06:.03);if(s.fin&&first)W.ev.push({k:'shake',v:2});
         if(!s.pierce){s.dead=true;break}}}}
   W.shots=W.shots.filter(s=>!s.dead)}
-function stepZones(W,dt){for(const z of W.zones){z.t+=dt;z.tick+=dt;if(z.tick>=.5){z.tick-=.5;const o=z.o;for(const f of foesIn(W,z.x,z.y,z.r))hurtFoe(W,f,o.mul,{mi:z.mi,src:z.src,psn:o.psn,bleed:o.bleed,ddn:o.ddn,ddnT:1.2,slow:o.slow,slowT:1.2,col:z.col})}}W.zones=W.zones.filter(z=>z.t<z.T)}
+function stepZones(W,dt){for(const z of W.zones){z.t+=dt;z.tick+=dt;if(z.tick>=.5){z.tick-=.5;const o=z.o;for(const f of foesIn(W,z.x,z.y,z.r))hurtFoe(W,f,o.mul,{mi:z.mi,src:z.src,psn:o.psn,bleed:o.bleed,ddn:o.ddn,ddnT:1.2,slow:o.slow,slowT:1.2,col:z.col,small:z.fxo||z.tr?1:0})}}W.zones=W.zones.filter(z=>z.t<z.T)}   // 12/16 당화린 독 웅덩이·만독흔: 틱마다 큰 타격 번쩍임이 겹쳐 화면을 가렸다 → 작은 타격(small)
 
 function step(W,dt,I){
   if(W.freeze>0){W.freeze-=dt;return}
