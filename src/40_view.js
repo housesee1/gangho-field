@@ -48,7 +48,7 @@ function drawTorches(m,ox,oy){for(const t of rgTorches(m)){const x=Math.round(t.
     cx.fillStyle='#ff7a2a';cx.fillRect(x-2,y-8,4,3);cx.fillRect(x-1,y-10+(f===1?1:0),2,2);cx.fillStyle='#ffd24a';cx.fillRect(x-1,y-8,2,2);if(f!==2)cx.fillRect(x-1+(f?1:0),y-9,1,1);cx.fillStyle='#fff6c8';cx.fillRect(x-1+(f===2?1:0),y-7,1,1)}}
 function rgEdges(m,c){const g=c.getContext('2d'),B=(x,y)=>x<0||y<0||x>=m.w||y>=m.h||m.gt[y*m.w+x]===6,Wt=(x,y)=>x>=0&&y>=0&&x<m.w&&y<m.h&&m.gt[y*m.w+x]===3;
   for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){const X=x*TS,Y=y*TS;
-    if(B(x,y)){const up=!B(x,y-1),dn=!B(x,y+1),lf=!B(x-1,y),rt=!B(x+1,y);if(!(up||dn||lf||rt))continue;
+    if(B(x,y)){if(m.theme&&RG_WALL[m.theme])continue;const up=!B(x,y-1),dn=!B(x,y+1),lf=!B(x-1,y),rt=!B(x+1,y);if(!(up||dn||lf||rt))continue;
       g.fillStyle='rgba(255,255,255,.07)';g.fillRect(X,Y,TS,TS);   // 막힌 칸 자체를 살짝 밝게
       if(up){g.fillStyle='rgba(255,236,190,.75)';g.fillRect(X,Y,TS,1);g.fillStyle='rgba(255,236,190,.25)';g.fillRect(X,Y+1,TS,1)}
       if(lf){g.fillStyle='rgba(255,236,190,.45)';g.fillRect(X,Y,1,TS)}
@@ -57,7 +57,9 @@ function rgEdges(m,c){const g=c.getContext('2d'),B=(x,y)=>x<0||y<0||x>=m.w||y>=m
       if(rt&&!B(x+1,y)){g.fillStyle='rgba(0,0,0,.2)';g.fillRect(X+TS,Y+2,3,TS)}}
     else if(Wt(x,y)){g.fillStyle='rgba(150,210,255,.55)';if(!Wt(x,y-1))g.fillRect(X,Y,TS,1);if(!Wt(x,y+1))g.fillRect(X,Y+TS-1,TS,1);if(!Wt(x-1,y))g.fillRect(X,Y,1,TS);if(!Wt(x+1,y))g.fillRect(X+TS-1,Y,1,TS)}}
   return c}
-function ground(m){const id=m.gid||(m.room?'room_'+m.key:m.id);if(!GROUND[id]){GROUND[id]=[bakeGround(m,0),bakeGround(m,1)];if(m.rgRoom)GROUND[id].forEach(c=>{rgDetail(m,c);rgEdges(m,c)});if(m.gid){GROUND_RG.push(id);while(GROUND_RG.length>8)delete GROUND[GROUND_RG.shift()]}}return GROUND[id]}
+function ground(m){const id=m.gid||(m.room?'room_'+m.key:m.id);if(!GROUND[id]){GROUND[id]=[bakeGround(m,0),bakeGround(m,1)];if(m.rgRoom){const G2=GROUND[id];rgDetail(m,G2[0]);rgDress(m,G2[0]);   // 12/16 둘째 장(물결)은 물 칸만 다르다 → 꾸민 첫 장에서 물 아닌 칸을 베껴 온다(꾸미기를 한 번만)
+      if(RG_WALL[m.theme]){const g2=G2[1].getContext('2d');for(let ty=0;ty<m.h;ty++)for(let tx=0;tx<m.w;tx++)if(m.gt[ty*m.w+tx]!==3)g2.drawImage(G2[0],tx*TS,ty*TS,TS,TS,tx*TS,ty*TS,TS,TS)}else rgDetail(m,G2[1]);
+      G2.forEach(c=>rgEdges(m,c))};if(m.gid){GROUND_RG.push(id);while(GROUND_RG.length>8)delete GROUND[GROUND_RG.shift()]}}return GROUND[id]}
 function dirOf(dx,dy){return Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0)}
 function sprite(key,dir,fr,x,y,o){const im=o&&o.flash?white(key):IM[key];if(!im)return;const fw=im.width/3,fh=im.height/4;let dw=fw/ART,dh=fh/ART;
   if(o&&o.sq){const k=o.sq;dw*=1+.22*k;dh*=1-.16*k}   // 12/15 맞은 순간 납작하게 눌렸다 돌아온다

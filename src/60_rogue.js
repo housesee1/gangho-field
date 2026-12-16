@@ -399,7 +399,7 @@ function rgPcAmp(p,floor){const key=floor>=3?3:1,M=RG_PC_AMP.get(p)||{};if(M[key
   else if(q.k==='spiral'){q.arms+=1;q.spd*=v}
   M[key]=q;RG_PC_AMP.set(p,M);return q}
 function rgMap(W,rm,entry){const R=W.run,D=rm.key?ROOMS[rm.key]:null,rng=mkRng((R.seed*31+R.floor*977+rm.i*131+7)>>>0),pick=a=>a[Math.floor(rng()*a.length)];
-  const fight=rm.type==='fight',boss=rm.type==='boss',el=rm.type==='elite',TH=RG_FLOOR_THEME[Math.min(5,R.floor-1)],tk=el?'court':boss?TH[0]:pick(TH),T=RG_THEME[tk];
+  const fight=rm.type==='fight',boss=rm.type==='boss',el=rm.type==='elite',TH=RG_FLOOR_THEME[Math.min(5,R.floor-1)],tk=el?'court':boss?TH[0]:pick(TH),T=RG_THEME[tk],nat=tk==='forest'||tk==='bamboo'||tk==='cave';
   const r0=rng(),shape=boss?'big':el?'square':fight?(r0<.35?'hall':r0<.65?'square':r0<.85?'wide':'big'):'small',SH=R.pc?rgPcShape(R):RG_SHAPE,S=SH[shape][0],H=SH[shape][1],c=S>>1,my=H>>1;
   const m=mkMap('rg'+R.floor+'_'+rm.i,(R.tf?'강호의 끝':R.floor>RG_FLOORS?'숨은 층':R.floor+'층')+' · '+(boss||el?D.name:fight?T.n:RG_TYPE[rm.type]),S,H,T.base);m.edge=6;m.room=1;m.key=rm.key||'rg';m.idx=rm.i;m.total=R.rooms.length;m.rgRoom=rm;m.reg=R.reg;m.theme=tk;m.gid='rg'+R.seed+'_'+R.floor+'_'+rm.i+'_'+Object.keys(rm.nb).sort().join('');if(REGION[R.reg].pal)m.pal=REGION[R.reg].pal;
   const inside=(x,y)=>x>=2&&y>=2&&x<S-2&&y<H-2;
@@ -420,10 +420,15 @@ function rgMap(W,rm,entry){const R=W.run,D=rm.key?ROOMS[rm.key]:null,rng=mkRng((
   else if(SHK==='T'){const sy=rng()<.5?-1:1;cutQ(-1,sy,.36);cutQ(1,sy,.36)}
   else if(SHK==='cross'){const k=boss?.24:.32;cutQ(-1,-1,k);cutQ(1,-1,k);cutQ(-1,1,k);cutQ(1,1,k)}
   else if(SHK==='donut'){const w=Math.max(2,Math.floor((S-4)*.3)),h=Math.max(2,Math.floor((H-4)*.3));blk(c-(w>>1),my-(h>>1),w,h)}
+  // 12/16 사용자: "맵도 너무 네모네모야" → 바깥 테두리를 깎는다. 숲·대숲·동굴은 굽이치는 둥근 꼴, 지은 방(절터·전각·연무장·능묘)은 모서리를 비스듬히. 문으로 가는 십자 길은 그대로
+  {const hw=(S-4)/2,hh=(H-4)/2,p1=rng()*6.283,p2=rng()*6.283,p3=rng()*6.283,ck=Math.max(2,Math.min(4,Math.floor(Math.min(S,H)/5)));
+    for(let y=2;y<H-2;y++)for(let x=2;x<S-2;x++){if(band(x,y)||m.rows[y][x]==='#')continue;
+      if(nat){const nx=(x+.5-S/2)/hw,ny=(y+.5-H/2)/hh,a=Math.atan2(ny,nx),dd=Math.pow(Math.pow(Math.abs(nx),3)+Math.pow(Math.abs(ny),3),1/3);if(dd>.93+.07*Math.sin(a*3+p1)+.05*Math.sin(a*5+p2)+.03*Math.sin(a*9+p3))m.set(x,y,'#')}
+      else{const ex=Math.min(x-2,S-3-x),ey=Math.min(y-2,H-3-y);if(ex+ey<ck)m.set(x,y,'#')}}}
   let open0=0;for(let y=2;y<H-2;y++)for(let x=2;x<S-2;x++)if(m.rows[y][x]!=='#')open0++;
   const putCover=(x,y,w,h)=>{for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++){if(xx<3||yy<3||xx>S-4||yy>H-4||m.rows[yy][xx]==='#')return}for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++){m.set(xx,yy,'#');cover.push([xx,yy])}};
   if(SHK==='pillar'){const gx=boss?6:5,gy=boss?5:4;for(let y=3+(gy>>1);y<H-4;y+=gy)for(let x=3+(gx>>1);x<S-4;x+=gx){if(band(x,y)&&!(boss&&Math.abs(x-c)>3))continue;if(rng()<.8)putCover(x,y,boss?2:1+(rng()<.4?1:0),boss?2:1+(rng()<.4?1:0))}}
-  else if(fight||el){const n=Math.round(open0/45)+1;for(let i=0;i<n;i++){const hz=rng()<.5,len=2+Math.floor(rng()*3),x=3+Math.floor(rng()*(S-7)),y=3+Math.floor(rng()*(H-7));if(Math.abs(x-c)<3&&Math.abs(y-my)<3)continue;putCover(x,y,hz?len:1,hz?1:len)}}   // 낮은 담: 탄을 막는 엄폐물
+  else if(fight||el){const n=Math.round(open0/45)+1;for(let i=0;i<n;i++){const hz=rng()<.5,len=2+Math.floor(rng()*3),x=3+Math.floor(rng()*(S-7)),y=3+Math.floor(rng()*(H-7));if(Math.abs(x-c)<3&&Math.abs(y-my)<3)continue;if(nat)putCover(x,y,1+(len&1),1+(hz?1:0));else putCover(x,y,hz?len:1,hz?1:len)}}   // 낮은 담: 탄을 막는 엄폐물
   if(SHK==='rect')build();
   // 문: 세 칸 너비. 문 앞 두 칸은 늘 비운다
   for(const d in rm.nb){if(d==='n'){m.rect(c-1,0,3,2,T.door);m.doors.push({x:(c-1)*TS,y:0,w:3*TS,h:2*TS,exit:1,dir:d});m.exits.push({x:(c-1)*TS,y:0,w:3*TS,h:20,to:'rg',dir:d});m.rect(c-1,2,3,2,T.door)}
