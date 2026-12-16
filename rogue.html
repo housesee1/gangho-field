@@ -3965,10 +3965,11 @@ LV.n0=0;
 const lvAwk=id=>typeof AWK!=='undefined'&&!!AWK[id];
 function lvHas(id){return LV.mode==='on'&&!LV.bad&&!!IM['il_'+id]&&!!IM[(lvAwk(id)?'lva_':'lv_')+id]}
 /* 지금 이 순간의 그림. o.g=흔들림 세기 배수, o.sp=빠르기 배수, o.t=직접 넣는 시각(초). 못 그리면 원래 그림 */
+const LV_GK={wicheongrang:2.03,yusoyo:1.23,bangsohong:1.74,jeonghye:1.63,noeso:2.14,cheongseong5:1.29,danchaeun:1.83,gongdong5:1.56,heukryeon:2.2,blood5:1.36,jeoneunja:2.2,ice5:1.27,beggar5:1.6,tang5:2.2},LV_GKA={wicheongrang:1.88,yusoyo:1.83,bangsohong:2.2,jeonghye:1.34,noeso:1.97,cheongseong5:1.21,danchaeun:1.29,gongdong5:1.47,heukryeon:2.2,blood5:1.27,jeoneunja:1.92,ice5:1.06,beggar5:1.97,tang5:2.2};   // 12/16 사용자 "매설화만 정상적으로 움직이는디" — 다른 사람은 움직임이 매설화의 1/2~1/3이라 폰에서 멈춘 것처럼 보였다. 화소 차이로 재서 매설화만큼 키운다(최대 2.2배)
 function liveIl(id,o){const im=IM['il_'+id];if(!im||!lvHas(id)||!lvInit())return im;try{const gl=LV.gl,mp=IM[(lvAwk(id)?'lva_':'lv_')+id],pt=IM['lvp_'+id],c=LV.cv;
     if(c.width!==im.naturalWidth||c.height!==im.naturalHeight){c.width=im.naturalWidth;c.height=im.naturalHeight}gl.viewport(0,0,c.width,c.height);
     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,lvTex(im,0,0));gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,lvTex(mp,0,1));gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,lvTex(pt||mp,pt?1:0,1));
-    const t=((o&&o.t!=null?o.t:performance.now()/1000)*(o&&o.sp||1))/6;gl.uniform1f(LV.u.uT,t-Math.floor(t));gl.uniform1f(LV.u.uG,o&&o.g||1);gl.uniform1f(LV.u.uPN,pt?Math.round(pt.naturalWidth/pt.naturalHeight):0);
+    const t=((o&&o.t!=null?o.t:performance.now()/1000)*(o&&o.sp||1))/6;gl.uniform1f(LV.u.uT,t-Math.floor(t));gl.uniform1f(LV.u.uG,(o&&o.g||1)*((lvAwk(id)?LV_GKA:LV_GK)[id]||1));gl.uniform1f(LV.u.uPN,pt?Math.round(pt.naturalWidth/pt.naturalHeight):0);
     gl.drawArrays(gl.TRIANGLE_STRIP,0,4);return c}catch(e){LV.bad=true;return im}}
 /* 화면에 놓인 칸(canvas.lvc)을 그린다: data-lv=인물, data-b=그림에서 잘라 보일 자리(640x960 기준) */
 function lvTick(now){requestAnimationFrame(lvTick);if(now-LV.lt<32)return;LV.lt=now;if(document.hidden||LV.mode!=='on'||LV.bad)return;
