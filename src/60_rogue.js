@@ -669,7 +669,7 @@ function rgBasicOn(W,M){const R=W.run,T=rgInTown(W),S=(T||R&&R.rogue&&R.pas)&&RG
 /* 마을의 허수아비: 쓰러지지 않고 움직이지 않는다. 맞은 피해를 3초 동안 모아 「초당 피해」로 보여 준다. 때리면 기가 차서 궁극기도 써 볼 수 있다 */
 ENEMY.rgdummy={xp:0,n:'허수아비',art:'ch_wolf',hp:1e8,atk:0,def:5,spd:0,r:7,sight:0,range:0,pats:[]};
 const RG_DUMMY=[8,14];
-function rgTownStep(W,dt){if(!rgInTown(W))return;const M=W.party[W.act];if(M){M.awk=(M.brk||0)>=BRK_MAX;const S=rgFxOf(M);if(S&&RG_BASIC[S.t])rgSpiralTick(W,M,S,dt)}
+function rgTownStep(W,dt){if(!rgInTown(W))return;const M=W.party[W.act];if(M){M.awk=(M.brk||0)>=BRK_MAX;const S=rgFxOf(M);if(S&&RG_BASIC[S.t])rgSpiralTick(W,M,S,dt);else if(S)rgFxStep(W,dt,1)}   // 12/16 사용자: "청아 바뀐 거 맞아? … 헷갈리잖아" — 저절로 나가는 평타(궤도·퍼짐·독 안개)도 마을에서 나오게
   let f=W.foes.find(g=>g.dmy&&!g.dead);if(!f){f=addFoe(W,'rgdummy',RG_DUMMY[0]*TS+8,RG_DUMMY[1]*TS+8);f.dmy=1;f.st='idle';f.am=0;f.hp=f.max=1e8;f.dq=[];f.dps=0;f.last=0}
   const d=f.max-f.hp;if(d>0){f.hp=f.max;f.dq.push([W.t,d]);f.last=d}while(f.dq.length&&W.t-f.dq[0][0]>3)f.dq.shift();f.dps=f.dq.reduce((s,e)=>s+e[1],0)/3}
 function rgBasicH(W,M,h){if(!rgBasicOn(W,M))return h;const cb=M.c.combo,L=cb.length;let tw=0,td=0,tm=0;for(const e of cb){tw+=e.w;td+=e.d;tm+=e.mul*(e.fan?e.fan.length:1)}
@@ -693,8 +693,8 @@ function rgBasicFire(W,M,h,A){const S=rgFxOf(M),p=W.pl,mi=W.act,brk=clamp(M.brk|
         let first=1;for(const g of foesIn(W,x,y,r)){hurtFoe(W,g,tot/Math.sqrt(Math.min(pool.length,nd)),{mi,src:'atk',echo:(i||!first)?1:0,fin,qi:(i||!first)?0:2,stag:fin});first=0}}})})}}
 function rgSpiralTick(W,M,S,dt){if(!(M.spN>0))return;M.spT=(M.spT||0)-dt;if(M.spT>0)return;M.spT=.07;M.spN--;M.spS=(M.spS||0)+1;const p=W.pl,off=M.spS*.13;
   for(let k=0;k<2;k++){const o=Object.assign({},M.spO,k||!M.spFirst?{echo:1,nq:1,fin:0,heavy:0}:{});fxShot(W,M,S,p.x,p.y-5,M.spA+(k?off:-off),135,1,M.spM,Object.assign(o,{r:5}))}M.spFirst=0}   // 앞쪽에서 양쪽으로 점점 벌어지는 꽃잎
-function rgFxStep(W,dt){const R=W.run,M=W.party[W.act],p=W.pl;if(!R||!M||M.dead||W.over||R.pick)return;
-  const S=rgFxOf(M);if(!S||!R.pas||!R.pas.includes(rgOwnId(M.id)))return;if(RG_BASIC[S.t]){rgSpiralTick(W,M,S,dt);return}
+function rgFxStep(W,dt,town){const R=W.run,M=W.party[W.act],p=W.pl;if(!town&&(!R||R.pick)||!M||M.dead||W.over)return;   // town: 마을 허수아비 앞(판이 없어도 제 평타 무늬를 쓴다)
+  const S=rgFxOf(M);if(!S||!town&&(!R.pas||!R.pas.includes(rgOwnId(M.id))))return;if(RG_BASIC[S.t]){rgSpiralTick(W,M,S,dt);return}
   const brk=clamp(M.brk||0,0,5),kk=RG_OWN_K[brk],ex=(brk>=2?1:0)+(brk>=4?1:0)+(M.awk?RG_AWK.n:0),mul=S.mul*kk*(RG_FXK[S.t]||.5),cd=S.cd*(1-.05*brk),n=S.n+(S.t==='spiral'?ex*4:S.t==='fan'&&S.n<3?0:S.t==='trail'||S.t==='pulse'||S.t==='boom'?0:ex);
   M.fxT=(M.fxT||0)-dt;const mi=W.act,live=W.foes.filter(f=>!f.dead&&f.st!=='spawn');
   if(S.t==='trail'){if(!live.length||!p.mvg||M.fxT>0)return;M.fxT=cd;if(W.zones.filter(z=>z.fxo).length>=8)return;
