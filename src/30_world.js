@@ -431,7 +431,7 @@ function runSkill(W,M,S,src){const p=W.pl,mi=W.act,tl=S.tl.slice().sort((a,b)=>a
   if(S.inv)p.inv=Math.max(p.inv,S.inv);if(S.hide)p.hide=true;cast(W,S.dur,tl)}
 function stepPlayer(W,dt,I){
   const p=W.pl;let M=W.party[W.act],C=M.c;
-  if(p.inv>0)p.inv-=dt;if(p.dodgeCd>0)p.dodgeCd-=dt;if(W.swapCd>0)W.swapCd-=dt;if(p.comboT>0){p.comboT-=dt;if(p.comboT<=0)p.combo=0}
+  if(p.inv>0)p.inv-=dt;if(p.dodgeCd>0)p.dodgeCd-=dt;dgStep(W,dt);if(W.swapCd>0)W.swapCd-=dt;if(p.comboT>0){p.comboT-=dt;if(p.comboT<=0)p.combo=0}
   if(p.shieldT>0){p.shieldT-=dt;if(p.shieldT<=0)p.shield=0}if(p.parryT>0)p.parryT-=dt;if(p.dbT>0)p.dbT-=dt;
   for(const m of W.party){if(m.wcd>0)m.wcd-=dt;if(m.skCd>0)m.skCd-=dt;if(m.bAtkT>0)m.bAtkT-=dt;if(m.bHasteT>0)m.bHasteT-=dt;if(m.bLsT>0)m.bLsT-=dt;if(m.jbT>0)m.jbT-=dt;if(m.bCritT>0)m.bCritT-=dt;if(m.bDrT>0)m.bDrT-=dt;if(m.formT>0){m.formT-=dt;if(m.c.form&&m.c.form.maki)m.maki=5}}
   if(M.mode&&M.c.mode&&!W.over){M.drain+=M.max*M.c.mode.drain*dt;if(M.drain>=1){const n=Math.floor(M.drain);M.drain-=n;M.hp=Math.max(1,M.hp-n)}if(M.hp<M.max*.1){M.mode=false;W.ev.push({k:'text',x:p.x,y:p.y-34,s:'혈마가 풀렸다',c:M.c.c})}}
@@ -442,7 +442,7 @@ function stepPlayer(W,dt,I){
   const mm=hyp(I.mx,I.my),moving=mm>.15,mx=moving?I.mx/mm:0,my=moving?I.my/mm:0,amt=Math.min(1,mm);
   p.mvg=moving;p.mdx=mx;p.mdy=my;if(C.focus){if(moving||p.st==='dodge')M.focT=0;else M.focT=Math.min(C.focus.max+dvn(M,'focMax'),(M.focT||0)+dt);const n=Math.floor(M.focT||0);if(n>(M.foc||0))W.ev.push({k:'text',x:p.x,y:p.y-30,s:'집중 '+n,c:C.c,small:1});M.foc=n}p.aiming=!!I.aiming;p.mouse=!!I.mouse;if(p.aiming){p.aimx=I.ax;p.aimy=I.ay}
   const dodge=()=>{I.dodge=false;if(p.dodgeCd>0)return false;const l=hyp(mx,my);if(l>0){p.fx=mx/l;p.fy=my/l}
-    p.st='dodge';p.t=0;p.inv=.36+(M.rg&&M.rg.mod&&M.rg.mod.justW||0);if(C.sk0==='kunlun'&&smLv(W,'kunlun')>=1){M.bHaste=Math.max(M.bHasteT>0?M.bHaste:0,smv(W,'kunlun'));M.bHasteT=Math.max(M.bHasteT,smLv(W,'kunlun')>=3?4:3)}p.dodgeCd=.6*(C.pas.k==='dodgeCd'?1-C.pas.v:1);p.just=false;p.vx=p.fx*235;p.vy=p.fy*235;p.buf=0;p.parryT=0;if(C.pas.k==='dodgeBuff')p.dbT=2.2;W.ev.push({k:'dust',x:p.x,y:p.y});return true};
+    p.st='dodge';p.t=0;p.inv=.36+(M.rg&&M.rg.mod&&M.rg.mod.justW||0);if(C.sk0==='kunlun'&&smLv(W,'kunlun')>=1){M.bHaste=Math.max(M.bHasteT>0?M.bHaste:0,smv(W,'kunlun'));M.bHasteT=Math.max(M.bHasteT,smLv(W,'kunlun')>=3?4:3)}p.dodgeCd=.6*(C.pas.k==='dodgeCd'?1-C.pas.v:1);p.just=false;p.vx=p.fx*235;p.vy=p.fy*235;p.buf=0;p.parryT=0;if(C.pas.k==='dodgeBuff')p.dbT=2.2;W.ev.push({k:'dust',x:p.x,y:p.y});W.ev.push({k:'dodge',x:p.x,y:p.y,fx:p.fx,fy:p.fy});return true};
   if(p.st==='idle'){
     if(I.joint){I.joint=false;if(doJoint(W))return}
     if(p.qUlt>0){p.qUlt=0;if(M.qi>=100){const B=M.bk;M.qi=B.refund||0;if(B.fury){M.bAtk=Math.max(M.bAtkT>0?M.bAtk:0,B.fury[0]);M.bAtkT=B.fury[1]}if(B.ultCd)M.skCd=0;if(B.ultHeal)for(const m of W.party)if(!m.dead)m.hp=Math.min(m.max,m.hp+m.max*B.ultHeal);if(B.ultShield){p.shield=Math.max(p.shield||0,Math.round(M.max*B.ultShield));p.shieldT=8}if(M.fx.mount){for(const m of W.party)if(!m.dead)m.hp=Math.min(m.max,m.hp+Math.round(m.max*.15));hapAdd(W,20);W.ev.push({k:'ring',x:p.x,y:p.y,r:50,c:'#9fe0a0',t:.4})}   // 한계돌파 효과(궁극기를 쓸 때)

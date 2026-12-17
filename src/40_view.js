@@ -97,7 +97,8 @@ function takeEvents(W){
     else if(e.k==='dust')for(let i=0;i<4;i++)FX.push({k:'bit',x:e.x+(Math.random()-.5)*8,y:e.y,vx:(Math.random()-.5)*30,vy:-10-Math.random()*14,c:'#d8d0b8',T:.3});
     else if(e.k==='petal')for(let i=0;i<10;i++){const a=Math.random()*6.28,r=Math.random()*e.r;FX.push({k:'bit',x:e.x+Math.cos(a)*r,y:e.y+Math.sin(a)*r-8,vx:20+Math.random()*20,vy:10+Math.random()*20,c:i%3?'#f6a8c4':'#fde4ec',T:.5})}
     else if(e.k==='swap')FX.push({k:'pillar',x:e.x,y:e.y,c:e.c,T:.3});
-    else if(e.k==='just')justT=.4;
+    else if(e.k==='just'){justT=.4;if(typeof hdJust==='function'&&hdOn(W))hdJust(W)}
+    else if(e.k==='dodge'){if(typeof hdDodge==='function'&&hdOn(W))hdDodge(W,e)}
     else if(e.k==='cutin')cutin={mi:e.mi,t:0};
     else if(e.k==='skfx'){if(typeof hdOn==='function'&&hdOn(W))hdSkStart(W,e);const fx=SKFX[e.id];if(fx)SKS.push({fx,t:0,T:fx.T+(e.s2?.15:0),x0:e.x,y0:e.y,ax:e.ax||0,ay:(e.ax||e.ay)?e.ay:1,s2:e.s2,mk:e.mk,on:e.on,sd:Math.floor(Math.random()*900),done:{}})}
     else if(e.k==='ultfx'){const fx=ULTFX[e.id]||liteFx(e.id);if(fx)ultShow={id:e.id,fx,t:0,dur:e.dur,T:e.dur+fx.tail,sd:Math.floor(Math.random()*900),done:{},ax:W.pl.fx||0,ay:(W.pl.fx||W.pl.fy)?W.pl.fy:1,hd:typeof hdOn==='function'&&hdOn(W)}}
@@ -474,7 +475,7 @@ function drawWorld(W,dt){
       if(f.frzT>0){cx.globalAlpha=.45;cx.fillStyle='#a0d8ff';cx.fillRect(Math.round(x-e.r-1),Math.round(y-e.r*2-6),e.r*2+2,e.r*2+8);cx.globalAlpha=1}
       if(!e.boss&&(f.hp<f.max||f.aggro)){const bw=16,by=y-(IM[e.art]?IM[e.art].height/4/ART:24)-1;cx.fillStyle='#1a1420';cx.fillRect(x-bw/2-1,by-1,bw+2,4);cx.fillStyle=e.elem?ELEM[e.elem].c:'#d8dce4';cx.fillRect(x-bw/2,by,Math.max(0,bw*f.hp/f.max),2);const dl=f.lv-W.party[W.act].lv;txt(String(f.lv),x-bw/2-5,by+4,dl>=3?'#ff6a5a':dl>=1?'#ffb04a':'#d8dce4',7)}}
     else{const M=W.party[W.act],C=M.c,x=p.x-ox,y=p.y-oy;if(p.hide||W.over)continue;
-      shadow(x,y,5);if(p.st==='dodge'){for(let k=3;k>=1;k--){cx.globalAlpha=.42-k*.1;sprite(C.art,dirOf(p.fx,p.fy),0,x-p.fx*8*k,y-p.fy*8*k,{flash:k>1})}cx.globalAlpha=1}
+      shadow(x,y,5);dgDraw(W,ox,oy);if(p.st==='dodge')cx.globalAlpha=.72+Math.sin(tick*60)*.12;   // 12/17 회피: 캐릭터 색 잔상(63_dodge) · 무적 동안 옅게 반짝
       if(p.inv>0&&p.st!=='dodge'&&p.st!=='cast'&&Math.floor(tick*20)%2)cx.globalAlpha=.5;
       const fr=p.st==='atk'?(p.t<p.h.w?0:2):p.mv?[0,1,2,1][Math.floor(tick*9)%4]:1,lx=p.st==='atk'?p.fx*2:0,ly=p.st==='atk'?p.fy*2:0;
       sprite(C.art,dirOf(p.fx,p.fy),fr,x+lx,y+ly);cx.globalAlpha=1;
