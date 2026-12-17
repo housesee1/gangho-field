@@ -5427,6 +5427,8 @@ const RG_FXA={};function rgFxOf(M){const S=RG_FX[M.id];if(!S)return S;const R=M.
     if(sg){const f=sg.fx||{};if(f.n&&typeof q.n==='number')q.n+=f.n;if(f.rK&&q.r)q.r=+(q.r*f.rK).toFixed(1);if(f.lenK&&q.len)q.len=+(q.len*f.lenK).toFixed(1);if(f.radK&&q.rad)q.rad=+(q.rad*f.radK).toFixed(1);if(f.wK&&q.w)q.w*=f.wK;if(f.sp)q.sp=f.sp;
       if(f.slow)q.slow=Math.max(q.slow||0,f.slow);if(f.stun)q.stun=Math.max(q.stun||0,f.stun);if(f.bleed)q.bleed=Math.max(q.bleed||0,f.bleed);if(f.healK&&q.heal)q.heal*=f.healK;if(f.psnK&&q.psn)q.psn*=f.psnK;if(f.mulK)q.mul*=f.mulK;q.sigw=1}
     RG_FXA[key]=q}return RG_FXA[key]}   // 각성 사본 + 전용 무기(12/16)
+/* 12/17 사용자 "매설화 꽃잎이 너무 많이 나간다": 한 번에 나가는 꽃잎 수 비율(n×0.45 → 0.25, 18이면 16잎 → 10잎)과 대신 한 잎의 세기 배수 */
+const RG_SPIR=[.25,1.15];
 function rgBasicFire(W,M,h,A){const S=rgFxOf(M),p=W.pl,mi=W.act,brk=clamp(M.brk||0,0,5),ex0=(brk>=2?1:0)+(brk>=4?1:0),ex=ex0+(M.awk?RG_AWK.n:0),cnt=q=>S.n+(S.t==='spiral'?q*4:S.t==='fan'&&S.n<3?0:q),n=cnt(ex)+(M.awk&&S.t==='fan'&&S.n<3?RG_AWK.n:0),nd=cnt(ex0),fin=h.fin?1:0,tot=h.mul*(RG_BTI[M.id]||1),   // nd: 각성으로 늘어난 갈래는 덤이다(한 발의 피해를 나누는 수에 넣지 않는다 — 한 적만 칠 때 손해가 되지 않게)
   
   so=i=>({src:'atk',echo:i?1:0,nq:i?1:0,fin:i?0:fin,heavy:!i&&fin?h.heavy:0,prc:h.prc,kb:fin&&!i?8:3}),live=W.foes.filter(f=>!f.dead&&f.st!=='spawn');
@@ -5435,7 +5437,7 @@ function rgBasicFire(W,M,h,A){const S=rgFxOf(M),p=W.pl,mi=W.act,brk=clamp(M.brk|
   else if(S.t==='nova'){const e=tot/Math.sqrt(nd),a0=A;for(let i=0;i<n;i++)fxShot(W,M,S,p.x,p.y-5,a0+i*6.2832/n,170,.7,e,so(i))}
   else if(S.t==='home'){const e=tot/Math.sqrt(nd);for(let i=0;i<n;i++)fxShot(W,M,S,p.x,p.y-5,A+(i-(n-1)/2)*.7,200,2.2,e,Object.assign(so(i),{home:1,pierce:0,r:S.a==='orb'?5:4}))}
   else if(S.t==='boom'){const k=S.n?n:1,e=tot/Math.sqrt(S.n?nd:1);for(let i=0;i<k;i++)fxShot(W,M,S,p.x,p.y-5,A+(k>1?(i/(k-1)-.5)*2*(S.sp||.3):0),S.spd||250,S.T||1.4,e,Object.assign(so(i),{ret:1,r:S.rr||9}))}   // n이 있으면 여러 개가 부채꼴로 나갔다 돌아온다(전은자의 쇠 부채)
-  else if(S.t==='spiral'){M.spN=Math.round(n*.45);M.spT=0;M.spS=0;M.spM=tot/Math.sqrt(nd*.9);M.spO=so(0);M.spA=A;M.spFirst=1}
+  else if(S.t==='spiral'){M.spN=Math.round(n*RG_SPIR[0]);M.spT=0;M.spS=0;M.spM=tot/Math.sqrt(nd*.9)*RG_SPIR[1];M.spO=so(0);M.spA=A;M.spFirst=1}
   else if(S.t==='chain'){const t=nearestFoe(W,p.x,p.y,230);if(!t)return;let cur=t,px=p.x,py=p.y-6,m2=tot;const done=new Set();
     for(let i=0;i<=n&&cur;i++){done.add(cur);W.ev.push({k:'sgx',t2:'bolt',x:px,y:py,x2:cur.x,y2:cur.y-6,c:S.c,T:.22});W.ev.push({k:'line',x:px,y:py,x2:cur.x,y2:cur.y-6,c:S.c,w:4});W.ev.push({k:'line',x:px,y:py,x2:cur.x,y2:cur.y-6,c:'#ffffff',w:2});W.ev.push({k:'ring',x:cur.x,y:cur.y-4,r:16,c:S.c,t:.25});
       hurtFoe(W,cur,m2,{mi,src:'atk',echo:i?1:0,fin,qi:i?0:2,bleed:S.bleed,stag:fin&&!i});px=cur.x;py=cur.y-6;m2*=.85;let nx=null,bd=S.r;for(const g of live)if(!g.dead&&!done.has(g)){const d=hyp(g.x-px,g.y-py);if(d<bd){bd=d;nx=g}}cur=nx}}
