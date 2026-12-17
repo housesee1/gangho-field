@@ -724,3 +724,4 @@
 - 훅: stepFoe 머리 rgAfxStep·rgBossStep, killFoe 머리 rgAfxDie, hurtFoe 피해에 수호 ×RG_WARD_K(.55), step의 W.later 앞 rgMkStep, 40_view 장판 앞 rgMkDraw·적 그림 앞뒤 rgAfxUnder/rgAfxTag.
 - 우두머리: 체력 ×RG_BOSS_HP(1.6). 분노(50%)부터 낙인(RG_MK), 22%에서 필사(0.9초 모아 탄 24발, 빨라짐, 낙인 잦게).
 - bot.js FILES에 62_affix.js 추가.
+- 12/17 몸 가까이(36칸 안) 내 탄은 옅게(44_rgsig sgDraw 탄 루프), 매설화 꽃잎 ×.8 — 사용자 "매설화 탄이 캐릭 시야 가려"
