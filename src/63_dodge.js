@@ -20,3 +20,25 @@ function hdJust(W){if(typeof HS==='undefined')return;const p=W.pl;HS.push({k:'ri
 /* 회피 단추 재사용 표시 */
 function dgBtn(W){const b=document.getElementById('bDodge');if(!b||!W)return;const p=W.pl,M=W.party[W.act],mx=.6*(M&&M.c.pas.k==='dodgeCd'?1-M.c.pas.v:1),q=p.dodgeCd>0?Math.min(1,p.dodgeCd/mx):0;
   if(q!==b._q){b._q=q;b.style.background=q>0?'linear-gradient(to top,rgba(255,255,255,.08) '+((1-q)*100)+'%,rgba(0,0,0,.45) '+((1-q)*100)+'%)':''}}
+
+/* ───────── 공격 모션 (12/17) ─────────
+   사용자: "공격모션도 한번 고민해봐" → 고른 것: 1 내딛고 물러서기 · 2 손끝 번쩍임 · 4 마무리 한 수.
+   도트 그림은 걷는 3장뿐이라 그림을 움직여서 만든다(그리기만, 판정·수치는 그대로).
+   · 탄 한 묶음(0.06초 안에 나간 탄)마다 W.pl.lg: 0.15초 동안 쏜 쪽으로 5칸 내딛었다 돌아온다. 그동안 몸은 쏜 쪽을 본다
+   · 손끝(몸에서 쏜 쪽 9칸)에 무기 따라 번쩍임: 칼·찌르기 = 짧은 칼빛, 부채·보옥 = 둥근 빛, 그 밖 = 반짝
+   · 네 번째 묶음마다 마무리: 9칸 크게 내딛고 잔상 셋 + 고리 */
+/* 소용돌이(매설화)는 0.07초마다 한 잎씩 나오므로 0.45초에 한 번만 내딛는다 */
+const ATK_MO={lg:5,lgF:9,T:.15,TF:.22,every:4};
+function atkMotion(W,M,S,a){const p=W.pl;if(!p||W.t-(p.lgLast||-9)<(S&&S.t==='spiral'?.45:.06)){return}p.lgLast=W.t;p.vol=(p.vol||0)+1;const fin=p.vol%ATK_MO.every===0;
+  p.lg={t:0,T:fin?ATK_MO.TF:ATK_MO.T,a,fin};W.ev.push({k:'amo',x:p.x,y:p.y,a,fin,w:S&&(S.a||S.v)||'',c:S&&S.c});
+  if(fin){W.dgG=W.dgG||[];for(let i=0;i<3;i++)W.dgG.push({x:p.x-Math.cos(a)*i*3,y:p.y-Math.sin(a)*i*3,fx:Math.cos(a),fy:Math.sin(a),t:-i*.03,T:.28})}}
+function atkMoStep(W,dt){const p=W.pl;if(p.lg){p.lg.t+=dt;if(p.lg.t>=p.lg.T)p.lg=null}}
+/* 그릴 때 몸 밀기 */
+function atkMoOff(p){if(!p.lg)return[0,0];const q=p.lg.t/p.lg.T,k=Math.sin(Math.min(1,q*1.6)*Math.PI)*(q<.62?1:Math.max(0,1-(q-.62)/.38)),d=(p.lg.fin?ATK_MO.lgF:ATK_MO.lg)*k;return[Math.cos(p.lg.a)*d,Math.sin(p.lg.a)*d*.8]}
+/* 고화질 층: 손끝 번쩍임과 마무리 고리 */
+function hdAtkMo(W,e){if(typeof HS==='undefined')return;const c=e.c&&e.c[0]==='#'?e.c:W.party[W.act].c.c,hx=e.x+Math.cos(e.a)*9,hy=e.y-7+Math.sin(e.a)*9,w=e.w;
+  if(/blade|thrust|sword|slash|ironfan/.test(w)){HS.push({k:'cut',x:hx,y:hy,a:e.a+1.57,L:e.fin?16:10,w:e.fin?2:1.4,c,t:0,T:.12,grow:1})}
+  else if(/orb|fan|palm|gem/.test(w))HS.push({k:'glow',x:hx,y:hy,r:e.fin?12:7,c,t:0,T:.12});
+  else hSpark(hx,hy,c,e.fin?6:3,40,110,.16,1,0);
+  HS.push({k:'glow',x:hx,y:hy,r:e.fin?7:4,c:'#ffffff',t:0,T:.08});
+  if(e.fin){HS.push({k:'ring',x:e.x+Math.cos(e.a)*6,y:e.y-6+Math.sin(e.a)*6,r:18,c,w:1.6,t:0,T:.24});hTheme(W.party[W.act].id,hx,hy,4,30,90,.4,e.a,.9)}}

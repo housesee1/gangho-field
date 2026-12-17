@@ -99,6 +99,7 @@ function takeEvents(W){
     else if(e.k==='swap')FX.push({k:'pillar',x:e.x,y:e.y,c:e.c,T:.3});
     else if(e.k==='just'){justT=.4;if(typeof hdJust==='function'&&hdOn(W))hdJust(W)}
     else if(e.k==='dodge'){if(typeof hdDodge==='function'&&hdOn(W))hdDodge(W,e)}
+    else if(e.k==='amo'){if(typeof hdAtkMo==='function'&&hdOn(W))hdAtkMo(W,e)}
     else if(e.k==='cutin')cutin={mi:e.mi,t:0};
     else if(e.k==='skfx'){if(typeof hdOn==='function'&&hdOn(W))hdSkStart(W,e);const fx=SKFX[e.id];if(fx)SKS.push({fx,t:0,T:fx.T+(e.s2?.15:0),x0:e.x,y0:e.y,ax:e.ax||0,ay:(e.ax||e.ay)?e.ay:1,s2:e.s2,mk:e.mk,on:e.on,sd:Math.floor(Math.random()*900),done:{}})}
     else if(e.k==='ultfx'){const fx=ULTFX[e.id]||liteFx(e.id);if(fx)ultShow={id:e.id,fx,t:0,dur:e.dur,T:e.dur+fx.tail,sd:Math.floor(Math.random()*900),done:{},ax:W.pl.fx||0,ay:(W.pl.fx||W.pl.fy)?W.pl.fy:1,hd:typeof hdOn==='function'&&hdOn(W)}}
@@ -478,7 +479,8 @@ function drawWorld(W,dt){
       shadow(x,y,5);dgDraw(W,ox,oy);if(p.st==='dodge')cx.globalAlpha=.72+Math.sin(tick*60)*.12;   // 12/17 회피: 캐릭터 색 잔상(63_dodge) · 무적 동안 옅게 반짝
       if(p.inv>0&&p.st!=='dodge'&&p.st!=='cast'&&Math.floor(tick*20)%2)cx.globalAlpha=.5;
       const fr=p.st==='atk'?(p.t<p.h.w?0:2):p.mv?[0,1,2,1][Math.floor(tick*9)%4]:1,lx=p.st==='atk'?p.fx*2:0,ly=p.st==='atk'?p.fy*2:0;
-      sprite(C.art,dirOf(p.fx,p.fy),fr,x+lx,y+ly);cx.globalAlpha=1;
+      const mo=atkMoOff(p),fd=p.lg&&p.st!=='dodge'?dirOf(Math.cos(p.lg.a),Math.sin(p.lg.a)):dirOf(p.fx,p.fy),fr2=p.lg?(p.lg.t<p.lg.T*.4?0:2):fr;   // 12/17 공격 모션: 쏜 쪽을 보며 내딛었다 돌아온다
+      sprite(C.art,fd,fr2,x+lx+mo[0],y+ly+mo[1]);cx.globalAlpha=1;
       if(p.aiming&&W.aimMode==='drag'){const R=C.combo[0].rng;cx.strokeStyle='rgba(255,255,255,.45)';cx.lineWidth=1;cx.setLineDash([3,3]);cx.beginPath();cx.moveTo(x+p.aimx*10,y-5+p.aimy*10);cx.lineTo(x+p.aimx*R,y-5+p.aimy*R);cx.stroke();cx.setLineDash([]);disc(x+p.aimx*R,y-5+p.aimy*R,2,'rgba(255,255,255,.7)')}
       if(p.parryT>0){cx.strokeStyle='#fff';cx.lineWidth=2;cx.beginPath();cx.arc(x,y-8,14,tick*9,tick*9+4.2);cx.stroke();cx.strokeStyle=C.c;cx.beginPath();cx.arc(x,y-8,17,-tick*7,-tick*7+3.4);cx.stroke()}
       if(M.bAtkT>0||M.bHasteT>0||M.jbT>0){cx.strokeStyle=rgba(C.c,.5+Math.sin(tick*10)*.25);cx.lineWidth=1;cx.beginPath();cx.ellipse(x,y+1,9,4,0,0,6.2832);cx.stroke()}

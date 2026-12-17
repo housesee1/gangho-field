@@ -729,3 +729,4 @@
   몸 곁 60칸 맞힘은 작게, 치명타 큰 고리는 0.18초에 하나(42_hd hdHit). 평타가 탄인 사람(rgBasicOn)은 휘두름 빛 없음(hdSwing).
 - 주의: 앞서 sgDraw 탄 루프 끝 // 주석 때문에 빌드가 조용히 실패했다(6eaddfc). build.py 출력 마지막 줄 「그림 … KB」가 안 나오면 실패 — `python3 build.py rogue 2>&1 | tail -3`로 볼 것.
 - 12/17 회피 모습(src/63_dodge.js): 캐릭터 색 잔상 W.dgG, 출발 바람결·먼지(hdDodge), 간발 금빛 고리(hdJust), 회피 단추 재사용 표시(dgBtn). 손맛 수치는 그대로.
+- 12/17 공격 모션(63_dodge.js atkMotion): fxShot·pulse·rain에서 호출, 0.15초 5칸 내딛기(4번째 9칸+잔상+고리), 손끝 번쩍임 hdAtkMo('amo' 이벤트). 그리기만.
