@@ -30,15 +30,17 @@ function hSlash(x,y,R,a0,a1,w,c,al){if(al<=0)return;const N=16,d=a1-a0;if(Math.a
 function hSpark(x,y,c,n,v0,v1,life,size,grav){for(let i=0;i<n&&HP.length<520;i++){const a=Math.random()*6.2832,v=v0+Math.random()*(v1-v0);HP.push({k:'sp',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,T:life*(.6+Math.random()*.7),s:size*(.6+Math.random()*.8),c:Math.random()<.35?'#ffffff':c,g:grav||0,d:3})}}
 function hPetal(x,y,n,v0,v1,life,spin,c1,c2,dirA,spread){for(let i=0;i<n&&HP.length<520;i++){const a=dirA==null?Math.random()*6.2832:dirA+(Math.random()-.5)*(spread||1),v=v0+Math.random()*(v1-v0);HP.push({k:'pt',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,T:life*(.6+Math.random()*.8),s:2+Math.random()*2.2,c:Math.random()<.4?c2:c1,g:26,d:1.6,r:Math.random()*6.28,vr:(Math.random()-.5)*(spin||9),w:Math.random()*6.28})}}
 /* 타격: 번쩍임 + 십자 빛 + 불똥. 치명타는 크게, 충격 고리, 순간 멈춤, 화면 당김 */
-function hdHit(W,e){const x=e.x,y=e.y+10,c=e.c&&e.c[0]==='#'&&e.c.length===7?e.c:W.party[W.act].c.c,cr=!!e.crit;
-  HS.push({k:'glow',x,y,r:cr?26:14,c,t:0,T:cr?.26:.16});HS.push({k:'glow',x,y,r:cr?12:7,c:'#ffffff',t:0,T:.12});
+function hdHit(W,e){const x=e.x,y=e.y+10,c=e.c&&e.c[0]==='#'&&e.c.length===7?e.c:W.party[W.act].c.c,nr=hyp(x-W.pl.x,y-W.pl.y)<60,cr=!!e.crit&&!nr&&(W.t-(hdHit.ct||-9)>.18?(hdHit.ct=W.t,1):0);   // 12/17 시야: 내 몸 곁(44칸)에서 터지는 맞힘은 작게(큰 고리·번쩍임 없이)
+  HS.push({k:'glow',x,y,r:cr?26:nr?8:14,c,t:0,T:cr?.26:.16});if(!nr)HS.push({k:'glow',x,y,r:cr?12:7,c:'#ffffff',t:0,T:.12});
   const a=Math.random()*3.14;HS.push({k:'cut',x,y,a,L:cr?22:12,w:cr?2.6:1.6,c,t:0,T:cr?.22:.14});HS.push({k:'cut',x,y,a:a+1.57,L:cr?13:7,w:cr?2:1.2,c,t:0,T:cr?.2:.12});
-  hSpark(x,y,c,cr?14:5,60,cr?220:140,cr?.34:.22,cr?1.5:1.1,120);
+  hSpark(x,y,c,cr?14:nr?2:5,60,cr?220:140,cr?.34:.22,cr?1.5:1.1,120);
+  if(e.crit&&!cr){W.stop=Math.max(W.stop,.03);shake=Math.max(shake,2)}
   if(cr){HS.push({k:'ring',x,y,r:30,c,w:2.2,t:0,T:.3});zoomP=Math.max(zoomP,1);W.stop=Math.max(W.stop,.045);shake=Math.max(shake,3)}else{W.stop=Math.max(W.stop||0,.016);shake=Math.max(shake,.9)}
   HN.push({x:e.x+(Math.random()-.5)*8,y:e.y,s:String(e.n)+(e.em>1?'!':''),c:e.em<1?'#9aa0aa':cr?'#ffe45a':e.em>1?'#ffb04a':'#ffffff',t:0,T:cr?.8:.6,big:cr||e.em>1,g:cr?c:null})}
 function hdCut(W,e){const c=e.c&&e.c[0]==='#'&&e.c.length===7?e.c:W.party[W.act].c.c;HS.push({k:'cut',x:e.x,y:e.y,a:e.a,L:26,w:2.4,c,t:0,T:.24,grow:1});hTheme(W.party[W.act].id,e.x,e.y,3,20,70,.7);
   if(hdUltSt){const u=hdUltSt;if(u.lx!=null)HS.push({k:'streak',x:u.lx,y:u.ly,x2:e.x,y2:e.y,w:1.6,c,t:0,T:.2});u.lx=e.x;u.ly=e.y}}
-function hdSwing(W,e){HS.push({k:'swing',a:e.a,fin:e.fin,c:W.party[W.act].c.c,t:0,T:e.fin?.24:.17,dir:Math.random()<.5?1:-1});if(e.fin)hTheme(W.party[W.act].id,W.pl.x+Math.cos(e.a)*14,W.pl.y-6+Math.sin(e.a)*14,6,40,120,.6,e.a,1.2)}
+function hdSwing(W,e){if(W.run&&W.run.rogue&&typeof rgBasicOn==='function'&&rgBasicOn(W,W.party[W.act]))return;   // 12/17 시야: 평타가 탄(꽃잎 소용돌이 등)인 사람은 몸앞 휘두름 빛·꽃잎 입자를 안 낸다(탄이 곧 평타)
+  HS.push({k:'swing',a:e.a,fin:e.fin,c:W.party[W.act].c.c,t:0,T:e.fin?.24:.17,dir:Math.random()<.5?1:-1});if(e.fin)hTheme(W.party[W.act].id,W.pl.x+Math.cos(e.a)*14,W.pl.y-6+Math.sin(e.a)*14,6,40,120,.6,e.a,1.2)}
 function hdRing(e){const c=e.c&&e.c[0]==='#'&&e.c.length===7?e.c:'#ffffff';HS.push({k:'ring',x:e.x,y:e.y,r:e.r,c,w:1.8,t:0,T:Math.max(.22,e.t||.3)})}
 function hdDim(u){const a=Math.min(1,u.t/.15)*Math.min(1,(u.T-u.t)/.3);cx.fillStyle='rgba(8,6,14,'+.58*a+')';cx.fillRect(0,0,VW,VH)}
 /* 궁극기·합동기에 얹는 것: 시작 폭발 → 문파 입자가 휘도는 폭풍 → 마무리 폭발 */
