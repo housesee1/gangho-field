@@ -111,11 +111,11 @@ function revive(W){W.over=false;W.timeUp=0;W.run=null;healAll(W);W.act=0;enterMa
 /* ── 적 ── */
 const TOMB_HP=5,TOMB_ATK=1.4;   // 신병총의 망령: 숨겨진 우두머리라 체력 다섯 배·공격 1.4배(추정)
 const FOE_HP=2.1,FOE_ATK=2.2,FOE_CD=.75; // 적 전체 배율 (난이도 손잡이)
-function addFoe(W,k,x,y,fx,lv,elite){lv=lv||1;const e=ENEMY[k],H=Math.round(e.hp*FOE_HP*(1+.12*(lv-1))*(W.run&&W.run.hard?1.4:1)*(W.run&&W.run.tomb!=null?TOMB_HP:1)*(W.run&&W.run.tower?towerHp(W.run.floor):1)*(elite?3:1)*(W.run&&W.run.rogue?(RG_FOE_HP[W.run.floor-1]||1)*rgConK(W.run,'hp'):1));   // 정예: 체력 세 배, 하루 한 번 초빙패
+function addFoe(W,k,x,y,fx,lv,elite){lv=lv||1;const e=ENEMY[k],H=Math.round(e.hp*FOE_HP*(1+.12*(lv-1))*(W.run&&W.run.hard?1.4:1)*(W.run&&W.run.tomb!=null?TOMB_HP:1)*(W.run&&W.run.tower?towerHp(W.run.floor):1)*(elite?3:1)*(W.run&&W.run.rogue?(RG_FOE_HP[W.run.floor-1]||1)*rgConK(W.run,'hp')*(e.boss?RG_BOSS_HP:1):1));   // 정예: 체력 세 배, 하루 한 번 초빙패
   const f={k,e,lv,elite:!!elite,am:FOE_ATK*(1+.07*(lv-1))*(elite?1.15:1)*(W.run&&W.run.rogue?RG_FOE_ATK[W.run.floor-1]||1:1)*(W.run&&W.run.pc?RG_PC_ATK:1)*(W.run&&W.run.rogue?rgConK(W.run,'atk'):1)*(W.run&&W.run.tomb!=null?TOMB_ATK:1),x,y,hx:x,hy:y,hp:H,max:H,st:fx?'spawn':'idle',t:0,ax:0,ay:1,dx:0,dy:1,aggro:!!fx,cd:.5+W.rng()*.9,kx:0,ky:0,flash:0,
     psnT:0,psnD:0,psnTick:0,bldT:0,bldD:0,bldTick:0,ddn:0,ddnT:0,stunT:0,frzT:0,slow:0,slowT:0,grog:0,lightT:0,unbT:0,plum:0,plumT:0,cutId:null,cutT:0,sealT:0,markT:0,openT:0,ccd:0,hapCd:0,touched:false,dead:false,deadT:0,pat:null,w:0,rep:0,ph:0,wt:W.rng()*2,wx:0,wy:0,mv:false,last:-1,hit:false,sa:0,se:0,tx:0,ty:0,z:0};
   if(W.run&&W.run.pc&&typeof rgPcPats==='function')f.pcP=rgPcPats(e,W.run.floor);   // PC판: 적마다 기술이 더 있다
-  W.foes.push(f);return f}
+  W.foes.push(f);if(elite&&typeof rgAffix==='function')rgAffix(W,f);return f}   // 12/17 정예 성질(62_affix.js)
 function nearestFoe(W,x,y,r){let b=null,bd=r;for(const f of W.foes){if(f.dead||f.st==='spawn')continue;const d=hyp(f.x-x,f.y-y)-f.e.r;if(d<bd){bd=d;b=f}}return b}
 function foesIn(W,x,y,r){return W.foes.filter(f=>!f.dead&&f.st!=='spawn'&&hyp(f.x-x,f.y-y)<=r+f.e.r)}
 const dvv=(M,k)=>(M&&M.dv&&M.dv[k])||0,dvn=(M,k)=>Math.round(dvv(M,k));   // 로그라이크 인물 전용 비급: 인물 장치의 수치를 키운다(M.dv)
@@ -156,7 +156,7 @@ function hurtFoe(W,f,mul,o){
   let gm=1;if(src!=='ult'&&guardUp(f)){const G=f.e.guard,a=Math.atan2(W.pl.y-f.y,W.pl.x-f.x)-Math.atan2(f.dy,f.dx);
     if(Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))<G.arc/2){gm=G.mul;f.gh=(f.gh||0)+1;if(!f.gtip){f.gtip=1;W.ev.push({k:'text',x:f.x,y:f.y-46,s:'앞은 막힌다 — 뒤를 치거나 공격이 끝난 틈을 노려라',c:'#ffe08a'})}else if(f.gh%3===1)W.ev.push({k:'text',x:f.x,y:f.y-f.e.r-22,s:'막힘',c:'#aab4c8',small:1});
       if(f.gh>=G.hits){f.gh=0;f.gbT=G.open;f.stunT=Math.max(f.stunT,1.5);f.openT=Math.max(f.openT,G.open);f.pat=null;f.st='idle';W.ev.push({k:'text',x:f.x,y:f.y-36,s:'방패가 깨졌다!',c:'#ffe08a',big:1});W.ev.push({k:'shake',v:4})}}}
-  const dmg=Math.max(1,Math.round(M.atk*mul*k*100/(100+def)*em*(crit?cm:1)*(.95+W.rng()*.1)*gm*wm));
+  const dmg=Math.max(1,Math.round(M.atk*mul*k*100/(100+def)*em*(crit?cm:1)*(.95+W.rng()*.1)*gm*wm*(f.wdT>0?RG_WARD_K:1)));   // 수호 정예 곁의 동료는 피해 -45%
   f.hp-=dmg;if(!o.small||!(f.flash>0))f.flash=o.small?.05:.12;f.touched=true;W.stats.dealt+=dmg;wake(W,f);if((B.ls||TP.ls)&&!M.dead&&!(typeof rgCursed==='function'&&rgCursed(W)))M.hp=Math.min(M.max,M.hp+dmg*((B.ls||0)+(TP.ls||0)));
   W.ev.push({k:'hit',x:f.x,y:f.y-f.e.r-6,n:dmg,crit,em,small:o.small?1:0,c:o.col||C.c,sb:FX.sure?1:0,fin:o.fin?1:0});
   if(tag&&f.ccd<=0){f.ccd=1.5;W.stats.combo=(W.stats.combo||0)+1;W.ev.push({k:'combo',x:f.x,y:f.y-f.e.r-27,s:tag,c:'#9fe0a0'})}
@@ -216,7 +216,7 @@ function hurtFoe(W,f,mul,o){
   if(f.hp<=0&&!f.dead)killFoe(W,f,M);
   return dmg}
 function killFoe(W,f,M){if(M&&M.bk&&M.bk.killQi)M.qi=Math.min(100,M.qi+M.bk.killQi);
-  if(f.dead)return;n3Kill(W,f,M);if(W.run&&W.run.rogue)rgKill(W,f,M);W.life.kill++;W.daily.q.kill++;if(W.tp&&W.tp.killQi)for(const m of W.party)if(!m.dead)m.qi=Math.min(100,m.qi+W.tp.killQi);f.dead=true;f.deadT=.45;f.pat=null;W.stats.kills++;W.ev.push({k:'die',x:f.x,y:f.y,boss:f.e.boss});
+  if(f.dead)return;if(f.afx)rgAfxDie(W,f);if(f.e.boss)W.rgMk=null;n3Kill(W,f,M);if(W.run&&W.run.rogue)rgKill(W,f,M);W.life.kill++;W.daily.q.kill++;if(W.tp&&W.tp.killQi)for(const m of W.party)if(!m.dead)m.qi=Math.min(100,m.qi+W.tp.killQi);f.dead=true;f.deadT=.45;f.pat=null;W.stats.kills++;W.ev.push({k:'die',x:f.x,y:f.y,boss:f.e.boss});
   if(!W.over){gainXp(W,Math.round(f.e.xp*(1+.15*(f.lv-1))),f.x,f.y);if(!f.e.boss&&!(W.run&&W.run.rogue)&&W.rng()<(W.map.room?.6:.25)){loot(W,{ore:1});W.ev.push({k:'text',x:f.x,y:f.y-20,s:'+철광석',c:'#c8ccd4',small:1})}
     if(f.elite&&!W.map.room&&!W.daily.el[W.map.reg]){W.daily.el[W.map.reg]=1;const R=REGION[W.map.reg];loot(W,{tix:GACHA.elite,[R.spec]:2});W.ev.push({k:'text',x:f.x,y:f.y-30,s:'정예를 쓰러뜨렸다 · 초빙패 +'+GACHA.elite,c:'#f0c040',big:1});W.ev.push({k:'save'})}}
   if(f.psnT>0&&W.party.some(m=>m.c.pas.k==='psnSpread')){ // 독이 옮겨 간다
@@ -284,6 +284,7 @@ function dotTick(W,f,dt,T,D,K,col){if(f[T]<=0)return false;f[T]-=dt;f[K]+=dt;if(
 function stepFoe(W,f,dt){
   const e=f.e,P=W.pl;
   if(f.dead){f.deadT-=dt;return}
+  if(f.wdT>0)f.wdT-=dt;if(f.afx)rgAfxStep(W,f,dt);if(f.e.boss&&W.run&&W.run.rogue)rgBossStep(W,f,dt);   // 12/17 정예 성질
   if(f.flash>0)f.flash-=dt;if(f.ddnT>0)f.ddnT-=dt;if(f.frzT>0)f.frzT-=dt;if(f.slowT>0)f.slowT-=dt;
   if(f.lightT>0)f.lightT-=dt;if(f.unbT>0)f.unbT-=dt;if(f.cutT>0)f.cutT-=dt;if(f.sealT>0)f.sealT-=dt;if(f.markT>0)f.markT-=dt;if(f.openT>0)f.openT-=dt;if(f.ccd>0)f.ccd-=dt;if(f.hapCd>0)f.hapCd-=dt;if(f.gbT>0)f.gbT-=dt;if(f.starT>0)f.starT-=dt;if(f.grogT>0)f.grogT-=dt;if(f.spT>0)f.spT-=dt;if(f.plumT>0){f.plumT-=dt;if(f.plumT<=0)f.plum=0}
   if(dotTick(W,f,dt,'psnT','psnD','psnTick','#8fe36a')||dotTick(W,f,dt,'bldT','bldD','bldTick','#e04050'))return;
@@ -507,6 +508,7 @@ function step(W,dt,I){
   W.t+=dt;if(W.run&&!W.done&&!W.over)W.stats.time+=dt;
   raidStep(W,dt);if(W.run&&W.run.rogue)rgPre(W,dt,I);else if(typeof rgTownStep==='function')rgTownStep(W,dt);
   if(W.run&&W.run.tower&&W.locked&&!W.over&&W.map.tower){const L=towerLimit(W.map.tower);if(L){W.twT=(W.twT||0)+dt;if(W.twT>=L){W.over=true;W.pl.st='idle';W.timeUp=1;W.ev.push({k:'over'})}}}
+  if(W.rgMk)rgMkStep(W,dt);   // 우두머리 낙인(62_affix)
   for(const l of W.later)l.t-=dt;const due=W.later.filter(l=>l.t<=0);W.later=W.later.filter(l=>l.t>0);for(const l of due)l.f();
   const map=W.map;stepPlayer(W,dt,I);if(W.map!==map)return;
   for(const f of W.foes)stepFoe(W,f,dt);

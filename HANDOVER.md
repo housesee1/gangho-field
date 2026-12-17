@@ -718,3 +718,9 @@
 - 주의: 줄 하나짜리 함수 안에 // 주석을 넣으면 줄 끝 코드가 사라진다(stepZones에서 한 번 그랬다).
 - 은자 줄임(60_rogue): 처치 1(3층부터 2)+정예 3, 방 정리 3+2층, 연무장 12+3층, 우두머리 그대로. RG_CHUNK=[.025,.15,30,10] 은자 덩어리. 우두머리 전 층별 수입 약 60%로(1층 210→125).
 - 발도술: 시간 ×.32 대신 거리 70칸(각성 84)으로 자른다(rgModShot). 위청랑 별빛 440→70.
+
+## 12/17 정예 성질 · 우두머리 3단계 (src/62_affix.js)
+- 정예(로그라이크): addFoe 끝에서 rgAffix. 6성질(거체·질풍·재생·분열·폭혈·수호), 4층부터 둘. RG_ELITE=[.25,.45,.7,1,1,1](1층에도).
+- 훅: stepFoe 머리 rgAfxStep·rgBossStep, killFoe 머리 rgAfxDie, hurtFoe 피해에 수호 ×RG_WARD_K(.55), step의 W.later 앞 rgMkStep, 40_view 장판 앞 rgMkDraw·적 그림 앞뒤 rgAfxUnder/rgAfxTag.
+- 우두머리: 체력 ×RG_BOSS_HP(1.6). 분노(50%)부터 낙인(RG_MK), 22%에서 필사(0.9초 모아 탄 24발, 빨라짐, 낙인 잦게).
+- bot.js FILES에 62_affix.js 추가.

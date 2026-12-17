@@ -435,6 +435,7 @@ function drawWorld(W,dt){
     if(h.k==='c'){cx.beginPath();cx.arc(x,y,h.r,0,6.2832);cx.fillStyle=rgba(h.col,.14+blink);cx.fill();cx.strokeStyle=rgba(h.col,.75);cx.lineWidth=1;cx.stroke();cx.beginPath();cx.arc(x,y,h.r*q,0,6.2832);cx.fillStyle='rgba(255,70,60,'+(.26+blink)+')';cx.fill()}
     else{cx.translate(x,y);cx.rotate(h.a);cx.fillStyle=rgba(h.col,.13+blink);cx.fillRect(0,-h.wid/2,h.len,h.wid);cx.strokeStyle=rgba(h.col,.6);cx.lineWidth=1;cx.strokeRect(0,-h.wid/2,h.len,h.wid);cx.fillStyle='rgba(255,70,60,'+(.26+blink)+')';cx.fillRect(0,-h.wid/2*q,h.len,h.wid*q)}
     cx.restore()}
+  if(W.rgMk&&W.rgMk.length)rgMkDraw(ox,oy,tick);   // 우두머리 낙인
   for(const z of W.zones){const a=Math.min(1,(z.T-z.t)*2)*.22;disc(z.x-ox,z.y-oy,z.r,rgba(z.col,a));for(let i=0;i<7;i++){const an=i*.9+tick*(i%2?1:-1)*.7,r=z.r*(.3+((i*37)%10)/16);disc(z.x+Math.cos(an)*r-ox,z.y+Math.sin(an)*r-oy,5,rgba(z.col,a*1.3))}}
   for(const F of W.fields){const a=Math.min(1,(F.T-F.t)*2),x=F.x-ox,y=F.y-oy;disc(x,y,F.r,rgba(F.col,.13*a));cx.strokeStyle=rgba(F.col,.7*a);cx.lineWidth=1.5;cx.beginPath();cx.arc(x,y,F.r,0,6.2832);cx.stroke();cx.setLineDash([4,5]);cx.beginPath();cx.arc(x,y,F.r*.6,tick,tick+6.2832);cx.stroke();cx.setLineDash([])}
   for(const f of W.foes)if(!f.dead&&f.st==='wind'&&f.pat)telegraph(f,ox,oy);
@@ -459,9 +460,11 @@ function drawWorld(W,dt){
       if(e.boss&&f.st!=='spawn'){cx.globalAlpha=.16+Math.sin(tick*4)*.05;disc(x,y-1,e.r+9+Math.sin(tick*4)*2,f.ph?'#ff5a4a':(e.elem?ELEM[e.elem].c:'#d8dce4'));cx.globalAlpha=1}
       if(f.st==='spawn'){const q=f.t/.7;disc(x,y-4,10*(1-q)+3,'rgba(255,255,255,'+(.5*(1-q))+')');cx.globalAlpha=q}
       if(f.curse&&f.st!=='spawn'){const pu=Math.sin(tick*7);cx.globalAlpha=.34+pu*.1;disc(x,y-1,e.r+8+pu*1.5,'#ff2020');cx.globalAlpha=1;cx.strokeStyle='rgba(255,70,70,.9)';cx.lineWidth=1;cx.beginPath();cx.arc(x,y-1,e.r+9+pu*1.5,0,6.2832);cx.stroke()}   // 저주받은 적: 붉은 기운
+      if(f.afx)rgAfxUnder(f,x,y,tick);
       shadow(x,y,e.r);
       const fr=f.mv?[0,1,2,1][Math.floor(tick*8+f.hx)%4]:1,wob=f.st==='wind'?Math.round(Math.sin(tick*40)*1):0;
       sprite(art,dirOf(f.dx,f.dy),fr,x+wob,y,{flash:f.flash>0,z:f.z,sq:f.flash>0?Math.min(1,f.flash/.1):0});cx.globalAlpha=1;if(f.curse&&f.st!=='spawn'){cx.globalCompositeOperation='source-atop';cx.globalCompositeOperation='source-over';cx.fillStyle='rgba(255,40,40,.9)';cx.font='7px G9,monospace';cx.textAlign='center';cx.fillText('저주',x,y-e.r-22)}
+      if(f.afx)rgAfxTag(f,x,y);
       if(e.guard&&guardUp(f)){const a=Math.atan2(f.dy,f.dx),G=e.guard;cx.strokeStyle='rgba(200,214,240,.9)';cx.lineWidth=3;cx.beginPath();cx.arc(x,y-7,e.r+10,a-G.arc/2,a+G.arc/2);cx.stroke();cx.strokeStyle='rgba(120,136,170,.9)';cx.lineWidth=1;cx.beginPath();cx.arc(x,y-7,e.r+12,a-G.arc/2,a+G.arc/2);cx.stroke()}
       if(f.stunT>0){cx.fillStyle='#ffe45a';for(let i=0;i<3;i++)cx.fillRect(Math.round(x+Math.cos(tick*7+i*2.1)*7),Math.round(y-e.r*2-16+Math.sin(tick*7+i*2.1)*2),2,2)}
       {let n=0;const dot=(c)=>{cx.fillStyle='#1a1420';cx.fillRect(Math.round(x-9+n*5),Math.round(y+4),4,4);cx.fillStyle=c;cx.fillRect(Math.round(x-8+n*5),Math.round(y+5),2,2);n++};if(f.psnT>0)dot('#8fe36a');if(f.bldT>0)dot('#e04050');if(f.frzT>0||f.slowT>0)dot('#a0d8ff');if(f.ddnT>0)dot('#e0c060');if(f.lightT>0)dot('#fff3a0');if(f.unbT>0)dot('#b8d8f0');if(f.sealT>0)dot('#f08070');if(f.plum>=3)dot('#f29ab8')}
