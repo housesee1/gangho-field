@@ -731,3 +731,12 @@
 - 12/17 회피 모습(src/63_dodge.js): 캐릭터 색 잔상 W.dgG, 출발 바람결·먼지(hdDodge), 간발 금빛 고리(hdJust), 회피 단추 재사용 표시(dgBtn). 손맛 수치는 그대로.
 - 12/17 공격 모션(63_dodge.js atkMotion): fxShot·pulse·rain에서 호출, 0.15초 5칸 내딛기(4번째 9칸+잔상+고리), 손끝 번쩍임 hdAtkMo('amo' 이벤트). 그리기만.
 - 12/17 매설화 꽃잎 줄임: RG_SPIR=[.25,1.15] (한 번에 16잎→10잎, 한 잎 ×1.15). 앞쪽에 모여 맞는 수가 늘어 피해는 비슷.
+
+## 12/19 무공 35종 · 양날 · 하품 · 설정 탭 · 대화 터치 (src/64_arts.js, 65_settabs.js)
+- 새 PRIM: chain·rain·orbit·brand·vortex·storm·echoBoom·shotsX·detox. 그림은 artAt(W,src,…)로 적 위에 — src==='art'일 때만(인물 기술엔 안 얹음). W.curArt = rgCast의 무공 id.
+- 그림 35장: tools/art_new.py + tools/art_new_spec.json (남은 NovelAI 후보 /tmp/left.json의 L번호 · Kenney K:이름). /tmp/left.json은 /tmp/leftover.py로 다시 만든다.
+- 해금 rgUnlockX: w1 첫 완주 · f4 4층 · e30 정예 30(G.eN) · gk 극성 · k1000 처치(G.kN). 문구 ARTX_LOCK.
+- 양날 비급 RG_PAS two_* 8종(two:1, 주황 이름), 하품 무공 5종(junk:1, 회색), 상급 무공 체력 5%(RG_T3HP, rgCast). roomHeal 음수는 방 회복을 지운다(>0일 때만 회복).
+- 이름 겹침 주의: RG_PAS·RG_WPN과 같은 id면 rgItem이 비급을 먼저 집는다(taeguk·heupseong·bingbaek·mandok 겹쳐서 바꿈).
+- 설정창 탭(65_settabs.js): template.html pHelp를 .stab 다섯으로. 대화(talkQ) 중엔 화면 아무 곳이나 눌러 talkNext.
+- t_rogue 해금 시험은 그대로 통과.
