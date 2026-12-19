@@ -740,3 +740,6 @@
 - 이름 겹침 주의: RG_PAS·RG_WPN과 같은 id면 rgItem이 비급을 먼저 집는다(taeguk·heupseong·bingbaek·mandok 겹쳐서 바꿈).
 - 설정창 탭(65_settabs.js): template.html pHelp를 .stab 다섯으로. 대화(talkQ) 중엔 화면 아무 곳이나 눌러 talkNext.
 - t_rogue 해금 시험은 그대로 통과.
+- 12/19 지니는 비급 44종 더(src/66_pas2.js, 키 x_*): rgHit·rgMul·rgKill·rgHurt·rgJust·rgCast·rgClear·rgEnter·rgFxStep을 감싸서 발동. 새 무공 PRIM(orbit·rain·chain·brand·vortex·shotsX)은 x_ 키로 키운다(무공일 때만).
+  각성형: xAwk(W,R,id,글) → R.xaw[id]. 금강불괴(맞음 20)·타통임독(처치 50)·심검(치명 40)·이기어검(무공 10). 연무는 rgCost의 W.run.costKX.
+  비급 135종(원래 83) · 무공 67종(원래 27).

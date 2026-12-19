@@ -533,7 +533,7 @@ function rgResS(S,n,R){const K=1+RG_RES.rng*n+((R&&R.mod&&R.mod.artR)||0),G=n>=R
     if(G&&e[1]==='ring'&&!o.cut)tl.push([e[0]+.22,'ring',Object.assign({},o,{mul:o.mul*.6,r:o.r*1.15})]);
     if(G&&e[1]==='beam')tl.push([e[0]+.04,'beam',Object.assign({},o,{mul:o.mul*.5,ang:(o.ang||0)+.14})])}
   return Object.assign({},S,{tl,geuk:G})}
-const rgCost=(W,A)=>Math.max(1,Math.round(A.cost*(W.run.mod.costK||1)*(A.el===W.party[W.act].c.elem?.7:1)*(1-RG_RES.cost*Math.min(3,rgResN(W.run,A)))));
+const rgCost=(W,A)=>Math.max(1,Math.round(A.cost*(W.run.mod.costK||1)*(A.el===W.party[W.act].c.elem?.7:1)*(1-RG_RES.cost*Math.min(3,rgResN(W.run,A)))*(W.run.costKX||1)));   // costKX: 연무(66_pas2) — 같은 무공 잇달아 쓰면 절반
 
 /* ── 마을(12/8 사용자: "시작을 마을에서 시작해서 거기서 던전 들어가는 식으로") : 걸어 다니는 작은 마을. 객잔(인물·초빙)·수련장(단련)·서고(도감)·던전 문 ── */
 function rgTown(seed){seed=seed|0;const S=15,H=20,m=mkMap('rgtown','객잔 마을',S,H,'.');m.edge=6;m.reg='shaanxi';m.town=1;
