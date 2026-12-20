@@ -55,7 +55,7 @@ function rgBossStep(W,f,dt){if(!W.run||!W.run.rogue||f.dead)return;const e=f.e,p
   if(!f.ph)return;f.mkT=(f.mkT==null?1.5:f.mkT)-dt;
   if(f.mkT<=0&&f.st!=='spawn'){const k=f.ph3?1:0;f.mkT=RG_MK.cd[k]*(.85+W.rng()*.3);W.rgMk=W.rgMk||[];
     for(let i=0;i<RG_MK.n[k];i++){const a=W.rng()*6.28,r=i?28+W.rng()*44:0;W.rgMk.push({x:p.x+Math.cos(a)*r,y:p.y+Math.sin(a)*r,t:0,T:RG_MK.w+i*.12,r:RG_MK.r,dmg:e.atk*f.am*RG_MK.mul,el:e.elem,lv:f.lv})}}}
-function rgMkStep(W,dt){if(!W.rgMk||!W.rgMk.length)return;for(const m of W.rgMk){m.t+=dt;if(m.t>=m.T&&!m.done){m.done=1;W.ev.push({k:'ring',x:m.x,y:m.y,r:m.r,c:'#ff5a4a',t:.3,fill:1});if(hyp(W.pl.x-m.x,W.pl.y-m.y)<m.r+3)hurtPlayer(W,m.dmg,m.el,m.x,m.y,m.lv)}}
-  W.rgMk=W.rgMk.filter(m=>!m.done)}
+function rgMkStep(W,dt){if(!W.rgMk||!W.rgMk.length)return;for(const m of W.rgMk.slice()){m.t+=dt;if(m.t>=m.T&&!m.done){m.done=1;W.ev.push({k:'ring',x:m.x,y:m.y,r:m.r,c:'#ff5a4a',t:.3,fill:1});if(hyp(W.pl.x-m.x,W.pl.y-m.y)<m.r+3)hurtPlayer(W,m.dmg,m.el,m.x,m.y,m.lv)}}
+  if(W.rgMk)W.rgMk=W.rgMk.filter(m=>!m.done)}   // 낙인에 맞는 사이 우두머리가 쓰러지면(반격 비급 등) rgMk가 비워진다 — 12/20 봇 시험에서 멈춤
 function rgMkDraw(ox,oy,tick){for(const m of W.rgMk){const q=Math.min(1,m.t/m.T),x=m.x-ox,y=m.y-oy;cx.globalAlpha=.16+q*.22;disc(x,y,m.r,'#ff3a2a');cx.globalAlpha=.85;cx.strokeStyle='#ff6a5a';cx.lineWidth=1;cx.beginPath();cx.arc(x,y,m.r,0,6.2832);cx.stroke();
   cx.globalAlpha=.5+q*.4;cx.beginPath();cx.arc(x,y,m.r*q,0,6.2832);cx.stroke();cx.globalAlpha=1}}
