@@ -743,3 +743,4 @@
 - 12/19 지니는 비급 44종 더(src/66_pas2.js, 키 x_*): rgHit·rgMul·rgKill·rgHurt·rgJust·rgCast·rgClear·rgEnter·rgFxStep을 감싸서 발동. 새 무공 PRIM(orbit·rain·chain·brand·vortex·shotsX)은 x_ 키로 키운다(무공일 때만).
   각성형: xAwk(W,R,id,글) → R.xaw[id]. 금강불괴(맞음 20)·타통임독(처치 50)·심검(치명 40)·이기어검(무공 10). 연무는 rgCost의 W.run.costKX.
   비급 135종(원래 83) · 무공 67종(원래 27).
+- 12/20 사용자 "길 막혀서 못 간대": rgMap에서 소품을 놓은 뒤 소품까지 막힌 칸으로 다시 걸어 보고, 문에 못 닿으면 소품을 뒤에서부터 치운다. 2200방 검사(문에서 출발) 막힘 3→0. bot.js NAMES에 rgMap·OBJ 추가.
