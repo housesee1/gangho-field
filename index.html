@@ -5179,7 +5179,14 @@ function rgMap(W,rm,entry){const R=W.run,D=rm.key?ROOMS[rm.key]:null,rng=mkRng((
   const takeTile=ok=>{for(let t=0;t<40&&free.length;t++){const q=free[Math.floor(rng()*free.length)],k=q[0]+','+q[1];if(taken.has(k)||!ok(q[0],q[1]))continue;taken.add(k);for(const e of [[1,0],[-1,0],[0,1],[0,-1]])taken.add((q[0]+e[0])+','+(q[1]+e[1]));return q}return null};
   const midFar=(x,y)=>Math.abs(x-c)>2||Math.abs(y-my)>2,nP=fight?4+Math.floor(rng()*5):boss?3+Math.floor(rng()*3):3+Math.floor(rng()*3);
   if(!fight&&!boss&&!el)for(const q of [[3,3],[S-4,3],[3,H-4],[S-4,H-4]]){if(!blocked(q[0],q[1])){m.obj('lantern',q[0],q[1]);taken.add(q[0]+','+q[1])}}
-  for(let i=0;i<nP;i++){const q=takeTile((x,y)=>midFar(x,y)&&x>2&&x<S-3&&y>2&&y<H-3);if(q)m.obj(pick(T.props),q[0],q[1])}
+  const propT=[];for(let i=0;i<nP;i++){const q=takeTile((x,y)=>midFar(x,y)&&x>2&&x<S-3&&y>2&&y<H-3);if(q){m.obj(pick(T.props),q[0],q[1]);propT.push(m.objs[m.objs.length-1])}}
+  /* 12/20 사용자 "길 막혀서 못 간대"(4층 전각): 엄폐물·벽 사이 좁은 틈에 상자·석사자가 서서 문이 막혔다(2200방 중 36).
+     소품까지 막힌 칸으로 치고 다시 걸어 보고, 문에 못 닿으면 막는 소품을 뒤에서부터 하나씩 치운다 */
+  {const solid=o=>(OBJ[o.k.replace(/\d$/,'')]||OBJ[o.k]||{hw:0}).hw>=5,ok=()=>{const pb=new Set(propT.filter(solid).map(o=>Math.floor(o.x/TS)+','+Math.floor((o.y-8)/TS))),seen=new Set(),st=[c,my];
+      const bl=(x,y)=>blocked(x,y)||pb.has(x+','+y);let s0=st;if(bl(c,my))for(const q of [[c+1,my],[c-1,my],[c,my+1],[c,my-1],[c+2,my],[c-2,my]])if(!bl(q[0],q[1])){s0=q;break}
+      const qq=[s0];seen.add(s0+'');while(qq.length){const [x,y]=qq.pop();for(const e of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+e[0],ny=y+e[1],k=nx+','+ny;if(nx<0||ny<0||nx>=S||ny>=H||seen.has(k)||bl(nx,ny))continue;seen.add(k);qq.push([nx,ny])}}
+      return Object.keys(rm.nb).every(d=>seen.has(doorT[d][0]+','+doorT[d][1]))};
+    while(propT.length&&!ok()){const o=propT.pop();m.objs.splice(m.objs.indexOf(o),1)}}
   m.at=at;m.start=at.s;m.cx=c*TS+8;m.cy=my*TS+8;m.lv=rm.lv||1;m.boss=boss;m.elite=el;
   const cutW=w=>{const n=w.filter(q=>!ENEMY[q[0]].boss),k=Math.floor(n.length*RG_BASE_CUT+.3);if(!k)return w;const drop=new Set();for(let i=0;i<k;i++)drop.add(n[n.length-1-i]);return w.filter(q=>!drop.has(q))};   // 12/9 사용자: "기본 젠 몹이 너무 많은 것 같다" → 기본은 조금 줄이고 단계로 늘린다
   const base0=!D?[]:D.waves.map(cutW),lvW=w=>{const n=w.filter(q=>!ENEMY[q[0]].boss),k=Math.round(n.length*RG_LV_MORE*(R.lv||0)),add=[];for(let i=0;i<k&&n.length;i++)add.push(n[Math.floor(rng()*n.length)]);return w.concat(add)};
