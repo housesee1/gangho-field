@@ -18,7 +18,10 @@ function hdDodge(W,e){if(typeof HS==='undefined')return;const c=W.party[W.act].c
   hSpark(e.x,e.y-2,'#d8c8a0',7,30,90,.3,1.1,60)}
 function hdJust(W){if(typeof HS==='undefined')return;const p=W.pl;HS.push({k:'ring',x:p.x,y:p.y-8,r:26,c:'#ffd24a',w:2.4,t:0,T:.35});HS.push({k:'ring',x:p.x,y:p.y-8,r:42,c:'#fff3c0',w:1.4,t:0,T:.45});HS.push({k:'glow',x:p.x,y:p.y-8,r:22,c:'#ffd24a',t:0,T:.3});hSpark(p.x,p.y-8,'#ffd24a',12,80,200,.4,1.4,40)}
 /* 회피 단추 재사용 표시 */
-function dgBtn(W){const b=document.getElementById('bDodge');if(!b||!W)return;const p=W.pl,M=W.party[W.act],mx=.6*(M&&M.c.pas.k==='dodgeCd'?1-M.c.pas.v:1),q=p.dodgeCd>0?Math.min(1,p.dodgeCd/mx):0;
+/* 12/21 사용자 "회피도 많이 못 쓰게 할까?" → 고른 것: 긴 재사용. 로그라이크에서 0.6초 → 1.5초. 간발에 피하면 남은 재사용이 절반으로 */
+const DODGE_CD_RG=1.5;
+function dodgeCdOf(W,M){return(W.run&&W.run.rogue?DODGE_CD_RG:.6)*(M&&M.c.pas.k==='dodgeCd'?1-M.c.pas.v:1)}
+function dgBtn(W){const b=document.getElementById('bDodge');if(!b||!W)return;const p=W.pl,M=W.party[W.act],mx=dodgeCdOf(W,M),q=p.dodgeCd>0?Math.min(1,p.dodgeCd/mx):0;
   if(q!==b._q){b._q=q;b.style.background=q>0?'linear-gradient(to top,rgba(255,255,255,.08) '+((1-q)*100)+'%,rgba(0,0,0,.45) '+((1-q)*100)+'%)':''}}
 
 /* ───────── 공격 모션 (12/17) ─────────

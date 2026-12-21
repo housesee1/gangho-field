@@ -746,3 +746,12 @@
 - 12/20 사용자 "길 막혀서 못 간대": rgMap에서 소품을 놓은 뒤 소품까지 막힌 칸으로 다시 걸어 보고, 문에 못 닿으면 소품을 뒤에서부터 치운다. 2200방 검사(문에서 출발) 막힘 3→0. bot.js NAMES에 rgMap·OBJ 추가.
 - 12/20 밸런스(사용자 "너무 쉽다 · 전체를 재 봐"): tools/bal2.js '{"hp":[…],"atk":[…]}' 판수 — 봇 15명 판을 돌려 깸·쓰러진 층·우두머리 시간. RG_FOE_HP/ATK를 3층부터 가파르게(60_rogue 7행). 봇 깸 83%→65~75%, 우두머리 21~40초 → 23·36·48·65·70초.
 - 12/20 낙인(rgMkStep) 도중 우두머리가 쓰러지면 W.rgMk가 null이 돼 멈추던 것 고침.
+
+## 12/21 회피 1.5초 · 공통 무공 피해 낮춤 · 문파 비전 (src/67_sect.js)
+- 회피: dodgeCdOf(로그라이크 1.5초, 63_dodge), 간발이면 남은 재사용 절반(rgJust).
+- 공통 무공(sect 없는 RG_ART): sectArtK가 피해 ×.55(문파 계열과 겹치면 ×.8). rgCast에서 runSkill 직전.
+- 문파: RSECT[k] {lead,tags,mk,max,c,decay,dot,burst()}. 대표(R.ids[0])가 그 문파면 대표의 타격마다 f.sk가 쌓이고 max에서 burst.
+  o.rg(비급이 덧붙인 피해·탄)는 쌓지 않는다 — 안 그러면 터짐이 터짐을 불러 폭주(한 번 1초에 3000번). 탄 맞음 opts에 rg:s.rg 넘기도록 30_world 수정.
+  옮겨 붙은 표식(quiet)은 max-1까지만.
+- 비전: sig=대표 id, sect, open:1, tier 3은 lock 'c_<대표>'(그 인물로 깨면 rgUnlockX). 지금 화산·사천당가 각 10종(무공 3·비급 7). 나머지 13문파는 사용자 확인 뒤.
+- PRIM skStack·skPop·skField. 적 머리 위 점: sectFoeDraw(40_view).
