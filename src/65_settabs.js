@@ -24,8 +24,8 @@ function setTab(k){const box=document.getElementById('setTabs');if(!box)return;i
 
 /* ───────── 조작 방식 (12/23) ─────────  (처음 불러올 때는 W가 아직 없을 수 있어 전역 CTL_HAND에 둔다 — 여기서 오류가 나면 뒤 파일이 통째로 안 읽힌다)
    사용자: "모바일에서 불편, 조작이 너무 많다" → 간편(기본): 평타는 멈추면 저절로, 개인 기술은 준비되면 저절로, 초식은 내공이 차면 순서대로,
-   궁극기는 연환 끝에 저절로 — 손으로는 이동·회피만. 「손으로 다 하기」를 고르면 예전처럼 단추가 다 나온다(W.neoManual). 초식 판(68_neo)에서만 다르다 */
+   궁극기는 단추 — 손으로는 이동·회피·궁극기만. 「손으로 다 하기」를 고르면 예전처럼 단추가 다 나온다(W.neoManual). 초식 판(68_neo)에서만 다르다 */
 var CTL_HAND=false;
 {const tab=document.querySelector('#pHelp .stab[data-t="ctl"]');if(tab){const d=document.createElement('div');d.innerHTML='<h1>조작 방식</h1><div class="row3" id="ctlBox"><button data-k="auto">간편</button><button data-k="hand">손으로 다 하기</button></div><p class="sub" id="ctlD"></p>';tab.insertBefore(d,tab.firstChild);
-  const set=k=>{CTL_HAND=k==='hand';try{localStorage.setItem('gf_ctl',k)}catch(e){}for(const b of d.querySelectorAll('button'))b.classList.toggle('pri',b.dataset.k===k);document.getElementById('ctlD').textContent=k==='hand'?'공격·기술·궁극기·무공 단추를 직접 누른다.':'손으로는 이동과 회피만. 멈추면 평타, 기술·초식·궁극기는 저절로 나간다(초식 판).'};
+  const set=k=>{CTL_HAND=k==='hand';try{localStorage.setItem('gf_ctl',k)}catch(e){}for(const b of d.querySelectorAll('button'))b.classList.toggle('pri',b.dataset.k===k);document.getElementById('ctlD').textContent=k==='hand'?'공격·기술·궁극기·무공 단추를 직접 누른다.':'손으로는 이동·회피·궁극기만. 멈추면 평타, 기술과 초식은 저절로 나간다(초식 판).'};
   for(const b of d.querySelectorAll('button'))b.addEventListener('click',()=>set(b.dataset.k));let k='auto';try{k=localStorage.getItem('gf_ctl')||'auto'}catch(e){}set(k)}}

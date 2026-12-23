@@ -300,7 +300,7 @@ function hud(){storyTick();tips();
   const M=W.party[W.act],C=M.c;
   $('xpT').textContent=M.lv>=LV_MAX?`${C.n} Lv.${M.lv} (최고)`:`${C.n} Lv.${M.lv} · 경험 ${M.xp}/${xpNeed(M.lv)}`;$('xpF').style.width=(M.lv>=LV_MAX?100:M.xp/xpNeed(M.lv)*100)+'%';
   $('bSk').classList.toggle('cd',M.skCd>0);$('bSk').firstChild.textContent=M.skCd>0?Math.ceil(M.skCd):'기술';$('bSkN').textContent=fmSk(M).n;
-  dgBtn(W);$('bUlt').classList.toggle('rdy',M.qi>=100);$('bUltF').style.height=M.qi+'%';$('bUltF').style.background=C.c;$('bUltN').textContent=fmUlt(M).n;
+  dgBtn(W);{const R=W.run,ne=R&&R.neo,why=ne?neoUltWhy(W,R,M):M.qi>=100?'':'x',op=!ne||neoForms(R).length>2,cd=ne&&W.t<(R.ultT||0),oui=ne&&!why&&W.t<(R.ouiW||0);$('bUlt').classList.toggle('rdy',!why);$('bUlt').style.opacity=op?'':'.45';$('bUltF').style.height=(op?M.qi:0)+'%';$('bUltF').style.background=oui?'#ffd24a':C.c;$('bUltN').textContent=!op?'3초식 필요':cd?Math.ceil(R.ultT-W.t)+'초':oui?'오의!':fmUlt(M).n}
   $('bDodge').classList.toggle('cd',W.pl.dodgeCd>0);
   $('party').classList.toggle('cd',W.swapCd>0);
   $('rest').style.display=$('team').style.display=canRest(W)&&!paused?'block':'none';$('smith').style.display=canSmith(W)&&!paused?'block':'none';$('inn').style.display=canInn(W)&&!paused?'block':'none';
