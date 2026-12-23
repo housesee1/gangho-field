@@ -480,6 +480,7 @@ function drawWorld(W,dt){
       if(p.inv>0&&p.st!=='dodge'&&p.st!=='cast'&&Math.floor(tick*20)%2)cx.globalAlpha=.5;
       const fr=p.st==='atk'?(p.t<p.h.w?0:2):p.mv?[0,1,2,1][Math.floor(tick*9)%4]:1,lx=p.st==='atk'?p.fx*2:0,ly=p.st==='atk'?p.fy*2:0;
       const mo=atkMoOff(p),fd=p.lg&&p.st!=='dodge'?dirOf(Math.cos(p.lg.a),Math.sin(p.lg.a)):dirOf(p.fx,p.fy),fr2=p.lg?(p.lg.t<p.lg.T*.4?0:2):fr;   // 12/17 공격 모션: 쏜 쪽을 보며 내딛었다 돌아온다
+      if(typeof mixPose==='function')mixPose(W,fd,fr2,x+lx+mo[0],y+ly+mo[1]);
       sprite(C.art,fd,fr2,x+lx+mo[0],y+ly+mo[1]);cx.globalAlpha=1;
       if(p.aiming&&W.aimMode==='drag'){const R=C.combo[0].rng;cx.strokeStyle='rgba(255,255,255,.45)';cx.lineWidth=1;cx.setLineDash([3,3]);cx.beginPath();cx.moveTo(x+p.aimx*10,y-5+p.aimy*10);cx.lineTo(x+p.aimx*R,y-5+p.aimy*R);cx.stroke();cx.setLineDash([]);disc(x+p.aimx*R,y-5+p.aimy*R,2,'rgba(255,255,255,.7)')}
       if(p.parryT>0){cx.strokeStyle='#fff';cx.lineWidth=2;cx.beginPath();cx.arc(x,y-8,14,tick*9,tick*9+4.2);cx.stroke();cx.strokeStyle=C.c;cx.beginPath();cx.arc(x,y-8,17,-tick*7,-tick*7+3.4);cx.stroke()}

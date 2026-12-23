@@ -776,3 +776,5 @@
 - 합일: NEO.<id>.mix[i]={tag,d,mod,add}, NEO_MIXL=3성. R.fE[i]=tag, 무공은 녹아 칸이 빈다(neoMix). 고르기에서 짝 무공은 세 배 잘 나온다(neoMixW, 검은 원래 많아 1배).
 - 궁극기: neoUltWhy — 세 초식 다 열림 + 30초 + 기 100. 3초식 연환 뒤 NEO_OUIW=3초 안에 누르면 오의. NEO_NEED 130, NEO_LV 11.
 - 상점 rgGoods: 비급 2 + 금창약. 단골은 값 -10%.
+
+- 합일 연출 src/69_mixfx.js: neoMix가 W.mixS·W.freeze(NEO_MIXT 1.7초)를 걸고, 멈춤이 풀리면 W.mixHit(둘레 130, 4배)이 터진다. 합일 뒤 테두리 mixPose(40_view 인물 그리기 직전)·기운 mixAura·꽃잎 색 mixShots.

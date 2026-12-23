@@ -18,7 +18,7 @@ const NEO={
       tl:L=>{const len=L>1?145:100,m=6*(L>3?1.3:1),a=[[.04,'beam',{len,w:18,mul:m}]];if(L>2)a.push([.08,'beam',{len:len*.85,w:12,mul:m*.45,ang:.42}],[.08,'beam',{len:len*.85,w:12,mul:m*.45,ang:-.42}]);a.push([.16,'skPop',L>4?{r:130}:{one:1,rng:160}]);return a}}]}};
 /* ── 합일 ── 사용자 12/23 '특별한 조합을 짜야 합쳐지는 걸로 — 뱀파이어 서바이버처럼'. 초식이 NEO_MIXL성 이상이고 짝이 되는 갈래(tag)의 무공을 지니면 둘이 하나로 합쳐진다.
    이름 뒤에 -빙 처럼 붙고, 무공은 초식 안으로 녹아 칸이 빈다(R.fE[i]=tag). 짝이 아닌 무공은 예전처럼 초식을 따라 약하게 나갈 뿐 이름은 안 바뀐다 */
-const NEO_MIXL=3;
+const NEO_MIXL=3,NEO_MIXT=1.7,NEO_MIXC={빙:'#8fe0ff',뇌:'#b79cff',검:'#ffe08a'};
 NEO.maeseolhwa.mix=[
   {tag:'빙',d:'꽃잎에 맞은 적이 얼고, 얼음 덩이 넷이 떨어진다',mod:{frz:.7},add:[[.3,'rain',{n:4,r:26,mul:1.9,frz:.9,d:.3,gap:.07,col:'#aee6ff'}]]},
   {tag:'뇌',d:'벤 자리에 벼락 여섯 줄기가 떨어진다',mod:{},add:[[.2,'rain',{n:6,r:24,mul:1.8,stun:.5,d:.28,gap:.06,col:'#8fd0ff'}]]},
@@ -28,7 +28,10 @@ const neoMixFor=(R,id)=>{const A=RG_ART[id];return A?neoForms(R).find(i=>!neoMix
 const neoMixW=(R,id)=>neoMixFor(R,id)==null?1:RG_ART[id].tags.includes('검')?1:3;
 const neoTl=(R,i)=>{const F=neoOf(R).forms[i],X=neoMixOf(R,i),tl=F.tl(neoL(R,i));return X?tl.map(e=>[e[0],e[1],Object.assign({},e[2],X.mod)]).concat(X.add):tl};
 function neoMix(W){const R=W.run,p=W.pl;for(const i of neoForms(R)){if(neoMixOf(R,i)||neoL(R,i)<NEO_MIXL)continue;const g=neoOf(R).mix[i].tag,j=R.arts.findIndex(id=>RG_ART[id]&&RG_ART[id].tags.includes(g));if(j<0)continue;
-    R.fE=R.fE||{};R.fE[i]=g;R.arts.splice(j,1);R.sel=0;rgRecalc(W);W.ev.push({k:'text',x:p.x,y:p.y-64,s:'합일! '+neoName(R,i),c:'#ffd24a',big:1});W.ev.push({k:'ring',x:p.x,y:p.y,r:80,c:'#ffd24a',t:.6});W.ev.push({k:'shake',v:6});W.ev.push({k:'rgRoom'});return true}return false}
+    const aid=R.arts[j],base=neoName(R,i),c=NEO_MIXC[g]||'#ffd24a';R.fE=R.fE||{};R.fE[i]=g;R.arts.splice(j,1);R.sel=0;rgRecalc(W);
+    /* 합쳐지는 연출(69_mixfx): 그동안 싸움이 멈추고, 끝나면 기운이 터져 둘레 적을 친다 */
+    W.mixS={t:0,T:NEO_MIXT,aid,art:RG_ART[aid].n,base,g,c};W.freeze=Math.max(W.freeze||0,NEO_MIXT);p.inv=Math.max(p.inv||0,.8);W.ev.push({k:'mix'});W.ev.push({k:'rgRoom'});
+    W.mixHit=()=>{if(W.over)return;const mi=W.act;for(const f of foesIn(W,p.x,p.y,130))hurtFoe(W,f,4,{mi,src:'art',echo:1,rg:1,kb:16,stag:1,frz:g==='빙'?1.5:0,stun:g==='뇌'?1.2:0});W.ev.push({k:'ring',x:p.x,y:p.y,r:130,c,t:.5});W.ev.push({k:'shake',v:9})};return true}return false}
 /* ── 초식의 성(1~5) — 카드로 오른다 ── 사용자 12/23 '레벨업 대신 초식 레벨업'. 싸움 방을 깨면 깨우침이 차고, NEO_CARD가 차면 싸움 방 끝에 카드 세 장(그 방은 비급 보상 대신).
    성은 판마다 1성부터. 3성·5성에서 모양이 크게 바뀐다. 잔 카드(NEO_X)는 셋까지 겹친다 */
 const NEO_CARD=5,NEO_STAR=5,NEO_XMAX=3;
@@ -97,14 +100,15 @@ function neoForms(R){const N=neoOf(R);if(!N)return[];const T=R.neoT||{},out=[0];
 function neoFire(W,R,M,fi,chain){const N=neoOf(R),F=N.forms[fi],T=R.neoT||{},kc=chain?NEO_CHAIN+.15*neoX(R,'yh'):1,k=(1+(T['f'+fi]||0))*kc,p=W.pl,img=N.img[fi],f=nearestFoe(W,p.x,p.y,220);
   if(f){const d=hyp(f.x-p.x,f.y-p.y)||1;p.fx=(f.x-p.x)/d;p.fy=(f.y-p.y)/d}
   W.ev.push({k:'text',x:p.x,y:p.y-46,s:(chain?'연환 · ':'')+neoName(R,fi),c:N.c});
-  const run=(S,id,K,dl)=>{for(const e of S.tl.slice())W.later.push({t:e[0]+(dl||0),f:()=>{if(W.over||W.party[W.act]!==M)return;W.curArt=id;const o=e[2]&&e[2].mul!=null?Object.assign({},e[2],{mul:e[2].mul*K}):e[2];PRIM[e[1]](W,M,o,'art')}})};
+  const run=(S,id,K,dl)=>{for(const e of S.tl.slice())W.later.push({t:e[0]+(dl||0),f:()=>{if(W.over||W.party[W.act]!==M)return;W.curArt=id;const o=e[2]&&e[2].mul!=null?Object.assign({},e[2],{mul:e[2].mul*K}):e[2];const n0=W.shots.length;PRIM[e[1]](W,M,o,'art');if(id==='neo_'+fi&&neoMixOf(R,fi)&&typeof mixShots==='function')mixShots(W,n0,neoMixOf(R,fi).tag)}})};
   if(typeof IM!=='undefined'&&IM['art_'+img]&&!IM['art_neo_'+fi])IM['art_neo_'+fi]=IM['art_'+img];
   run({tl:neoTl(R,fi)},'neo_'+fi,k,0);
   const yo=[R.arts[fi]].concat(T.yo?[R.arts[fi+3]]:[]).filter(Boolean);
   yo.forEach((id,j)=>{const A=RG_ART[id];if(!A)return;const rn=rgResN(R,A),S2=sectArtK(W,A,rgResS(A.S,rn,R));run(S2,id,kc,.14+j*.12)})}
 {const s0=rgFxStep;rgFxStep=function(W,dt,town){s0.apply(this,arguments);const R=W.run;if(town||!R||!R.neo)return;const N=neoOf(R),T=R.neoT||{},p=W.pl,M=W.party[W.act];if(!N||!M||M.dead)return;
   const av=neoForms(R);R.neoF=av.length;if(av.length>(R.neoSeen||1)){R.neoSeen=av.length;W.ev.push({k:'text',x:p.x,y:p.y-60,s:N.forms[av.length-1].n.split(' · ')[0]+' 발현!',c:N.c,big:1});W.ev.push({k:'ring',x:p.x,y:p.y,r:50,c:N.c,t:.5})}
-  if(!R.pick)neoMix(W);
+  if(W.mixHit&&!(W.freeze>0)){const h=W.mixHit;W.mixHit=null;h()}
+  if(!R.pick&&!(W.freeze>0)&&!W.over)neoMix(W);
   const fight=W.foes.some(f=>!f.dead&&f.st!=='spawn'&&hyp(f.x-p.x,f.y-p.y)<230);
   const md=R.mod||{},still=!p.mvg&&p.st==='idle';R.nq=Math.min(R.nqMax,R.nq+NEO_REGEN*(1+(T.spd||0)+.1*neoX(R,'un')+(md.nqPct||0)+(still?md.stillPct||0:0))*dt*(fight||md.nqOut?1:.5));
   const fi=av[R.fi%av.length],F=N.forms[fi];if(!fight||R.nq<F.cost||p.st==='dodge'||W.locked===false&&!W.foes.length)return;
