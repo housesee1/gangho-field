@@ -63,7 +63,7 @@ const RG_ART={
 const RG_PAS={
   cheolpo:{n:'철포삼',tier:1,tags:['장'],d:'방어 +12 · 받는 피해 -6%',m:{def:12,dr:.06}},
   gyeongsin:{n:'경신술',tier:1,tags:['신법'],d:'이동 +10%',m:{spd:.1}},
-  tonap:{n:'토납법',tier:1,tags:['기공'],d:'최대 내공 +30 · 방을 깰 때 내공 +6',m:{nq:30,roomNq:6}},
+  tonap:{n:'토납법',tier:1,tags:['기공'],d:'최대 내공 +30 · 방에 들어가면 내공 +30(초식 판) / 방을 깰 때 +6',m:{nq:30,roomNq:6}},
   geomgyeol:{n:'기초 검결',tier:1,tags:['검'],d:'기본 공격 +15%',m:{atkB:.15}},
   jumeoni:{n:'암기 주머니',tier:1,tags:['암기'],d:'치명 +8%',m:{crit:.08}},
   cheongsim:{n:'청심결',tier:1,tags:['음공'],d:'궁극기 기가 20% 빨리 찬다',m:{qi:.2}},
@@ -91,7 +91,7 @@ const RG_PAS={
   chamma:{n:'참마',tier:2,tags:['음공'],d:'우두머리에게 +20%',m:{boss:.2}},
   ilgyeok:{n:'일격필살',tier:2,tags:['검','암기'],d:'치명 피해 +60%',m:{cdm:.6}},
   geumgang:{n:'금강부동',tier:2,tags:['장'],d:'방마다 처음 맞는 공격 하나를 막는다',m:{ward:1}},
-  horibyeong:{n:'도인의 호리병',tier:2,tags:['기공'],d:'내공이 저절로 찬다(1초에 1.5)',m:{nqRegen:1.5}},
+  horibyeong:{n:'도인의 호리병',tier:2,tags:['기공'],d:'내공이 더 빨리 찬다(+20%), 싸움이 없을 때도 제 속도로 · 예전 판은 1초에 1.5',m:{nqPct:.2,nqOut:1,nqRegen:1.5}},
   bulsa:{n:'불사심법',tier:3,tags:['기공'],d:'한 판에 한 번, 쓰러질 공격을 버티고 체력 40%로 일어난다',m:{revive:1}},
   cheonroe:{n:'천뢰',tier:3,tags:['뇌','음공'],d:'기절한 적에게 +50% · 궁극기 피해 +25%',m:{vsStun:.5,ultB:.25}},
   geumjeon:{n:'금전표',tier:3,tags:['암기'],d:'가진 은자 100마다 피해 +10%(최대 +30%)',m:{goldDmg:.1}},
@@ -140,7 +140,7 @@ const RG_WPN={
   geumgangjang:{n:'금강장',tier:2,open:1,tags:['장','기공'],d:'체력 +15% · 방어 +15',m:{hp:.15,def:15}},
   okso:{n:'옥소',tier:2,open:1,tags:['음공'],d:'궁극기 기 +30% · 궁극기 피해 +20%',m:{qi:.3,ultB:.2}},
   cheonmado:{n:'천마도',tier:3,open:1,tags:['혈','검'],d:'공격 +20% · 체력이 낮을수록 피해가 오른다(최대 +40%)',m:{atk:.2,lowHp:.4}},
-  taeguk:{n:'태극검',tier:3,open:1,tags:['검','기공'],d:'기본 공격 +25% · 최대 내공 +40 · 방을 깰 때 내공 +8',m:{atkB:.25,nq:40,roomNq:8}}};
+  taeguk:{n:'태극검',tier:3,open:1,tags:['검','기공'],d:'기본 공격 +25% · 최대 내공 +40 · 방에 들어가면 내공 +30(초식 판) / 방을 깰 때 +8',m:{atkB:.25,nq:40,roomNq:8}}};
 /* 난이도 단계(0~10): 끝까지 깨면 다음 단계가 열린다. 단계마다 적 +8%, 저주받은 적 +5%(최대 40%), 초빙패 +10% */
 const RG_LV_MAX=10,RG_LV_MORE=.04,RG_LV_CURSE=.05,RG_LV_TIX=.1,RG_BASE_CUT=.2,RG_CURSE_T=5,RG_CURSE_HP=2,RG_CURSE_ATK=2,RG_CURSE_SPD=1.35,RG_CURSE_CD=.6,RG_CURSE_SHOT=1.3,RG_CURSE_TIX=.2;
 /* 제약: 나설 때 켠다. 하나에 초빙패 +10% */
@@ -178,9 +178,9 @@ const RG_GG={
   g_noegwang:{n:'뇌광보',tier:3,tags:['신법','뇌'],d:'회피로 지나간 길에 번개가 친다. 맞은 적은 잠깐 기절',m:{}}};
 /* 심법: 하나만 지닌다. 내공이 차는 방식이 바뀐다 */
 const RG_SIM={
-  s_soju:{n:'소주천',tier:1,tags:['기공'],d:'내공이 저절로 찬다(1초에 2)',m:{nqRegen:2}},
+  s_soju:{n:'소주천',tier:1,tags:['기공'],d:'내공이 더 빨리 찬다(+25%) · 예전 판은 1초에 2',m:{nqPct:.25,nqRegen:2}},
   s_salgi:{n:'살기심법',tier:1,tags:['기공'],d:'적을 쓰러뜨릴 때마다 내공 +5',m:{killNq:5}},
-  s_jeongsim:{n:'정심결',tier:2,tags:['기공'],d:'멈춰 서 있으면 내공이 빨리 찬다(1초에 6)',m:{stillNq:6}},
+  s_jeongsim:{n:'정심결',tier:2,tags:['기공'],d:'멈춰 서 있으면 내공이 더 빨리 찬다(+60%) · 예전 판은 1초에 6',m:{stillPct:.6,stillNq:6}},
   s_yeokhyeol:{n:'역혈공',tier:2,tags:['기공','혈'],d:'내공이 모자라면 체력을 깎아 무공을 쓴다',m:{hpCast:1}},
   s_pokryu:{n:'폭류공',tier:2,tags:['기공'],d:'최대 내공 -30% · 주운 무공 피해 +50%',m:{nqK:.7,artB:.5}},
   s_bangyeok:{n:'반격심법',tier:2,tags:['기공','신법'],d:'간발 회피에 성공하면 내공 +20',m:{justNq:20}},
@@ -230,7 +230,7 @@ Object.assign(RG_PAS,{
   r_cb3:{n:'부동 반지',tier:2,set:'cb',tags:[],d:'방어 +10',m:{def:10}},
   r_gg1:{n:'단전 반지',tier:2,set:'gg',tags:[],d:'최대 내공 +20',m:{nq:20}},
   r_gg2:{n:'운기 반지',tier:2,set:'gg',tags:[],d:'내공 소모 -10%',m:{costK:.9}},
-  r_gg3:{n:'축기 반지',tier:2,set:'gg',tags:[],d:'방을 깰 때 내공 +8',m:{roomNq:8}},
+  r_gg3:{n:'축기 반지',tier:2,set:'gg',tags:[],d:'방에 들어가면 내공 +30(초식 판) / 방을 깰 때 +8',m:{roomNq:8}},
   r_hw1:{n:'혈월 반지',tier:3,set:'hw',cur:1,tags:[],d:'공격 +15%',m:{atk:.15}},
   r_hw2:{n:'적귀 반지',tier:3,set:'hw',cur:1,tags:[],d:'치명 +10%',m:{crit:.1}},
   r_hw3:{n:'광혈 반지',tier:3,set:'hw',cur:1,tags:[],d:'공격 속도 +10%',m:{aspd:.1}}});
@@ -795,11 +795,11 @@ function rgPre(W,dt,I){const R=W.run,p=W.pl,m=R.mod;if(W.over)return;rgFxStep(W,
       else if(t.k==='rock')W.haz.push({k:'c',x:p.x+(W.rng()-.5)*30,y:p.y+(W.rng()-.5)*30,r:20,w:1.1,t:0,dmg:D,elem:null,lv,col:'#b0a090'});
       else W.haz.push({k:'l',x:t.x,y:t.y,a:t.a,len:t.len,wid:t.k==='dart'?8:18,w:t.k==='dart'?.7:1,t:0,dmg:D*(t.k==='dart'?.7:1),elem:null,lv,col:t.k==='dart'?'#d0d0e0':'#ff7a3a'})}}}
   if(R.qFin>0){R.qFin-=dt;if(p.st==='idle'&&!R.pick){R.qFin=0;rgFinCast(W)}}
-  if(m.stillNq&&!p.mvg&&p.st==='idle')R.nq=Math.min(R.nqMax,R.nq+m.stillNq*dt);
+  if(m.stillNq&&!R.neo&&!p.mvg&&p.st==='idle')R.nq=Math.min(R.nqMax,R.nq+m.stillNq*dt);
   if(R.gg.includes('g_yeonhwan')&&R.dgCh<1){R.dgChT-=dt;if(R.dgChT<=0)R.dgCh=1}
   if(I.artSel){I.artSel=false;if(R.arts.length>1)R.sel=(R.sel+1)%R.arts.length}
   if(I.art){I.art=false;R.qArt=.4}if(R.qArt>0){R.qArt-=dt;if(p.st==='idle'&&!R.pick){R.qArt=0;rgCast(W)}}
-  if(m.nqRegen)R.nq=Math.min(R.nqMax,R.nq+m.nqRegen*dt);if(R.dgT>0)R.dgT-=dt;
+  if(m.nqRegen&&!R.neo)R.nq=Math.min(R.nqMax,R.nq+m.nqRegen*dt);if(R.dgT>0)R.dgT-=dt;
   if(p.st==='dodge'){if(!R.dgOn){R.dgOn=true;p.dodgeCd*=m.dgCd||1;if(m.afterDodge)R.dgT=2.4;{const x0=p.x,y0=p.y;for(const g of R.gg.slice().sort((a,b)=>(b==='g_chukji')-(a==='g_chukji')))rgDodge(W,g,x0,y0)}
       if(m.dodgeWave){const M=W.party[W.act],f=nearestFoe(W,p.x,p.y,150),a=f?Math.atan2(f.y-p.y,f.x-p.x):Math.atan2(p.fy,p.fx);pShot(W,{spd:280,rng:150,r:10,mul:m.dodgeWave,pierce:2},a,W.act,'art')}}}
   else R.dgOn=false}

@@ -63,7 +63,7 @@ function neoFire(W,R,M,fi,chain){const N=neoOf(R),F=N.forms[fi],T=R.neoT||{},k=(
 {const s0=rgFxStep;rgFxStep=function(W,dt,town){s0.apply(this,arguments);const R=W.run;if(town||!R||!R.neo)return;const N=neoOf(R),T=R.neoT||{},p=W.pl,M=W.party[W.act];if(!N||!M||M.dead)return;
   const av=neoForms(R);R.neoF=av.length;if(av.length>(R.neoSeen||1)){R.neoSeen=av.length;W.ev.push({k:'text',x:p.x,y:p.y-60,s:N.forms[av.length-1].n.split(' · ')[0]+' 발현!',c:N.c,big:1});W.ev.push({k:'ring',x:p.x,y:p.y,r:50,c:N.c,t:.5})}
   const fight=W.foes.some(f=>!f.dead&&f.st!=='spawn'&&hyp(f.x-p.x,f.y-p.y)<230);
-  R.nq=Math.min(R.nqMax,R.nq+NEO_REGEN*(1+(T.spd||0))*dt*(fight?1:.5));
+  const md=R.mod||{},still=!p.mvg&&p.st==='idle';R.nq=Math.min(R.nqMax,R.nq+NEO_REGEN*(1+(T.spd||0)+(md.nqPct||0)+(still?md.stillPct||0:0))*dt*(fight||md.nqOut?1:.5));
   const fi=av[R.fi%av.length],F=N.forms[fi];if(!fight||R.nq<F.cost||p.st==='dodge'||W.locked===false&&!W.foes.length)return;
   R.nq-=F.cost;const chain=R.lastF!=null&&fi===R.lastF+1&&W.t-(R.lastFT||0)<8;neoFire(W,R,M,fi,chain);R.lastF=fi;R.lastFT=W.t;R.fi++;
   if(fi===av[av.length-1]){R.cyc++;R.uc=(R.uc||0)+1;if(R.uc>=NEO_UCYC&&!R.neoUlt){R.uc=0;R.neoUlt=1;R.neoOui=av.length===3&&chain}}}}
@@ -90,3 +90,6 @@ function neoTreeH(W,id){const L=NEO_TREE[id];if(!L)return `<p class="sub" style=
     for(const n of L.filter(x=>x[1]===br)){const own=!!t[n[0]],pre=!n[5]||t[n[5]],key=!n[6]||(M&&(M.brk||0)>=n[6]),can=!own&&pre&&key&&G.ins>=n[4];
       h+=`<div class="rgl" style="${own?'outline:1px solid '+N.c:pre&&key?'':'opacity:.5'}">${own?`<b style="color:${N.c}">✓ ${n[2]}</b>`:`<button data-tn="${n[0]}" ${can?'':'disabled'}>깨달음 ${n[4]}</button><b ${n[6]?'style="color:#ffe45a"':''}>${n[2]}</b>`}<small>${n[3]}${n[6]&&!key?` · <span style="color:#ffe45a">한계돌파 ${n[6]}단계가 열쇠</span>`:''}${!pre?' · 앞 칸을 먼저':''}</small></div>`}}
   return h}
+
+/* 방에 들어가면 내공 +30 (토납법·태극검·축기 반지 — 초식 판에서는 '방을 깰 때 +6~8' 대신, 사용자 12/23) */
+{const e0=rgEnter;rgEnter=function(W,i){const R=W.run,r=e0.apply(this,arguments);if(R&&R.neo&&R.mod&&R.mod.roomNq){const rm=R.rooms[R.cur];if(rm&&!rm.clr&&(rm.type==='fight'||rm.type==='elite'||rm.type==='boss'))R.nq=Math.min(R.nqMax,R.nq+30)}return r}}
