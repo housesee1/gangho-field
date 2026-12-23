@@ -43,6 +43,8 @@ function neoTreeBuy(W,id,nid){const n=(NEO_TREE[id]||[]).find(x=>x[0]===nid),t=n
 {const s0=rgStart;rgStart=function(W,id,seed,opt){const ok=s0.apply(this,arguments);if(ok&&W.run&&NEO[id]){const R=W.run;R.neo=1;if(!(typeof CTL_HAND!=='undefined'&&CTL_HAND))W.autoAtk=true;R.neoT=neoTreeSum(W,id);R.fi=0;R.neoF=1;R.neoSeen=1;R.cyc=0;
     for(const M of W.party){M.lv=NEO_LV;calcStats(M);M.hp=M.max}rgRecalc(W);R.nq=0}return ok}}
 /* 방마다 레벨이 오르는 대신, 층 우두머리를 넘으면 「경지」가 한 단계 오른다(사용자 12/23 '경지가 얼마 이상'). 속으로는 레벨 NEO_GJ씩 — 잔방 수에 휘둘리지 않는다 */
+/* 오의(궁극기)는 연환 NEO_UCYC바퀴마다 한 번, 그리고 지난 오의에서 NEO_UCD초가 지나야 (사용자 12/23 '궁극기 너무 자주 안 나가게') */
+const NEO_UCYC=2,NEO_UCD=30;
 const NEO_GJ=3,NEO_GJN=['','소성','대성','화경','현경','생사경','자연경'];
 {const l0=rgLevel;rgLevel=function(W,n){const R=W.run;if(R&&R.neo){if(n<2)return;R.gj=(R.gj||0)+1;l0.call(this,W,NEO_GJ);const p=W.pl;if(p)W.ev.push({k:'text',x:p.x,y:p.y-34,s:'경지 상승 · '+(NEO_GJN[R.gj]||R.gj+'단'),c:'#ffd76a',big:1});return}return l0.apply(this,arguments)}}
 /* 나무의 내공·공격·체력·방어·치명·회피 */
@@ -64,12 +66,12 @@ function neoFire(W,R,M,fi,chain){const N=neoOf(R),F=N.forms[fi],T=R.neoT||{},k=(
   R.nq=Math.min(R.nqMax,R.nq+NEO_REGEN*(1+(T.spd||0))*dt*(fight?1:.5));
   const fi=av[R.fi%av.length],F=N.forms[fi];if(!fight||R.nq<F.cost||p.st==='dodge'||W.locked===false&&!W.foes.length)return;
   R.nq-=F.cost;const chain=R.lastF!=null&&fi===R.lastF+1&&W.t-(R.lastFT||0)<8;neoFire(W,R,M,fi,chain);R.lastF=fi;R.lastFT=W.t;R.fi++;
-  if(fi===av[av.length-1]){R.cyc++;if(M.qi>=100){R.neoUlt=1;R.neoOui=av.length===3&&chain}}}}
+  if(fi===av[av.length-1]){R.cyc++;R.uc=(R.uc||0)+1;if(R.uc>=NEO_UCYC&&!R.neoUlt){R.uc=0;R.neoUlt=1;R.neoOui=av.length===3&&chain}}}}
 /* 궁극기 — 연환 끝 「오의」 */
 {const m0=rgMul;rgMul=function(W,M,f,o,src){let k=m0.apply(this,arguments);const R=M.rg;if(src==='ult'&&R&&R.neo&&R.neoOuiT>W.t)k*=NEO_OUI+((R.neoT||{}).oui||0);return k}}
 /* ── 자동 조작: 개인 기술·궁극기·평타 ── */
 {const st0=step;step=function(W,dt,I){const R=W.run;if(R&&R.neo&&I&&!(typeof CTL_HAND!=='undefined'&&CTL_HAND)){const p=W.pl,M=W.party[W.act];const a0=W.autoAtk;W.autoAtk=true;
-    if(M&&!M.dead&&p.st==='idle'){if(M.skCd<=0&&autoFoe(W,M.c))I.skill=true;if(R.neoUlt&&M.qi>=100){I.ult=true;R.neoUlt=0;if(R.neoOui){R.neoOuiT=W.t+2.5;W.ev.push({k:'text',x:p.x,y:p.y-70,s:'오의 · '+neoOf(R).book,c:'#ffd24a',big:1})}}}
+    if(M&&!M.dead&&p.st==='idle'){if(M.skCd<=0&&autoFoe(W,M.c))I.skill=true;if(R.neoUlt&&M.qi>=100&&W.t>=(R.ultT||0)&&autoFoe(W,M.c)){I.ult=true;R.neoUlt=0;R.ultT=W.t+NEO_UCD;if(R.neoOui){R.neoOuiT=W.t+2.5;W.ev.push({k:'text',x:p.x,y:p.y-70,s:'오의 · '+neoOf(R).book,c:'#ffd24a',big:1})}}}
     I.art=false;const r=st0.apply(this,arguments);W.autoAtk=a0;return r}return st0.apply(this,arguments)}}
 /* ── 화면: 단추 숨기고 초식 칸 셋 ── */
 function neoHud(W){const R=W.run,on=!!(R&&R.neo&&!(typeof CTL_HAND!=='undefined'&&CTL_HAND)&&!W.map.town);for(const id of ['bAtk','bSk','bUlt','bArt','bArtSel']){const e=document.getElementById(id);if(e&&on)e.style.display='none';else if(e&&e.dataset.neoHid&&!on){e.style.display='';}if(e)e.dataset.neoHid=on?1:''}
