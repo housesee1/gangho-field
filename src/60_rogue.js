@@ -241,7 +241,7 @@ const RG_UP={hp:{n:'단련',d:'체력 +4%',max:5},gold:{n:'노잣돈',d:'시작 
 const RG_UP_COST=[20,40,70,110,160];
 Object.assign(RG_UP,{art:{n:'비전',d:'흔한 무공 하나를 들고 시작한다',max:1,c:[120]},shop:{n:'단골',d:'상점 물건 +1칸',max:2,c:[60,140]},rest:{n:'느긋함',d:'쉼터에서 두 가지를 고른다',max:1,c:[150]},pick:{n:'혜안',d:'고를 때 선택지가 넷이 된다',max:1,c:[200]},heal:{n:'약낭',d:'층을 넘을 때 회복 +5%',max:3,c:[40,80,130]}});
 const rgUpCost=(k,l)=>(RG_UP[k].c||RG_UP_COST)[l];
-/* 선택권: 인물 조각 RG_PICK_N개마다 한 장. 고른 ★5를 받는다(가졌으면 돌파, 다 찼으면 심득) */
+/* 선택권: 인물 조각 RG_PICK_N개마다 한 장. 고른 ★5를 받는다(가졌으면 돌파, 다 찼으면 깨달음) */
 function rgPickChar(W,id){const G=W.rgm;if(W.run||!(G.pick>0)||!rgPlayable(id))return null;G.pick--;const o=W.own[id];let r;if(!o){W.own[id]=mkMember(id);r={t:'char',id,star:5,res:'new'}}else if(o.brk<BRK_MAX){o.brk++;refit(o);r={t:'char',id,star:5,res:'brk',brk:o.brk}}else{G.ins+=RG_DUP_INS;r={t:'char',id,star:5,res:'ins',n:RG_DUP_INS}}W.ev.push({k:'save'});return r}
 /* 12/15 사용자: 45명 → 문파마다 한 명, 15명. 같은 문파의 나머지 두 ★5는 뽑을 수 없고, 그 둘의 기술·궁극기를 대표가 「변형」으로 물려받는다(돌파로 열린다 — 기술 1·3단계, 궁극기 2·4단계).
    RG_KIN15[대표] = [둘째, 셋째]. M.fm = [기술 변형 번호, 궁극기 변형 번호](0 = 제 것). 객잔의 인물 화면에서 고른다 */
@@ -354,7 +354,7 @@ function rgFix(W){for(const id in W.own)if(!rgPlayable(id))delete W.own[id];else
 /* 해금: 흔한 것(tier 1)은 처음부터 던전에 나온다. 귀한 것·절세는 초빙으로 열어야 나온다. 한 번 열린 것은 다시 안 나온다 */
 const rgOpen=(W,id)=>{const it=rgItem(id);return it.cur||it.set?true:it.lock?!!W.rgm.bk[it.lock]:it.own?true:it.tier===1||!!it.open||!!W.rgm.unl[id]};
 const rgLocked=W=>RG_ALL().filter(id=>!rgOpen(W,id)&&!rgItem(id).lock);   // 우두머리 무공은 초빙으로 안 열린다
-const RG_CHAR_RATE=.03,RG_PITY=50,RG_DUP_INS=30,RG_FULL_INS=5,RG_PICK_N=60;   // 12/8 저녁 사용자: 인물이 너무 잘 나올 것 같다 → 3%·보장 50번. 해금이 끝난 뒤에는 심득과 함께 인물 조각(60개면 골라 받는 선택권)
+const RG_CHAR_RATE=.03,RG_PITY=50,RG_DUP_INS=30,RG_FULL_INS=5,RG_PICK_N=60;   // 12/8 저녁 사용자: 인물이 너무 잘 나올 것 같다 → 3%·보장 50번. 해금이 끝난 뒤에는 깨달음과 함께 인물 조각(60개면 골라 받는 선택권)
 function rgPull(W,n,rnd){rnd=rnd||Math.random;if(W.run||W.tix<n)return null;W.tix-=n;W.pullN=(W.pullN||0)+n;const G=W.rgm,out=[];
   for(let i=0;i<n;i++){W.pity++;if(W.pity>=RG_PITY||rnd()<RG_CHAR_RATE){W.pity=0;const pool=CHAR_IDS.filter(rgPlayable),id=pool[Math.floor(rnd()*pool.length)],o=W.own[id];
       if(!o){W.own[id]=mkMember(id);out.push({t:'char',id,star:5,res:'new'})}else if(o.brk<BRK_MAX){o.brk++;refit(o);out.push({t:'char',id,star:5,res:'brk',brk:o.brk})}else{G.ins+=RG_DUP_INS;out.push({t:'char',id,star:5,res:'ins',n:RG_DUP_INS})}}
@@ -513,7 +513,8 @@ function rgGo(W,dir){const R=W.run,rm=R.rooms[R.cur],j=rm.nb[dir];if(j==null||R.
 const RG_GSLOT=2;   // 경공도 둘까지(12/8 밤 사용자: "신법은 두 개까지 먹을 수 있게"). 둘 다 회피에 함께 걸린다
 const rgHeld=R=>R.pas.concat(R.arts,R.gg,[R.sim,R.fin,R.wpn].filter(Boolean));
 /* 칸이 찼을 때 무엇과 바뀌는지: 쓰는 무공·경공은 둘 가운데 고른다(slot). 심법·필살기는 하나뿐이라 그것과 바뀐다 */
-const rgFull=(R,id)=>{const k=rgKind(id);return k==='art'?(R.arts.length>=RG_SLOT?R.arts:null):k==='gg'?(R.gg.length>=RG_GSLOT?R.gg:null):k==='sim'?(R.sim?[R.sim]:null):k==='fin'?(R.fin?[R.fin]:null):k==='wpn'?(R.wpn?[R.wpn]:null):null};
+const rgSlotN=R=>R&&R.neo?Math.max(1,R.neoF||1):RG_SLOT;   // 12/23 초식 판(68_neo): 무공 칸 = 발현한 초식 수(요결 칸)
+const rgFull=(R,id)=>{const k=rgKind(id);return k==='art'?(R.arts.length>=rgSlotN(R)?R.arts:null):k==='gg'?(R.gg.length>=RG_GSLOT?R.gg:null):k==='sim'?(R.sim?[R.sim]:null):k==='fin'?(R.fin?[R.fin]:null):k==='wpn'?(R.wpn?[R.wpn]:null):null};
 function rgTags(R){const t={};for(const id of rgHeld(R))for(const g of rgItem(id).tags)t[g]=(t[g]||0)+1;return t}
 function rgRecalc(W){const R=W.run,m={},add=o=>{for(const k in o){if(k in RG_MULK)m[k]=(m[k]==null?1:m[k])*o[k];else m[k]=(m[k]||0)+o[k]}};
   for(const id of R.pas)add(RG_PAS[id].m);for(const b of R.boons)add(b);for(const g of R.gg)add(RG_GG[g].m);if(R.sim)add(RG_SIM[R.sim].m);if(R.wpn)add(RG_WPN[R.wpn].m);const T=R.tags=rgTags(R);R.syn=[];for(const g in T)for(const s of RG_SYN[g]||[])if(T[g]>=s[0]){add(s[2]);R.syn.push(g+' '+s[0])}
@@ -521,6 +522,7 @@ function rgRecalc(W){const R=W.run,m={},add=o=>{for(const k in o){if(k in RG_MUL
   R.csyn=[];for(const e of RG_CSYN)if(has(e[1])&&R.ids.some(id=>rgCsynOn(CHARS[id],e))){add(e[4]);R.csyn.push(e[2])}
   R.sets=[];for(const k in RG_RSET)if(rgSetN(R,k)>=3){add(RG_RSET[k].m);R.sets.push(k)}
   R.curN=R.pas.filter(id=>RG_PAS[id]&&RG_PAS[id].cur).length;m.curPen=Math.min(RG_CURSE_MARK,R.curN);if(R.curN>=RG_CURSE_MARK)m.atk=(m.atk||0)+RG_MARK_ATK;if(m.pledge)m.atk=(m.atk||0)+.12*R.curN;if(m.soulK)m.atk=(m.atk||0)+.02*Math.min(20,R.soul||0);
+  if(R.neo&&typeof neoTreeMod==='function')neoTreeMod(R,m);   // 깨달음 나무(68_neo)
   for(const k in RG_MULK)if(m[k]==null)m[k]=1;R.mod=m;const lead=W.party[0]||{c:CHARS[R.ids[0]]};R.nqMax=Math.round((rgNq0(lead.c)+(m.nq||0)+10*(W.rgm.up.nq||0))*(m.nqK||1)*rgConK(R,'nq'));R.nq=Math.min(R.nq==null?R.nqMax:R.nq,R.nqMax);
   for(const M of W.party){const o=M.max;calcStats(M);if(o&&M.max>o&&!M.dead)M.hp+=M.max-o;M.hp=Math.min(M.hp,M.max)}}
 /* 12/16 사용자: "다른 애들도 많이 강해져야" → 고른 뒤 전부 확 세게. RG_BPOW: 인물마다 평타 배율(허수 10초 시험으로 적 하나·넷 피해가 고르게) · RG_POWALL: 모든 피해(기술·궁극기 포함) ×1.5. 적은 그대로라 쉬워졌다 */
@@ -641,7 +643,7 @@ function rgClear(W){const R=W.run,rm=R.rooms[R.cur],p=W.pl,boss=rm.type==='boss'
   W.ev.push({k:'open'});W.ev.push({k:'rgRoom'})}
 function rgTake(W,i,slot){const R=W.run,P=R.pick;if(!P)return false;const id=P.opts[i];R.pick=null;if(id==null){rgGold(W,12,W.pl.x,W.pl.y);return true}
   rgGain(W,id,slot);return true}
-function rgGain(W,id,slot){const R=W.run,p=W.pl,k=rgKind(id);if(k==='art'){if(R.arts.length<RG_SLOT){R.arts.push(id);R.sel=R.arts.length-1}else{const i=slot==null?R.sel:slot?1:0;R.arts[i]=id;R.sel=i}}else if(k==='gg'){if(R.gg.length<RG_GSLOT)R.gg.push(id);else R.gg[slot?1:0]=id}else if(k==='sim')R.sim=id;else if(k==='fin')R.fin=id;else if(k==='wpn')R.wpn=id;else if(!R.pas.includes(id))R.pas.push(id);
+function rgGain(W,id,slot){const R=W.run,p=W.pl,k=rgKind(id);if(k==='art'){if(R.arts.length<rgSlotN(R)){R.arts.push(id);R.sel=R.arts.length-1}else{const i=slot==null?R.sel:slot?1:0;R.arts[i]=id;R.sel=i}}else if(k==='gg'){if(R.gg.length<RG_GSLOT)R.gg.push(id);else R.gg[slot?1:0]=id}else if(k==='sim')R.sim=id;else if(k==='fin')R.fin=id;else if(k==='wpn')R.wpn=id;else if(!R.pas.includes(id))R.pas.push(id);
   W.rgm.seen[id]=1;const was=R.combos.concat(R.csyn),ws=R.syn.slice(),cn0=R.curN||0,st0=(R.sets||[]).slice();rgRecalc(W);for(const k of R.sets||[])if(!st0.includes(k))W.ev.push({k:'text',x:p.x,y:p.y-106,s:RG_RSET[k].n+' 세트 완성!',c:RG_RSET[k].c,big:1});if(rgItem(id).cur){W.ev.push({k:'text',x:p.x,y:p.y-70,s:'저주 '+R.curN+'개',c:'#ff4a4a',big:1});if(cn0<RG_CURSE_MARK&&R.curN>=RG_CURSE_MARK){R.nq=R.nqMax;W.ev.push({k:'text',x:p.x,y:p.y-88,s:'저주의 낙인 — 공격 +50%',c:'#ff2a2a',big:1})}}W.ev.push({k:'text',x:p.x,y:p.y-34,s:rgItem(id).n,c:'#ffe08a',big:1});
   for(const c of R.combos.concat(R.csyn))if(!was.includes(c))W.ev.push({k:'text',x:p.x,y:p.y-52,s:(R.csyn.includes(c)?'궁합 「':'특별 조합 「')+c+'」',c:'#ff9ad0',big:1});for(const s of R.syn)if(!ws.includes(s))W.ev.push({k:'text',x:p.x,y:p.y-20,s:s.split(' ')[0]+' 시너지',c:RG_TAG[s.split(' ')[0]]});W.ev.push({k:'rgRoom'})}
 function rgReroll(W){const R=W.run;if(!R.pick||R.reroll<=0)return false;R.reroll--;const P=R.pick;R.pick=null;rgOffer(W,P.kind,P.o);return true}

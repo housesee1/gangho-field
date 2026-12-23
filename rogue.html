@@ -4942,7 +4942,7 @@ const RG_UP={hp:{n:'단련',d:'체력 +4%',max:5},gold:{n:'노잣돈',d:'시작 
 const RG_UP_COST=[20,40,70,110,160];
 Object.assign(RG_UP,{art:{n:'비전',d:'흔한 무공 하나를 들고 시작한다',max:1,c:[120]},shop:{n:'단골',d:'상점 물건 +1칸',max:2,c:[60,140]},rest:{n:'느긋함',d:'쉼터에서 두 가지를 고른다',max:1,c:[150]},pick:{n:'혜안',d:'고를 때 선택지가 넷이 된다',max:1,c:[200]},heal:{n:'약낭',d:'층을 넘을 때 회복 +5%',max:3,c:[40,80,130]}});
 const rgUpCost=(k,l)=>(RG_UP[k].c||RG_UP_COST)[l];
-/* 선택권: 인물 조각 RG_PICK_N개마다 한 장. 고른 ★5를 받는다(가졌으면 돌파, 다 찼으면 심득) */
+/* 선택권: 인물 조각 RG_PICK_N개마다 한 장. 고른 ★5를 받는다(가졌으면 돌파, 다 찼으면 깨달음) */
 function rgPickChar(W,id){const G=W.rgm;if(W.run||!(G.pick>0)||!rgPlayable(id))return null;G.pick--;const o=W.own[id];let r;if(!o){W.own[id]=mkMember(id);r={t:'char',id,star:5,res:'new'}}else if(o.brk<BRK_MAX){o.brk++;refit(o);r={t:'char',id,star:5,res:'brk',brk:o.brk}}else{G.ins+=RG_DUP_INS;r={t:'char',id,star:5,res:'ins',n:RG_DUP_INS}}W.ev.push({k:'save'});return r}
 /* 12/15 사용자: 45명 → 문파마다 한 명, 15명. 같은 문파의 나머지 두 ★5는 뽑을 수 없고, 그 둘의 기술·궁극기를 대표가 「변형」으로 물려받는다(돌파로 열린다 — 기술 1·3단계, 궁극기 2·4단계).
    RG_KIN15[대표] = [둘째, 셋째]. M.fm = [기술 변형 번호, 궁극기 변형 번호](0 = 제 것). 객잔의 인물 화면에서 고른다 */
@@ -5055,7 +5055,7 @@ function rgFix(W){for(const id in W.own)if(!rgPlayable(id))delete W.own[id];else
 /* 해금: 흔한 것(tier 1)은 처음부터 던전에 나온다. 귀한 것·절세는 초빙으로 열어야 나온다. 한 번 열린 것은 다시 안 나온다 */
 const rgOpen=(W,id)=>{const it=rgItem(id);return it.cur||it.set?true:it.lock?!!W.rgm.bk[it.lock]:it.own?true:it.tier===1||!!it.open||!!W.rgm.unl[id]};
 const rgLocked=W=>RG_ALL().filter(id=>!rgOpen(W,id)&&!rgItem(id).lock);   // 우두머리 무공은 초빙으로 안 열린다
-const RG_CHAR_RATE=.03,RG_PITY=50,RG_DUP_INS=30,RG_FULL_INS=5,RG_PICK_N=60;   // 12/8 저녁 사용자: 인물이 너무 잘 나올 것 같다 → 3%·보장 50번. 해금이 끝난 뒤에는 심득과 함께 인물 조각(60개면 골라 받는 선택권)
+const RG_CHAR_RATE=.03,RG_PITY=50,RG_DUP_INS=30,RG_FULL_INS=5,RG_PICK_N=60;   // 12/8 저녁 사용자: 인물이 너무 잘 나올 것 같다 → 3%·보장 50번. 해금이 끝난 뒤에는 깨달음과 함께 인물 조각(60개면 골라 받는 선택권)
 function rgPull(W,n,rnd){rnd=rnd||Math.random;if(W.run||W.tix<n)return null;W.tix-=n;W.pullN=(W.pullN||0)+n;const G=W.rgm,out=[];
   for(let i=0;i<n;i++){W.pity++;if(W.pity>=RG_PITY||rnd()<RG_CHAR_RATE){W.pity=0;const pool=CHAR_IDS.filter(rgPlayable),id=pool[Math.floor(rnd()*pool.length)],o=W.own[id];
       if(!o){W.own[id]=mkMember(id);out.push({t:'char',id,star:5,res:'new'})}else if(o.brk<BRK_MAX){o.brk++;refit(o);out.push({t:'char',id,star:5,res:'brk',brk:o.brk})}else{G.ins+=RG_DUP_INS;out.push({t:'char',id,star:5,res:'ins',n:RG_DUP_INS})}}
@@ -5214,7 +5214,8 @@ function rgGo(W,dir){const R=W.run,rm=R.rooms[R.cur],j=rm.nb[dir];if(j==null||R.
 const RG_GSLOT=2;   // 경공도 둘까지(12/8 밤 사용자: "신법은 두 개까지 먹을 수 있게"). 둘 다 회피에 함께 걸린다
 const rgHeld=R=>R.pas.concat(R.arts,R.gg,[R.sim,R.fin,R.wpn].filter(Boolean));
 /* 칸이 찼을 때 무엇과 바뀌는지: 쓰는 무공·경공은 둘 가운데 고른다(slot). 심법·필살기는 하나뿐이라 그것과 바뀐다 */
-const rgFull=(R,id)=>{const k=rgKind(id);return k==='art'?(R.arts.length>=RG_SLOT?R.arts:null):k==='gg'?(R.gg.length>=RG_GSLOT?R.gg:null):k==='sim'?(R.sim?[R.sim]:null):k==='fin'?(R.fin?[R.fin]:null):k==='wpn'?(R.wpn?[R.wpn]:null):null};
+const rgSlotN=R=>R&&R.neo?Math.max(1,R.neoF||1):RG_SLOT;   // 12/23 초식 판(68_neo): 무공 칸 = 발현한 초식 수(요결 칸)
+const rgFull=(R,id)=>{const k=rgKind(id);return k==='art'?(R.arts.length>=rgSlotN(R)?R.arts:null):k==='gg'?(R.gg.length>=RG_GSLOT?R.gg:null):k==='sim'?(R.sim?[R.sim]:null):k==='fin'?(R.fin?[R.fin]:null):k==='wpn'?(R.wpn?[R.wpn]:null):null};
 function rgTags(R){const t={};for(const id of rgHeld(R))for(const g of rgItem(id).tags)t[g]=(t[g]||0)+1;return t}
 function rgRecalc(W){const R=W.run,m={},add=o=>{for(const k in o){if(k in RG_MULK)m[k]=(m[k]==null?1:m[k])*o[k];else m[k]=(m[k]||0)+o[k]}};
   for(const id of R.pas)add(RG_PAS[id].m);for(const b of R.boons)add(b);for(const g of R.gg)add(RG_GG[g].m);if(R.sim)add(RG_SIM[R.sim].m);if(R.wpn)add(RG_WPN[R.wpn].m);const T=R.tags=rgTags(R);R.syn=[];for(const g in T)for(const s of RG_SYN[g]||[])if(T[g]>=s[0]){add(s[2]);R.syn.push(g+' '+s[0])}
@@ -5222,6 +5223,7 @@ function rgRecalc(W){const R=W.run,m={},add=o=>{for(const k in o){if(k in RG_MUL
   R.csyn=[];for(const e of RG_CSYN)if(has(e[1])&&R.ids.some(id=>rgCsynOn(CHARS[id],e))){add(e[4]);R.csyn.push(e[2])}
   R.sets=[];for(const k in RG_RSET)if(rgSetN(R,k)>=3){add(RG_RSET[k].m);R.sets.push(k)}
   R.curN=R.pas.filter(id=>RG_PAS[id]&&RG_PAS[id].cur).length;m.curPen=Math.min(RG_CURSE_MARK,R.curN);if(R.curN>=RG_CURSE_MARK)m.atk=(m.atk||0)+RG_MARK_ATK;if(m.pledge)m.atk=(m.atk||0)+.12*R.curN;if(m.soulK)m.atk=(m.atk||0)+.02*Math.min(20,R.soul||0);
+  if(R.neo&&typeof neoTreeMod==='function')neoTreeMod(R,m);   // 깨달음 나무(68_neo)
   for(const k in RG_MULK)if(m[k]==null)m[k]=1;R.mod=m;const lead=W.party[0]||{c:CHARS[R.ids[0]]};R.nqMax=Math.round((rgNq0(lead.c)+(m.nq||0)+10*(W.rgm.up.nq||0))*(m.nqK||1)*rgConK(R,'nq'));R.nq=Math.min(R.nq==null?R.nqMax:R.nq,R.nqMax);
   for(const M of W.party){const o=M.max;calcStats(M);if(o&&M.max>o&&!M.dead)M.hp+=M.max-o;M.hp=Math.min(M.hp,M.max)}}
 /* 12/16 사용자: "다른 애들도 많이 강해져야" → 고른 뒤 전부 확 세게. RG_BPOW: 인물마다 평타 배율(허수 10초 시험으로 적 하나·넷 피해가 고르게) · RG_POWALL: 모든 피해(기술·궁극기 포함) ×1.5. 적은 그대로라 쉬워졌다 */
@@ -5342,7 +5344,7 @@ function rgClear(W){const R=W.run,rm=R.rooms[R.cur],p=W.pl,boss=rm.type==='boss'
   W.ev.push({k:'open'});W.ev.push({k:'rgRoom'})}
 function rgTake(W,i,slot){const R=W.run,P=R.pick;if(!P)return false;const id=P.opts[i];R.pick=null;if(id==null){rgGold(W,12,W.pl.x,W.pl.y);return true}
   rgGain(W,id,slot);return true}
-function rgGain(W,id,slot){const R=W.run,p=W.pl,k=rgKind(id);if(k==='art'){if(R.arts.length<RG_SLOT){R.arts.push(id);R.sel=R.arts.length-1}else{const i=slot==null?R.sel:slot?1:0;R.arts[i]=id;R.sel=i}}else if(k==='gg'){if(R.gg.length<RG_GSLOT)R.gg.push(id);else R.gg[slot?1:0]=id}else if(k==='sim')R.sim=id;else if(k==='fin')R.fin=id;else if(k==='wpn')R.wpn=id;else if(!R.pas.includes(id))R.pas.push(id);
+function rgGain(W,id,slot){const R=W.run,p=W.pl,k=rgKind(id);if(k==='art'){if(R.arts.length<rgSlotN(R)){R.arts.push(id);R.sel=R.arts.length-1}else{const i=slot==null?R.sel:slot?1:0;R.arts[i]=id;R.sel=i}}else if(k==='gg'){if(R.gg.length<RG_GSLOT)R.gg.push(id);else R.gg[slot?1:0]=id}else if(k==='sim')R.sim=id;else if(k==='fin')R.fin=id;else if(k==='wpn')R.wpn=id;else if(!R.pas.includes(id))R.pas.push(id);
   W.rgm.seen[id]=1;const was=R.combos.concat(R.csyn),ws=R.syn.slice(),cn0=R.curN||0,st0=(R.sets||[]).slice();rgRecalc(W);for(const k of R.sets||[])if(!st0.includes(k))W.ev.push({k:'text',x:p.x,y:p.y-106,s:RG_RSET[k].n+' 세트 완성!',c:RG_RSET[k].c,big:1});if(rgItem(id).cur){W.ev.push({k:'text',x:p.x,y:p.y-70,s:'저주 '+R.curN+'개',c:'#ff4a4a',big:1});if(cn0<RG_CURSE_MARK&&R.curN>=RG_CURSE_MARK){R.nq=R.nqMax;W.ev.push({k:'text',x:p.x,y:p.y-88,s:'저주의 낙인 — 공격 +50%',c:'#ff2a2a',big:1})}}W.ev.push({k:'text',x:p.x,y:p.y-34,s:rgItem(id).n,c:'#ffe08a',big:1});
   for(const c of R.combos.concat(R.csyn))if(!was.includes(c))W.ev.push({k:'text',x:p.x,y:p.y-52,s:(R.csyn.includes(c)?'궁합 「':'특별 조합 「')+c+'」',c:'#ff9ad0',big:1});for(const s of R.syn)if(!ws.includes(s))W.ev.push({k:'text',x:p.x,y:p.y-20,s:s.split(' ')[0]+' 시너지',c:RG_TAG[s.split(' ')[0]]});W.ev.push({k:'rgRoom'})}
 function rgReroll(W){const R=W.run;if(!R.pick||R.reroll<=0)return false;R.reroll--;const P=R.pick;R.pick=null;rgOffer(W,P.kind,P.o);return true}
@@ -5633,10 +5635,10 @@ try{localStorage.removeItem('gf_save_v2');localStorage.removeItem('gf_save_v1');
     <p><b>방</b>: 싸움터를 깨면 레벨이 오르고, 가끔(열에 셋쯤) 셋 중 하나를 고른다. 보물 방·연무장·우두머리는 늘 고른다. <span style="color:#8fd0ff">상점</span>(은자로 산다) · <span style="color:#f0c040">보물 방</span> · <span style="color:#9fe89a">쉼터</span>(쉬기·수련·동료 맞기 중 하나) · <span style="color:#ff8a4a">연무장</span>(문파 사범, 2층부터).</p>
     <p><b>줍는 것</b>(그 판에서만): <span style="color:#6ab8ff">쓰는 무공</span> 둘(내공을 쓴다) · <span style="color:#8fe0d0">경공</span> 둘(회피가 바뀐다. 둘 다 걸린다) · <span style="color:#f0d870">심법</span> 하나(내공이 차는 방식) · <span style="color:#ff9ad0">필살기</span> 하나(궁극기를 쓰면 이어서 나간다. 내공을 쓴다) · 비급 여럿.</p>
     <p><b>시너지</b>: 같은 꼬리표가 2개·4개 모이면 효과가 열린다. 정해진 둘을 함께 지니면 <b style="color:#ff9ad0">특별 조합</b>, 그 문파 인물이 일행에 있으면 <b style="color:#ff9ad0">궁합</b>이 열린다. 목록은 객잔의 도감과 인물 창에 있다.</p>
-    <p><b>끝나면</b>: 간 만큼 초빙패와 심득을 받는다. 초빙으로 인물(귀함)을 얻거나 새 무공·비급을 연다. 심득으로는 단련(계속 남는 강화)을 한다. 쓰러져도 번 것은 받는다.</p>
+    <p><b>끝나면</b>: 간 만큼 초빙패와 깨달음을 받는다. 초빙으로 인물(귀함)을 얻거나 새 무공·비급을 연다. 깨달음으로는 단련(계속 남는 강화)을 한다. 쓰러져도 번 것은 받는다.</p>
     <p><b style="color:#d8a0ff">숨은 방</b>: 층마다 벽 너머에 방이 하나 숨어 있다. 깬 방에서 무공을 쓰면(필살기도 된다) 금 간 벽이 무너진다. 길을 아는 길손이 알려 주기도 한다. 안에서 받는 <b>신물 조각</b> 셋을 모으면 5층 끝에서 <b style="color:#d8a0ff">숨은 층</b>이 열린다.</p>
     <p><b>함정</b>: 싸우는 동안 가시 바닥·화살·불길·낙석이 돈다. 붉게 차오르는 자리를 피하면 된다. 깊은 층일수록 많다.</p>
-    <p class="sub">판 도중에 창을 닫거나 새로 고쳐도, 다시 열면 마지막으로 싸움이 없던 자리에서 이어 한다(이 기기에서만). 싸우다가 닫으면 그 방에 들어가기 전으로 돌아간다. 초빙패와 심득은 판이 끝날 때 들어온다.</p>`}
+    <p class="sub">판 도중에 창을 닫거나 새로 고쳐도, 다시 열면 마지막으로 싸움이 없던 자리에서 이어 한다(이 기기에서만). 싸우다가 닫으면 그 방에 들어가기 전으로 돌아간다. 초빙패와 깨달음은 판이 끝날 때 들어온다.</p>`}
   rgSave()}
 const rgOwn=()=>W.run&&W.run.rogue?W.run.own0:W.own;
 const rgTagsH=t=>t.map(g=>`<span class="rgt" style="color:${RG_TAG[g]}">${g}</span>`).join('');
@@ -5659,22 +5661,23 @@ function rgFormH(M,kind){const c=M.c,k=RG_KIN15[M.id]||[],cur=fmSrc(M,kind),S=ki
 /* 인연(12/15): 열다섯 사람끼리. 던전에서 인연인 사람과 함께 다니면 둘 다 피해가 오르고 합격 게이지가 찬다. 가진 사람은 밝게 */
 function rgBondH(c){const L=rgBonds(c.id);if(!L.length)return '';return `<p class="sub" style="margin:8px 0 2px">인연인 사람과 함께 다니면 둘 다 피해 +${Math.round(BOND_DM*100)}%, 합격을 쓸 수 있다.</p>${L.map(b=>{const o=CHARS[b.o],has=!!W.own[b.o];return `<div class="rgl" style="display:flex;gap:8px;align-items:center;${has?'':'opacity:.5'}"><div class="sp" style="background-image:url(${IMG[o.art]});margin:0 2px"></div><div><b style="color:${o.c}">${o.n}</b> <span style="color:#ffe45a">「${b.n}」</span>${has?'':' <span class="sub">아직 없는 사람</span>'}<small>${b.d} · 합격 「${b.j}」</small></div></div>`}).join('')}`}
 function rgHub(){awkSync(W);const G=W.rgm,own=W.own,ids=CHAR_IDS.filter(id=>own[id]);if(!rgSel||!own[rgSel])rgSel=ids[0];
-  let h=`<div class="rgh"><h1>${rgTab==='up'?'대장간':rgTab==='dex'?'서고':'객잔'}</h1><span>초빙패 <b>${W.tix}</b> · 심득 <b>${G.ins}</b></span></div>
+  let h=`<div class="rgh"><h1>${rgTab==='up'?'대장간':rgTab==='dex'?'서고':'객잔'}</h1><span>초빙패 <b>${W.tix}</b> · 깨달음 <b>${G.ins}</b></span></div>
   <div class="row3">${[['go','출발'],['pull','초빙'],['up','단련'],['dex','도감']].map(t=>`<button data-t="${t[0]}" class="${rgTab===t[0]?'pri':''}">${t[1]}</button>`).join('')}</div>`;
   const foot=`<p class="rgfoot"><a id="rgLog" style="color:#8fd0ff;text-decoration:underline">${cloudAuth()?cloudAuth().id+' 로그인 중 · 서버에 저장':'로그인하면 서버에 저장된다'}</a><br>${G.runs}판 · 끝까지 깬 횟수 ${G.wins} · 가장 멀리 간 곳 ${G.best>RG_FLOORS?'끝':G.best?G.best+'층':'없음'}${G.heat?' · 열린 단계 '+G.heat:''}</p>`;
   /* 12/15 사용자: "설명 칸·인터페이스가 난잡하다" → 인물 줄(가로로 넘김) · 큰 그림 위에 이름 · 바로 아래 「나선다」 · 그 밑은 소개/무공/인연 세 갈래로 나눠 한 번에 하나만 */
-  if(rgTab==='go'){const c=CHARS[rgSel],M=own[rgSel],B=RG_BIO[c.id],nb=rgBonds(c.id).length;if(!['info','arts','bond'].includes(rgSub))rgSub='info';
+  if(rgTab==='go'){const c=CHARS[rgSel],M=own[rgSel],B=RG_BIO[c.id],nb=rgBonds(c.id).length;if(!['info','arts','tree','bond'].includes(rgSub))rgSub='info';
     h+=`<div class="rgstrip">${ids.map(id=>`<button data-c="${id}" class="${id===rgSel?'pri':''}"><div class="sp" style="background-image:url(${IMG[CHARS[id].art]})"></div><small style="color:${CHARS[id].c}">${CHARS[id].n}</small></button>`).join('')}</div>
     <div class="rghero" style="outline:2px solid ${c.c}">${ilBox(c)}<div class="cap"><b style="color:${c.c}">${c.n}</b>${B?`<i>「${B[0]}」</i>`:''}<small>${c.sect} · <span style="color:${ELEM[c.elem].c}">${ELEM[c.elem].n}</span> · 돌파 <span class="rgpip">${'●'.repeat(M.brk||0)}${'○'.repeat(BRK_MAX-(M.brk||0))}</span></small></div></div>
     <button class="pri" id="rgGo" style="font-size:17px;padding:12px">${W.team[0]===rgSel?c.n+' — 지금 나서 있는 인물':c.n+'(으)로 나선다'}</button>
-    <div class="row3 rgsub">${[['info','소개'],['arts','무공'],['bond','인연 '+nb]].map(t=>`<button data-s="${t[0]}" class="${rgSub===t[0]?'pri':''}">${t[1]}</button>`).join('')}</div><div class="rgsec">`;
+    <div class="row3 rgsub">${[['info','소개'],['arts','무공']].concat(typeof NEO_TREE!=='undefined'&&NEO_TREE[c.id]?[['tree','깨달음']]:[]).concat([['bond','인연 '+nb]]).map(t=>`<button data-s="${t[0]}" class="${rgSub===t[0]?'pri':''}">${t[1]}</button>`).join('')}</div><div class="rgsec">`;
     if(rgSub==='info')h+=`${B?`<p style="font-size:14px;line-height:1.6;margin:8px 0 10px;color:#e2e5ea">${B[1]}</p>`:''}${rgStatH(c)}<div class="rgl" style="margin-top:10px;${(M.brk||0)>=BRK_MAX?'outline:1px solid #ffe45a':'opacity:.72'}"><b style="color:#ffe45a">${(M.brk||0)>=BRK_MAX?'각성했다':'각성 — 한계돌파 5단계'}</b><small>피해 +${Math.round(RG_AWK.dm*100)}% · 체력 +${Math.round(RG_AWK.hp*100)}% · 기 차는 속도 +${Math.round(RG_AWK.qi*100)}%<br>평타 +${Math.round(RG_AWK.atk*100)}% · 기술 +${Math.round(RG_AWK.sk*100)}% · 궁극기 +${Math.round(RG_AWK.ult*100)}% — 셋 다 범위 ${RG_AWK.rng}배, 평타는 한 갈래 더 나가고 금빛으로 커진다<br>불굴: 판마다 한 번, 쓰러질 때 체력 절반으로 되살아나며 주변을 쓸어버리고 기가 가득 찬다</small></div><div class="row3" style="margin-top:10px"><button data-rv="char_${c.id}.mp4">등장 영상 보기</button>${(M.brk||0)>=BRK_MAX&&awkHas(c.id)?`<button data-rv="awake_${c.id}.mp4">각성 영상 보기</button>`:''}</div><p class="sub" style="margin-top:10px">한 명으로 나서서 마을 북쪽 문으로 가면 던전이다. 5층 우두머리를 잡으면 끝. 쉼터에서 가진 인물 가운데 동료를 만난다. 레벨과 주운 것은 그 판에서만 통한다.</p>`;
     else if(rgSub==='arts')h+=`${rgFormH(M,0)}${rgFormH(M,1)}<div class="rgl"><b>고유 · ${c.pas.n}</b><small>${c.pas.d}</small></div><div class="rgl"><b>전용 비급 · ${rgOwnName(W,rgOwnId(c.id))}</b><small>들고 시작한다. 돌파할수록 성취가 오른다</small></div>${RG_CSYN.filter(e=>rgCsynOn(c,e)).map(e=>`<div class="rgl"><b style="color:#ff9ad0">궁합 「${e[2]}」</b> <span class="sub">${rgItem(e[1]).n}을(를) 지니면</span><small>${e[3]}</small></div>`).join('')}`;
+    else if(rgSub==='tree')h+=neoTreeH(W,c.id);
     else h+=rgBondH(c);
     h+=`</div>${foot}`}
-  else if(rgTab==='pull'){const L=rgLocked(W).length,all=CHAR_IDS.filter(rgPlayable).length;h+=`<p class="sub" style="margin-top:10px">한 번에 초빙패 1장. <b style="color:#ffd24a">인물 ${Math.round(RG_CHAR_RATE*100)}%</b>(보장까지 ${RG_PITY-W.pity}번), 나머지는 <b style="color:#8fd0ff">새 무공·비급 해금</b> — 열린 것은 그때부터 던전에 나온다. 한 번 열린 것은 다시 나오지 않는다.<br>가진 인물이 또 나오면 한계돌파(다섯 단계, 피해 +${RG_BRK*100}%씩 + 고유 효과 + 같은 문파에게서 물려받는 기술·궁극기). 다 찬 뒤에는 심득 ${RG_DUP_INS}. 해금이 다 끝나면 그 자리는 심득 ${RG_FULL_INS}.<br>초빙패는 던전에서 번다 — 깬 방 셋마다 1, 우두머리 ${RG_BOSS_TIX.join('·')}, 끝까지 깨면 +${RG_WIN_TIX}.</p>
+  else if(rgTab==='pull'){const L=rgLocked(W).length,all=CHAR_IDS.filter(rgPlayable).length;h+=`<p class="sub" style="margin-top:10px">한 번에 초빙패 1장. <b style="color:#ffd24a">인물 ${Math.round(RG_CHAR_RATE*100)}%</b>(보장까지 ${RG_PITY-W.pity}번), 나머지는 <b style="color:#8fd0ff">새 무공·비급 해금</b> — 열린 것은 그때부터 던전에 나온다. 한 번 열린 것은 다시 나오지 않는다.<br>가진 인물이 또 나오면 한계돌파(다섯 단계, 피해 +${RG_BRK*100}%씩 + 고유 효과 + 같은 문파에게서 물려받는 기술·궁극기). 다 찬 뒤에는 깨달음 ${RG_DUP_INS}. 해금이 다 끝나면 그 자리는 깨달음 ${RG_FULL_INS}.<br>초빙패는 던전에서 번다 — 깬 방 셋마다 1, 우두머리 ${RG_BOSS_TIX.join('·')}, 끝까지 깨면 +${RG_WIN_TIX}.</p>
     <div class="row3"><button data-n="1" ${W.tix<1?'disabled':''}>한 번 (1)</button><button data-n="10" class="pri" ${W.tix<10?'disabled':''}>열 번 (10)</button></div><p class="sub">가진 인물 ${ids.length}/${all}명 · 남은 해금 ${L}개<br>해금이 다 끝나면 그 자리에서 인물 조각도 하나씩 나온다 — 조각 ${G.shard||0}/${RG_PICK_N} · <b style="color:#ffd24a">선택권 ${G.pick||0}장</b></p>${G.pick>0?`<p class="sub">선택권으로 받을 인물을 고른다(가진 인물이면 한계돌파).</p><div class="rgc">${CHAR_IDS.filter(rgPlayable).map(id=>`<button data-pk="${id}"><div class="sp" style="background-image:url(${IMG[CHARS[id].art]})"></div><small style="color:${CHARS[id].c}">${CHARS[id].n}${W.own[id]?' '+W.own[id].brk:''}</small></button>`).join('')}</div>`:''}`}
-  else if(rgTab==='up'){h+=`<p class="sub" style="margin-top:10px">심득은 판이 끝날 때 받는다. 여기서 올린 것은 모든 판에 계속 남는다.</p>`+Object.keys(RG_UP).map(k=>{const U=RG_UP[k],l=G.up[k]||0,c=rgUpCost(k,l);return `<div class="rgl"><button data-u="${k}" ${l>=U.max||G.ins<c?'disabled':''}>${l>=U.max?'끝':'심득 '+c}</button><b>${U.n} ${l}/${U.max}</b><small>${U.d}</small></div>`}).join('')}
+  else if(rgTab==='up'){h+=`<p class="sub" style="margin-top:10px">깨달음은 판이 끝날 때 받는다. 여기서 올린 것은 모든 판에 계속 남는다.</p>`+Object.keys(RG_UP).map(k=>{const U=RG_UP[k],l=G.up[k]||0,c=rgUpCost(k,l);return `<div class="rgl"><button data-u="${k}" ${l>=U.max||G.ins<c?'disabled':''}>${l>=U.max?'끝':'깨달음 '+c}</button><b>${U.n} ${l}/${U.max}</b><small>${U.d}</small></div>`}).join('')}
   else{const row=id=>`<div class="rgl">${!rgOpen(W,id)?'<b style="color:#5a626c">잠김</b><small>'+(rgItem(id).lock?(typeof ARTX_LOCK!=='undefined'&&ARTX_LOCK[rgItem(id).lock]?ARTX_LOCK[rgItem(id).lock]:(rgItem(id).lock==='b6'?'숨은 층':rgItem(id).lock.slice(1)+'층')+' 우두머리를 잡으면 열린다'):'초빙으로 열린다')+'</small>':G.seen[id]||W.rgm.unl[id]?rgItemH(id):'<b style="color:#5a626c">???</b><small>아직 보지 못했다</small>'}</div>`,a=Object.keys(RG_ART),p=Object.keys(RG_PAS).filter(id=>!RG_PAS[id].own),ow=Object.keys(RG_PAS).filter(id=>RG_PAS[id].own&&own[RG_PAS[id].own]),n=x=>x.filter(id=>G.seen[id]).length,sec=(t,o)=>{const k=Object.keys(o);return `<h1 style="font-size:15px;margin-top:12px">${t} ${n(k)}/${k.length}</h1>${k.map(row).join('')}`};
     h+=`<p class="sub" style="margin-top:10px">흔한 것은 처음부터 던전에 나오고, 귀한 것과 절세는 초빙으로 열어야 나온다.</p><h1 style="font-size:15px;margin-top:8px">쓰는 무공 ${n(a)}/${a.length}</h1>${a.map(row).join('')}${sec('무기',RG_WPN)+sec('경공',RG_GG)+sec('심법',RG_SIM)+sec('필살기',RG_FIN)}<h1 style="font-size:15px;margin-top:12px">지니는 비급 ${n(p)}/${p.length}</h1>${p.map(row).join('')}<h1 style="font-size:15px;margin-top:12px">인물 전용 비급 ${ow.length}</h1><p class="sub">가진 인물마다 하나, 그 인물의 고유 능력과 기술을 키운다. 그 인물에게만 걸린다. 들고 시작한다(동료도 합류할 때 들고 온다). 돌파할수록 성취가 오른다 — 3성 · 5성 · 7성 · 9성 · 10성 · 12성 대성.</p>${ow.map(id=>`<div class="rgl">${rgItemH(id)}</div>`).join('')}
     <h1 style="font-size:15px;margin-top:12px">특별 조합</h1>${RG_COMBO.map(c=>`<div class="rgl"><b style="color:#ff9ad0">「${c[2]}」</b> <span class="sub">${[c[0],c[1]].map(id=>rgOpen(W,id)&&(G.seen[id]||G.unl[id])?rgItem(id).n:'???').join(' + ')}</span><small>${c[3]}</small></div>`).join('')}
@@ -5682,9 +5685,10 @@ function rgHub(){awkSync(W);const G=W.rgm,own=W.own,ids=CHAR_IDS.filter(id=>own[
   const B=$('pRgHubB');B.innerHTML=h+(rgTab==='go'?'':foot);show('pRgHub');
   for(const b of B.querySelectorAll('[data-t]'))b.addEventListener('click',()=>{rgTab=b.dataset.t;rgHub();$('pRgHub').scrollTop=0});
   for(const b of B.querySelectorAll('[data-c]'))b.addEventListener('click',()=>{rgSel=b.dataset.c;const t=$('pRgHub').scrollTop;rgHub();$('pRgHub').scrollTop=t});
-  /* 숨김 커맨드(사용자 요청 12/15): 객잔 위쪽의 「초빙패 n · 심득 n」 글을 2초 안에 일곱 번 누르면 초빙패 +100. 화면 어디에도 안내하지 않는다 */
+  /* 숨김 커맨드(사용자 요청 12/15): 객잔 위쪽의 「초빙패 n · 깨달음 n」 글을 2초 안에 일곱 번 누르면 초빙패 +100. 화면 어디에도 안내하지 않는다 */
   {const sp=B.querySelector('.rgh span');if(sp)sp.addEventListener('click',()=>{const now=Date.now();if(now-(rgHub.ct||0)>2000)rgHub.cn=0;if(!rgHub.cn)rgHub.ct=now;rgHub.cn=(rgHub.cn||0)+1;if(rgHub.cn>=7){rgHub.cn=0;W.tix+=100;try{rgSave();if(typeof cloudTouch==='function')cloudTouch()}catch(e){}toast('초빙패 +100',2);const st=$('pRgHub').scrollTop;rgHub();$('pRgHub').scrollTop=st}})}
   for(const b of B.querySelectorAll('[data-rv]'))b.addEventListener('click',()=>vidReplay(b.dataset.rv,()=>{paused=true;show('pRgHub')}));
+  for(const b of B.querySelectorAll('[data-tn]'))b.addEventListener('click',()=>{if(neoTreeBuy(W,rgSel,b.dataset.tn)){W.ev.push({k:'save'});takeEvents(W);toast('깨달았다 · '+(NEO_TREE[rgSel].find(x=>x[0]===b.dataset.tn)||[,,''])[2]);const t=$('pRgHub').scrollTop;rgHub();$('pRgHub').scrollTop=t}});
   for(const b of B.querySelectorAll('[data-s]'))b.addEventListener('click',()=>{rgSub=b.dataset.s;const t=$('pRgHub').scrollTop;rgHub();$('pRgHub').scrollTop=t});
   {const st=B.querySelector('.rgstrip'),on=st&&st.querySelector('.pri');if(on)st.scrollLeft=on.offsetLeft-st.clientWidth/2+30}
   for(const b of B.querySelectorAll('[data-fk]'))b.addEventListener('click',()=>{if(rgFormSet(W,rgSel,+b.dataset.fk,+b.dataset.fi)){takeEvents(W);const t=$('pRgHub').scrollTop;rgHub();$('pRgHub').scrollTop=t}});
@@ -5694,10 +5698,10 @@ function rgHub(){awkSync(W);const G=W.rgm,own=W.own,ids=CHAR_IDS.filter(id=>own[
   $('rgLog').addEventListener('click',()=>{clFromTitle=false;cloudAuth()?openAccount():openLogin()});
   if($('rgGo'))$('rgGo').addEventListener('click',()=>{if(W.team[0]!==rgSel){W.rgm.lead=rgSel;rgLead(W,rgSel);takeEvents(W);buildHud()}show(null);toast(CHARS[rgSel].n+' — 북쪽 문으로 가면 던전',2.4)});
   const x=document.createElement('button');x.textContent='닫기';x.addEventListener('click',()=>show(null));B.appendChild(x)}
-function rgPullShow(r){const line=x=>x.t==='char'?`<div class="rgl"><b style="color:${CHARS[x.id].c}">${CHARS[x.id].n}</b> <span class="sub">${CHARS[x.id].sect}</span><small style="color:#ffd24a">${x.res==='new'?'새 인물!':x.res==='brk'?'한계돌파 '+x.brk+'단계'+(x.brk>=BRK_MAX?' — 각성!':''):'돌파가 다 찼다 — 심득 +'+x.n}</small></div>`:x.t==='item'?`<div class="rgl"><span class="sub">해금</span> ${rgItemH(x.id)}</div>`:`<div class="rgl"><b>심득 +${x.n} · 인물 조각 +1</b><small>열 것이 더 없다</small></div>`;
+function rgPullShow(r){const line=x=>x.t==='char'?`<div class="rgl"><b style="color:${CHARS[x.id].c}">${CHARS[x.id].n}</b> <span class="sub">${CHARS[x.id].sect}</span><small style="color:#ffd24a">${x.res==='new'?'새 인물!':x.res==='brk'?'한계돌파 '+x.brk+'단계'+(x.brk>=BRK_MAX?' — 각성!':''):'돌파가 다 찼다 — 깨달음 +'+x.n}</small></div>`:x.t==='item'?`<div class="rgl"><span class="sub">해금</span> ${rgItemH(x.id)}</div>`:`<div class="rgl"><b>깨달음 +${x.n} · 인물 조각 +1</b><small>열 것이 더 없다</small></div>`;
   $('pRgPullB').innerHTML=`<h1>초빙 결과</h1>${r.map(line).join('')}<button class="pri" id="rgPX">확인</button>`;show('pRgPull');$('pRgPull').scrollTop=0;$('rgPX').addEventListener('click',()=>{rgTab='pull';rgHub()})}
 /* ── 판 안의 창 ── */
-function rgPickShow(){const R=W.run;if(!R||!R.pick)return;const P=R.pick,full=R.arts.length>=RG_SLOT;
+function rgPickShow(){const R=W.run;if(!R||!R.pick)return;const P=R.pick,full=R.arts.length>=rgSlotN(R);
   let h=(P.kind==='secret'&&R.rooms[R.cur].npc?rgSayH(R.rooms[R.cur].npc,RG_SAGE,rgKin(R,R.rooms[R.cur].npc)):'')+`<h1>${P.kind==='boss'?'우두머리가 남긴 것':P.kind==='elite'?'사범이 내준 것':P.kind==='secret'?'은거한 이의 선물':P.kind==='chest'?'보물 상자':'하나를 고른다'}</h1>`+P.opts.map((id,i)=>`<button class="rgo" data-i="${i}">${rgItemH(id,R)}${rgSwapH(id,R)}</button>`).join('')
     +(P.kind==='secret'&&R.rooms[R.cur].npc?'':'')+`<div class="row3"><button data-i="-1">받지 않는다 (은자 +12)</button>${R.reroll>0?`<button id="rgRe">다시 뽑기 (${R.reroll})</button>`:''}</div>`+rgHaveH(R);
   const B=$('pRgPickB');B.innerHTML=h;show('pRgPick');$('pRgPick').scrollTop=0;
@@ -5712,7 +5716,7 @@ function rgRestShow(){const R=W.run,al=rgAllies(W),rm=R.rooms[R.cur],took=rm.too
     +(R.ids.length>=RG_PARTY?'<p class="sub">일행이 셋이라 더 맞을 수 없다.</p>':al.length?'':'<p class="sub">만날 사람이 없다 — 초빙으로 사람을 늘리면 여기서 만난다.</p>')+'<button id="rgXR">그냥 간다</button>';
   const B=$('pRgRestB');B.innerHTML=h;show('pRgRest');for(const b of B.querySelectorAll('[data-r]'))b.addEventListener('click',()=>{rgRest(W,b.dataset.r);takeEvents(W);rgRunSave();buildHud();show(null)});$('rgXR').addEventListener('click',()=>show(null))}
 function rgInfo(){const R=W.run;let h=`<h1>보따리 · ${R.floor}층</h1><p class="mats">은자 <b>${R.gold}</b> · 내공 <b>${Math.floor(R.nq)}/${R.nqMax}</b> · 깬 방 <b>${R.cleared}</b></p>${R.lv||(R.cons||[]).length?`<p class="sub">${R.lv?`<b style="color:#ff8a7a">${R.lv}단계</b>`:''}${(R.cons||[]).map(k=>` · <span style="color:#ffb070">${RG_CONS[k].n}</span>`).join('')} — 초빙패 +${Math.round((RG_LV_TIX*(R.lv||0)+RG_CON_TIX*(R.cons||[]).length)*100)}%</p>`:''}
-    <h1 style="font-size:15px;margin-top:8px">쓰는 무공 ${R.arts.length}/${RG_SLOT}</h1>${R.arts.map(id=>`<div class="rgl">${rgItemH(id,R)}</div>`).join('')||'<p class="sub">아직 없다. 보물 방과 상점에서 잘 나온다.</p>'}
+    <h1 style="font-size:15px;margin-top:8px">${R.neo?'초식에 얹은 요결':'쓰는 무공'} ${R.arts.length}/${rgSlotN(R)}</h1>${R.arts.map(id=>`<div class="rgl">${rgItemH(id,R)}</div>`).join('')||'<p class="sub">아직 없다. 보물 방과 상점에서 잘 나온다.</p>'}
     <h1 style="font-size:15px;margin-top:12px">경공 ${R.gg.length}/${RG_GSLOT}</h1>${R.gg.map(id=>`<div class="rgl">${rgItemH(id,R)}</div>`).join('')||'<p class="sub">아직 없다 — 회피가 바뀐다. 둘을 지니면 둘 다 걸린다.</p>'}
     ${[['wpn','무기','한 자루만 든다. 보물 방·연무장·우두머리에서 잘 나온다'],['sim','심법','내공이 차는 방식이 바뀐다'],['fin','필살기','궁극기를 쓰면 이어서 나간다']].map(q=>`<h1 style="font-size:15px;margin-top:12px">${q[1]}</h1>${R[q[0]]?`<div class="rgl">${rgItemH(R[q[0]],R)}</div>`:`<p class="sub">아직 없다 — ${q[2]}.</p>`}`).join('')}
     <h1 style="font-size:15px;margin-top:12px">지니는 비급 ${R.pas.length}</h1>${R.pas.map(id=>`<div class="rgl">${rgItemH(id,R)}</div>`).join('')||'<p class="sub">아직 없다.</p>'}
@@ -5723,7 +5727,7 @@ function rgInfo(){const R=W.run;let h=`<h1>보따리 · ${R.floor}층</h1><p cla
   const B=$('pRgInfoB');B.innerHTML=h;show('pRgInfo');$('pRgInfo').scrollTop=0;$('rgXI').addEventListener('click',()=>show(null));
   $('rgQuit').addEventListener('click',()=>{if($('rgQuit').dataset.ok){rgEnd(W,false);takeEvents(W)}else{$('rgQuit').dataset.ok=1;$('rgQuit').textContent='한 번 더 누르면 그만둔다 (지금까지 번 것은 받는다)'}})}
 function rgEndShow(){const o=W.rgLast;if(!o)return;const mm=Math.floor(o.time/60),ss=o.time%60,row=(a,b)=>`<div><span>${a}</span><b>${b}</b></div>`;
-  $('pRgEndB').innerHTML=`<h1>${o.tru?'진엔딩 — 강호제일!':o.win?(o.hidden?'숨은 층까지 깼다!':'던전을 끝까지 깼다!'):(o.hidden?'숨은 층':o.floor+'층')+'에서 쓰러졌다'}</h1><div id="resBox">${row('판',(o.pc?'PC판':'보통')+(o.lv?' · '+o.lv+'단계':'')+((o.cons||[]).length?' · 제약 '+o.cons.length:''))+row('걸린 시간',mm+'분 '+ss+'초')+row('깬 방',o.rooms)+row('쓰러뜨린 적',o.kills)+row('잡은 우두머리',o.boss)+row('일행',o.ids.map(id=>CHARS[id].n).join(' · '))+row('초빙패','+'+o.tix)+row('심득','+'+o.ins)}</div>
+  $('pRgEndB').innerHTML=`<h1>${o.tru?'진엔딩 — 강호제일!':o.win?(o.hidden?'숨은 층까지 깼다!':'던전을 끝까지 깼다!'):(o.hidden?'숨은 층':o.floor+'층')+'에서 쓰러졌다'}</h1><div id="resBox">${row('판',(o.pc?'PC판':'보통')+(o.lv?' · '+o.lv+'단계':'')+((o.cons||[]).length?' · 제약 '+o.cons.length:''))+row('걸린 시간',mm+'분 '+ss+'초')+row('깬 방',o.rooms)+row('쓰러뜨린 적',o.kills)+row('잡은 우두머리',o.boss)+row('일행',o.ids.map(id=>CHARS[id].n).join(' · '))+row('초빙패','+'+o.tix)+row('깨달음','+'+o.ins)}</div>
     ${o.brkCap!=null?`<p style="color:#ffd24a;margin:8px 0 0">돌파 ${o.brkCap}단계로 나섰다(가진 것은 ${o.brkOwn}단계)${o.lowNew?' — 가장 낮은 돌파로 깬 기록 갱신!':''}</p>`:''}${o.pickGot?'<p style="color:#f4f0ff;margin:8px 0 0">진엔딩 — 인물 선택권 +1 (객잔에서 원하는 인물을 고른다)</p>':''}${o.heatUp?`<p style="color:#ff8a7a;margin:8px 0 0">${o.heatUp}단계가 열렸다 — 문에서 고를 수 있다</p>`:''}${o.first.map(s=>`<p style="color:#ffe45a;margin:8px 0 0">${s} — 초빙패 +${RG_FIRST_TIX}</p>`).join('')}<p class="sub">모은 것: ${o.arts.concat(o.pas).map(id=>rgItem(id).n).join(' · ')||'없음'}</p><button class="pri" id="rgHome">마을로</button>`;
   for(const id of ['rgBar','rgMini','bRg','bArt','bArtSel','rgUse'])$(id).style.display='none';buildHud();show('pRgEnd');$('rgHome').addEventListener('click',()=>show(null))}
 function rgNpcShow(){const R=W.run,rm=R.rooms[R.cur],E=RG_NEV[rm.ev];if(!E||rm.used)return;const B=$('pRgNpcB');B.innerHTML=`<h1>길손</h1>${rgSayH(rm.npc,E.say,rgKin(R,rm.npc))}`+E.opt.map((o,i)=>`<button class="rgo" data-e="${i}"><b>${o[0]}</b><small>${o[1]}</small></button>`).join('')+'<button id="rgXN">나중에</button>';show('pRgNpc');
@@ -5769,7 +5773,7 @@ const RG_USE={folk:'말을 건다',inn:'객잔 — 인물·초빙',train:'대장
 function rgHud(){const R=W.run&&W.run.rogue?W.run:null,on=!!R;for(const id of ['rgBar','rgMini','bRg'])$(id).style.display=on?'block':'none';
   if(!on){$('bArt').style.display=$('bArtSel').style.display='none';const s=!paused&&W.map.town&&rgSpot(W),bu=$('rgUse');bu.style.display=s?'block':'none';if(s&&bu.textContent!==RG_USE[s.k])bu.textContent=RG_USE[s.k];return}
   const t=`은자 ${R.gold}${R.tokens?` <span style="color:#d8a0ff">· 신물 ${R.tokens}/${RG_TOKEN}</span>`:''} <span>· 내공</span><div class="nq"><i style="width:${Math.round(R.nq/R.nqMax*100)}%"></i></div><span>${Math.floor(R.nq)}</span>${R.lv?` <span style="color:#ff8a7a">· ${R.lv}단계</span>`:''}${rgCursed(W)?` <b style="color:#ff4a4a">· 저주 ${Math.ceil(R.curseT-W.t)}초</b>`:''}`;if(rgHud.t!==t){rgHud.t=t;$('rgBar').innerHTML=t}
-  const id=R.arts[R.sel],ba=$('bArt');ba.style.display=id?'flex':'none';$('bArtSel').style.display=R.arts.length>1?'flex':'none';
+  const id=R.arts[R.sel],ba=$('bArt'),nh=R.neo&&!(typeof CTL_HAND!=='undefined'&&CTL_HAND);ba.style.display=id&&!nh?'flex':'none';$('bArtSel').style.display=R.arts.length>1&&!nh?'flex':'none';
   if(id){const A=RG_ART[id],c=rgCost(W,A);ba.classList.toggle('no',R.nq<c);const rn=rgResN(R,A),s=A.n+' '+c+(rn>=RG_RES.geuk?' 극성':rn?' 공명'+rn:'');if($('bArtN').textContent!==s)$('bArtN').textContent=s}
   const s=!paused&&rgSpot(W),bu=$('rgUse');bu.style.display=s?'block':'none';if(s){const lab=s.k==='stairs'&&R.floor>=RG_FLOORS?(R.floor===RG_FLOORS&&R.tokens>=RG_TOKEN?'비석을 살핀다':rgTrueOpen(R)?'빛나는 문을 살핀다':R.tf?'이야기의 끝을 본다':'던전을 나선다'):RG_USE[s.k];if(bu.textContent!==lab)bu.textContent=lab}}
 const RG_MC={secret:'#d8a0ff',start:'#8b93a0',fight:'#c2643f',elite:'#ff8a4a',chest:'#f0c040',shop:'#8fd0ff',rest:'#9fe89a',boss:'#d05a8a'},RG_ML={secret:'숨',elite:'사',chest:'보',shop:'상',rest:'쉼',boss:'우'};
@@ -6041,6 +6045,14 @@ function setTab(k){const box=document.getElementById('setTabs');if(!box)return;i
 {let last=0;document.addEventListener('pointerdown',ev=>{if(typeof talkQ==='undefined'||!talkQ)return;if(document.querySelector('.panel.on'))return;const now=performance.now();ev.preventDefault();ev.stopPropagation();if(now-last<150)return;last=now;talkNext()},true);
   const h=document.getElementById('talkH');if(h){const o=Object.getOwnPropertyDescriptor(Node.prototype,'textContent');Object.defineProperty(h,'textContent',{set(v){o.set.call(this,v==='누르면 넘어간다'?'화면을 누르면 넘어간다':v)},get(){return o.get.call(this)}})}}
 
+/* ───────── 조작 방식 (12/23) ─────────  (처음 불러올 때는 W가 아직 없을 수 있어 전역 CTL_HAND에 둔다 — 여기서 오류가 나면 뒤 파일이 통째로 안 읽힌다)
+   사용자: "모바일에서 불편, 조작이 너무 많다" → 간편(기본): 평타는 멈추면 저절로, 개인 기술은 준비되면 저절로, 초식은 내공이 차면 순서대로,
+   궁극기는 연환 끝에 저절로 — 손으로는 이동·회피만. 「손으로 다 하기」를 고르면 예전처럼 단추가 다 나온다(W.neoManual). 초식 판(68_neo)에서만 다르다 */
+var CTL_HAND=false;
+{const tab=document.querySelector('#pHelp .stab[data-t="ctl"]');if(tab){const d=document.createElement('div');d.innerHTML='<h1>조작 방식</h1><div class="row3" id="ctlBox"><button data-k="auto">간편</button><button data-k="hand">손으로 다 하기</button></div><p class="sub" id="ctlD"></p>';tab.insertBefore(d,tab.firstChild);
+  const set=k=>{CTL_HAND=k==='hand';try{localStorage.setItem('gf_ctl',k)}catch(e){}for(const b of d.querySelectorAll('button'))b.classList.toggle('pri',b.dataset.k===k);document.getElementById('ctlD').textContent=k==='hand'?'공격·기술·궁극기·무공 단추를 직접 누른다.':'손으로는 이동과 회피만. 멈추면 평타, 기술·초식·궁극기는 저절로 나간다(초식 판).'};
+  for(const b of d.querySelectorAll('button'))b.addEventListener('click',()=>set(b.dataset.k));let k='auto';try{k=localStorage.getItem('gf_ctl')||'auto'}catch(e){}set(k)}}
+
 /* ───────── 지니는 비급 35종 더 — 숫자 말고 무언가 일어나는 것 (12/19) ─────────
    사용자: "비급은 거의 안 늘리고 무공만 늘린 거야?" → "그래 그렇게 해(35종쯤·일부 해금), 꼭 스탯 강화가 아니어도 좋잖아".
    효과 키는 모두 x_로 시작하고 아래 훅(rgHit·rgKill·rgHurt·rgCast·rgClear·rgEnter·매 프레임·회피·새 무공 동작)에서 읽는다.
@@ -6274,5 +6286,96 @@ for(const k in RSECT){const l='c_'+RSECT[k].lead;if(typeof ARTX_LOCK!=='undefine
 /* 비전 표식 그리기(적 머리 위 작은 점) */
 function sectFoeDraw(f,x,y){if(!f.sk||!f.skK||f.dead)return;const S=RSECT[f.skK],n=f.sk,max=f.skMax||S.max,w=Math.min(max,10)*3,x0=Math.round(x-w/2),yy=Math.round(y-f.e.r*2-14);
   for(let i=0;i<Math.min(max,10);i++){cx.fillStyle=i<n?S.c:'rgba(0,0,0,.35)';cx.fillRect(x0+i*3,yy,2,2)}}
+
+/* ───────── 초식 판 · 자동 조작 · 깨달음 나무 (12/23, 시제품: 매설화) ─────────
+   사용자 결정(12/23):
+   · 모바일에서 조작이 많다 → 무공 단추를 없애고, 평타는 자동 공격(멈추면 친다), 개인 기술은 준비되면 저절로, 궁극기는 연환 끝에 저절로
+   · 무공은 문파 대표 무공서의 초식 세 칸(1·2·3초식)이 내공이 찰 때마다 순서대로 나간다. 순서대로 이어지면 「연환」
+   · 공통 무공은 초식에 얹는 요결(「매화만개-빙」) — 초식이 나갈 때 함께 나간다(피해는 sectArtK로 낮춤)
+   · 2·3초식은 깨달음 나무에서 깨치고, 판 안에서 최대 내공이 NEO_NEED 이상이어야 발현
+   · 판 안 레벨 오름 없음(레벨 고정 NEO_LV). 깨달음(=깨달음) 나무로 강해진다. 한계돌파는 나무의 특별한 칸을 여는 열쇠
+   · 대장간은 그대로
+   이 판은 NEO에 무공서가 있는 인물이 대표일 때만(R.neo). 나머지 인물은 지금까지대로 */
+const NEO_LV=12,NEO_NEED=[0,110,140],NEO_REGEN=11,NEO_CHAIN=1.25,NEO_OUI=1.5;
+const NEO={
+  maeseolhwa:{book:'이십사수매화검법',c:'#ff8fb8',img:['hongryeon','hongryeon','hwanyeong'],forms:[
+    {n:'1초식 · 매화만개',cost:30,d:'앞으로 꽃잎 검기 일곱 줄',S:SK('매화만개',0,'',.3,[[.04,'shots',{n:7,fan:.13,spd:270,rng:160,r:8,mul:.95,fx:'petal'}]])},
+    {n:'2초식 · 낙영분분',cost:30,d:'둘레를 베며 적마다 꽃잎 두 장',S:SK('낙영분분',0,'',.3,[[.04,'skStack',{r:74,n:2,mul:1.7}]])},
+    {n:'3초식 · 매화칠절',cost:30,d:'앞을 곧게 꿰뚫고, 가장 가까운 적을 곧바로 「낙화」',S:SK('매화칠절',0,'',.3,[[.04,'beam',{len:100,w:18,mul:3.4}],[.12,'skPop',{one:1,rng:160}]])}]}};
+const neoOf=R=>R&&R.neo&&NEO[R.ids[0]];
+/* ── 깨달음 나무 ── 칸: [id, 가지, 이름, 설명, 비용, 앞 칸, 돌파 열쇠, 효과] */
+const NEO_TREE={maeseolhwa:[
+  ['f1a','검','1초식 수련','1초식 피해 +30%',20,null,0,{f0:.3}],
+  ['f2','검','2초식 깨침','이십사수매화검법 2초식을 깨친다(판에서 최대 내공 110 이상이면 발현)',40,'f1a',0,{form:1}],
+  ['f2a','검','2초식 수련','2초식 피해 +30%',40,'f2',0,{f1:.3}],
+  ['f3','검','3초식 깨침','3초식을 깨친다(최대 내공 140 이상이면 발현)',80,'f2a',0,{form:2}],
+  ['f3a','검','3초식 수련','3초식 피해 +30%',80,'f3',0,{f2:.3}],
+  ['oui','검','오의','연환 끝 궁극기 피해 +50%',120,'f3a',2,{oui:.5}],
+  ['nq1','기','내공 쌓기 1','최대 내공 +10',15,null,0,{nq:10}],
+  ['nq2','기','내공 쌓기 2','최대 내공 +10',25,'nq1',0,{nq:10}],
+  ['nq3','기','내공 쌓기 3','최대 내공 +15',40,'nq2',0,{nq:15}],
+  ['spd','기','운기조식','초식이 나가는 빠르기 +15%',50,'nq3',0,{spd:.15}],
+  ['nq4','기','소주천','최대 내공 +20',70,'spd',1,{nq:20}],
+  ['yo2','기','대주천','요결을 초식마다 하나 더 얹는다',100,'nq4',3,{yo:1}],
+  ['atk1','몸','근골 1','공격 +5%',10,null,0,{atk:.05}],
+  ['hp1','몸','근골 2','체력 +5%',10,'atk1',0,{hp:.05}],
+  ['atk2','몸','근골 3','공격 +5%',20,'hp1',0,{atk:.05}],
+  ['hp2','몸','근골 4','체력 +5%',20,'atk2',0,{hp:.05}],
+  ['def','몸','철포삼','방어 +6',25,'hp2',0,{def:6}],
+  ['crit','몸','예기','치명 +5%',30,'def',0,{crit:.05}],
+  ['dodge','몸','보법','회피 재사용 -0.15초',40,'crit',1,{dodge:.15}],
+  ['awk','몸','환골탈태','공격 +10% · 체력 +10%',120,'dodge',5,{atk:.1,hp:.1}]]};
+const neoTree=(W,id)=>{const G=W.rgm;G.tree=G.tree||{};return G.tree[id]=G.tree[id]||{}};
+function neoTreeSum(W,id){const t=neoTree(W,id),o={};for(const n of NEO_TREE[id]||[])if(t[n[0]])for(const k in n[7])o[k]=(o[k]||0)+n[7][k];return o}
+function neoTreeBuy(W,id,nid){const n=(NEO_TREE[id]||[]).find(x=>x[0]===nid),t=neoTree(W,id),G=W.rgm,M=W.own[id];if(!n||t[nid]||W.run)return false;if(n[5]&&!t[n[5]])return false;if(n[6]&&(!M||(M.brk||0)<n[6]))return false;if(G.ins<n[4])return false;G.ins-=n[4];t[nid]=1;return true}
+/* ── 판 시작: 초식 판 켜기 · 레벨 고정 ── */
+{const s0=rgStart;rgStart=function(W,id,seed,opt){const ok=s0.apply(this,arguments);if(ok&&W.run&&NEO[id]){const R=W.run;R.neo=1;if(!(typeof CTL_HAND!=='undefined'&&CTL_HAND))W.autoAtk=true;R.neoT=neoTreeSum(W,id);R.fi=0;R.neoF=1;R.neoSeen=1;R.cyc=0;
+    for(const M of W.party){M.lv=NEO_LV;calcStats(M);M.hp=M.max}rgRecalc(W);R.nq=0}return ok}}
+/* 방마다 레벨이 오르는 대신, 층 우두머리를 넘으면 「경지」가 한 단계 오른다(사용자 12/23 '경지가 얼마 이상'). 속으로는 레벨 NEO_GJ씩 — 잔방 수에 휘둘리지 않는다 */
+const NEO_GJ=3,NEO_GJN=['','소성','대성','화경','현경','생사경','자연경'];
+{const l0=rgLevel;rgLevel=function(W,n){const R=W.run;if(R&&R.neo){if(n<2)return;R.gj=(R.gj||0)+1;l0.call(this,W,NEO_GJ);const p=W.pl;if(p)W.ev.push({k:'text',x:p.x,y:p.y-34,s:'경지 상승 · '+(NEO_GJN[R.gj]||R.gj+'단'),c:'#ffd76a',big:1});return}return l0.apply(this,arguments)}}
+/* 나무의 내공·공격·체력·방어·치명·회피 */
+function neoTreeMod(R,m){const T=R.neoT||{};for(const k of ['atk','hp','crit','nq','def'])if(T[k])m[k]=(m[k]||0)+T[k]}
+{const d0=dodgeCdOf;dodgeCdOf=function(W,M){const c=d0.apply(this,arguments),T=W.run&&W.run.neo&&W.run.neoT;return T&&T.dodge?Math.max(.4,c-T.dodge):c}}
+/* ── 초식이 나간다 ── */
+function neoForms(R){const N=neoOf(R);if(!N)return[];const T=R.neoT||{},out=[0];if(T.form>=1&&R.nqMax>=NEO_NEED[1])out.push(1);if(T.form>=2&&out.length===2&&R.nqMax>=NEO_NEED[2])out.push(2);return out}
+function neoFire(W,R,M,fi,chain){const N=neoOf(R),F=N.forms[fi],T=R.neoT||{},k=(1+(T['f'+fi]||0))*(chain?NEO_CHAIN:1),p=W.pl,img=N.img[fi],f=nearestFoe(W,p.x,p.y,220);
+  if(f){const d=hyp(f.x-p.x,f.y-p.y)||1;p.fx=(f.x-p.x)/d;p.fy=(f.y-p.y)/d}
+  W.ev.push({k:'text',x:p.x,y:p.y-46,s:(chain?'연환 · ':'')+F.n.split(' · ')[1],c:N.c});
+  const run=(S,id,K,dl)=>{for(const e of S.tl)W.later.push({t:e[0]+(dl||0),f:()=>{if(W.over||W.party[W.act]!==M)return;W.curArt=id;const o=e[2]&&e[2].mul!=null?Object.assign({},e[2],{mul:e[2].mul*K}):e[2];PRIM[e[1]](W,M,o,'art')}})};
+  if(typeof IM!=='undefined'&&IM['art_'+img]&&!IM['art_neo_'+fi])IM['art_neo_'+fi]=IM['art_'+img];
+  run(F.S,'neo_'+fi,k,0);
+  const yo=[R.arts[fi]].concat(T.yo?[R.arts[fi+3]]:[]).filter(Boolean);
+  yo.forEach((id,j)=>{const A=RG_ART[id];if(!A)return;const rn=rgResN(R,A),S2=sectArtK(W,A,rgResS(A.S,rn,R));run(S2,id,chain?NEO_CHAIN:1,.14+j*.12)})}
+{const s0=rgFxStep;rgFxStep=function(W,dt,town){s0.apply(this,arguments);const R=W.run;if(town||!R||!R.neo)return;const N=neoOf(R),T=R.neoT||{},p=W.pl,M=W.party[W.act];if(!N||!M||M.dead)return;
+  const av=neoForms(R);R.neoF=av.length;if(av.length>(R.neoSeen||1)){R.neoSeen=av.length;W.ev.push({k:'text',x:p.x,y:p.y-60,s:N.forms[av.length-1].n.split(' · ')[0]+' 발현!',c:N.c,big:1});W.ev.push({k:'ring',x:p.x,y:p.y,r:50,c:N.c,t:.5})}
+  const fight=W.foes.some(f=>!f.dead&&f.st!=='spawn'&&hyp(f.x-p.x,f.y-p.y)<230);
+  R.nq=Math.min(R.nqMax,R.nq+NEO_REGEN*(1+(T.spd||0))*dt*(fight?1:.5));
+  const fi=av[R.fi%av.length],F=N.forms[fi];if(!fight||R.nq<F.cost||p.st==='dodge'||W.locked===false&&!W.foes.length)return;
+  R.nq-=F.cost;const chain=R.lastF!=null&&fi===R.lastF+1&&W.t-(R.lastFT||0)<8;neoFire(W,R,M,fi,chain);R.lastF=fi;R.lastFT=W.t;R.fi++;
+  if(fi===av[av.length-1]){R.cyc++;if(M.qi>=100){R.neoUlt=1;R.neoOui=av.length===3&&chain}}}}
+/* 궁극기 — 연환 끝 「오의」 */
+{const m0=rgMul;rgMul=function(W,M,f,o,src){let k=m0.apply(this,arguments);const R=M.rg;if(src==='ult'&&R&&R.neo&&R.neoOuiT>W.t)k*=NEO_OUI+((R.neoT||{}).oui||0);return k}}
+/* ── 자동 조작: 개인 기술·궁극기·평타 ── */
+{const st0=step;step=function(W,dt,I){const R=W.run;if(R&&R.neo&&I&&!(typeof CTL_HAND!=='undefined'&&CTL_HAND)){const p=W.pl,M=W.party[W.act];const a0=W.autoAtk;W.autoAtk=true;
+    if(M&&!M.dead&&p.st==='idle'){if(M.skCd<=0&&autoFoe(W,M.c))I.skill=true;if(R.neoUlt&&M.qi>=100){I.ult=true;R.neoUlt=0;if(R.neoOui){R.neoOuiT=W.t+2.5;W.ev.push({k:'text',x:p.x,y:p.y-70,s:'오의 · '+neoOf(R).book,c:'#ffd24a',big:1})}}}
+    I.art=false;const r=st0.apply(this,arguments);W.autoAtk=a0;return r}return st0.apply(this,arguments)}}
+/* ── 화면: 단추 숨기고 초식 칸 셋 ── */
+function neoHud(W){const R=W.run,on=!!(R&&R.neo&&!(typeof CTL_HAND!=='undefined'&&CTL_HAND)&&!W.map.town);for(const id of ['bAtk','bSk','bUlt','bArt','bArtSel']){const e=document.getElementById(id);if(e&&on)e.style.display='none';else if(e&&e.dataset.neoHid&&!on){e.style.display='';}if(e)e.dataset.neoHid=on?1:''}
+  let b=document.getElementById('neoBar');if(!on){if(b)b.style.display='none';return}
+  if(!b){b=document.createElement('div');b.id='neoBar';b.style.cssText='position:fixed;left:10px;bottom:calc(190px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:5px;z-index:6;pointer-events:none;font:12px G9,monospace';document.body.appendChild(b)}
+  b.style.display='flex';const N=neoOf(R),av=neoForms(R),T=R.neoT||{},nx=av[R.fi%av.length],q=Math.min(1,R.nq/30);
+  const html=[0,1,2].map(i=>{const F=N.forms[i],have=av.includes(i),learned=i===0||(T.form||0)>=i,y=R.arts[i]?rgItem(R.arts[i]):null,y2=T.yo&&R.arts[i+3]?rgItem(R.arts[i+3]):null;
+    const name=F.n.split(' · ')[1]+(y?'-'+(y.tags&&y.tags[0]||y.n.slice(0,1)):'')+(y2?'·'+(y2.tags&&y2.tags[0]||''):'');
+    return `<div style="width:118px;padding:4px 6px;border-radius:6px;background:rgba(14,16,22,.72);border:1px solid ${i===nx&&have?N.c:'#3a404a'};opacity:${have?1:.45};position:relative;overflow:hidden">${i===nx&&have?`<div style="position:absolute;left:0;bottom:0;height:3px;width:${q*100}%;background:${N.c}"></div>`:''}<small style="color:#9aa1a8">${i+1}초식</small> <b style="color:${have?N.c:'#7a828c'}">${have?name:learned?'내공 '+NEO_NEED[i]:'깨치지 못함'}</b></div>`}).join('');
+  if(b._h!==html){b._h=html;b.innerHTML=html}}
+{const d0=dgBtn;dgBtn=function(W){d0.apply(this,arguments);if(typeof W!=='undefined'&&W)neoHud(W)}}
+/* ── 깨달음 나무 화면(인물 → 「깨달음」) ── */
+function neoTreeH(W,id){const L=NEO_TREE[id];if(!L)return `<p class="sub" style="margin-top:8px">이 인물의 깨달음 나무는 아직 없다(매설화부터 시험 중).</p>`;const t=neoTree(W,id),M=W.own[id],G=W.rgm,N=NEO[id];
+  let h=`<p class="sub" style="margin-top:8px">판을 끝내면 받는 <b style="color:#8fd0ff">깨달음 ${G.ins}</b>으로 한 칸씩 찍는다. 앞 칸을 찍어야 다음 칸이 열리고, 금빛 칸은 한계돌파가 열쇠다. 대표 무공서: <b style="color:${N.c}">${N.book}</b></p>`;
+  for(const br of ['검','기','몸']){h+=`<h1 style="font-size:15px;margin-top:10px">${br==='검'?'검 — 초식':br==='기'?'기 — 내공':'몸 — 근골'}</h1>`;
+    for(const n of L.filter(x=>x[1]===br)){const own=!!t[n[0]],pre=!n[5]||t[n[5]],key=!n[6]||(M&&(M.brk||0)>=n[6]),can=!own&&pre&&key&&G.ins>=n[4];
+      h+=`<div class="rgl" style="${own?'outline:1px solid '+N.c:pre&&key?'':'opacity:.5'}">${own?`<b style="color:${N.c}">✓ ${n[2]}</b>`:`<button data-tn="${n[0]}" ${can?'':'disabled'}>깨달음 ${n[4]}</button><b ${n[6]?'style="color:#ffe45a"':''}>${n[2]}</b>`}<small>${n[3]}${n[6]&&!key?` · <span style="color:#ffe45a">한계돌파 ${n[6]}단계가 열쇠</span>`:''}${!pre?' · 앞 칸을 먼저':''}</small></div>`}}
+  return h}
 
 </script></body></html>

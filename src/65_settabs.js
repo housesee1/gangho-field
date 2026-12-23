@@ -21,3 +21,11 @@ function setTab(k){const box=document.getElementById('setTabs');if(!box)return;i
    열린 창(.panel.on)이 있으면 그 창을 쓰게 둔다. 손가락 하나로 두 번 넘어가지 않게 0.15초 간격 */
 {let last=0;document.addEventListener('pointerdown',ev=>{if(typeof talkQ==='undefined'||!talkQ)return;if(document.querySelector('.panel.on'))return;const now=performance.now();ev.preventDefault();ev.stopPropagation();if(now-last<150)return;last=now;talkNext()},true);
   const h=document.getElementById('talkH');if(h){const o=Object.getOwnPropertyDescriptor(Node.prototype,'textContent');Object.defineProperty(h,'textContent',{set(v){o.set.call(this,v==='누르면 넘어간다'?'화면을 누르면 넘어간다':v)},get(){return o.get.call(this)}})}}
+
+/* ───────── 조작 방식 (12/23) ─────────  (처음 불러올 때는 W가 아직 없을 수 있어 전역 CTL_HAND에 둔다 — 여기서 오류가 나면 뒤 파일이 통째로 안 읽힌다)
+   사용자: "모바일에서 불편, 조작이 너무 많다" → 간편(기본): 평타는 멈추면 저절로, 개인 기술은 준비되면 저절로, 초식은 내공이 차면 순서대로,
+   궁극기는 연환 끝에 저절로 — 손으로는 이동·회피만. 「손으로 다 하기」를 고르면 예전처럼 단추가 다 나온다(W.neoManual). 초식 판(68_neo)에서만 다르다 */
+var CTL_HAND=false;
+{const tab=document.querySelector('#pHelp .stab[data-t="ctl"]');if(tab){const d=document.createElement('div');d.innerHTML='<h1>조작 방식</h1><div class="row3" id="ctlBox"><button data-k="auto">간편</button><button data-k="hand">손으로 다 하기</button></div><p class="sub" id="ctlD"></p>';tab.insertBefore(d,tab.firstChild);
+  const set=k=>{CTL_HAND=k==='hand';try{localStorage.setItem('gf_ctl',k)}catch(e){}for(const b of d.querySelectorAll('button'))b.classList.toggle('pri',b.dataset.k===k);document.getElementById('ctlD').textContent=k==='hand'?'공격·기술·궁극기·무공 단추를 직접 누른다.':'손으로는 이동과 회피만. 멈추면 평타, 기술·초식·궁극기는 저절로 나간다(초식 판).'};
+  for(const b of d.querySelectorAll('button'))b.addEventListener('click',()=>set(b.dataset.k));let k='auto';try{k=localStorage.getItem('gf_ctl')||'auto'}catch(e){}set(k)}}
