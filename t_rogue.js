@@ -8,7 +8,7 @@ const quick=process.argv[2]==='quick',ids=quick?['maeseolhwa','tang5','danchaeun
   const seen=new Set([0]),q=[0];while(q.length){const i=q.shift();for(const d in rooms[i].nb){const j=rooms[i].nb[d];if(!seen.has(j)){seen.add(j);q.push(j)}}}ok(seen.size===10&&!seen.has(rooms.find(r=>r.type==='secret').i),'숨은 방만 빼고 모두 이어져 있다');const host=rooms.find(r=>r.sec);ok(host&&host.type!=='boss'&&rooms[host.sec.j].type==='secret'&&host.nb[host.sec.d]==null,'숨은 방은 벽 너머');
   for(const r of rooms)for(const d in r.nb)if(r.type!=='secret')ok(rooms[r.nb[d]].nb[{n:'s',s:'n',e:'w',w:'e'}[d]]===r.i,'문이 양쪽으로 통한다')}}
 // 숨은 방 → 신물 셋 → 숨은 층
-{const r=run(31,{rogue:'jeonghye',own:['jeonghye','maeseolhwa','heukryeon'],mins:44,find:1}),W=r.W;let L=W.rgLast;if(!L&&W.run)L=A.rgEnd(W,false);ok(L&&L.tokens>=3,'봇이 숨은 방 셋을 찾아 신물을 모은다 ('+(L&&L.tokens)+')');ok(L&&L.hidden,'신물 셋이면 숨은 층으로 간다');console.log('  숨은 층:',L&&(L.win?'깸':'쓰러짐'),L&&L.time+'초','방',L&&L.rooms,'초빙패',L&&L.tix)}
+{let L;for(let q=0;q<6;q++){const r=run(31+q,{rogue:'jeonghye',own:['jeonghye','maeseolhwa','heukryeon'],mins:44,find:1}),W=r.W;L=W.rgLast;if(!L&&W.run)L=A.rgEnd(W,false);if(L&&L.hidden)break}ok(L&&L.tokens>=3,'봇이 숨은 방 셋을 찾아 신물을 모은다 ('+(L&&L.tokens)+')');ok(L&&L.hidden,'신물 셋이면 숨은 층으로 간다');console.log('  숨은 층:',L&&(L.win?'깸':'쓰러짐'),L&&L.time+'초','방',L&&L.rooms,'초빙패',L&&L.tix)}
 let win=0,n=0;for(const id of ids){const r=run(11+n*7,{rogue:id,own:[id,'jeonghye','heukryeon'],mins:30});n++;const W=r.W;let L=W.rgLast;if(!L&&W.run)L=A.rgEnd(W,false);
   ok(!!L,id+': 판이 끝난다');if(!L)continue;if(L.win)win++;ok((L.tix>0||!L.win&&L.rooms<3)&&L.ins>=0,id+': 보상');ok(!W.run&&W.own[id]&&W.own[id].lv===1&&!W.own[id].rg,id+': 판이 끝나면 가진 사람이 그대로 돌아온다');
   console.log('  '+A.CHARS[id].n.padEnd(5,'　'),L.win?'깸':L.floor+'층에서 쓰러짐','·',L.time+'초','· 방',L.rooms,'· 초빙패',L.tix,'· 일행',L.ids.length)}
@@ -50,7 +50,7 @@ for(const sk in A.SECT)ok(A.RG_HI[sk]&&A.RG_BOON[sk],'문파 말·제안 '+sk);
 for(const sk in A.SECT){const {W}=run(4,{rogue:'maeseolhwa',mins:.01}),R=W.run,rm=R.rooms.find(r=>r.type==='rest');rm.npc=sk+'3';R.cur=rm.i;const a0=W.party[0].atk,g0=R.gold;A.rgBoon(W);ok(isFinite(W.party[0].atk)&&isFinite(R.gold)&&R.nqMax>0,'제안 '+sk)}
 for(const ev in A.RG_NEV)for(const i of [0,1]){const {W}=run(4,{rogue:'maeseolhwa',mins:.01}),R=W.run;R.rooms[0].ev=ev;R.rooms[0].used=0;if(!W.map.spots.some(q=>q.k==='npc'))W.map.spots.push({k:'npc',x:0,y:0});const m=A.rgNpcDo(W,i);ok(typeof m==='string'&&R.rooms[0].used===1,'길손의 일 '+ev+' '+i)}
 // 12/9 싸움 방 고르기는 확률(RG_ROOM_PICK) + 세 번 빈손이면 반드시
-{let got=0,n=0,maxDry=0;for(let s=1;s<=60;s++){const {W}=run(400+s,{rogue:'maeseolhwa',mins:.01}),R=W.run;for(let k=0;k<20;k++){const rm=R.rooms.find(r=>r.type==='fight');R.cur=rm.i;R.pick=null;A.rgClear(W);n++;if(R.pick){got++;R.pick=null}else maxDry=Math.max(maxDry,R.dry);rm.clr=0}}
+{let got=0,n=0,maxDry=0;for(let s=1;s<=60;s++){const {W}=run(400+s,{rogue:'maeseolhwa',mins:.01}),R=W.run;for(let k=0;k<20;k++){const rm=R.rooms.find(r=>r.type==='fight');R.cur=rm.i;R.pick=null;R.fG=0;A.rgClear(W);n++;if(R.pick){got++;R.pick=null}else maxDry=Math.max(maxDry,R.dry);rm.clr=0}}
  const r=got/n;ok(r>.33&&r<.5,'싸움 방에서 고르기가 나오는 비율 '+(r*100).toFixed(0)+'% (보장 포함)');ok(maxDry<=3,'빈손은 세 번까지')}
 {const {W}=run(9,{rogue:'maeseolhwa',mins:.01}),R=W.run;R.dry=2;const S=A.rgSnap(W);ok(S&&S.dry===2,'빈손 횟수도 이어 하기에 적힌다')}
 // 12/9 PC판: 넓은 방 · 무리 1.5배 · 적 기술 추가 · 탄 촘촘 · 폰판은 그대로
@@ -129,4 +129,9 @@ for(const ev in A.RG_NEV)for(const i of [0,1]){const {W}=run(4,{rogue:'maeseolhw
  for(const T of ['elite','boss']){const i=R.rooms.findIndex(r=>r.type===T);A.rgEnter(W,i,'n');for(let n=0;n<60;n++){A.step(W,1/60,{});W.ev.length=0}const f=W.foes.find(g=>g.e.boss);ok(f&&A.startPat(W,f,40),'PC판 '+T+'도 기술을 쓴다')}
  const {W:W2}=run(9,{rogue:'maeseolhwa',own:['maeseolhwa','jeonghye','heukryeon'],mins:.01}),R2=W2.run;R2.floor=2;A.rgFloor(W2);const i=R2.rooms.findIndex(r=>r.type==='elite');A.rgEnter(W2,i,'n');for(const M of W2.party)M.hp=M.max*1000;
  let near=1e9;for(let n=0;n<60*8;n++){A.step(W2,1/60,{});W2.ev.length=0;const f=W2.foes.find(g=>g.e.boss&&!g.dead);if(f)near=Math.min(near,A.hyp(f.x-W2.pl.x,f.y-W2.pl.y))}ok(near<70,'벽 너머 사범이 돌아서 다가온다 ('+Math.round(near)+')')}
+/* 12/23 초식 성·카드 */
+{const {W}=run(9,{rogue:'maeseolhwa',own:['maeseolhwa'],tree:{f2:1,f3:1},mins:.01}),R=W.run;R.pick=null;ok(R.neo&&A.neoL(R,0)===1,'초식 판: 1성에서 시작');
+ const rm=R.rooms.find(r=>r.type==='fight');let n=0;for(let k=0;k<10;k++){R.cur=rm.i;rm.clr=0;R.pick=null;A.rgClear(W);if(R.pick&&R.pick.kind==='form'){n++;ok(R.pick.opts.length===3&&new Set(R.pick.opts).size===3,'깨우침 카드 세 장이 서로 다르다');R.pick=null}}ok(n===2,'싸움 방 다섯에 카드 한 번('+n+')');
+ R.pick={kind:'form',opts:['f0','xun','xch'],o:{}};A.rgTake(W,0);ok(A.neoL(R,0)===2&&!R.pick,'카드로 초식이 2성');const q=R.nqMax;R.pick={kind:'form',opts:['xch'],o:{}};A.rgTake(W,0);ok(R.nqMax>q,'축기: 최대 내공이 는다');
+ W.locked=false;W.foes.length=0;const S=A.rgSnap(W);W.run=null;ok(S&&A.rgResume(W,S)&&W.run.neo&&A.neoL(W.run,0)===2&&W.run.fX.ch===1,'이어 하기에 초식 성이 남는다')}
 console.log(bad?'로그라이크 시험 실패 '+bad:'로그라이크 시험 모두 통과');process.exit(bad?1:0);

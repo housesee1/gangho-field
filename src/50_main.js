@@ -295,7 +295,7 @@ let achN=-1,compN=0;
 function hud(){storyTick();tips();
   const els=$('party').children;
   W.party.forEach((M,i)=>{const el=els[i];el.classList.toggle('act',i===W.act);el.classList.toggle('dead',M.dead);el.classList.toggle('rdy',M.qi>=100&&!M.dead);
-    el.querySelector('.hp i').style.width=Math.max(0,M.hp/M.max*100)+'%';el.querySelector('b').textContent='Lv.'+M.lv;el.querySelector('.qi i').style.width=M.qi+'%';});
+    el.querySelector('.hp i').style.width=Math.max(0,M.hp/M.max*100)+'%';el.querySelector('b').textContent=W.run&&W.run.neo?(NEO_GJN[W.run.gj||0]||'입문'):'Lv.'+M.lv;el.querySelector('.qi i').style.width=M.qi+'%';});
   {const h=$('hap');if(h){h.firstChild.style.width=W.hap+'%';const f=!!canJoint(W);if(h.classList.contains('full')!==f){h.classList.toggle('full',f);h.lastChild.textContent=f?'합격!':'합격'}}const n=achReady(W)+questReady(W);if(n!==achN){achN=n;$('bBook').classList.toggle('new',n>0);$('bBook').textContent=n?'기록 '+n:'기록'}}
   const M=W.party[W.act],C=M.c;
   $('xpT').textContent=M.lv>=LV_MAX?`${C.n} Lv.${M.lv} (최고)`:`${C.n} Lv.${M.lv} · 경험 ${M.xp}/${xpNeed(M.lv)}`;$('xpF').style.width=(M.lv>=LV_MAX?100:M.xp/xpNeed(M.lv)*100)+'%';

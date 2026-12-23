@@ -569,7 +569,7 @@ function rgStart(W,id,seed,opt){if(W.run||!W.own[id])return false;seed=seed||Mat
 /* ── 하던 판 이어 하기(12/8 밤 사용자: "새로 고침하면 … 돌아가게는 안 되나") ──
    안전한 때(싸우는 중이 아닐 때)의 판을 통째로 적어 둔다(rgSnap). 다시 열면 그 방에서 이어 한다(rgResume). 방 생김새는 씨앗으로 다시 지으니 같다.
    싸우다가 새로 고치면 그 방에 들어오기 전으로 돌아간다. 쓰러지면 적어 둔 것을 지운다(되살아나지 못하게) */
-const RG_SNAP=['floor','seed','gold','nq','arts','sel','pas','boons','gg','sim','fin','rooms','cur','cleared','kills','bossK','reroll','up','ids','tokens','revived','reg','pick','dry','pc','pcSz','lv','cons','wpn','bonusTix','tf','soul','brkCap'];
+const RG_SNAP=['floor','seed','gold','nq','arts','sel','pas','boons','gg','sim','fin','rooms','cur','cleared','kills','bossK','reroll','up','ids','tokens','revived','reg','pick','dry','pc','pcSz','lv','cons','wpn','bonusTix','tf','soul','brkCap','neo','neoT','neoF','neoSeen','gj','fi','cyc','uc','fL','fX','fG','fN'];
 function rgSnap(W){const R=W.run;if(!R||!R.rogue||W.over||W.locked)return null;const o={sv:1};for(const k of RG_SNAP)o[k]=R[k];o.party=R.ids.map(id=>{const M=W.own[id];return{id,lv:M.lv,hp:Math.round(M.hp),dead:!!M.dead,qi:Math.round(M.qi||0)}});o.act=W.act;o.time=W.stats.time;return JSON.parse(JSON.stringify(o))}
 function rgResume(W,S){if(W.run||!S||S.sv!==1||!Array.isArray(S.rooms)||!S.rooms[S.cur]||!Array.isArray(S.party)||!S.party.length)return false;
   if(!S.ids.every(id=>W.own[id]&&rgPlayable(id))||![].concat(S.arts,S.pas,S.gg,[S.sim,S.fin,S.wpn].filter(Boolean)).every(rgItem))return false;
@@ -633,17 +633,18 @@ function rgClear(W){const R=W.run,rm=R.rooms[R.cur],p=W.pl,boss=rm.type==='boss'
   if(R.mod.roomTix&&R.rng()<R.mod.roomTix){R.bonusTix=(R.bonusTix||0)+1;W.ev.push({k:'text',x:p.x,y:p.y-76,s:'초빙패 +1',c:'#ffd24a',big:1})}
   rgLevel(W,boss?2:1);rgGold(W,boss?40+R.floor*4:el?12+R.floor*3:3+R.floor*2,p.x,p.y);R.nq=R.mod.roomFull?R.nqMax:Math.min(R.nqMax,R.nq+rgNqR(W.party[0].c)+(R.mod.roomNq||0));
   if(R.mod.roomHeal>0)for(const M of W.party)healM(W,M,M.max*R.mod.roomHeal,true);   // 혈사공(roomHeal -1)은 0 아래로 내려 다른 방 회복을 지운다
-  W.ev.push({k:'text',x:p.x,y:p.y-40,s:'레벨 업! Lv.'+W.party[W.act].lv,c:'#ffe45a',big:1});W.ev.push({k:'ring',x:p.x,y:p.y,r:40,c:'#ffe45a',t:.5});
+  if(!R.neo){W.ev.push({k:'text',x:p.x,y:p.y-40,s:'레벨 업! Lv.'+W.party[W.act].lv,c:'#ffe45a',big:1});W.ev.push({k:'ring',x:p.x,y:p.y,r:40,c:'#ffe45a',t:.5})}else neoGauge(R,rm.type);
   if(boss){R.bossK++;const m=W.map,o={k:'stele',x:m.cx,y:m.cy+7,hw:5,dp:5};m.objs.push(o);m.spots.push({k:'stairs',x:o.x,y:o.y,o});for(const M of W.party)if(M.dead){M.dead=false;M.hp=Math.round(M.max*.3)}if(!R.tf)rgOffer(W,'boss',{min:2,art:.3,fin:.2,wpn:.15});
     {const G=W.rgm,key='b'+Math.min(6,R.floor),art=Object.keys(RG_ART).find(id=>RG_ART[id].lock===key),P=R.pick;   // 그 층 우두머리를 처음 잡으면 무공이 열리고, 바로 선택지에 나온다
       if(art&&!G.bk[key]){G.bk[key]=1;W.ev.push({k:'text',x:p.x,y:p.y-64,s:'새 무공이 열렸다 · '+RG_ART[art].n,c:'#8fd0ff',big:1});if(P&&!rgHeld(R).includes(art)){P.opts[0]=art;G.seen[art]=1}}}}
   else if(el)rgOffer(W,'elite',{min:2,art:.3,fin:.1,wpn:.15});
+  else if(R.neo&&neoDue(R)&&neoOffer(W))R.fG-=NEO_CARD;
   else if(R.rng()<RG_ROOM_PICK||(R.dry||0)>=RG_ROOM_DRY){R.dry=0;rgOffer(W,'room')}   // 12/9 사용자: 싸움 방은 깰 때마다가 아니라 일정 확률로. 세 번 연달아 못 얻으면 다음은 반드시
   else{R.dry=(R.dry||0)+1;rgGold(W,10+R.floor*4,p.x,p.y);W.ev.push({k:'text',x:p.x,y:p.y-58,s:'비급은 없었다 · 은자를 더 줍는다',c:'#c8c0a8'})}
   W.ev.push({k:'open'});W.ev.push({k:'rgRoom'})}
 function rgTake(W,i,slot){const R=W.run,P=R.pick;if(!P)return false;const id=P.opts[i];R.pick=null;if(id==null){rgGold(W,12,W.pl.x,W.pl.y);return true}
   rgGain(W,id,slot);return true}
-function rgGain(W,id,slot){const R=W.run,p=W.pl,k=rgKind(id);if(k==='art'){if(R.arts.length<rgSlotN(R)){R.arts.push(id);R.sel=R.arts.length-1}else{const i=slot==null?R.sel:slot?1:0;R.arts[i]=id;R.sel=i}}else if(k==='gg'){if(R.gg.length<RG_GSLOT)R.gg.push(id);else R.gg[slot?1:0]=id}else if(k==='sim')R.sim=id;else if(k==='fin')R.fin=id;else if(k==='wpn')R.wpn=id;else if(!R.pas.includes(id))R.pas.push(id);
+function rgGain(W,id,slot){const R=W.run,p=W.pl,k=rgKind(id);if(k==='art'){if(R.arts.length<rgSlotN(R)){R.arts.push(id);R.sel=R.arts.length-1}else{const i=slot==null?R.sel:R.neo?+slot:slot?1:0;R.arts[i]=id;R.sel=i}}else if(k==='gg'){if(R.gg.length<RG_GSLOT)R.gg.push(id);else R.gg[slot?1:0]=id}else if(k==='sim')R.sim=id;else if(k==='fin')R.fin=id;else if(k==='wpn')R.wpn=id;else if(!R.pas.includes(id))R.pas.push(id);
   W.rgm.seen[id]=1;const was=R.combos.concat(R.csyn),ws=R.syn.slice(),cn0=R.curN||0,st0=(R.sets||[]).slice();rgRecalc(W);for(const k of R.sets||[])if(!st0.includes(k))W.ev.push({k:'text',x:p.x,y:p.y-106,s:RG_RSET[k].n+' 세트 완성!',c:RG_RSET[k].c,big:1});if(rgItem(id).cur){W.ev.push({k:'text',x:p.x,y:p.y-70,s:'저주 '+R.curN+'개',c:'#ff4a4a',big:1});if(cn0<RG_CURSE_MARK&&R.curN>=RG_CURSE_MARK){R.nq=R.nqMax;W.ev.push({k:'text',x:p.x,y:p.y-88,s:'저주의 낙인 — 공격 +50%',c:'#ff2a2a',big:1})}}W.ev.push({k:'text',x:p.x,y:p.y-34,s:rgItem(id).n,c:'#ffe08a',big:1});
   for(const c of R.combos.concat(R.csyn))if(!was.includes(c))W.ev.push({k:'text',x:p.x,y:p.y-52,s:(R.csyn.includes(c)?'궁합 「':'특별 조합 「')+c+'」',c:'#ff9ad0',big:1});for(const s of R.syn)if(!ws.includes(s))W.ev.push({k:'text',x:p.x,y:p.y-20,s:s.split(' ')[0]+' 시너지',c:RG_TAG[s.split(' ')[0]]});W.ev.push({k:'rgRoom'})}
 function rgReroll(W){const R=W.run;if(!R.pick||R.reroll<=0)return false;R.reroll--;const P=R.pick;R.pick=null;rgOffer(W,P.kind,P.o);return true}
@@ -665,7 +666,7 @@ function rgAllies(W){const R=W.run,rm=R.rooms[R.cur];if(rm.allies)return rm.alli
 function rgRest(W,opt){const R=W.run,rm=R.rooms[R.cur],s=W.map.spots.find(q=>q.k==='rest');if(!s||rm.used||(rm.took||[]).includes(opt)||String(opt).startsWith('purge')&&(rm.took||[]).some(t=>String(t).startsWith('purge')))return false;
   if(opt==='boon'){if(!rm.npc)return false;rgBoon(W)}
   else if(opt==='heal'){const hk=RG_REST_HEAL*rgConK(R,'heal');R.curseT=0;for(const M of W.party){if(M.dead){M.dead=false;M.hp=Math.round(M.max*hk)}else healM(W,M,M.max*hk,true)}}
-  else if(opt==='train')rgLevel(W,1);
+  else if(opt==='train'){if(!(R.neo&&neoOffer(W)))rgLevel(W,1)}
   else if(String(opt).startsWith('purge:')){const id=opt.slice(6);if(!RG_PAS[id]||!RG_PAS[id].cur||!R.pas.includes(id))return false;R.pas=R.pas.filter(x=>x!==id);if(id==='cur_wonhon')R.soul=0;rgRecalc(W);W.ev.push({k:'text',x:W.pl.x,y:W.pl.y-40,s:RG_PAS[id].n+' — 저주를 씻어냈다',c:'#9fe89a',big:1})}   // 12/9 사용자: 하나만 골라 씻는다
   else{if(R.ids.length>=RG_PARTY||!rgAllies(W).includes(opt))return false;R.ids.push(opt);W.own[opt]=rgMember(W,opt,W.party[0].lv);if(RG_PAS[rgOwnId(opt)]&&!R.pas.includes(rgOwnId(opt))){R.pas.push(rgOwnId(opt));W.rgm.seen[rgOwnId(opt)]=1}rgTeam(W);rgRecalc(W);W.ev.push({k:'text',x:W.pl.x,y:W.pl.y-40,s:CHARS[opt].n+' 합류!',c:CHARS[opt].c,big:1})}
   rm.usedN=(rm.usedN||0)+1;(rm.took||(rm.took=[])).push(opt);if(rm.usedN>(R.up.rest||0)){rm.used=1;W.map.spots=W.map.spots.filter(q=>q!==s)}W.ev.push({k:'rgRoom'});return true}
