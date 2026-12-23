@@ -16,6 +16,19 @@ const NEO={
       tl:L=>{const r=L>1?94:74,n=L>3?3:2,k=L>3?1.2:1,a=[[.04,'skStack',{r,n,mul:2.6*k}]];if(L>2)a.push([.3,'skStack',{r,n:1,mul:1.6*k}]);if(L>4)a.push([.46,'skPop',{r}]);return a}},
     {n:'3초식 · 매화칠절',cost:30,d:'앞을 곧게 꿰뚫고, 가장 가까운 적을 곧바로 「낙화」',rch:L=>L>1?145:100,star:['','검기가 훨씬 길어진다','검기가 세 갈래로 갈라진다','피해 +30%','둘레 적 모두를 곧바로 「낙화」'],
       tl:L=>{const len=L>1?145:100,m=6*(L>3?1.3:1),a=[[.04,'beam',{len,w:18,mul:m}]];if(L>2)a.push([.08,'beam',{len:len*.85,w:12,mul:m*.45,ang:.42}],[.08,'beam',{len:len*.85,w:12,mul:m*.45,ang:-.42}]);a.push([.16,'skPop',L>4?{r:130}:{one:1,rng:160}]);return a}}]}};
+/* ── 합일 ── 사용자 12/23 '특별한 조합을 짜야 합쳐지는 걸로 — 뱀파이어 서바이버처럼'. 초식이 NEO_MIXL성 이상이고 짝이 되는 갈래(tag)의 무공을 지니면 둘이 하나로 합쳐진다.
+   이름 뒤에 -빙 처럼 붙고, 무공은 초식 안으로 녹아 칸이 빈다(R.fE[i]=tag). 짝이 아닌 무공은 예전처럼 초식을 따라 약하게 나갈 뿐 이름은 안 바뀐다 */
+const NEO_MIXL=3;
+NEO.maeseolhwa.mix=[
+  {tag:'빙',d:'꽃잎에 맞은 적이 얼고, 얼음 덩이 넷이 떨어진다',mod:{frz:.7},add:[[.3,'rain',{n:4,r:26,mul:1.9,frz:.9,d:.3,gap:.07,col:'#aee6ff'}]]},
+  {tag:'뇌',d:'벤 자리에 벼락 여섯 줄기가 떨어진다',mod:{},add:[[.2,'rain',{n:6,r:24,mul:1.8,stun:.5,d:.28,gap:.06,col:'#8fd0ff'}]]},
+  {tag:'검',d:'사방으로 검기 여섯 줄기가 더 뻗는다',mod:{},add:[0,1,2,3,4,5].map(i=>[.2,'beam',{len:120,w:12,mul:1.8,ang:.52+i*1.047}])}];
+const neoMixOf=(R,i)=>R.fE&&R.fE[i]?neoOf(R).mix[i]:null,neoName=(R,i)=>neoOf(R).forms[i].n.split(' · ')[1]+(neoMixOf(R,i)?'-'+neoMixOf(R,i).tag:'');
+const neoMixFor=(R,id)=>{const A=RG_ART[id];return A?neoForms(R).find(i=>!neoMixOf(R,i)&&A.tags.includes(neoOf(R).mix[i].tag)):undefined};
+const neoMixW=(R,id)=>neoMixFor(R,id)==null?1:RG_ART[id].tags.includes('검')?1:3;
+const neoTl=(R,i)=>{const F=neoOf(R).forms[i],X=neoMixOf(R,i),tl=F.tl(neoL(R,i));return X?tl.map(e=>[e[0],e[1],Object.assign({},e[2],X.mod)]).concat(X.add):tl};
+function neoMix(W){const R=W.run,p=W.pl;for(const i of neoForms(R)){if(neoMixOf(R,i)||neoL(R,i)<NEO_MIXL)continue;const g=neoOf(R).mix[i].tag,j=R.arts.findIndex(id=>RG_ART[id]&&RG_ART[id].tags.includes(g));if(j<0)continue;
+    R.fE=R.fE||{};R.fE[i]=g;R.arts.splice(j,1);R.sel=0;rgRecalc(W);W.ev.push({k:'text',x:p.x,y:p.y-64,s:'합일! '+neoName(R,i),c:'#ffd24a',big:1});W.ev.push({k:'ring',x:p.x,y:p.y,r:80,c:'#ffd24a',t:.6});W.ev.push({k:'shake',v:6});W.ev.push({k:'rgRoom'});return true}return false}
 /* ── 초식의 성(1~5) — 카드로 오른다 ── 사용자 12/23 '레벨업 대신 초식 레벨업'. 싸움 방을 깨면 깨우침이 차고, NEO_CARD가 차면 싸움 방 끝에 카드 세 장(그 방은 비급 보상 대신).
    성은 판마다 1성부터. 3성·5성에서 모양이 크게 바뀐다. 잔 카드(NEO_X)는 셋까지 겹친다 */
 const NEO_CARD=5,NEO_STAR=5,NEO_XMAX=3;
@@ -33,8 +46,9 @@ function neoOffer(W){const R=W.run,opts=neoCards(R);if(!opts.length)return false
 {const r0=rgReroll;rgReroll=function(W){const R=W.run;if(!R.pick||R.pick.kind!=='form')return r0.apply(this,arguments);if(R.reroll<=0)return false;R.reroll--;R.pick=null;return neoOffer(W)}}
 const neoStars=n=>'★'.repeat(n)+'<span style="opacity:.3">'+'★'.repeat(NEO_STAR-n)+'</span>';
 function neoCardH(R,id){if(id[0]==='x'){const k=id.slice(1),X=NEO_X[k];return `<b style="color:${X.c}">${X.n}</b> <span class="sub">${neoX(R,k)}/${NEO_XMAX}</span><small>${X.d}</small>`}
-  const i=+id.slice(1),F=neoOf(R).forms[i],L=neoL(R,i)+1,big=L===3||L===5;return `<b style="color:${neoOf(R).c}">${F.n.split(' · ')[1]} ${L}성</b> <span style="color:#ffd24a;font-size:12px">${neoStars(L)}</span>${big?' <b style="color:#ffd24a;font-size:12px">모양이 바뀐다</b>':''}<small>${i+1}초식 · ${F.star[L-1]}</small>`}
-function neoInfoH(R){const N=neoOf(R),av=neoForms(R),X=Object.keys(NEO_X).filter(k=>neoX(R,k));return `<h1 style="font-size:15px;margin-top:8px">${N.book}</h1>`+av.map(i=>`<div class="rgl"><b style="color:${N.c}">${N.forms[i].n}</b> <span style="color:#ffd24a;font-size:12px">${neoStars(neoL(R,i))}</span><small>${[N.forms[i].d].concat(N.forms[i].star.slice(1,neoL(R,i))).join(' · ')}</small></div>`).join('')+(X.length?`<p class="sub">${X.map(k=>NEO_X[k].n+' '+neoX(R,k)).join(' · ')}</p>`:'')}
+  const i=+id.slice(1),F=neoOf(R).forms[i],L=neoL(R,i)+1,big=L===3||L===5;return `<b style="color:${neoOf(R).c}">${F.n.split(' · ')[1]} ${L}성</b> <span style="color:#ffd24a;font-size:12px">${neoStars(L)}</span>${big?' <b style="color:#ffd24a;font-size:12px">모양이 바뀐다</b>':''}<small>${i+1}초식 · ${F.star[L-1]}${neoMixH(R,i)}</small>`}
+const neoMixH=(R,i)=>{const X=neoOf(R).mix[i];return neoMixOf(R,i)?` · <span style="color:#ffd24a">합일: ${X.d}</span>`:` · <span style="color:#ffd24a">합일: ${NEO_MIXL}성 + ${X.tag} 무공</span>`};
+function neoInfoH(R){const N=neoOf(R),av=neoForms(R),X=Object.keys(NEO_X).filter(k=>neoX(R,k));return `<h1 style="font-size:15px;margin-top:8px">${N.book}</h1>`+av.map(i=>`<div class="rgl"><b style="color:${N.c}">${i+1}초식 · ${neoName(R,i)}</b> <span style="color:#ffd24a;font-size:12px">${neoStars(neoL(R,i))}</span><small>${[N.forms[i].d].concat(N.forms[i].star.slice(1,neoL(R,i))).join(' · ')}${neoMixH(R,i)}</small></div>`).join('')+(X.length?`<p class="sub">${X.map(k=>NEO_X[k].n+' '+neoX(R,k)).join(' · ')}</p>`:'')}
 if(typeof rgPickShow==='function'){const p0=rgPickShow;rgPickShow=function(){const R=W.run;if(!R||!R.pick||R.pick.kind!=='form')return p0.apply(this,arguments);const P=R.pick,B=document.getElementById('pRgPickB');
     B.innerHTML=`<h1>초식의 깨우침</h1><p class="sub">하나를 고른다. 초식의 성은 이번 판에만 이어진다.</p>`+P.opts.map((id,i)=>`<button class="rgo" data-i="${i}">${neoCardH(R,id)}</button>`).join('')+(R.reroll>0?`<div class="row3"><button id="rgRe">다시 뽑기 (${R.reroll})</button></div>`:'');
     show('pRgPick');document.getElementById('pRgPick').scrollTop=0;for(const b of B.querySelectorAll('[data-i]'))b.addEventListener('click',()=>{if(R.pick!==P)return;rgTake(W,+b.dataset.i);takeEvents(W);rgRunSave();show(null)});
@@ -82,14 +96,15 @@ function neoTreeMod(R,m){const T=R.neoT||{};for(const k of ['atk','hp','crit','n
 function neoForms(R){const N=neoOf(R);if(!N)return[];const T=R.neoT||{},out=[0];if(T.form>=1&&R.nqMax>=NEO_NEED[1])out.push(1);if(T.form>=2&&out.length===2&&R.nqMax>=NEO_NEED[2])out.push(2);return out}
 function neoFire(W,R,M,fi,chain){const N=neoOf(R),F=N.forms[fi],T=R.neoT||{},kc=chain?NEO_CHAIN+.15*neoX(R,'yh'):1,k=(1+(T['f'+fi]||0))*kc,p=W.pl,img=N.img[fi],f=nearestFoe(W,p.x,p.y,220);
   if(f){const d=hyp(f.x-p.x,f.y-p.y)||1;p.fx=(f.x-p.x)/d;p.fy=(f.y-p.y)/d}
-  W.ev.push({k:'text',x:p.x,y:p.y-46,s:(chain?'연환 · ':'')+F.n.split(' · ')[1],c:N.c});
+  W.ev.push({k:'text',x:p.x,y:p.y-46,s:(chain?'연환 · ':'')+neoName(R,fi),c:N.c});
   const run=(S,id,K,dl)=>{for(const e of S.tl.slice())W.later.push({t:e[0]+(dl||0),f:()=>{if(W.over||W.party[W.act]!==M)return;W.curArt=id;const o=e[2]&&e[2].mul!=null?Object.assign({},e[2],{mul:e[2].mul*K}):e[2];PRIM[e[1]](W,M,o,'art')}})};
   if(typeof IM!=='undefined'&&IM['art_'+img]&&!IM['art_neo_'+fi])IM['art_neo_'+fi]=IM['art_'+img];
-  run({tl:F.tl(neoL(R,fi))},'neo_'+fi,k,0);
+  run({tl:neoTl(R,fi)},'neo_'+fi,k,0);
   const yo=[R.arts[fi]].concat(T.yo?[R.arts[fi+3]]:[]).filter(Boolean);
   yo.forEach((id,j)=>{const A=RG_ART[id];if(!A)return;const rn=rgResN(R,A),S2=sectArtK(W,A,rgResS(A.S,rn,R));run(S2,id,kc,.14+j*.12)})}
 {const s0=rgFxStep;rgFxStep=function(W,dt,town){s0.apply(this,arguments);const R=W.run;if(town||!R||!R.neo)return;const N=neoOf(R),T=R.neoT||{},p=W.pl,M=W.party[W.act];if(!N||!M||M.dead)return;
   const av=neoForms(R);R.neoF=av.length;if(av.length>(R.neoSeen||1)){R.neoSeen=av.length;W.ev.push({k:'text',x:p.x,y:p.y-60,s:N.forms[av.length-1].n.split(' · ')[0]+' 발현!',c:N.c,big:1});W.ev.push({k:'ring',x:p.x,y:p.y,r:50,c:N.c,t:.5})}
+  if(!R.pick)neoMix(W);
   const fight=W.foes.some(f=>!f.dead&&f.st!=='spawn'&&hyp(f.x-p.x,f.y-p.y)<230);
   const md=R.mod||{},still=!p.mvg&&p.st==='idle';R.nq=Math.min(R.nqMax,R.nq+NEO_REGEN*(1+(T.spd||0)+.1*neoX(R,'un')+(md.nqPct||0)+(still?md.stillPct||0:0))*dt*(fight||md.nqOut?1:.5));
   const fi=av[R.fi%av.length],F=N.forms[fi];if(!fight||R.nq<F.cost||p.st==='dodge'||W.locked===false&&!W.foes.length)return;
@@ -112,8 +127,8 @@ function neoHud(W){const R=W.run,on=!!(R&&R.neo&&!(typeof CTL_HAND!=='undefined'
   let b=document.getElementById('neoBar');if(!on){if(b)b.style.display='none';return}
   if(!b){b=document.createElement('div');b.id='neoBar';b.style.cssText='position:fixed;left:10px;bottom:calc(190px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:5px;z-index:6;pointer-events:none;font:12px G9,monospace';document.body.appendChild(b);const st=document.createElement('style');st.textContent='body:has(.panel.on) #neoBar{display:none!important}';document.head.appendChild(st)}
   b.style.display='flex';const N=neoOf(R),av=neoForms(R),T=R.neoT||{},nx=av[R.fi%av.length],q=Math.min(1,R.nq/30);
-  const html=[0,1,2].map(i=>{const F=N.forms[i],have=av.includes(i),learned=i===0||(T.form||0)>=i,y=R.arts[i]?rgItem(R.arts[i]):null,y2=T.yo&&R.arts[i+3]?rgItem(R.arts[i+3]):null;
-    const name=F.n.split(' · ')[1]+(y?'-'+(y.tags&&y.tags[0]||y.n.slice(0,1)):'')+(y2?'·'+(y2.tags&&y2.tags[0]||''):'');
+  const html=[0,1,2].map(i=>{const F=N.forms[i],have=av.includes(i),learned=i===0||(T.form||0)>=i;
+    const name=neoName(R,i);
     return `<div style="width:118px;padding:4px 6px;border-radius:6px;background:rgba(14,16,22,.72);border:1px solid ${i===nx&&have?N.c:'#3a404a'};opacity:${have?1:.45};position:relative;overflow:hidden">${i===nx&&have?`<div style="position:absolute;left:0;bottom:0;height:3px;width:${q*100}%;background:${N.c}"></div>`:''}<small style="color:#9aa1a8">${i+1}초식</small> <b style="color:${have?N.c:'#7a828c'}">${have?name:learned?'내공 '+NEO_NEED[i]:'깨치지 못함'}</b>${have?`<div style="font-size:9px;line-height:9px;color:#ffd24a;letter-spacing:1px">${neoStars(neoL(R,i))}</div>`:''}</div>`}).join('')+`<div style="width:118px;height:4px;border-radius:2px;background:#2a2f38;overflow:hidden"><div style="height:100%;width:${Math.min(100,(R.fG||0)/NEO_CARD*100)}%;background:#ffd24a"></div></div>`+(av.length<3?`<div style="font-size:10px;color:#9aa1a8">궁극기 — 3초식이 열리면</div>`:'');
   if(b._h!==html){b._h=html;b.innerHTML=html}}
 {const d0=dgBtn;dgBtn=function(W){d0.apply(this,arguments);if(typeof W!=='undefined'&&W)neoHud(W)}}
@@ -127,3 +142,6 @@ function neoTreeH(W,id){const L=NEO_TREE[id];if(!L)return `<p class="sub" style=
 
 /* 방에 들어가면 내공 +30 (토납법·태극검·축기 반지 — 초식 판에서는 '방을 깰 때 +6~8' 대신, 사용자 12/23) */
 {const e0=rgEnter;rgEnter=function(W,i){const R=W.run,r=e0.apply(this,arguments);if(R&&R.neo&&R.mod&&R.mod.roomNq){const rm=R.rooms[R.cur];if(rm&&!rm.clr&&(rm.type==='fight'||rm.type==='elite'||rm.type==='boss'))R.nq=Math.min(R.nqMax,R.nq+30)}return r}}
+
+/* 고르기·상점에서 짝이 되는 무공을 알려 준다 */
+if(typeof rgItemH==='function'){const h0=rgItemH;rgItemH=function(id,R){const h=h0.apply(this,arguments),i=R&&R.neo&&RG_ART[id]?neoMixFor(R,id):null;return i==null?h:h+`<small style="color:#ffd24a">합일 짝 — ${neoName(R,i)}(${NEO_MIXL}성 이상)와 합쳐진다</small>`}}

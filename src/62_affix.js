@@ -15,7 +15,7 @@ const RG_AFX={
   blast:{n:'폭혈',c:'#ff5a4a'},
   ward:{n:'수호',c:'#ffd86a'}},
   RG_AFX_K=Object.keys(RG_AFX),RG_WARD_R=80,RG_WARD_K=.55;
-function rgAffix(W,f){if(!W.run||!W.run.rogue||!f.elite||f.e.boss||f.afx)return;const n=W.run.floor>=4?2:1,pool=RG_AFX_K.slice();f.afx=[];
+function rgAffix(W,f){if(!W.run||!W.run.rogue||!f.elite||f.e.boss||f.afx)return;const n=W.run.floor>=5?2:1,pool=RG_AFX_K.slice();f.afx=[];
   for(let i=0;i<n&&pool.length;i++)f.afx.push(pool.splice(Math.floor(W.rng()*pool.length),1)[0]);
   if(rgHasAfx(f,'giant')){f.max=Math.round(f.max*1.8);f.hp=f.max;f.am*=1.15}
   if(rgHasAfx(f,'swift'))f.spK=(f.spK||1)*1.45}

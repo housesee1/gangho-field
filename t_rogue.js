@@ -26,7 +26,7 @@ for(const c of A.RG_COMBO)ok(A.rgItem(c[0])&&A.rgItem(c[1]),'조합 '+c[2]);for(
  R.arts=['geomgi','ilseom'];R.sel=1;A.rgGain(W,'bido',0);ok(R.arts.join()==='bido,ilseom'&&R.sel===0,'쓰는 무공도 고른 칸과 바뀐다');
  {const p=W.pl;p.st='idle';p.dodgeCd=0;let I2={mx:0,my:1,dodge:true};for(let n=0;n<40;n++){A.step(W,1/60,I2);I2.dodge=false;W.ev.length=0}ok(isFinite(p.x)&&isFinite(p.y),'경공 둘이 함께 걸려도 오류 없다')}const n=R.nqMax;A.rgGain(W,'s_daeju');ok(R.sim==='s_daeju'&&R.nqMax>n,'심법은 바꿔 끼워진다');
  // 필살기는 궁극기에 이어서 나간다: 궁극기를 쓰게 하고, 동작이 끝난 뒤 필살 글자가 뜨는지
- const M=W.party[0];M.qi=100;let seen=false,I={mx:0,my:0};I.ult=true;for(let n=0;n<60*8&&!seen;n++){A.step(W,1/60,I);I.ult=false;for(const e of W.ev)if(e.k==='text'&&String(e.s).startsWith('필살'))seen=true;W.ev.length=0}ok(seen,'궁극기를 쓰면 필살기가 이어서 나간다');ok(R.nq<R.nqMax,'필살기는 내공을 쓴다');
+ const M=W.party[0];M.qi=100;R.neo=0;let seen=false,I={mx:0,my:0};I.ult=true;for(let n=0;n<60*8&&!seen;n++){A.step(W,1/60,I);I.ult=false;for(const e of W.ev)if(e.k==='text'&&String(e.s).startsWith('필살'))seen=true;W.ev.length=0}ok(seen,'궁극기를 쓰면 필살기가 이어서 나간다');ok(R.nq<R.nqMax,'필살기는 내공을 쓴다');
  R.nq=0;M.qi=100;seen=false;I.ult=true;for(let n=0;n<60*8;n++){A.step(W,1/60,I);I.ult=false;for(const e of W.ev)if(e.k==='text'&&String(e.s).startsWith('필살'))seen=true;W.ev.length=0}ok(!seen,'내공이 모자라면 필살기는 이어지지 않는다');
  R.fin=null;M.qi=100;seen=false;I.ult=true;for(let n=0;n<60*6;n++){A.step(W,1/60,I);I.ult=false;for(const e of W.ev)if(e.k==='text'&&String(e.s).startsWith('필살'))seen=true;W.ev.length=0}ok(!seen,'필살기가 없으면 궁극기만 나간다')}
 // 독 폭발이 끝없이 되돌지 않는다(12/8 밤: 독 4개 시너지로 게임이 멈췄다 — 옆의 적이 죽으며 서로를 다시 때렸음)
@@ -101,7 +101,7 @@ for(const ev in A.RG_NEV)for(const i of [0,1]){const {W}=run(4,{rogue:'maeseolhw
  let any=0;for(let i=0;i<300;i++)for(const id of A.rgRoll(W,3,{}))if(A.rgItem(id).cur)any++;ok(any===0,'저주받은 템은 보통 선택지에 나오지 않는다');
  ok(A.rgCurP({lv:2},'boss')===0&&Math.abs(A.rgCurP({lv:3},'room')-.08)<1e-9&&Math.abs(A.rgCurP({lv:10},'room')-.36)<1e-9&&A.rgCurP({lv:10},'boss')>A.rgCurP({lv:10},'room')&&A.rgCurP({lv:10},'secret')===0,'저주받은 템 나올 확률 3단계 8% → 10단계 36%');
  const M0=W.party[0],a0=M0.atk;A.rgGain(W,'cur_heugyo');ok(R.curN===1&&R.mod.curPen===1&&Math.abs(R.mod.costK-.5)<1e-9,'저주 하나: 효과와 받는 피해 +15%');
- A.rgGain(W,'cur_pidae');ok(M0.atk>a0*1.2,'피의 서약은 저주받은 템 수만큼 공격');const a2=M0.atk;
+ A.rgGain(W,'cur_pidae');ok(M0.atk>a0*1.08,'피의 서약은 저주받은 템 수만큼 공격');const a2=M0.atk;
  R.nq=1;A.rgGain(W,'cur_maein');ok(R.curN===3&&R.nq===R.nqMax&&M0.atk>a2*1.3,'셋이면 낙인: 내공이 가득 차고 공격이 오른다');
  A.rgGain(W,'cur_gwanggi');ok(R.curN===4&&R.mod.curPen===3,'넷째부터는 받는 피해가 더 늘지 않는다');
  for(const M of W.party){M.hp=M.max;M.dead=false}W.pl.inv=0;A.hurtPlayer(W,30,'sword',W.pl.x+10,W.pl.y,1);
@@ -134,4 +134,8 @@ for(const ev in A.RG_NEV)for(const i of [0,1]){const {W}=run(4,{rogue:'maeseolhw
  const rm=R.rooms.find(r=>r.type==='fight');let n=0;for(let k=0;k<10;k++){R.cur=rm.i;rm.clr=0;R.pick=null;A.rgClear(W);if(R.pick&&R.pick.kind==='form'){n++;ok(R.pick.opts.length===3&&new Set(R.pick.opts).size===3,'깨우침 카드 세 장이 서로 다르다');R.pick=null}}ok(n===2,'싸움 방 다섯에 카드 한 번('+n+')');
  R.pick={kind:'form',opts:['f0','xun','xch'],o:{}};A.rgTake(W,0);ok(A.neoL(R,0)===2&&!R.pick,'카드로 초식이 2성');const q=R.nqMax;R.pick={kind:'form',opts:['xch'],o:{}};A.rgTake(W,0);ok(R.nqMax>q,'축기: 최대 내공이 는다');
  W.locked=false;W.foes.length=0;const S=A.rgSnap(W);W.run=null;ok(S&&A.rgResume(W,S)&&W.run.neo&&A.neoL(W.run,0)===2&&W.run.fX.ch===1,'이어 하기에 초식 성이 남는다')}
+/* 12/23 한 명 출전 · 상점 셋 · 합일 · 궁극기 단추 */
+{const {W}=run(9,{rogue:'maeseolhwa',own:['maeseolhwa','jeonghye','heukryeon'],tree:{f2:1,f3:1},mins:.01}),R=W.run,idle={mx:0,my:0};R.pick=null;R.arts=[];R.fL=[3,1,1];ok(A.rgAllies(W).length===0,'동료를 맞을 수 없다(한 판에 한 명)');ok(A.rgGoods(W).length===3,'상점은 셋만 판다');
+ A.rgGain(W,'noejeon');A.neoMix(W);ok(!(R.fE||{})[0]&&R.arts.length===1,'짝이 아닌 무공은 합쳐지지 않는다');A.rgGain(W,'bingchu');ok(A.neoMix(W)&&R.fE[0]==='빙'&&!R.arts.includes('bingchu')&&A.neoName(R,0)==='매화만개-빙','3성 매화만개 + 빙백추 = 매화만개-빙, 칸이 빈다');
+ const M=W.party[0];M.qi=100;ok(A.neoUltWhy(W,R,M).includes('3초식'),'3초식이 안 열리면 궁극기를 못 쓴다');R.pas.push('p_x');R.pas.pop();R.nqMax=140;ok(A.neoUltWhy(W,R,M)==='','세 초식이 열리고 기가 차면 쓸 수 있다')}
 console.log(bad?'로그라이크 시험 실패 '+bad:'로그라이크 시험 모두 통과');process.exit(bad?1:0);

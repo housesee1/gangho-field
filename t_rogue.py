@@ -54,9 +54,8 @@ with sync_playwright() as p:
         if want=='shop':
             pg.click('#pRgShopB [data-b="0"]');pg.wait_for_timeout(200);ok(pg.evaluate("__W.run.gold")<500,'상점에서 산다');pg.click('#rgXS')
         elif want=='rest':
-            ok(pg.evaluate("!!document.querySelector('#pRgRestB [data-r=\"boon\"]')"),'쉼터의 길손이 제안을 내민다');n=pg.evaluate("document.querySelectorAll('#pRgRestB [data-r]').length");ok(n>=3,'쉼터: 쉬기·수련·동료 (%d)'%n)
-            pg.click('#pRgRestB [data-r="maeseolhwa"]')
-            pg.wait_for_timeout(300);ok(pg.evaluate("__W.party.length")==2,'동료가 합류한다');pg.screenshot(path=out+'8_ally.png')
+            ok(pg.evaluate("!!document.querySelector('#pRgRestB [data-r=\"boon\"]')"),'쉼터의 길손이 제안을 내민다');n=pg.evaluate("document.querySelectorAll('#pRgRestB [data-r]').length");ok(n==3,'쉼터: 제안·쉬기·수련 (%d)'%n)
+            pg.click('#pRgRestB [data-r="heal"]');pg.wait_for_timeout(300);ok(pg.evaluate("__W.party.length")==1,'한 명으로 다닌다')
         else:
             ok(pg.evaluate("document.getElementById('pRgPick').classList.contains('on')"),'보물 상자: 고르는 창');pick()
         pg.wait_for_timeout(300)

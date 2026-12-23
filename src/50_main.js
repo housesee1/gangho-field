@@ -282,7 +282,7 @@ const TIPS=[
   ['dead',W=>W.party.some(M=>M.dead)&&!W.over,'쓰러진 동료는 마을 모닥불에서 쉬면 일어난다'],
   ['high',W=>W.foes.some(f=>!f.dead&&f.aggro&&f.lv>W.party[W.act].lv+2),'적의 레벨이 훨씬 높다 — 내 공격은 덜 들어가고 더 아프게 맞는다'],
   ['tix',W=>W.tix>=10&&!W.map.room&&!fight(W),'초빙패가 10장 모였다 — 마을 객잔에서 동료를 초빙하자'],
-  ['bond',W=>!W.map.room&&!W.canHap&&Object.keys(W.own).length>=4&&!fight(W),'인연이 있는 사람을 한 편성에 넣으면 피해가 오르고 합동 필살기를 쓴다 (편성 창 → 인연)'],
+  ['bond',W=>typeof RG_PARTY==='undefined'&&!W.map.room&&!W.canHap&&Object.keys(W.own).length>=4&&!fight(W),'인연이 있는 사람을 한 편성에 넣으면 피해가 오르고 합동 필살기를 쓴다 (편성 창 → 인연)'],
   ['insight',W=>(W.inv.insight||0)>=1&&!fight(W),'깨달음을 얻었다 — 편성 창 「정보」 탭의 「수련」에서 공격·체력·방어·치명을 올린다'],
   ['brk',W=>!fight(W)&&Object.keys(W.own).some(id=>W.own[id].brk>0),'같은 사람이 또 나오면 한계돌파! 편성 창에서 돌파 효과와 무공 강화를 볼 수 있다'],
   ['ach',W=>!fight(W)&&achReady(W)>0,'받을 수 있는 업적이 있다 — 위쪽 「기록」에서 초빙패를 받자'],

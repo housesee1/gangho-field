@@ -4,7 +4,7 @@
    한 명으로 시작(레벨 1) → 싸움 방을 깰 때마다 레벨 +1, 비급 셋 중 하나 → 쉼터에서 동료 합류(최대 셋) → 3층 우두머리를 잡으면 끝.
    주운 무공(쓰는 것, 내공 소모, 둘까지) · 비급(지니는 것) · 꼬리표 시너지 · 특별 조합. 수치는 전부 추정(봇으로만 재 봄).
    30_world.js 에는 한 줄짜리 갈고리만: rgStats·rgMul·rgHit·rgKill·rgJust·rgHurt·rgPre·rgClear·rgGo */
-const RG_FOE_HP=[1.1,1.9,3.2,4.8,6.6,7.8],RG_FOE_ATK=[1.8,3.2,5.2,7.4,9.8,11.4],   /* 12/20 사용자 "밸런스 너무 이상, 너무 쉽다 · 전체를 재 봐": 봇 15명×5판(/tmp/bal2.js) 깸 83%→65%, 우두머리 21~40초(층마다 그대로)→24·37·48·64·65초. 1~2층은 조금만, 3층부터 가파르게 (옛 [1,1.5,2,2.6,3.2,3.6]·[1.7,2.8,4,5.2,6.4,7.4]) */
+const RG_FOE_HP=[1.1,1.9,2.9,3.7,4.5,5.2],RG_FOE_ATK=[1.6,2.3,2.8,3,3.3,3.8],   /* 12/23 한 명 출전으로 바꾸며 다시 맞춤(전: 체력 1.1~7.8 · 공격 1.8~11.4) */   /* 12/20 사용자 "밸런스 너무 이상, 너무 쉽다 · 전체를 재 봐": 봇 15명×5판(/tmp/bal2.js) 깸 83%→65%, 우두머리 21~40초(층마다 그대로)→24·37·48·64·65초. 1~2층은 조금만, 3층부터 가파르게 (옛 [1,1.5,2,2.6,3.2,3.6]·[1.7,2.8,4,5.2,6.4,7.4]) */
   RG_ELITE=[.25,.45,.7,1,1,1],RG_TOKEN=3,RG_FLOOR_HEAL=.15,RG_REST_HEAL=.3,RG_ROOM_PICK=.3,RG_ROOM_DRY=3;   // 층마다 적 체력·공격 배율(레벨과 따로). 12/8 밤 사용자: "5층까지" — 다섯 층 + 숨은 층(여섯째 칸). 2층부터 무리에 정예가 섞인다
 /* 풀돌 각성(12/15, 사용자: "각성하면 좀 드라마틱하게 강해지고 싶다"): 돌파 5단계 = 각성. 피해·체력·기 차는 속도·궁극기 피해가 크게 오르고, 판마다 한 번 쓰러질 때 되살아나며 주변을 쓸어버린다(불굴) */
 const RG_AWK={dm:.25,hp:.25,qi:.4,ult:.3,rev:.5,revR:96,revMul:4,inv:2,
@@ -12,7 +12,7 @@ const RG_AWK={dm:.25,hp:.25,qi:.4,ult:.3,rev:.5,revR:96,revMul:4,inv:2,
 /* 각성한 인물의 기술·궁극기 동작 값: 범위를 키우고 탄 수를 늘린 사본을 돌려주고, 금빛 고리를 한 번 더 그린다 */
 function awkO(W,M,o,src){if(!M.awk||!o)return o;const K=RG_AWK.rng,q=Object.assign({},o);for(const k of ['r','len','rng','w','clear'])if(typeof q[k]==='number')q[k]=+(q[k]*K).toFixed(1);if(typeof q.n==='number'&&q.n>=2)q.n=q.n+Math.max(1,Math.round(q.n*.34));
   const p=W.pl,R=Math.min(150,(q.r||(q.len||q.rng||70)*.45)*1.12);W.ev.push({k:'ring',x:p.x,y:p.y,r:R,c:'#fff0b0',t:src==='ult'?.55:.32});if(src==='ult'){W.ev.push({k:'ring',x:p.x,y:p.y,r:R*.55,c:'#ffffff',t:.4,fill:1});W.ev.push({k:'shake',v:4})}return q}
-const RG_FLOORS=5,RG_BRK=.05,RG_STAR={5:1,4:1.05,3:1.1},RG_SLOT=2,RG_PARTY=3;
+const RG_FLOORS=5,RG_BRK=.05,RG_STAR={5:1,4:1.05,3:1.1},RG_SLOT=2,RG_PARTY=1;
 const RG_NQ={hua:90,jong:90,wudang:130,shaolin:110,emei:130,kunlun:100,cheongseong:90,jeomchang:80,gongdong:100,demon:100,blood:90,sado:70,ice:110,beggar:60,tang:70};
 const RG_NQR={tang:25,sado:25,beggar:12};
 const rgNq0=c=>RG_NQ[c.sk0]||90,rgNqR=c=>RG_NQR[c.sk0]||16;
@@ -50,7 +50,7 @@ const RG_ART={
   jilpung:{n:'질풍보',tier:2,tags:['신법'],el:'sword',cost:16,d:'꿰뚫고 지나가며 벤다',S:SK('질풍보',0,'',.4,[[0,'dash',{spd:360,inv:.5}],[.26,'dashHit',{w:22,mul:3.4,stag:1}]])},
   janyeong:{n:'잔영살',tier:3,tags:['신법'],el:'demon',cost:28,d:'적 뒤로 넘어가 다섯 번 벤다',S:SK('잔영살',0,'',.8,[[.05,'blink',{inv:.8}],...cuts(.18,5,.11,52,1.1)],{inv:.8})},
   hosin:{n:'호신강기',tier:1,tags:['기공'],el:'buddha',cost:16,d:'8초 동안 보호막을 두른다',S:SK('호신강기',0,'',.25,[[.1,'shield',{pct:.25,T:8}]])},
-  unki:{n:'운기요상',tier:2,tags:['기공'],el:'dao',cost:28,d:'아군 모두의 체력을 20% 되찾는다',S:SK('운기요상',0,'',.5,[[.3,'heal',{pct:.2,all:1}]])},
+  unki:{n:'운기요상',tier:2,tags:['기공'],el:'dao',cost:28,d:'체력을 20% 되찾는다',S:SK('운기요상',0,'',.5,[[.3,'heal',{pct:.2,all:1}]])},
   pokgi:{n:'폭기',tier:2,tags:['기공'],el:'demon',cost:20,d:'8초 동안 공격 +40%, 공격이 빨라진다',S:SK('폭기',0,'',.25,[[.1,'buff',{atk:.4,haste:.3,T:8}]])},
   /* 우두머리를 처음 잡으면 열린다(W.rgm.bk) — 초빙으로는 안 나온다 */
   nokrim:{n:'녹림파산도',tier:2,lock:'b1',tags:['검'],el:'demon',cost:22,d:'굵게 내리쳐 앞을 가른다',S:SK('녹림파산도',0,'',.45,[[.2,'beam',{len:110,w:26,mul:5,heavy:1}]],{inv:.3})},
@@ -191,7 +191,7 @@ const RG_FIN={
   f_ildo:{n:'일도양단',tier:2,open:1,tags:['검'],d:'화면을 가르는 한 줄. 탄을 지운다',S:SK('일도양단',0,'',.7,[[.35,'beam',{len:230,w:34,mul:16,clear:120}]],{inv:.9})},
   f_bingbong:{n:'만리빙봉',tier:3,tags:['장','빙'],d:'아주 넓게, 오래 얼린다',S:SK('만리빙봉',0,'',.8,[[.35,'ring',{r:150,mul:7,frz:3,clear:160,fill:1}]],{inv:1})},
   f_noesin:{n:'뇌신강림',tier:3,tags:['음공','뇌'],d:'벼락을 세 번 내리쳐 오래 기절시킨다',S:SK('뇌신강림',0,'',1.2,[[.25,'ring',{r:130,mul:4,stun:2,clear:140,fill:1}],[.6,'ring',{r:130,mul:4,stun:2,fill:1}],[.95,'ring',{r:130,mul:5,stun:2,heavy:1,fill:1}]],{inv:1.4})},
-  f_hyeolhae:{n:'혈해',tier:3,tags:['혈'],d:'넓게 베어 깊은 출혈을 걸고, 아군 모두 체력 15% 회복',S:SK('혈해',0,'',.8,[[.35,'ring',{r:140,mul:8,bleed:1,bleedT:8,clear:130,fill:1}],[.4,'heal',{pct:.15,all:1}]],{inv:1})},
+  f_hyeolhae:{n:'혈해',tier:3,tags:['혈'],d:'넓게 베어 깊은 출혈을 걸고, 체력 15% 회복',S:SK('혈해',0,'',.8,[[.35,'ring',{r:140,mul:8,bleed:1,bleedT:8,clear:130,fill:1}],[.4,'heal',{pct:.15,all:1}]],{inv:1})},
   f_muyeong:{n:'무영난무',tier:3,tags:['신법','암기'],d:'적 뒤로 넘어가 열 번 벤다',S:SK('무영난무',0,'',1.4,[[.05,'blink',{inv:1.5}],...cuts(.2,10,.11,62,1.7)],{inv:1.6})},
   f_geumgang:{n:'금강복마',tier:3,tags:['장','기공'],d:'넓게 쳐서 기절시키고 10초 동안 두꺼운 보호막',S:SK('금강복마',0,'',.8,[[.35,'ring',{r:130,mul:7,stun:1.5,heavy:1,clear:130,fill:1}],[.4,'shield',{pct:.5,T:10}]],{inv:1})}};
 /* 인물과의 궁합: 일행에 그 문파(또는 그 사람)가 있고 그 무공·비급을 지니면 열린다 (12/8 사용자) */
@@ -239,7 +239,7 @@ for(const k in RG_PAS)if(RG_PAS[k].cur)RG_PAS[k].d+=' · 받는 피해 +15%';
 const rgCurP=(R,kind)=>{const lv=R.lv||0;return lv<3?0:Math.min(.8,(.08+.04*(lv-3))*(kind==='boss'||kind==='chest'?1.5:kind==='secret'?0:1))};   // 3단계 8% · 단계마다 +4%(10단계 36%)   // 곱으로 쌓이는 값(나머지는 더한다)
 const RG_UP={hp:{n:'단련',d:'체력 +4%',max:5},gold:{n:'노잣돈',d:'시작 은자 +15',max:5},nq:{n:'내공 수련',d:'최대 내공 +10',max:5},reroll:{n:'다시 고르기',d:'한 판에 선택지를 다시 뽑는 횟수 +1',max:3}};
 const RG_UP_COST=[20,40,70,110,160];
-Object.assign(RG_UP,{art:{n:'비전',d:'흔한 무공 하나를 들고 시작한다',max:1,c:[120]},shop:{n:'단골',d:'상점 물건 +1칸',max:2,c:[60,140]},rest:{n:'느긋함',d:'쉼터에서 두 가지를 고른다',max:1,c:[150]},pick:{n:'혜안',d:'고를 때 선택지가 넷이 된다',max:1,c:[200]},heal:{n:'약낭',d:'층을 넘을 때 회복 +5%',max:3,c:[40,80,130]}});
+Object.assign(RG_UP,{art:{n:'비전',d:'흔한 무공 하나를 들고 시작한다',max:1,c:[120]},shop:{n:'단골',d:'상점 값 -10%',max:2,c:[60,140]},rest:{n:'느긋함',d:'쉼터에서 두 가지를 고른다',max:1,c:[150]},pick:{n:'혜안',d:'고를 때 선택지가 넷이 된다',max:1,c:[200]},heal:{n:'약낭',d:'층을 넘을 때 회복 +5%',max:3,c:[40,80,130]}});
 const rgUpCost=(k,l)=>(RG_UP[k].c||RG_UP_COST)[l];
 /* 선택권: 인물 조각 RG_PICK_N개마다 한 장. 고른 ★5를 받는다(가졌으면 돌파, 다 찼으면 깨달음) */
 function rgPickChar(W,id){const G=W.rgm;if(W.run||!(G.pick>0)||!rgPlayable(id))return null;G.pick--;const o=W.own[id];let r;if(!o){W.own[id]=mkMember(id);r={t:'char',id,star:5,res:'new'}}else if(o.brk<BRK_MAX){o.brk++;refit(o);r={t:'char',id,star:5,res:'brk',brk:o.brk}}else{G.ins+=RG_DUP_INS;r={t:'char',id,star:5,res:'ins',n:RG_DUP_INS}}W.ev.push({k:'save'});return r}
@@ -522,7 +522,7 @@ function rgRecalc(W){const R=W.run,m={},add=o=>{for(const k in o){if(k in RG_MUL
   R.csyn=[];for(const e of RG_CSYN)if(has(e[1])&&R.ids.some(id=>rgCsynOn(CHARS[id],e))){add(e[4]);R.csyn.push(e[2])}
   R.sets=[];for(const k in RG_RSET)if(rgSetN(R,k)>=3){add(RG_RSET[k].m);R.sets.push(k)}
   R.curN=R.pas.filter(id=>RG_PAS[id]&&RG_PAS[id].cur).length;m.curPen=Math.min(RG_CURSE_MARK,R.curN);if(R.curN>=RG_CURSE_MARK)m.atk=(m.atk||0)+RG_MARK_ATK;if(m.pledge)m.atk=(m.atk||0)+.12*R.curN;if(m.soulK)m.atk=(m.atk||0)+.02*Math.min(20,R.soul||0);
-  if(R.neo&&typeof neoTreeMod==='function')neoTreeMod(R,m);   // 깨달음 나무(68_neo)
+  {const sc=RG_SOLO_C[R.ids[0]]||[0,0];m.hp=(m.hp||0)+RG_SOLO.hp+sc[0];m.atk=(m.atk||0)+RG_SOLO.atk+sc[1]}if(R.neo&&typeof neoTreeMod==='function')neoTreeMod(R,m);   // 깨달음 나무(68_neo)
   for(const k in RG_MULK)if(m[k]==null)m[k]=1;R.mod=m;const lead=W.party[0]||{c:CHARS[R.ids[0]]};R.nqMax=Math.round((rgNq0(lead.c)+(m.nq||0)+10*(W.rgm.up.nq||0))*(m.nqK||1)*rgConK(R,'nq'));R.nq=Math.min(R.nq==null?R.nqMax:R.nq,R.nqMax);
   for(const M of W.party){const o=M.max;calcStats(M);if(o&&M.max>o&&!M.dead)M.hp+=M.max-o;M.hp=Math.min(M.hp,M.max)}}
 /* 12/16 사용자: "다른 애들도 많이 강해져야" → 고른 뒤 전부 확 세게. RG_BPOW: 인물마다 평타 배율(허수 10초 시험으로 적 하나·넷 피해가 고르게) · RG_POWALL: 모든 피해(기술·궁극기 포함) ×1.5. 적은 그대로라 쉬워졌다 */
@@ -569,7 +569,7 @@ function rgStart(W,id,seed,opt){if(W.run||!W.own[id])return false;seed=seed||Mat
 /* ── 하던 판 이어 하기(12/8 밤 사용자: "새로 고침하면 … 돌아가게는 안 되나") ──
    안전한 때(싸우는 중이 아닐 때)의 판을 통째로 적어 둔다(rgSnap). 다시 열면 그 방에서 이어 한다(rgResume). 방 생김새는 씨앗으로 다시 지으니 같다.
    싸우다가 새로 고치면 그 방에 들어오기 전으로 돌아간다. 쓰러지면 적어 둔 것을 지운다(되살아나지 못하게) */
-const RG_SNAP=['floor','seed','gold','nq','arts','sel','pas','boons','gg','sim','fin','rooms','cur','cleared','kills','bossK','reroll','up','ids','tokens','revived','reg','pick','dry','pc','pcSz','lv','cons','wpn','bonusTix','tf','soul','brkCap','neo','neoT','neoF','neoSeen','gj','fi','cyc','uc','fL','fX','fG','fN'];
+const RG_SNAP=['floor','seed','gold','nq','arts','sel','pas','boons','gg','sim','fin','rooms','cur','cleared','kills','bossK','reroll','up','ids','tokens','revived','reg','pick','dry','pc','pcSz','lv','cons','wpn','bonusTix','tf','soul','brkCap','neo','neoT','neoF','neoSeen','gj','fi','cyc','uc','fE','fL','fX','fG','fN'];
 function rgSnap(W){const R=W.run;if(!R||!R.rogue||W.over||W.locked)return null;const o={sv:1};for(const k of RG_SNAP)o[k]=R[k];o.party=R.ids.map(id=>{const M=W.own[id];return{id,lv:M.lv,hp:Math.round(M.hp),dead:!!M.dead,qi:Math.round(M.qi||0)}});o.act=W.act;o.time=W.stats.time;return JSON.parse(JSON.stringify(o))}
 function rgResume(W,S){if(W.run||!S||S.sv!==1||!Array.isArray(S.rooms)||!S.rooms[S.cur]||!Array.isArray(S.party)||!S.party.length)return false;
   if(!S.ids.every(id=>W.own[id]&&rgPlayable(id))||![].concat(S.arts,S.pas,S.gg,[S.sim,S.fin,S.wpn].filter(Boolean)).every(rgItem))return false;
@@ -596,7 +596,7 @@ function rgUpBuy(W,k){const G=W.rgm,U=RG_UP[k],l=G.up[k]||0;if(!U||l>=U.max||G.i
 const RG_HI={hua:'매화는 지기 전이 가장 곱지요. 서두르지 마시오.',jong:'종남의 검은 곧습니다. 길도 곧게 가시지요.',wudang:'급할수록 숨을 고르시오. 그게 무당의 법이오.',shaolin:'아미타불. 시주의 길에 부처의 가호가 있기를.',emei:'다친 데는 없나요? 어디 좀 봅시다.',
   kunlun:'곤륜에서 내려온 지 오래요. 아래 세상은 덥구려.',cheongseong:'청성의 바람은 빠르지요. 따라올 수 있겠소?',jeomchang:'한 점을 보시오. 나머지는 버리고.',gongdong:'주먹은 솔직하오. 말보다 낫지.',demon:'교의 이름을 걸고 속이지는 않는다. 값은 치러라.',
   blood:'피 냄새가 나는군. 네 것인지, 남의 것인지.',sado:'거래는 거래. 정은 정. 섞지 맙시다.',ice:'북해의 추위에 비하면 여긴 봄날이에요.',beggar:'한 푼 줍쇼! …농이오. 소식 하나 들려 드릴까.',tang:'가까이 오지 마시오. 소매에 뭐가 들었는지 나도 헷갈리니.'};
-const RG_BOON={hua:['한 수 가르침','이번 판 기술 재사용 -10%',{cdK:.9}],jong:['검결 교정','이번 판 치명 +6%',{crit:.06}],wudang:['운기 인도','이번 판 최대 내공 +30',{nq:30}],shaolin:['금종 단련','이번 판 방어 +15',{def:15}],emei:['약손','아군 모두 체력 55% 회복. 쓰러진 사람도 일어난다','heal'],
+const RG_BOON={hua:['한 수 가르침','이번 판 기술 재사용 -10%',{cdK:.9}],jong:['검결 교정','이번 판 치명 +6%',{crit:.06}],wudang:['운기 인도','이번 판 최대 내공 +30',{nq:30}],shaolin:['금종 단련','이번 판 방어 +15',{def:15}],emei:['약손','체력 55% 회복. 쓰러진 사람도 일어난다','heal'],
   kunlun:['보법 교정','이번 판 이동 +8%',{spd:.08}],cheongseong:['길 안내','이 층의 방을 모두 지도에 그려 주고 은자 20을 준다','map'],jeomchang:['급소 짚기','이번 판 치명 피해 +25%',{cdm:.25}],gongdong:['칼 벼림','이번 판 공격 +8%',{atk:.08}],demon:['마혈단','지금 체력 15%를 잃고, 이번 판 공격 +15%','blood'],
   blood:['흡혈 주술','이번 판 입힌 피해의 2%만큼 회복',{ls:.02}],sado:['뒷돈','은자 +50','gold'],ice:['빙심결','이번 판 최대 내공 +30',{nq:30}],beggar:['동냥 그릇','은자 +50','gold'],tang:['독 바르기','이번 판 때릴 때 15%로 중독',{psnHit:.15}]};
 /* 들머리의 길손이 내미는 일 */
@@ -605,7 +605,7 @@ const RG_NEV={
   trade:{say:'피를 좀 나눠 주면 값을 치르지. 약재로 쓸 데가 있소.',opt:[['피를 판다','체력 20%를 잃고 은자 +60'],['거절한다','아무 일도 없다']]},
   bet:{say:'심심한데 한 판 하시겠소? 홀짝이오.',opt:[['은자 30을 건다','절반의 확률로 은자 +75, 아니면 잃는다'],['그만둔다','아무 일도 없다']]},
   rumor:{say:'이 층 얘기를 좀 들었소. 궁금하오?',opt:[['길을 묻는다','이 층의 방을 모두 지도에 그린다'],['우두머리를 묻는다','이 층 우두머리에게 주는 피해 +15%']]},
-  pill:{say:'단약이 하나 남았는데, 나는 쓸 일이 없구려.',opt:[['내공 단약','내공이 가득 찬다'],['금창약','아군 모두 체력 20% 회복']]}};
+  pill:{say:'단약이 하나 남았는데, 나는 쓸 일이 없구려.',opt:[['내공 단약','내공이 가득 찬다'],['금창약','체력 20% 회복']]}};
 const rgKin=(R,id)=>!!id&&R.ids.some(o=>CHARS[o].sk0===CHARS[id].sk0);   // 일행에 같은 문파가 있으면 「동문」
 function rgReveal(W){const R=W.run;for(const r of R.rooms)if(r.type!=='secret')r.known=1;for(const r of R.rooms)if(r.sec)rgFind(W,r)}
 function rgBoon(W){const R=W.run,rm=R.rooms[R.cur],C=CHARS[rm.npc],B=RG_BOON[C.sk0],p=W.pl;if(B[2]==='heal'){for(const M of W.party){if(M.dead){M.dead=false;M.hp=Math.round(M.max*.55)}else healM(W,M,M.max*.55,true)}}
@@ -626,12 +626,13 @@ function rgRoll(W,n,o){o=o||{};const R=W.run,rng=R.rng,f=R.floor,w=[[6,3,.4],[4,
   for(let t=0;t<n;t++){let r=rng(),kind='pas';for(const k in K){if(out.some(id=>rgKind(id)===k)&&k!=='art')continue;r-=K[k];if(r<0){kind=k;break}}
     let src=SRC[kind],ids=Object.keys(src).filter(id=>!have(id)&&rgOpen(W,id)&&mine(id)&&!src[id].cur&&!(src[id].set&&f<2)&&src[id].tier>=(o.min||1));if(!ids.length)ids=Object.keys(src).filter(id=>!have(id)&&rgOpen(W,id)&&mine(id)&&!src[id].cur&&!(src[id].set&&f<2));
     if(!ids.length){src=RG_PAS;ids=Object.keys(src).filter(id=>!have(id)&&rgOpen(W,id)&&mine(id)&&!src[id].cur&&!(src[id].set&&f<2))}if(!ids.length)continue;
-    const wt=id=>w[src[id].tier-1]*(src[id].set&&rgSetN(R,src[id].set)>0?2:1)*(src[id].sig?4:1);let sum=0;for(const id of ids)sum+=wt(id);let q=rng()*sum,pickId=ids[0];for(const id of ids){q-=wt(id);if(q<=0){pickId=id;break}}out.push(pickId)}
+    const wt=id=>w[src[id].tier-1]*(src[id].set&&rgSetN(R,src[id].set)>0?2:1)*(src[id].sig?4:1)*(R.neo&&kind==='art'?neoMixW(R,id):1);let sum=0;for(const id of ids)sum+=wt(id);let q=rng()*sum,pickId=ids[0];for(const id of ids){q-=wt(id);if(q<=0){pickId=id;break}}out.push(pickId)}
   return out}
 function rgOffer(W,kind,o){const R=W.run,opts=rgRoll(W,Math.max(2,3+(R.up.pick||0)-(rgCon(R,'pick')?1:0)),o);if(!opts.length)return;{const pc=rgCurP(R,kind);if(pc>0&&R.rng()<pc){const c=Object.keys(RG_PAS).filter(id=>RG_PAS[id].cur&&!R.pas.includes(id));for(const id of c.slice())if(RG_PAS[id].set&&rgSetN(R,RG_PAS[id].set)>0)c.push(id);if(c.length)opts[opts.length-1]=c[Math.floor(R.rng()*c.length)]}}R.pick={kind,opts,o:o||{}};for(const id of opts)W.rgm.seen[id]=1;W.ev.push({k:'rgPick'})}
 function rgClear(W){const R=W.run,rm=R.rooms[R.cur],p=W.pl,boss=rm.type==='boss',el=rm.type==='elite';rm.clr=1;R.cleared++;W.map.waves=[];
   if(R.mod.roomTix&&R.rng()<R.mod.roomTix){R.bonusTix=(R.bonusTix||0)+1;W.ev.push({k:'text',x:p.x,y:p.y-76,s:'초빙패 +1',c:'#ffd24a',big:1})}
   rgLevel(W,boss?2:1);rgGold(W,boss?40+R.floor*4:el?12+R.floor*3:3+R.floor*2,p.x,p.y);R.nq=R.mod.roomFull?R.nqMax:Math.min(R.nqMax,R.nq+rgNqR(W.party[0].c)+(R.mod.roomNq||0));
+  for(const M of W.party)healM(W,M,M.max*(el?RG_SOLO.elite:RG_SOLO.room)*rgConK(R,'heal'),true);
   if(R.mod.roomHeal>0)for(const M of W.party)healM(W,M,M.max*R.mod.roomHeal,true);   // 혈사공(roomHeal -1)은 0 아래로 내려 다른 방 회복을 지운다
   if(!R.neo){W.ev.push({k:'text',x:p.x,y:p.y-40,s:'레벨 업! Lv.'+W.party[W.act].lv,c:'#ffe45a',big:1});W.ev.push({k:'ring',x:p.x,y:p.y,r:40,c:'#ffe45a',t:.5})}else neoGauge(R,rm.type);
   if(boss){R.bossK++;const m=W.map,o={k:'stele',x:m.cx,y:m.cy+7,hw:5,dp:5};m.objs.push(o);m.spots.push({k:'stairs',x:o.x,y:o.y,o});for(const M of W.party)if(M.dead){M.dead=false;M.hp=Math.round(M.max*.3)}if(!R.tf)rgOffer(W,'boss',{min:2,art:.3,fin:.2,wpn:.15});
@@ -653,10 +654,15 @@ function rgReroll(W){const R=W.run;if(!R.pick||R.reroll<=0)return false;R.reroll
 const RG_PRICE=[0,30,55,90];
 /* 12/16 사용자: "상점에서 네 개씩 사 버리니 너무 쉽게 강해진다 · 은자를 얻기 힘들게 하고 운 좋으면 은자 덩어리"
    처치 은자 2+층 → 1(3층부터 2), 방 정리 8+4층 → 3+2층, 연무장 25+4층 → 12+3층. 대신 처치마다 [보통 확률, 정예 확률, 덩어리 기본, 층당] 은자 덩어리 */
+/* 한 판에 한 명만 나선다(사용자 12/23 '합격기도 빼, 한 명만 출전'). 동료 둘이 맡던 체력·피해 몫을 한 사람에게 준다 + 방을 깰 때마다 조금 회복 */
+const RG_SOLO={hp:1,atk:.8,room:.06,elite:.25};
+/* 혼자 다니니 유독 약한 사람 보탬(봇 60판에서 한 번도 못 깬 다섯) — [체력, 공격] */
+const RG_SOLO_C={wicheongrang:[.35,.25],bangsohong:[.6,.45],gongdong5:[.6,.45],jeoneunja:[.5,.4],beggar5:[.6,.45]};
 const RG_CHUNK=[.025,.15,30,10];
-function rgGoods(W){const R=W.run,a=rgRoll(W,3+(R.up.shop||0),{art:.35,gg:.1,sim:.1,fin:.06}).map(id=>({t:'item',id,price:RG_PRICE[rgItem(id).tier]+R.floor*5}));
-  a.push({t:'hp',n:'금창약',d:'아군 모두 체력 40% 회복',price:20+R.floor*5});a.push({t:'nq',n:'내공 단약',d:'내공을 가득 채운다',price:15+R.floor*5});return a}
-const rgPrice=(W,g)=>Math.max(1,Math.round(g.price*(1-(W.run.mod.disc||0))*(rgKin(W.run,W.run.rooms[W.run.cur].npc)?.85:1)));   // 상점 주인과 동문이면 15% 싸다
+/* 상점은 셋만 판다 — 비급 둘 + 금창약(사용자 12/23 '심플하게, 품목이 너무 많다'). 내공 단약은 뺐다. 단골은 칸 대신 값 -10% */
+function rgGoods(W){const R=W.run,a=rgRoll(W,2,{art:.35,gg:.1,sim:.1,fin:.06}).map(id=>({t:'item',id,price:RG_PRICE[rgItem(id).tier]+R.floor*5}));
+  a.push({t:'hp',n:'금창약',d:'체력 40% 회복',price:20+R.floor*5});return a}
+const rgPrice=(W,g)=>Math.max(1,Math.round(g.price*(1-(W.run.mod.disc||0))*(1-.1*(W.run.up.shop||0))*(rgKin(W.run,W.run.rooms[W.run.cur].npc)?.85:1)));   // 상점 주인과 동문이면 15% 싸다
 function rgBuy(W,i,slot){const R=W.run,rm=R.rooms[R.cur],g=rm.goods&&rm.goods[i];if(!g||g.sold)return false;const c=rgPrice(W,g);if(R.gold<c)return false;R.gold-=c;g.sold=1;
   if(g.t==='item')rgGain(W,g.id,slot);else if(g.t==='hp'){for(const M of W.party)healM(W,M,M.max*.4,true);W.ev.push({k:'text',x:W.pl.x,y:W.pl.y-30,s:'회복',c:'#9fe89a'})}else R.nq=R.nqMax;return true}
 function rgSpot(W){const m=W.map,p=W.pl;if(!m.spots||W.locked||W.over||(W.run?W.run.pick:!m.town))return null;for(const s of m.spots)if(hyp(p.x-s.x,p.y-s.y)<30)return s;return null}
@@ -847,7 +853,7 @@ function rgBotGoal(W){const R=W.run,m=W.map,rm=R.rooms[R.cur];if(R.pick)rgTake(W
   if(m.spots&&m.spots.some(q=>q.k==='npc'))rgNpcDo(W,0);if(R.botFind&&rm.sec&&!rm.sec.f&&!W.locked&&!R.pick){rgFind(W,rm);return null}
   const s=m.spots&&m.spots.find(q=>q.k!=='shop'&&q.k!=='npc'&&!(q.k==='stairs'&&R.rooms.some(r=>!r.clr&&(r.type==='fight'||r.type==='elite')&&r.known)));
   if(s){if(hyp(W.pl.x-s.x,W.pl.y-s.y)<26){const k=rgUse(W);if(k==='ask'){rgNextFloor(W,true);return null}if(k==='rest'){const a=rgAllies(W);rgRest(W,a[0]||(W.party.some(M=>M.hp<M.max*.6)?'heal':'train'))}return null}return[s.x,s.y+12]}
-  if(rm.type==='shop'&&rm.goods)rm.goods.forEach((g,i)=>{if(g.t==='item')rgBuy(W,i)});
+  if(rm.type==='shop'&&rm.goods)rm.goods.slice().reverse().forEach(g=>{if(g.t==='item'||W.party.some(M=>M.hp<M.max*.7))rgBuy(W,rm.goods.indexOf(g))});
   // 가장 가까운 「아직 안 깬 방」(우두머리는 맨 나중)으로 가는 첫 문
   const want=r=>(r.type!=='secret'||r.known)&&(!r.clr&&r.type!=='boss'||r.type!=='boss'&&!r.seen),goal=R.rooms.some(want)?want:r=>r.type==='boss';
   const prev={},q=[R.cur];prev[R.cur]=null;let hit=null;while(q.length&&hit==null){const i=q.shift();for(const d in R.rooms[i].nb){const j=R.rooms[i].nb[d];if(j in prev)continue;prev[j]=[i,d];if(goal(R.rooms[j])){hit=j;break}q.push(j)}}
