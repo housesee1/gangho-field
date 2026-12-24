@@ -4964,7 +4964,7 @@ const RG_DIR={n:[0,-1],s:[0,1],e:[1,0],w:[-1,0]},RG_OPP={n:'s',s:'n',e:'w',w:'e'
 /* 층 우두머리는 늘 같다: 1층 녹림 채주 · 2층 숭산 도적굴 · 3층 장강 수채. 3층 것은 체험판 마지막 우두머리로 새로 만들 자리 */
 const ST_BOSS=['boss','B_henan','B_hubei'];
 function rgTier(f){const O=REG_ORDER,n=O.length;return f<=1?O.slice(0,2):f===2?O.slice(2,4):f===3?O.slice(4,6):f===4?[O[n-2],O[n-3]]:[O[n-1],O[n-2]]}   // 1층 섬서·하남 · 2층 호북·사천 · 3층 호남·귀주 · 4층 운남 · 5층(과 숨은 층) 광서. 우두머리는 앞의 것
-function rgFloor(W){if(W.run.floor>=4)rgUnlockX(W,'f4');const R=W.run,rng=R.rng,hid=R.floor>RG_FLOORS,N=hid?6:10,G={},rooms=[],key=(x,y)=>x+','+y;
+function rgFloor(W){if(W.run.floor>=4)rgUnlockX(W,'f4');const R=W.run,rng=R.rng,hid=R.floor>RG_FLOORS&&!R.deep,N=hid?6:10,G={},rooms=[],key=(x,y)=>x+','+y;
   if(R.tf){   // 진엔딩 층: 쉼터 하나, 그 옆이 우두머리 방
     rooms.push({i:0,gx:1,gy:2,type:'rest',nb:{e:1},seen:0,clr:0,dist:0,npc:RG_NPC[Math.floor(rng()*RG_NPC.length)]},{i:1,gx:2,gy:2,type:'boss',nb:{w:0},seen:0,clr:0,dist:1,key:'G_11',lv:1+(R.floor-1)*5+4});
     R.reg=rgTier(R.floor)[0];R.rooms=rooms;R.cur=0;return rooms}
@@ -4985,7 +4985,7 @@ function rgFloor(W){if(W.run.floor>=4)rgUnlockX(W,'f4');const R=W.run,rng=R.rng,
   let n=0;const lv0=1+(R.floor-1)*5;
   if(R.floor>=2&&!hid){const f=rooms.filter(r=>r.type==='fight'&&dist[r.i]>=2),e=f[Math.floor(rng()*f.length)];if(e){e.type='elite';e.key='Z_'+Object.keys(SECT)[Math.floor(rng()*15)];e.lv=lv0+2}}   // 2층부터 싸움 방 하나는 문파 사범이 막아선다
   for(const r of rooms)if(r.type==='shop'||r.type==='rest'||r.type==='start'){r.npc=RG_NPC[Math.floor(rng()*RG_NPC.length)];if(r.type==='start'){const k=Object.keys(RG_NEV);r.ev=k[Math.floor(rng()*k.length)]}}
-  for(const r of rooms){r.dist=dist[r.i];if(r.type==='elite')continue;if(r.type==='fight'){r.key=pool[n%pool.length];r.lv=lv0+Math.min(3,Math.floor(n/2));n++}else if(r.type==='boss'){r.key=hid?'G_'+(1+Math.floor(rng()*TOMB.length)):ST_BOSS[R.floor-1]||REGION[use[0]].dun.boss;r.lv=lv0+3}}
+  for(const r of rooms){r.dist=dist[r.i];if(r.type==='elite')continue;if(r.type==='fight'){r.key=pool[n%pool.length];r.lv=lv0+Math.min(3,Math.floor(n/2));n++}else if(r.type==='boss'){r.key=hid?'G_'+(1+Math.floor(rng()*TOMB.length)):ST_BOSS[R.floor-1]||(R.deep?stDeepBoss(R):REGION[use[0]].dun.boss);r.lv=lv0+3}}
   // 숨은 방(1~3층에 하나씩): 문이 없는 벽 너머. 깬 방에서 무공·필살기를 쓰면 벽이 무너지고, 길을 아는 길손이 알려 주기도 한다. 안에는 은거한 사람이 신물 조각을 준다 — 셋을 모으면 3층 끝에서 숨은 층으로 갈 수 있다
   if(!hid){const c=[];for(const a of rooms){if(a.type==='boss'||a.type==='start')continue;for(const d of 'nsew'){const x=a.gx+RG_DIR[d][0],y=a.gy+RG_DIR[d][1];if(x>=0&&y>=0&&x<=4&&y<=4&&!G[key(x,y)]&&a.nb[d]==null)c.push([a,d,x,y])}}
     if(c.length){const [a,d,x,y]=c[Math.floor(rng()*c.length)],b=add(x,y),n4=RG_NPC.filter(id=>CHARS[id].star===4);b.type='secret';b.clr=1;b.npc=n4[Math.floor(rng()*n4.length)];b.nb[RG_OPP[d]]=a.i;a.sec={d,j:b.i,f:0}}}
@@ -5029,9 +5029,9 @@ function rgPcAmp(p,floor){const key=floor>=3?3:1,M=RG_PC_AMP.get(p)||{};if(M[key
   else if(q.k==='spiral'){q.arms+=1;q.spd*=v}
   M[key]=q;RG_PC_AMP.set(p,M);return q}
 function rgMap(W,rm,entry){const R=W.run,D=rm.key?ROOMS[rm.key]:null,rng=mkRng((R.seed*31+R.floor*977+rm.i*131+7)>>>0),pick=a=>a[Math.floor(rng()*a.length)];
-  const fight=rm.type==='fight',boss=rm.type==='boss',el=rm.type==='elite',TH=RG_FLOOR_THEME[Math.min(5,R.floor-1)],tk=el?'court':boss?TH[0]:pick(TH),T=RG_THEME[tk],nat=tk==='forest'||tk==='bamboo'||tk==='cave';
+  const fight=rm.type==='fight',boss=rm.type==='boss',el=rm.type==='elite',TH=RG_FLOOR_THEME[R.deep?(R.floor-1)%6:Math.min(5,R.floor-1)],tk=el?'court':boss?TH[0]:pick(TH),T=RG_THEME[tk],nat=tk==='forest'||tk==='bamboo'||tk==='cave';
   const r0=rng(),shape=boss?'big':el?'square':fight?(r0<.35?'hall':r0<.65?'square':r0<.85?'wide':'big'):'small',SH=R.pc?rgPcShape(R):RG_SHAPE,S=SH[shape][0],H=SH[shape][1],c=S>>1,my=H>>1;
-  const m=mkMap('rg'+R.floor+'_'+rm.i,(R.tf?'강호의 끝':R.floor>RG_FLOORS?'숨은 층':R.floor+'층')+' · '+(boss||el?D.name:fight?T.n:RG_TYPE[rm.type]),S,H,T.base);m.edge=6;m.room=1;m.key=rm.key||'rg';m.idx=rm.i;m.total=R.rooms.length;m.rgRoom=rm;m.reg=R.reg;m.theme=tk;m.gid='rg'+R.seed+'_'+R.floor+'_'+rm.i+'_'+Object.keys(rm.nb).sort().join('');if(REGION[R.reg].pal)m.pal=REGION[R.reg].pal;
+  const m=mkMap('rg'+R.floor+'_'+rm.i,(R.tf?'강호의 끝':R.floor>RG_FLOORS&&!R.deep?'숨은 층':(R.deep?'심연 ':'')+R.floor+'층')+' · '+(boss||el?D.name:fight?T.n:RG_TYPE[rm.type]),S,H,T.base);m.edge=6;m.room=1;m.key=rm.key||'rg';m.idx=rm.i;m.total=R.rooms.length;m.rgRoom=rm;m.reg=R.reg;m.theme=tk;m.gid='rg'+R.seed+'_'+R.floor+'_'+rm.i+'_'+Object.keys(rm.nb).sort().join('');if(REGION[R.reg].pal)m.pal=REGION[R.reg].pal;
   const inside=(x,y)=>x>=2&&y>=2&&x<S-2&&y<H-2;
   for(let y=0;y<H;y++)for(let x=0;x<S;x++){if(!inside(x,y)){m.set(x,y,'#');continue}let h=hash(x+rm.i*7,y+R.floor*3,21);for(const q of T.mix){if(h<q[1]){m.set(x,y,q[0]);break}h-=q[1]}if(T.rim&&(x===2||y===2||x===S-3||y===H-3))m.set(x,y,T.rim)}
   // 안쪽 구조
@@ -5178,11 +5178,11 @@ function rgResume(W,S){if(W.run||!S||S.sv!==1||!Array.isArray(S.rooms)||!S.rooms
   rgRecalc(W);rgTeam(W);rgRecalc(W);for(const q of S.party){const M=W.own[q.id];M.dead=!!q.dead;M.hp=M.dead?0:Math.max(1,Math.min(M.max,q.hp));M.qi=q.qi||0}
   W.act=Math.max(0,Math.min(W.party.length-1,S.act||0));if(W.party[W.act].dead)W.act=Math.max(0,W.party.findIndex(m=>!m.dead));R.nq=Math.min(R.nqMax,S.nq);
   rgEnter(W,R.cur,null);if(R.pick)W.ev.push({k:'rgPick'});return true}
-function rgTrueOpen(R){return R.floor===RG_FLOORS+1&&!R.tf&&(R.lv||0)>=RG_LV_MAX}   // 최고 난이도에서 숨은 층 우두머리를 깼으면 진엔딩 층이 열린다
-function rgNextFloor(W,hid){const R=W.run,tf=rgTrueOpen(R)&&hid;if(!tf&&(R.floor>RG_FLOORS||R.floor===RG_FLOORS&&!(hid&&R.tokens>=RG_TOKEN))){rgEnd(W,true);return}if(tf)R.tf=1;else R.floor++;for(const M of W.party){if(M.dead){M.dead=false;M.hp=Math.round(M.max*.3)}else M.hp=Math.min(M.max,M.hp+Math.round(M.max*(RG_FLOOR_HEAL+.05*(R.up.heal||0))*rgConK(R,'heal')))}R.nq=R.nqMax;rgFloor(W);rgEnter(W,0,null);
-  W.ev.push({k:'text',x:W.pl.x,y:W.pl.y-40,s:R.tf?'강호의 끝':R.floor>RG_FLOORS?'숨은 층':R.floor+'층',c:'#ffe45a',big:1});if(tf)W.ev.push({k:'rgStory',key:'in'})}
+function rgTrueOpen(R){return R.floor===RG_FLOORS+1&&!R.deep&&!R.tf&&(R.lv||0)>=RG_LV_MAX}   // 최고 난이도에서 숨은 층 우두머리를 깼으면 진엔딩 층이 열린다
+function rgNextFloor(W,hid){const R=W.run,tf=rgTrueOpen(R)&&hid;if(!tf&&!R.goDeep&&(R.floor>RG_FLOORS||R.floor===RG_FLOORS&&!(hid&&R.tokens>=RG_TOKEN))){rgEnd(W,true);return}if(tf)R.tf=1;else R.floor++;for(const M of W.party){if(M.dead){M.dead=false;M.hp=Math.round(M.max*.3)}else M.hp=Math.min(M.max,M.hp+Math.round(M.max*(RG_FLOOR_HEAL+.05*(R.up.heal||0))*rgConK(R,'heal')))}R.nq=R.nqMax;rgFloor(W);rgEnter(W,0,null);
+  W.ev.push({k:'text',x:W.pl.x,y:W.pl.y-40,s:R.tf?'강호의 끝':R.floor>RG_FLOORS&&!R.deep?'숨은 층':(R.deep?'심연 ':'')+R.floor+'층',c:'#ffe45a',big:1});if(tf)W.ev.push({k:'rgStory',key:'in'})}
 function rgEnd(W,win){const R=W.run;if(!R||!R.rogue)return null;const G=W.rgm,o={win:!!win,floor:R.floor,rooms:R.cleared,kills:R.kills,boss:R.bossK,time:Math.round(W.stats.time),id:R.ids[0],ids:R.ids.slice(),pas:R.pas.slice(),arts:R.arts.concat(R.gg,[R.sim,R.fin].filter(Boolean)),first:[]};
-  o.hidden=R.floor>RG_FLOORS;o.tru=!!(win&&R.tf);o.tokens=R.tokens;o.pc=!!R.pc;o.lv=0;o.cons=[];let ins=Math.floor(R.kills/4)+R.cleared*2+R.bossK*10+(R.bonusTix||0)*3,open=win?1:0;
+  o.hidden=R.floor>RG_FLOORS&&!R.deep;o.tru=!!(win&&R.tf);o.tokens=R.tokens;o.pc=!!R.pc;o.lv=0;o.cons=[];let ins=Math.floor(R.kills/4)+R.cleared*2+R.bossK*10+(R.bonusTix||0)*3,open=win?1:0;
   const mark=(k,s)=>{if(!G.first[k]){G.first[k]=1;ins+=ST_INS_FIRST;o.first.push(s)}};
   for(let f=1;f<=R.bossK;f++){open++;if(!G.first['b'+f]){open+=2;mark('b'+f,f+'층 우두머리를 처음 쓰러뜨렸다')}}if(win)mark('win','처음으로 끝까지 깼다');o.ins=ins;
   {const ob=(R.own0[o.id]||{}).brk||0;if(R.brkCap!=null&&R.brkCap<ob){o.brkCap=R.brkCap;o.brkOwn=ob;if(win){G.lowWin=G.lowWin||{};const was=G.lowWin[o.id];if(was==null||R.brkCap<was){G.lowWin[o.id]=R.brkCap;o.lowNew=1}}}}   // 돌파를 낮춰 깬 기록(사람별 가장 낮은 단계)
@@ -5276,7 +5276,7 @@ function rgRest(W,opt){const R=W.run,rm=R.rooms[R.cur],s=W.map.spots.find(q=>q.k
   else{if(R.ids.length>=RG_PARTY||!rgAllies(W).includes(opt))return false;R.ids.push(opt);W.own[opt]=rgMember(W,opt,W.party[0].lv);if(RG_PAS[rgOwnId(opt)]&&!R.pas.includes(rgOwnId(opt))){R.pas.push(rgOwnId(opt));W.rgm.seen[rgOwnId(opt)]=1}rgTeam(W);rgRecalc(W);W.ev.push({k:'text',x:W.pl.x,y:W.pl.y-40,s:CHARS[opt].n+' 합류!',c:CHARS[opt].c,big:1})}
   rm.usedN=(rm.usedN||0)+1;(rm.took||(rm.took=[])).push(opt);if(rm.usedN>(R.up.rest||0)){rm.used=1;W.map.spots=W.map.spots.filter(q=>q!==s)}W.ev.push({k:'rgRoom'});return true}
 function rgUse(W){const s=rgSpot(W);if(!s)return null;const R=W.run,rm=R.rooms[R.cur];
-  if(s.k==='stairs'){if(R.floor===RG_FLOORS&&R.tokens>=RG_TOKEN)return'ask';if(rgTrueOpen(R))return'ask2';rgNextFloor(W);return'stairs'}
+  if(s.k==='stairs'){if(R.floor===RG_FLOORS&&R.tokens>=RG_TOKEN)return'ask';if(rgTrueOpen(R))return'ask2';if(R.floor>=RG_FLOORS&&!R.tf&&stDeepAsk(W))return'deep';rgNextFloor(W);return'stairs'}
   if(s.k==='sage'){rm.used=1;R.tokens++;W.map.spots=W.map.spots.filter(q=>q!==s);rgOffer(W,'secret',{min:2,art:.3,fin:.15});W.ev.push({k:'text',x:W.pl.x,y:W.pl.y-52,s:'은거한 이의 선물',c:'#d8a0ff',big:1});return'sage'}
   if(s.k==='chest'){rm.used=1;s.o.k='chestOpen';W.map.spots=W.map.spots.filter(q=>q!==s);rgOffer(W,'chest',{art:.35,gg:.12,sim:.12,fin:.1,wpn:.22,min:R.floor>=2?2:1});return'chest'}
   return s.k}
@@ -5553,7 +5553,7 @@ function rgAskSlot(box,id,R,done,back){const f=rgFull(R,id);if(!f||f.length<2){d
   box.innerHTML=`<h1>어느 것과 바꿀까</h1><div class="rgl">${rgItemH(id,R)}</div><p class="sub">${RG_KN[k]} 칸이 다 찼다. 내려놓을 것을 고른다.</p>`+f.map((o,i)=>`<button class="rgo" data-s="${i}">${rgItemH(o,R)}<small style="color:#ff9a8a">이것을 내려놓는다</small></button>`).join('')+'<button id="rgSB">다시 생각한다</button>';
   for(const b of box.querySelectorAll('[data-s]'))b.addEventListener('click',()=>done(+b.dataset.s));box.querySelector('#rgSB').addEventListener('click',back)}
 /* 겉화면에서 들어설 때: 하던 판이 적혀 있으면 그 자리에서 이어 한다 */
-function rgRunBack(){if(W.run)return;const s=rgRunLoad();if(!s)return;if(rgResume(W,s)){takeEvents(W);buildHud();rgMini();toast('하던 판을 이어 한다 — '+(s.floor>RG_FLOORS?'숨은 층':s.floor+'층'),2.6)}else rgRunDrop()}
+function rgRunBack(){if(W.run)return;const s=rgRunLoad();if(!s)return;if(rgResume(W,s)){takeEvents(W);buildHud();rgMini();toast('하던 판을 이어 한다 — '+(s.floor>RG_FLOORS&&!s.deep?'숨은 층':(s.deep?'심연 ':'')+s.floor+'층'),2.6)}else rgRunDrop()}
 /* ── 객잔 ── */
 function rgStatH(c){const S=RG_STAR[c.star]||1,rows=[['체력',c.hp*S/1650],['공격',c.atk*S/135],['방어',c.def/62],['내공',rgNq0(c)/135],['속도',(c.spd-52)/20]];
   return '<div class="rgs">'+rows.map(r=>`<span>${r[0]}</span><div class="bar"><i style="width:${Math.round(Math.min(1,Math.max(.05,r[1]))*100)}%"></i></div>`).join('')+'</div>'}
@@ -5566,7 +5566,7 @@ function rgBondH(c){const L=rgBonds(c.id);if(!L.length)return '';return `<p clas
 function rgHub(){awkSync(W);const G=W.rgm,own=W.own,ids=CHAR_IDS.filter(id=>own[id]);if(!rgSel||!own[rgSel])rgSel=ids[0];
   let h=`<div class="rgh"><h1>${rgTab==='up'?'대장간':rgTab==='dex'?'서고':rgTab==='ach'?'도전 과제':'객잔'}</h1><span>깨달음 <b>${G.ins}</b></span></div>
   <div class="row3">${[['go','인물'],['up','단련'],['ach','과제'],['dex','도감']].map(t=>`<button data-t="${t[0]}" class="${rgTab===t[0]?'pri':''}">${t[1]}</button>`).join('')}</div>`;
-  const foot=`<p class="rgfoot">${G.runs}판 · 끝까지 깬 횟수 ${G.wins} · 가장 멀리 간 곳 ${G.best>RG_FLOORS?'끝':G.best?G.best+'층':'없음'}</p>`;
+  const foot=`<p class="rgfoot">${G.runs}판 · 끝까지 깬 횟수 ${G.wins} · 가장 멀리 간 곳 ${G.deepBest?'심연 '+G.deepBest+'층':G.best>RG_FLOORS?'끝':G.best?G.best+'층':'없음'}</p>`;
   /* 12/15 사용자: "설명 칸·인터페이스가 난잡하다" → 인물 줄(가로로 넘김) · 큰 그림 위에 이름 · 바로 아래 「나선다」 · 그 밑은 소개/무공/인연 세 갈래로 나눠 한 번에 하나만 */
   if(rgTab==='go'){const c=CHARS[rgSel],M=own[rgSel],B=RG_BIO[c.id],nb=rgBonds(c.id).length;if(!['info','arts','tree'].includes(rgSub))rgSub='info';
     h+=`<div class="rgstrip">${ids.map(id=>`<button data-c="${id}" class="${id===rgSel?'pri':''}"><div class="sp" style="background-image:url(${IMG[CHARS[id].art]})"></div><small style="color:${CHARS[id].c}">${CHARS[id].n}</small></button>`).join('')}${stLockedH(W)}</div>
@@ -5652,7 +5652,7 @@ function rgHud(){const R=W.run&&W.run.rogue?W.run:null,on=!!R;for(const id of ['
   const t=`은자 ${R.gold} <span>· 내공</span><div class="nq"><i style="width:${Math.round(R.nq/R.nqMax*100)}%"></i></div><span>${Math.floor(R.nq)}</span>${R.lv?` <span style="color:#ff8a7a">· ${R.lv}단계</span>`:''}${rgCursed(W)?` <b style="color:#ff4a4a">· 저주 ${Math.ceil(R.curseT-W.t)}초</b>`:''}`;if(rgHud.t!==t){rgHud.t=t;$('rgBar').innerHTML=t}
   const id=R.arts[R.sel],ba=$('bArt'),nh=R.neo&&!(typeof CTL_HAND!=='undefined'&&CTL_HAND);ba.style.display=id&&!nh?'flex':'none';$('bArtSel').style.display=R.arts.length>1&&!nh?'flex':'none';
   if(id){const A=RG_ART[id],c=rgCost(W,A);ba.classList.toggle('no',R.nq<c);const rn=rgResN(R,A),s=A.n+' '+c+(rn>=RG_RES.geuk?' 극성':rn?' 공명'+rn:'');if($('bArtN').textContent!==s)$('bArtN').textContent=s}
-  const s=!paused&&rgSpot(W),bu=$('rgUse');bu.style.display=s?'block':'none';if(s){const lab=s.k==='stairs'&&R.floor>=RG_FLOORS?(R.floor===RG_FLOORS&&R.tokens>=RG_TOKEN?'비석을 살핀다':rgTrueOpen(R)?'빛나는 문을 살핀다':R.tf?'이야기의 끝을 본다':'던전을 나선다'):RG_USE[s.k];if(bu.textContent!==lab)bu.textContent=lab}}
+  const s=!paused&&rgSpot(W),bu=$('rgUse');bu.style.display=s?'block':'none';if(s){const lab=s.k==='stairs'&&R.floor>=RG_FLOORS?(R.floor===RG_FLOORS&&R.tokens>=RG_TOKEN?'비석을 살핀다':rgTrueOpen(R)?'빛나는 문을 살핀다':R.tf?'이야기의 끝을 본다':'비석을 살핀다'):RG_USE[s.k];if(bu.textContent!==lab)bu.textContent=lab}}
 const RG_MC={secret:'#d8a0ff',start:'#8b93a0',fight:'#c2643f',elite:'#ff8a4a',chest:'#f0c040',shop:'#8fd0ff',rest:'#9fe89a',boss:'#d05a8a'},RG_ML={secret:'숨',elite:'사',chest:'보',shop:'상',rest:'쉼',boss:'우'};
 function rgMini(){const R=W.run;if(!R||!R.rogue||!R.rooms)return;const cv=$('rgMini'),g=cv.getContext('2d'),S=172,c=30,gap=4,o=(S-5*c-4*gap)/2,X=r=>o+r.gx*(c+gap),Y=r=>o+r.gy*(c+gap);g.clearRect(0,0,S,S);
   g.strokeStyle='#5a626c';g.lineWidth=3;for(const r of R.rooms){if(!r.seen)continue;for(const d in r.nb){const b=R.rooms[r.nb[d]];g.beginPath();g.moveTo(X(r)+c/2,Y(r)+c/2);g.lineTo(X(b)+c/2,Y(b)+c/2);g.stroke()}}
@@ -5758,6 +5758,21 @@ const stHeatCons=l=>[].concat(l>=4?['heal']:[],l>=6?['fast']:[],l>=8?['gold']:[]
   if(R.lv>=10&&!rm.clr&&rm.type==='boss'&&!R.tf&&m.waves&&m.waves[0]){const ks=Object.keys(SECT),k=ks[Math.floor(hash(R.seed%997,R.floor,3)*ks.length)%ks.length],b=m.waves[0].find(q=>ENEMY[q[0]].boss);if(b&&ENEMY['sb_'+k])for(const d of [4,-4,3,-3,0]){const x=b[1]+d,y=b[2]+(d?0:3);if(!solid(W,x*TS+8,y*TS+8,9)){m.waves[0].push(['sb_'+k,x,y,m.lv]);break}}}return r}}
 {const f0=rgEnd;rgEnd=function(W,win){const l=W.run?W.run.lv||0:0,G=W.rgm,r=f0.apply(this,arguments),o=W.rgLast;if(!r||!o)return r;o.lv=l;if(l){const b=Math.round(o.ins*ST_HEAT.ins*l);o.ins+=b;G.ins+=b}
   if(win){G.hl=G.hl||{};if(G.hl[o.id]==null||l>G.hl[o.id])G.hl[o.id]=l;if(l>=(G.heat||0)&&l<RG_LV_MAX){G.heat=l+1;o.heatUp=G.heat;if(l){o.ins+=ST_HEAT.first;G.ins+=ST_HEAT.first}}else if(l===RG_LV_MAX&&!G.heatDone){G.heatDone=1;o.heatDone=1;o.ins+=100;G.ins+=100}}return r}}
+
+/* ───────── 심연: 끝없는 층 (12/25) ─────────
+   사용자: "그 3층에서 안끝나게는 안되나 더 이어갈수있게말이야"
+   마지막 층(RG_FLOORS) 우두머리를 잡고 비석을 살피면 나설지, 더 내려갈지 고른다. 내려가면 R.deep=1, 층이 끝없이 이어지고 층마다 적이 세진다.
+   내려간 뒤에는 쓰러져도 완주로 친다. 다만 심연에서 번 깨달음(층마다 ST_DEEP.ins)은 걸어 나오면 다, 쓰러지면 절반.
+   우두머리: 예전에 만든 나머지 우두머리들을 돌려 쓰고, 셋째 층마다 옛 신병의 주인(G_n)이 나온다 */
+const ST_DEEP={hp:1.2,atk:1.1,ins:10,max:99};
+for(let i=RG_FLOORS;i<ST_DEEP.max;i++){RG_FOE_HP[i]=+(RG_FOE_HP[RG_FLOORS-1]*Math.pow(ST_DEEP.hp,i-RG_FLOORS+1)).toFixed(2);RG_FOE_ATK[i]=+(RG_FOE_ATK[RG_FLOORS-1]*Math.pow(ST_DEEP.atk,i-RG_FLOORS+1)).toFixed(2);RG_ELITE[i]=1}
+const ST_DEEP_B=TOWER_BOSS.filter(k=>!ST_BOSS.includes(k)&&/^B_/.test(k));
+function stDeepBoss(R){const n=R.floor-RG_FLOORS;if(n%3===0)return'G_'+(1+Math.floor(hash(R.seed%997,R.floor,9)*TOMB.length)%TOMB.length);const o=Math.floor(hash(R.seed%997,5,1)*ST_DEEP_B.length);return ST_DEEP_B[(o+n)%ST_DEEP_B.length]}
+const stDeepAsk=W=>typeof document!=='undefined'?!(navigator.webdriver&&!window.__deepOn):W.run.botDeep?(stDescend(W),true):false;
+function stDescend(W){const R=W.run;R.deep=1;R.goDeep=1;rgNextFloor(W);R.goDeep=0}
+{const f0=rgEnd;rgEnd=function(W,win){const R=W.run,G=W.rgm,d=R&&R.deep,fl=R?R.floor:0,done=R&&R.rooms?R.rooms.some(r=>r.type==='boss'&&r.clr):false,r=f0.call(this,W,win||!!d),o=W.rgLast;if(!r||!o||!d)return r;
+  o.deep=fl;o.died=!win;const n=fl-RG_FLOORS-(done?0:1),b=Math.round(ST_DEEP.ins*n*(n+1)/2*(win?1:.5));o.deepIns=b;o.ins+=b;G.ins+=b;const cl=RG_FLOORS+n;if(cl>(G.deepBest||0)&&n>0){o.deepNew=1;G.deepBest=cl}G.dl=G.dl||{};if(n>0&&cl>(G.dl[o.id]||0))G.dl[o.id]=cl;return r}}
+RG_SNAP.push('deep');
 
 /* ───────── 회피 모습 (12/17) ─────────
    사용자: "캐릭터 회피 모션도 있어야 하나?" — 회피는 있었지만 0.2초 흐린 잔상 셋이라 피했는지 몰랐다.
@@ -6763,6 +6778,7 @@ const ST_ACH={};{const A=(k,g,n,d,r,v)=>ST_ACH[k]={g,n,d,r,v},hl=(W,id)=>(W.rgm.
   for(const [v,r] of [[500,20],[3000,60],[10000,150]])A('k'+v,'쌓아 가기',v.toLocaleString()+'명','적을 모두 '+v.toLocaleString()+' 쓰러뜨린다',r,W=>[W.rgm.kN||0,v]);
   for(const [v,r] of [[10,20],[50,60],[150,150]])A('b'+v,'쌓아 가기','우두머리 '+v,'우두머리를 모두 '+v+' 쓰러뜨린다',r,W=>[Object.values(W.rgm.ms||{}).reduce((a,b)=>a+b,0),v]);
   for(const [v,r] of [[60,30],[120,80]])A('d'+v,'쌓아 가기','견문 '+v,'무공과 비급을 '+v+'가지 본다',r,W=>[Object.keys(W.rgm.seen).length,v]);
+  for(const [v,r] of [[4,30],[6,60],[8,120],[11,200],[15,400]])A('dp'+v,'심연','심연 '+v+'층','심연 '+v+'층의 우두머리를 쓰러뜨린다',r,W=>[Math.max(3,W.rgm.deepBest||0)-3,v-3]);
   A('story','쌓아 가기','깨어난 마을','세 사람의 결말을 모두 본다',60,W=>[stEnds(W),3])}
 function stAchRun(W,R,o){const S=stS2(W.rgm),G=W.rgm,L=R.fL||[],E=R.fE||{},n5=L.filter(x=>x>=5).length,nm=Object.keys(E).length,one=(k,c)=>{if(c)S.one[k]=1};const id=o.id;if(nm){const m=S.mix[id]||(S.mix[id]={});for(const i in E)m[E[i]]=1}
   one('five',n5>=1);one('five2',n5>=2);one('mix3',nm>=3);one('book15',R.pas.length>=15);one('hp10',R.hp10);if(o.win){one('fast',o.time<480);one('bare',!R.arts.length&&!nm&&!R.hadArt);one('norest',!R.rested);one('curse',R.pas.some(p=>RG_PAS[p]&&RG_PAS[p].cur))}
@@ -6791,6 +6807,19 @@ if(typeof document!=='undefined'){
   {const h0=rgHub;rgHub=function(){h0.apply(this,arguments);if(rgTab!=='go'||rgSub!=='info')return;const s=document.querySelector('#pRgHubB .rgsec'),M=(W.run?W.run.own0:W.own)[rgSel];if(!s||!M)return;const on=(M.brk||0)>=5,n=(W.rgm.ms||{})[rgSel]||0,c=CHARS[rgSel],d=document.createElement('div');d.className='rgl';d.style.cssText='margin-top:10px;outline:1px solid '+(on?'#ffe45a':'#4a4a3a');
       d.innerHTML=`${on?'<button id="awkRe">영상 다시 보기</button>':`<span style="float:right;color:#ffe45a">우두머리 ${Math.min(30,n)}/30</span>`}<b style="color:#ffe45a">${on?'각성했다':'각성'}</b><small>${on?'':c.n+'(으)로 우두머리를 서른 쓰러뜨리면 각성한다. '}${ST_AWK_D}</small>${on?'':`<div style="height:5px;margin-top:5px;background:#2a2f38;border-radius:3px;overflow:hidden"><div style="height:100%;width:${Math.min(100,n/30*100)}%;background:#ffe45a"></div></div>`}`;s.prepend(d);
       const b=document.getElementById('awkRe');if(b)b.addEventListener('click',()=>vidReplay('awake_'+rgSel+'.mp4',()=>{paused=true;show('pRgHub')}))}}
+}
+
+/* 심연 화면 (12/25) */
+if(typeof document!=='undefined'){
+  function stDeepShow(){const R=W.run,G=W.rgm,n=R.floor-RG_FLOORS,nx=R.floor+1,B=$('pRgNpcB'),b=k=>Math.round(ST_DEEP.ins*k*(k+1)/2);
+    B.innerHTML=`<h1>${n>0?'심연 '+R.floor+'층의 끝':'던전의 끝'}</h1><p>${n>0?'아래에서 바람이 올라온다. 끝은 아직 보이지 않는다.':'우두머리가 앉았던 자리 뒤, 칼끝이 가리키던 아래로 계단이 나 있다. 바닥이 보이지 않는다.'}</p>
+      <button class="rgo" data-dp="1"><b style="color:#c9a0ff">더 내려간다 — 심연 ${nx}층</b><small>적이 더 세진다. 지금 지닌 것을 그대로 들고 간다. 쓰러져도 <b>완주로 친다</b>. ${nx}층을 깨고 걸어 나오면 심연 깨달음 +${b(n+1)}, 쓰러지면 지금까지 번 심연 깨달음(${b(n)})의 절반</small></button>
+      <button class="rgo" data-dp="0"><b>걸어 나간다</b><small>${n>0?'심연 깨달음 +'+b(n)+'을 모두 챙긴다':'여기서 판을 마친다'}</small></button>${G.deepBest?`<p class="sub">가장 깊이 내려간 곳: 심연 ${G.deepBest}층</p>`:''}`;show('pRgNpc');
+    for(const q of B.querySelectorAll('[data-dp]'))q.addEventListener('click',()=>{show(null);if(q.dataset.dp==='1'){stDescend(W);takeEvents(W);rgRunSave();rgMini();buildHud()}else{rgNextFloor(W);takeEvents(W)}})}
+  {const u0=rgUse;rgUse=function(){const k=u0.apply(this,arguments);if(k==='deep')setTimeout(stDeepShow,30);return k}}
+  {const b0=bossTalk;bossTalk=function(key){if(W.run&&W.run.deep){const e=ENEMY[key];toast(e?e.n:'',1.6);return}return b0.apply(this,arguments)}}
+  {const e0=rgEndShow;rgEndShow=function(){const r=e0.apply(this,arguments),o=W.rgLast;if(!o||!o.deep)return r;const h=$('pRgEndB').querySelector('h1');h.textContent=(o.died?'심연 '+o.deep+'층에서 쓰러졌다':'심연 '+o.deep+'층에서 돌아왔다')+(o.lv?' · '+o.lv+'단계':'');const d=document.createElement('div');d.className='rgl';d.style.cssText='margin:10px 0;outline:1px solid #c9a0ff';
+      d.innerHTML=`<b style="color:#c9a0ff">던전 완주 · 심연 깨달음 +${o.deepIns}</b>${o.deepNew?' <b style="color:#ffe45a">새 기록!</b>':''}<small>가장 깊이 깬 곳: ${W.rgm.deepBest?'심연 '+W.rgm.deepBest+'층':'아직 없음'}</small>`;h.after(d);return r}}
 }
 
 </script></body></html>
