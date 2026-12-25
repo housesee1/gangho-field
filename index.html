@@ -2922,7 +2922,7 @@ function telegraph(f,ox,oy){
   else{cx.beginPath();cx.arc(x,y-4,6+q*8,0,6.2832);cx.strokeStyle=R+(.3+q*.5)+')';cx.lineWidth=1.5;cx.stroke()}
   cx.restore()}
 
-function drawWorld(W,dt){
+function drawWorld(W,dt){if(typeof window!=='undefined')window.__pls=null;
   const m=W.map,p=W.pl,MW=m.w*TS,MH=m.h*TS;tick+=dt;
   // 카메라
   // 아래쪽 4할은 조작 단추가 덮으므로, 인물이 늘 화면 위쪽 4할쯤에 오게 잡는다 (지도 아래로 더 내려가 빈 곳이 보여도 된다)
@@ -2986,13 +2986,13 @@ function drawWorld(W,dt){
       if(e.boss&&f.grog>0){cx.fillStyle='#1a1420';cx.fillRect(x-12,y+10,24,3);cx.fillStyle='#f0a040';cx.fillRect(x-11,y+11,22*f.grog/100,1)}
       if(f.frzT>0){cx.globalAlpha=.45;cx.fillStyle='#a0d8ff';cx.fillRect(Math.round(x-e.r-1),Math.round(y-e.r*2-6),e.r*2+2,e.r*2+8);cx.globalAlpha=1}
       if(!e.boss&&(f.hp<f.max||f.aggro)){const bw=16,by=y-(IM[e.art]?IM[e.art].height/4/ART:24)-1;cx.fillStyle='#1a1420';cx.fillRect(x-bw/2-1,by-1,bw+2,4);cx.fillStyle=e.elem?ELEM[e.elem].c:'#d8dce4';cx.fillRect(x-bw/2,by,Math.max(0,bw*f.hp/f.max),2);const dl=f.lv-W.party[W.act].lv;txt(String(f.lv),x-bw/2-5,by+4,dl>=3?'#ff6a5a':dl>=1?'#ffb04a':'#d8dce4',7)}}
-    else{const M=W.party[W.act],C=M.c,x=p.x-ox,y=p.y-oy;if(p.hide||W.over)continue;
+    else{const M=W.party[W.act],C=M.c,x=p.x-ox,y=p.y-oy;if(W.over)continue;   // 12/25 궁극기 동안 사라지던 연출(p.hide)도 뺀다: 캐릭터는 늘 보인다
       shadow(x,y,5);dgDraw(W,ox,oy);if(p.st==='dodge')cx.globalAlpha=.72+Math.sin(tick*60)*.12;   // 12/17 회피: 캐릭터 색 잔상(63_dodge) · 무적 동안 옅게 반짝
       if(p.inv>0&&p.st!=='dodge'&&p.st!=='cast'&&Math.floor(tick*20)%2)cx.globalAlpha=.5;
       const fr=p.st==='atk'?(p.t<p.h.w?0:2):p.mv?[0,1,2,1][Math.floor(tick*9)%4]:1,lx=p.st==='atk'?p.fx*2:0,ly=p.st==='atk'?p.fy*2:0;
       const mo=atkMoOff(p),fd=p.lg&&p.st!=='dodge'?dirOf(Math.cos(p.lg.a),Math.sin(p.lg.a)):dirOf(p.fx,p.fy),fr2=p.lg?(p.lg.t<p.lg.T*.4?0:2):fr;   // 12/17 공격 모션: 쏜 쪽을 보며 내딛었다 돌아온다
       if(typeof mixPose==='function')mixPose(W,fd,fr2,x+lx+mo[0],y+ly+mo[1]);
-      sprite(C.art,fd,fr2,x+lx+mo[0],y+ly+mo[1]);cx.globalAlpha=1;
+      if(typeof window!=='undefined')window.__pls=[C.art,fd,fr2,x+lx+mo[0],y+ly+mo[1],cx.globalAlpha];sprite(C.art,fd,fr2,x+lx+mo[0],y+ly+mo[1]);cx.globalAlpha=1;
       if(p.aiming&&W.aimMode==='drag'){const R=C.combo[0].rng;cx.strokeStyle='rgba(255,255,255,.45)';cx.lineWidth=1;cx.setLineDash([3,3]);cx.beginPath();cx.moveTo(x+p.aimx*10,y-5+p.aimy*10);cx.lineTo(x+p.aimx*R,y-5+p.aimy*R);cx.stroke();cx.setLineDash([]);disc(x+p.aimx*R,y-5+p.aimy*R,2,'rgba(255,255,255,.7)')}
       if(p.parryT>0){cx.strokeStyle='#fff';cx.lineWidth=2;cx.beginPath();cx.arc(x,y-8,14,tick*9,tick*9+4.2);cx.stroke();cx.strokeStyle=C.c;cx.beginPath();cx.arc(x,y-8,17,-tick*7,-tick*7+3.4);cx.stroke()}
       if(M.bAtkT>0||M.bHasteT>0||M.jbT>0){cx.strokeStyle=rgba(C.c,.5+Math.sin(tick*10)*.25);cx.lineWidth=1;cx.beginPath();cx.ellipse(x,y+1,9,4,0,0,6.2832);cx.stroke()}
@@ -7672,6 +7672,20 @@ if(typeof document!=='undefined'){
   function stHush(){if(talkQ)return;sayT=0;$('talk').className=''}
   {const s0=show;show=function(id){if(id)stHush();return s0.apply(this,arguments)}}
   {const l0=talkLine;talkLine=function(){const r=l0.apply(this,arguments),b=$('talkSkip');if(b)b.style.display=talkQ?'':'none';return r}}
+}
+
+/* ───────── 캐릭터는 늘 이펙트 앞에 (12/25) ─────────
+   사용자: "이펙트보다 무조건 캐릭터가 앞쪽에 있어서 이펙트에 안 가리게". 이펙트는 게임 화면 위에 겹친 다른 층(hc)에 그린다
+   → 모든 이펙트를 그린 뒤 그 층에서 내 캐릭터 모양만큼 도려내 아래의 캐릭터가 그대로 보이게 하고, 게임 화면 쪽에서 덮은 꽃잎·고리도 있으니 궁극기·기술 동안에는 그 위에 한 번 더 그린다(늘 그리면 나무·기둥 뒤에 서도 앞으로 튀어나온다). 적의 탄도 같은 식으로 도려낸다(피해야 하니까).
+   이 파일은 늘 마지막이어야 한다: 뒤에서 drawWorld를 또 감싸 hx에 그리면 그 그림은 캐릭터를 가린다 */
+if(typeof document!=='undefined'){
+  const d0=drawWorld;drawWorld=function(W,dt){d0.apply(this,arguments);if(!hx||!hc||!(typeof hdOn==='function'&&hdOn(W)))return;
+    hx.save();hx.setTransform(HK,0,0,HK,0,0);hx.globalAlpha=1;hx.globalCompositeOperation='destination-out';hx.imageSmoothingEnabled=false;
+    try{hx.fillStyle='#000';for(const s of W.shots)if(s.side==='e'){hx.beginPath();hx.arc(s.x-HOX,s.y-HOY,s.r+2.5,0,6.2832);hx.fill()}
+      const q=window.__pls,im=q&&IM[q[0]];if(im){const fw=im.width/3,fh=im.height/4,dw=fw/ART,dh=fh/ART,x=Math.round(q[3]-dw/2),y=Math.round(q[4]-dh+3);
+        for(const o of [[0,0],[.7,0],[-.7,0],[0,.7],[0,-.7]])hx.drawImage(im,q[2]*fw,q[1]*fh,fw,fh,x+o[0],y+o[1],dw,dh);
+        if(ultShow||W.pl.st==='cast'){hx.globalCompositeOperation='source-over';hx.globalAlpha=q[5];hx.drawImage(im,q[2]*fw,q[1]*fh,fw,fh,x,y,dw,dh)}}}catch(e){window.__frErr=String(e)}
+    hx.restore()}
 }
 
 </script></body></html>
