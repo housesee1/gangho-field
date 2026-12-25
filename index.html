@@ -7652,6 +7652,10 @@ for(const q of CHARS.blood5.ult.tl)if(q[2]&&q[2].ls)q[2]=Object.assign({},q[2],{
 const ST_NQUP=.06;
 {const q=RG_UP.inf;delete RG_UP.inf;RG_UP.nqr={n:'토납',d:'내공이 '+Math.round(ST_NQUP*100)+'% 빨리 찬다',max:5,c:[30,60,100,150,220]};RG_UP.inf=q}
 {const m0=neoTreeMod;neoTreeMod=function(R,m){m0.apply(this,arguments);const l=(R.up&&R.up.nqr)||0;if(l)m.nqPct=(m.nqPct||0)+ST_NQUP*l}}
+/* 단련 「보법」: 사용자 "이속도 좀 찍게". 한 단계 4%, 다섯 단계 20%. 싸움 밖 걸음에도 붙는다 */
+const ST_SPUP=.04;
+{const q=RG_UP.inf;delete RG_UP.inf;RG_UP.mv={n:'보법',d:'이동 속도 +'+Math.round(ST_SPUP*100)+'%',max:5,c:[30,60,100,150,220]};RG_UP.inf=q}
+{const m0=neoTreeMod;neoTreeMod=function(R,m){m0.apply(this,arguments);const l=(R.up&&R.up.mv)||0;if(l)m.spd=(m.spd||0)+ST_SPUP*l}}
 
 /* 심연 화면 (12/25) */
 if(typeof document!=='undefined'){
